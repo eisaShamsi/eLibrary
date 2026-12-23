@@ -16,7 +16,19 @@ try {
   await page.waitForSelector("dialog #import");
   assert.match(await page.innerText("dialog h2"), /متعدد الأوراق/);
   await page.click("#close");
+  await page.click("#transfer");
+  await page.setInputFiles("#import", {
+    name: "fields.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from("Title,Binding style\nExample,Linen"),
+  });
+  await page.click("#confirm");
+  await page.click(".card");
+  page.once("dialog", (d) => d.accept());
+  await page.click("#delete");
+  await page.waitForSelector("dialog", { state: "hidden" });
   await page.click("#add");
+  await page.fill(".extra input", "ورقي");
   await page.fill("[name=title]", "أطلس العالم");
   await page.fill("[name=location]", "رف ٢");
   await page.selectOption("[name=status]", "2");
@@ -56,6 +68,7 @@ try {
     await page.waitForSelector("dialog", { state: "hidden" });
     assert.equal(await page.locator(".card").count(), 2);
     await page.click(".card");
+    assert.equal(await page.inputValue(".extra input"), "ورقي");
     assert.equal(await page.inputValue("[name=location]"), "رف ٢");
     assert.equal(await page.inputValue("[name=status]"), "2");
     assert.equal(await page.inputValue("[name=rating]:checked"), "5");
@@ -110,12 +123,58 @@ try {
   await page.click("#confirm");
   await page.waitForSelector("dialog", { state: "hidden" });
   assert.equal(await page.locator(".card").count(), 3);
+  await page.click("#q");
+  await page.click('[data-pick="0"]');
+  assert.equal(await page.inputValue("#q"), "اطلس");
+  await page.click("#q");
+  await page.click("[data-clear]");
+  await page.fill("#q", "");
+  await page.click("#transfer");
+  await page.setInputFiles("#import", {
+    name: "new.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from(
+      "عنوان الكتاب,سعر الكتاب,لون التجليد\nعنوان للتجربة,42,أحمر",
+    ),
+  });
+  await page.click("#confirm");
+  await page.waitForSelector("dialog", { state: "hidden" });
+  await page.reload();
+  await page.locator(".card").first().click();
+  assert.equal(await page.inputValue('[name="extra:لون التجليد"]'), "أحمر");
+  assert.equal(await page.inputValue("[name=cost]"), "42");
+  await page.click("#close");
+  await page.click("#add");
+  assert(await page.isVisible("[name=cost]"));
+  assert(await page.isVisible('[name="extra:لون التجليد"]'));
+  await page.fill("[name=cost]", "20");
+  assert.equal(await page.inputValue("[name=acquisition]"), "1");
+  await page.click("#close");
+  await page.click("#settings");
+  await page.selectOption("[name=font]", "cairo");
+  await page.selectOption("[name=cover]", "large");
+  await page.selectOption("[name=size]", "120");
+  await page.check('[value="night"]');
+  await page.click("#aboutPrefs");
+  assert(await page.isVisible(".uae"));
+  assert.match(await page.innerText(".about"), /Eisa Rashid ALSHAMSI/);
+  await page.reload();
+  await page.waitForSelector("#settings");
+  assert.equal(await page.getAttribute("html", "data-theme"), "night");
+  assert.equal(await page.getAttribute("html", "data-font"), "cairo");
+  assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
   const online = await browser.newPage({
     serviceWorkers: "block",
     viewport: { width: 390, height: 844 },
   });
   online.setDefaultTimeout(8000);
   const queries = [];
+  await online.route("https://archive.org/**", (r) =>
+    r.fulfill({ json: { response: { docs: [] } } }),
+  );
+  await online.route("https://www.googleapis.com/**", (r) =>
+    r.fulfill({ status: 429, body: "" }),
+  );
   await online.route("https://openlibrary.org/**", (route) => {
     const url = new URL(route.request().url());
     if (url.pathname === "/books/OL12M.json")
@@ -189,6 +248,13 @@ try {
   await online.waitForSelector("#automatic");
   assert.equal(await online.getAttribute("#automatic", "aria-pressed"), "true");
   assert.equal(queries.length, 2);
+  await online.click("#automatic");
+  await online.click("#add");
+  await online.fill("[name=title]", "الأيام");
+  await online.click("#lookup");
+  await online.waitForSelector("#matches button");
+  assert.match(await online.innerText("#matches"), /صفحات · هنداوي/);
+  assert.equal(queries.at(-1).searchParams.has("author"), false);
   console.log("Automatic matching, review and persistence passed");
 } finally {
   await browser.close();

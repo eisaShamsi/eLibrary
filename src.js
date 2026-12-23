@@ -10,9 +10,14 @@ import {
 } from "./metadata.js";
 import "@fontsource-variable/noto-sans-arabic";
 import "./style.css";
+import { attachHistory } from "./history.js";
+import { prefs, settings, apply, about } from "./preferences.js";
+import "./prefs.css";
+apply();
 import Dexie from "dexie";
 import {
   createIcons,
+  Settings,
   BookOpen,
   MapPin,
   Languages,
@@ -39,6 +44,8 @@ import {
   extract,
   transpose,
   autoMap,
+  extraKeys,
+  extraKey,
   fields,
   choices,
   norm,
@@ -49,6 +56,7 @@ import {
 const icons = () =>
   createIcons({
     icons: {
+      Settings,
       BookOpen,
       MapPin,
       Languages,
@@ -86,8 +94,8 @@ let en = localStorage.lang === "en",
   kind = "",
   place = "",
   query = "",
-  order = "",
-  list = false;
+  order = prefs.order,
+  list = prefs.view === "list";
 const t = (s) => s.split("|")[+en];
 const dialog = $("dialog");
 const sample = [
@@ -107,6 +115,12 @@ const sample = [
   art,
   location: "رف " + ((art % 3) + 1),
 }));
+const extraFields = () => [
+  ...new Set([
+    ...JSON.parse(localStorage.extraFields || "[]"),
+    ...extraKeys(items),
+  ]),
+];
 let demo = !items.length && !localStorage.started;
 const books = () => (demo ? sample : items);
 const safeCover = (url) =>
@@ -138,13 +152,23 @@ function render() {
   document.documentElement.lang = en ? "en" : "ar";
   document.documentElement.dir = en ? "ltr" : "rtl";
   $("header").innerHTML =
-    `<nav><strong dir="ltr"><img src="./logo.svg" width="39">eLibrary</strong><button id="transfer">${icon("arrow-left-right")}${t("استيراد وتصدير|Import & export")}</button><button id="lang">${icon("languages")}${en ? "العربية" : "English"}</button></nav>`;
+    `<nav><strong dir="ltr"><img src="./logo.svg" width="39">eLibrary</strong><button id="transfer">${icon("arrow-left-right")}${t("استيراد وتصدير|Import & export")}</button><button id="settings" aria-label="${t("التضبيطات|Settings")}">${icon("settings")}<span>${t("التضبيطات|Settings")}</span></button><button id="lang">${icon("languages")}${en ? "العربية" : "English"}</button></nav>`;
   $("#lang").onclick = () => {
     en = !en;
     localStorage.lang = en ? "en" : "ar";
     render();
   };
   $("#transfer").onclick = transfer;
+  $("#settings").onclick = () => {
+    activeSearch?.abort();
+    settings(openPanel, t, () => {
+      list = prefs.view === "list";
+      order = prefs.order;
+      $("#order").value = order;
+      show();
+      searchStatus();
+    });
+  };
   const totals = [
     books().length,
     ...["2", "1", "0"].map(
@@ -155,29 +179,36 @@ function render() {
     `<section class="hero"><h1>${t("مكتبتي|My library")}</h1>
  <div class="stats">${["إجمالي المقتنيات|Total items", "مقروء|Read", "قيد القراءة|Reading", "غير مقروء|Unread"].map((s, i) => `<button data-tab="${i}" aria-pressed="${i === tab}">${icon(["library-big", "book-check", "book-open", "book-marked"][i])}<b>${totals[i]}</b><small>${t(s)}</small></button>`).join("")}</div></section>
  <aside id="enrichment"></aside>
- <div class="bar"><label class="search">${icon("search")}<input id="q" value="${esc(query)}" type="search" placeholder="${t("ابحث بالعنوان، المؤلف، الرقم الدولي أو المكان…|Search title, author, ISBN or location…")}"></label>
+ <div class="bar"><div class="search">${icon("search")}<input id="q" autocomplete="off" aria-controls="recent" aria-expanded="false" value="${esc(query)}" type="search" placeholder="${t("ابحث بالعنوان، المؤلف، الرقم الدولي أو المكان…|Search title, author, ISBN or location…")}"><div id="recent" hidden></div></div>
  <button class="primary" id="add">${icon("plus")}${t("إضافة مقتنى|Add item")}</button></div>
  <div class="bar tools"><div class="tabs">${["الكل|All", "كتب|Books", "مجلات|Magazines", "مراجع|References"].map((s, i) => `<button data-kind="${i ? i - 1 : ""}">${t(s)}</button>`).join("")}</div>
  <button id="filters">${icon("sliders-horizontal")}${t("تصفية|Filter")}</button>
  <label class="sort">${icon("arrow-down-wide-narrow")}<select aria-label="${t("ترتيب|Sort")}" id="order">${["الأحدث إضافة|Newest", "الأقدم إضافة|Oldest", "العنوان|Title", "المؤلف|Author"].map((s, i) => `<option value="${i}" ${order == i ? "selected" : ""}>${t(s)}</option>`).join("")}</select></label>
  <div class="views"><button id="grid" aria-label="${t("شبكة|Grid")}">${icon("layout-grid")}</button><button id="list" aria-label="${t("قائمة|List")}">${icon("list")}</button></div></div>
- <div id="info"></div><div id="results"></div><footer>${t("تُحفظ مكتبتك في هذا المتصفح. احتفظ بنسخة احتياطية دورية.|Stored in this browser. Back up regularly.")} · <a href="https://openlibrary.org/">Open Library</a></footer>`;
+ <div id="info"></div><div id="results"></div><footer>${t("تُحفظ مكتبتك في هذا المتصفح. احتفظ بنسخة احتياطية دورية.|Stored in this browser. Back up regularly.")} · <a href="https://openlibrary.org/">Open Library</a> · <a href="https://www.safahat.org/books/">صفحات</a><button id="about">${t("حول التطبيق|About")}</button></footer>`;
+  $("#about").onclick = () => about(openPanel, t);
+  attachHistory($("#q"), t, esc);
   $("#add").onclick = () => edit();
   $("#q").oninput = (e) => {
     query = e.target.value;
     show();
   };
   $("#order").onchange = (e) => {
-    order = e.target.value;
+    order = prefs.order = e.target.value;
+    apply();
     show();
   };
   $("#filters").onclick = filters;
   $("#list").onclick = () => {
     list = true;
+    prefs.view = "list";
+    apply();
     show();
   };
   $("#grid").onclick = () => {
     list = false;
+    prefs.view = "grid";
+    apply();
     show();
   };
   document.querySelectorAll("[data-tab]").forEach(
@@ -257,6 +288,9 @@ function show() {
           b.language,
           b.serial,
           b.translator,
+          ...Object.entries(b)
+            .filter(([k]) => k.startsWith("extra:"))
+            .map(([, v]) => v),
           b.contributors,
         ].join(" "),
       ).includes(norm(query)),
@@ -390,9 +424,13 @@ function mappingPanel(tables, preview, update) {
               .map((r) => cell(r[i]))
               .find(Boolean);
             const label = cell(table.rows[table.header]?.[i]);
+            const custom = extraKey(label);
+            const options = [
+              ...new Set([...extraFields(), custom].filter(Boolean)),
+            ];
             if (!sample && !label && !table.rows.some((r) => cell(r[i])))
               return "";
-            return `<label><span>${i + 1}. ${esc(label.slice(0, 90))}<small dir="auto">${esc(sample?.slice(0, 64))}</small></span><select data-col="${i}"><option value="">${t("تجاهل|Ignore")}</option>${Object.keys(
+            return `<label><span>${i + 1}. ${esc(label.slice(0, 90))}<small dir="auto">${esc(sample?.slice(0, 64))}</small></span><select data-col="${i}"><option value="">${t("تجاهل|Ignore")}</option>${options.map((k) => `<option value="${esc(k)}" ${key === k ? "selected" : ""}>${t("حقل إضافي|Custom")} · ${esc(k.slice(6))}</option>`).join("")}${Object.keys(
               fields,
             )
               .map(
@@ -439,7 +477,7 @@ function transfer() {
     .forEach(
       (btn) =>
         (btn.onclick = () =>
-          save(items, btn.dataset.format, t).catch(
+          save(items, btn.dataset.format, t, extraFields()).catch(
             () => (error.textContent = t("تعذّر التصدير|Export failed")),
           )),
     );
@@ -493,7 +531,7 @@ function transfer() {
           .map((b) => esc(b.title))
           .join(
             " · ",
-          )}${review}<label><input id="skip" type="checkbox" ${duplicates.some((b) => existing.has(key(b))) ? "checked" : ""}> ${t("تخطي التكرار المحتمل|Skip possible duplicates")}</label><label><input id="covers" type="checkbox" ${auto() ? "checked" : ""}> ${t("تفعيل البحث التلقائي لجميع المقتنيات عبر Open Library برقم ISBN أو العنوان والمؤلف|Enable automatic Open Library lookup for the entire library by ISBN or title and author")}</label><button class="primary" id="confirm">${t("إضافة إلى مكتبتي|Add to library")}</button>`;
+          )}${review}<label><input id="skip" type="checkbox" ${duplicates.some((b) => existing.has(key(b))) ? "checked" : ""}> ${t("تخطي التكرار المحتمل|Skip possible duplicates")}</label><label><input id="covers" type="checkbox" ${auto() ? "checked" : ""}> ${t("تفعيل البحث في المصادر المحددة بالتضبيطات لجميع المقتنيات برقم ISBN أو العنوان والمؤلف إن توفر|Enable lookup for all items using selected sources by ISBN or title and available author")}</label><button class="primary" id="confirm">${t("إضافة إلى مكتبتي|Add to library")}</button>`;
         const updateCount = () => {
           $("#confirm").textContent =
             t("إضافة إلى مكتبتي|Add to library") +
@@ -520,7 +558,10 @@ function transfer() {
             await db.transaction("rw", db.copies, () =>
               db.copies.bulkAdd(rows.slice().reverse()),
             );
-            localStorage.autoBooks = enableSearch ? "on" : "off";
+            localStorage.extraFields = JSON.stringify([
+              ...new Set([...extraFields(), ...extraKeys(rows)]),
+            ]);
+            localStorage.multiSourceBooks = enableSearch ? "on" : "off";
             if (!enableSearch) activeSearch?.abort();
             await refresh();
             notify(t("تم الاستيراد|Imported"));
@@ -542,9 +583,11 @@ function transfer() {
 let activeSearch,
   searchError = false;
 const deferred = new Set();
-const auto = () => localStorage.autoBooks === "on";
+const signature = (b) =>
+  JSON.stringify([prefs.arabic, prefs.archive, prefs.google, identity(b)]);
+const auto = () => localStorage.multiSourceBooks === "on";
 function pendingBook(b) {
-  return eligible(b) && b.checkedBook !== identity(b);
+  return eligible(b) && b.checkedBook !== signature(b);
 }
 function searchStatus() {
   const area = $("#enrichment");
@@ -560,13 +603,13 @@ function searchStatus() {
       ? t("استئناف البحث|Resume search")
       : t("بدء البحث التلقائي|Start automatic search");
   area.innerHTML = `<div><b>${t("الأغلفة والبيانات الناقصة|Covers and missing details")}</b>
- <small>${t("يرسل البحث إلى Open Library رقم ISBN أو عنوان الكتاب واسم المؤلف. يُستأنف عند فتح المكتبة.|Search sends the ISBN or title and author to Open Library. Resumes on reopening.")}</small>
+ <small>${t("يُرسل رقم ISBN أو العنوان واسم المؤلف إن توفر إلى المصادر المحددة في التضبيطات. تُراجع النتائج الملتبسة يدويًا.|Selected sources receive ISBN or title and available author. Review uncertain matches manually.")}</small>
  <small>${t("بانتظار البحث|Pending")} ${remaining} · ${t("تم فحصها|Checked")} ${checked} · ${t("تم تحديثها|Updated")} ${updated} · ${t("بلا مؤلف أو ISBN|Missing both author and ISBN")} ${needAuthor}</small>
  ${auto() && !remaining ? `<small>${t("اكتمل فحص السجلات المؤهلة. البحث مفعّل للإضافات الجديدة.|Eligible items checked. Automatic search is on for new items.")}</small>` : ""}
  ${paused ? `<small>${t("تعذر الاتصال. سيُستأنف البحث تلقائيًا.|Connection unavailable. Search will resume automatically.")}</small>` : ""}
  </div><button id="automatic" aria-pressed="${auto()}">${label}</button>`;
   $("#automatic").onclick = () => {
-    localStorage.autoBooks = auto() ? "off" : "on";
+    localStorage.multiSourceBooks = auto() ? "off" : "on";
     if (!auto()) activeSearch?.abort();
     searchError = false;
     searchStatus();
@@ -615,6 +658,7 @@ async function runSearch(stop) {
         book.title,
         book.author,
         signal,
+        prefs,
       );
       let match = choose(book, results);
       if (match?.key) {
@@ -640,7 +684,7 @@ async function runSearch(stop) {
       if (!current || identity(current) !== identity(book)) return current;
       const changes = additions(current, patch);
       Object.assign(current, changes);
-      current.checkedBook = identity(current);
+      current.checkedBook = signature(current);
       current.autoUpdated = !!Object.keys(changes).length;
       current.needsReview = review;
       await db.copies.put(current);
@@ -693,7 +737,7 @@ function edit(b = {}) {
     t(b.id ? "تعديل المقتنى|Edit item" : "إضافة مقتنى|Add item"),
     `<form>
  <div class="pair">${["isbn", "type", "title", "author"].map(input).join("")}</div>
- <button id="lookup" type="button">${icon("search")}${t("استكمال البيانات والغلاف|Find details and cover")} · Open Library</button><div id="matches"></div>
+ <button id="lookup" type="button">${icon("search")}${t("استكمال البيانات والغلاف|Find details and cover")}</button><div id="matches"></div>
  <div class="upload"><img id="photo" hidden alt=""><label>${icon("camera")} ${t("رفع غلاف أو التقاط صورة|Upload or take a photo")}<input id="file" type="file" accept="image/*"></label><button type="button" id="remove">${icon("x")}</button></div>
  ${ratingControl(b.rating)}
  <div class="pair">${["status", "location", "publisher", "year", "edition", "pages", "issue", "language"].map(input).join("")}</div>
@@ -701,6 +745,16 @@ function edit(b = {}) {
  <div class="pair">${input("acquisition")}<label><span id="dateLabel"></span><input name="purchase" type="${b.purchase && !/^\d{4}-\d{2}-\d{2}$/.test(b.purchase) ? "text" : "date"}" value="${esc(b.purchase)}"></label></div>
  <div id="price" class="pair"><label>${t(fields.cost)}<input name="cost" dir="ltr" inputmode="decimal" placeholder="0.00" value="${esc(b.cost)}"></label>${input("currency")}</div>
  <div class="pair"><label><span id="sourceLabel"></span><input name="source" dir="auto" value="${esc(b.source)}"></label>${input("condition")}</div></fieldset>
+ ${
+   extraFields().length
+     ? `<fieldset class="ownership extra"><legend>${t("حقول من ملفات الاستيراد|Imported fields")}</legend><div class="pair">${extraFields()
+         .map(
+           (k) =>
+             `<label>${esc(k.slice(6))}<input name="${esc(k)}" dir="auto" value="${esc(b[k])}"></label>`,
+         )
+         .join("")}</div></fieldset>`
+     : ""
+ }
  <details class="more"><summary>${t("بيانات الفهرسة والنسخ|Catalog and copy details")}</summary>
  <div class="pair">${["serial", "translator", "contributors", "volumes", "copies", "original", "photocopy"].map(input).join("")}</div></details>
  ${input("notes")}
@@ -718,8 +772,9 @@ function edit(b = {}) {
   function updateAcquisition() {
     const method = f.acquisition.value;
     const bought = method === "1";
-    $("#price").hidden = !bought;
-    f.cost.disabled = f.currency.disabled = !bought;
+    const showPrice = bought || method === "0";
+    $("#price").hidden = !showPrice;
+    f.cost.disabled = f.currency.disabled = !showPrice;
     $("#dateLabel").textContent = bought
       ? t("تاريخ الشراء|Purchase date")
       : t(fields.purchase);
@@ -733,6 +788,12 @@ function edit(b = {}) {
     );
   }
   f.acquisition.onchange = updateAcquisition;
+  f.cost.oninput = () => {
+    if (f.cost.value.trim() && f.acquisition.value === "0") {
+      f.acquisition.value = "1";
+      updateAcquisition();
+    }
+  };
   updateAcquisition();
   let removed = false;
   let cover = "",
@@ -795,16 +856,16 @@ function edit(b = {}) {
       ))
         if (v && f[k] && !f[k].value.trim()) f[k].value = v;
       if (!cover && data.cover) setCover(data.cover);
-      matches.textContent = t(
-        "راجع بيانات الطبعة قبل الحفظ.|Check edition details before saving.",
-      );
+      matches.textContent =
+        (data.provider ? data.provider + " · " : "") +
+        t("راجع بيانات الطبعة قبل الحفظ.|Check edition details before saving.");
     }
     try {
-      const results = await lookup(isbn, title, author, signal);
+      const results = await lookup(isbn, title, author, signal, prefs);
       if (signal.aborted) return;
       if (!results.length) throw Error();
       const exact = choose(Object.fromEntries(new FormData(form)), results);
-      if (exact && !exact.review)
+      if (exact && !exact.review && (results.length === 1 || isbn))
         fill(
           await editionDetails(
             exact,
@@ -816,7 +877,7 @@ function edit(b = {}) {
         matches.innerHTML = results
           .map(
             (d) =>
-              `<button type="button">${d.cover ? `<img src="${esc(d.cover)}" width="45" referrerpolicy="no-referrer" alt="">` : ""}${esc([d.title, d.author, d.publisher, d.year, d.isbn].filter(Boolean).join(" · "))}</button>`,
+              `<button type="button">${safeCover(d.cover) ? `<img src="${esc(d.cover)}" width="45" referrerpolicy="no-referrer" alt="">` : ""}${esc([d.provider, d.title, d.author, d.publisher, d.year, d.isbn].filter(Boolean).join(" · "))}</button>${d.link ? `<a target="_blank" rel="noopener noreferrer" href="${esc(d.link)}">${esc(d.provider)} ↗</a>` : ""}`,
           )
           .join("");
         matches
@@ -887,12 +948,12 @@ function edit(b = {}) {
       return;
     try {
       const record = { ...data, cover, ...(b.id ? { id: b.id } : {}) };
-      if (b.checkedBook && identity(record) === b.checkedBook) {
+      if (b.checkedBook && signature(record) === b.checkedBook) {
         record.checkedBook = b.checkedBook;
         record.autoUpdated = b.autoUpdated;
         record.needsReview = b.needsReview;
       }
-      if (removed && !cover) record.checkedBook = identity(record);
+      if (removed && !cover) record.checkedBook = signature(record);
       await db.copies.put(record);
       await refresh();
       notify(t("تم الحفظ|Saved"));

@@ -1,0 +1,95 @@
+import "@fontsource/amiri/arabic-400.css";
+import "@fontsource/amiri/arabic-700.css";
+import "@fontsource-variable/cairo";
+const defaults = {
+  history: true,
+  theme: "light",
+  font: "noto",
+  size: "100",
+  cover: "normal",
+  view: "grid",
+  order: "0",
+  location: true,
+  rating: true,
+  wide: false,
+  archive: true,
+  google: true,
+  arabic: true,
+};
+export const prefs = {
+  ...defaults,
+  ...JSON.parse(localStorage.elibraryPrefs || "{}"),
+};
+export function apply() {
+  const root = document.documentElement;
+  for (const k of ["font", "theme", "cover", "location", "rating", "wide"])
+    root.dataset[k] = prefs[k];
+  root.style.setProperty("--scale", Number(prefs.size) / 100);
+  localStorage.elibraryPrefs = JSON.stringify(prefs);
+}
+export function settings(open, t, changed) {
+  const select = (k, label, options) =>
+    `<label>${t(label)}<select name="${k}">${Object.entries(options)
+      .map(
+        ([value, name]) =>
+          `<option value="${value}" ${prefs[k] === value ? "selected" : ""}>${t(name)}</option>`,
+      )
+      .join("")}</select></label>`;
+  const toggle = (k, label) =>
+    `<label><input type="checkbox" name="${k}" ${prefs[k] ? "checked" : ""}> ${t(label)}</label>`;
+  open(
+    t("التضبيطات|Settings"),
+    `<div id="prefs">
+ <div class="schemes">${Object.entries({
+   light: "فاتح|Light",
+   sand: "ورقي|Paper",
+   mint: "نعناعي|Mint",
+   night: "داكن|Dark",
+ })
+   .map(
+     ([key, name]) =>
+       `<label><input type="radio" name="theme" value="${key}" ${prefs.theme === key ? "checked" : ""}><span>${t(name)}</span></label>`,
+   )
+   .join("")}</div>
+ <div class="pair">
+ ${select("font", "نوع الخط|Font", { noto: "نوتو|Noto Sans", cairo: "القاهرة|Cairo", amiri: "أميري|Amiri", system: "خط الجهاز|System" })}
+ ${select("size", "حجم الخط|Text size", Object.fromEntries([90, 100, 110, 120, 135].map((n) => [n, n + "%|" + n + "%"])))}
+ ${select("view", "شكل العرض|Layout", { grid: "شبكة|Grid", list: "قائمة|List" })}
+ ${select("cover", "حجم الغلاف|Cover size", { small: "صغير|Small", normal: "متوسط|Medium", large: "كبير|Large" })}
+ </div>
+ <div class="specimen"><img src="./logo.svg" alt=""><div><b>${t("معاينة عنوان الكتاب|Sample book title")}</b><br>${t("اسم المؤلف|Author")}</div></div>
+ <div class="toggles">${toggle("history", "حفظ سجل البحث|Save search history")}${toggle("rating", "عرض التقييم|Show ratings")}${toggle("location", "عرض الموقع|Show location")}${toggle("wide", "العناوين الكاملة|Full titles")}</div>
+ <fieldset class="ownership"><legend>${t("مصادر البحث مع Open Library|Search alongside Open Library")}</legend>
+ ${toggle("arabic", "صفحات · أغلفة هنداوي|Safahat · Hindawi covers")}
+ ${toggle("archive", "أرشيف الإنترنت|Internet Archive")}
+ ${toggle("google", "كتب Google|Google Books")}
+ <small>${t("تتلقى المصادر الخارجية رقم ISBN أو العنوان واسم المؤلف المتاح. يُبحث في فهرس صفحات على الجهاز.|External sources receive the ISBN or title and available author. The Safahat index is searched locally.")}</small></fieldset>
+ <button id="aboutPrefs">${t("حول التطبيق|About")}</button><div class="actions"><button id="done" class="primary">${t("تم|Done")}</button><button id="defaults">${t("استعادة الافتراضي|Reset defaults")}</button></div></div>`,
+  );
+  const panel = document.querySelector("#prefs");
+  panel.querySelector("#aboutPrefs").onclick = () => about(open, t);
+  panel.onchange = ({ target }) => {
+    prefs[target.name] =
+      target.type === "checkbox" ? target.checked : target.value;
+    apply();
+    changed();
+  };
+  panel.querySelector("#done").onclick = () => panel.closest("dialog").close();
+  panel.querySelector("#defaults").onclick = () => {
+    Object.assign(prefs, defaults);
+    apply();
+    changed();
+    settings(open, t, changed);
+  };
+}
+
+export function about(open, t) {
+  open(
+    t("حول التطبيق|About"),
+    `<section class="about">
+ <img src="./logo.svg" alt="" width="62"><h3 dir="ltr">eLibrary</h3>
+ <svg class="uae" role="img" aria-label="${t("علم دولة الإمارات العربية المتحدة|Flag of the United Arab Emirates")}" viewBox="0 0 12 6"><path fill="#009639" d="M0 0h12v2H0z"/><path fill="#fff" d="M0 2h12v2H0z"/><path fill="#000" d="M0 4h12v2H0z"/><path fill="#EF3340" d="M0 0h3v6H0z"/></svg>
+ <p>${t("طور في دولة الإمارات العربية، بواسطة|Developed in the United Arab Emirates by")} <b>${t("عيسى بن راشد الحصان الشامسي|Eisa Rashid ALSHAMSI")}</b></p>
+ </section>`,
+  );
+}

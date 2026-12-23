@@ -20,7 +20,7 @@ export const fields = {
   acquisition: "طريقة الحصول|Acquisition method|طريقة الاقتناء|Acquisition",
   purchase:
     "تاريخ الحصول|Acquisition date|تاريخ الشراء|Purchase date|Date purchased|تاريخ الاقتناء",
-  cost: "تكلفة الشراء|Purchase cost|السعر|Price|التكلفة|سعر الشراء|القيمة|الثمن|Amount",
+  cost: "سعر الكتاب|Book price|تكلفة الشراء|Purchase cost|السعر|سعر|Cost price|قيمة الكتاب|سعر المقتنى|Price|التكلفة|سعر الشراء|القيمة|الثمن|Amount",
   currency: "العملة|Currency",
   source:
     "مصدر الاقتناء|Source|المصدر|مصدر الشراء|مكان الشراء|البائع|Vendor|Seller|Purchased from",
@@ -64,7 +64,11 @@ export const norm = (s) =>
     .replace(/[٠-٩]/g, (n) => n.charCodeAt(0) - 1632);
 export function normalizeCopy(b) {
   // Older records only had a purchase date.
-  if (!b.acquisition && (b.purchase || b.cost)) b.acquisition = "1";
+  if (
+    (!b.acquisition && b.purchase) ||
+    ((!b.acquisition || b.acquisition === "0") && b.cost)
+  )
+    b.acquisition = "1";
   if (b.rating) b.rating = /^[1-5]$/.test(norm(b.rating)) ? norm(b.rating) : "";
   return b;
 }
@@ -76,6 +80,19 @@ const xml = (s) =>
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;");
 const w = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+export function extraKeys(items) {
+  return [
+    ...new Set(
+      items.flatMap((b) =>
+        Object.keys(b).filter((k) => k.startsWith("extra:") && k.length > 6),
+      ),
+    ),
+  ];
+}
+export function extraKey(header) {
+  const label = cell(header).replace(/\s+/g, " ");
+  return label ? "extra:" + label : "";
+}
 function word(rows, ar) {
   const table = rows
     .map(
@@ -98,15 +115,16 @@ function word(rows, ar) {
       '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>',
     ),
     "word/document.xml": strToU8(
-      `<w:document xmlns:w="${w}"><w:body><w:tbl><w:tblPr>${ar ? "<w:bidiVisual/>" : ""}<w:tblW w:w="5000" w:type="pct"/></w:tblPr><w:tblGrid>${keys.map(() => '<w:gridCol w:w="790"/>').join("")}</w:tblGrid>${table}</w:tbl><w:sectPr><w:pgSz w:w="23812" w:h="16838" w:orient="landscape"/><w:pgMar w:left="720" w:right="720" w:top="720" w:bottom="720"/></w:sectPr></w:body></w:document>`,
+      `<w:document xmlns:w="${w}"><w:body><w:tbl><w:tblPr>${ar ? "<w:bidiVisual/>" : ""}<w:tblW w:w="5000" w:type="pct"/></w:tblPr><w:tblGrid>${rows[0].map(() => '<w:gridCol w:w="790"/>').join("")}</w:tblGrid>${table}</w:tbl><w:sectPr><w:pgSz w:w="23812" w:h="16838" w:orient="landscape"/><w:pgMar w:left="720" w:right="720" w:top="720" w:bottom="720"/></w:sectPr></w:body></w:document>`,
     ),
   });
 }
-export async function save(items, format, t) {
+export async function save(items, format, t, extras = extraKeys(items)) {
+  const columns = [...keys, ...extras];
   const rows = [
-    keys.map((k) => t(fields[k])),
+    columns.map((k) => (k.startsWith("extra:") ? k.slice(6) : t(fields[k]))),
     ...items.map((b) =>
-      keys.map((k) =>
+      columns.map((k) =>
         choices[k]
           ? t(choices[k][b[k] || 0])
           : k === "cover" && !b.cover?.startsWith("https:")
@@ -120,7 +138,7 @@ export async function save(items, format, t) {
     const write = (await import("write-excel-file/browser")).default;
     data = await write(
       rows.map((row) => row.map((value) => ({ value, type: String }))),
-      { columns: keys.map(() => ({ width: 22 })) },
+      { columns: columns.map(() => ({ width: 22 })) },
     ).toBlob();
   } else if (format === "docx") data = word(rows, t("ar|en") === "ar");
   else if (format === "csv")
@@ -159,10 +177,11 @@ export async function read(file) {
     }));
   } else if (ext === "json") {
     const data = JSON.parse(await file.text());
+    const columns = [...keys, ...extraKeys(data)];
     return [
       {
         sheet: "JSON",
-        data: [keys, ...data.map((b) => keys.map((k) => b[k]))],
+        data: [columns, ...data.map((b) => columns.map((k) => b[k]))],
         fixed: true,
       },
     ];
@@ -227,7 +246,8 @@ export function autoMap(table) {
   const width = table.rows.reduce((n, r) => Math.max(n, r.length), 0);
   const seen = new Set();
   table.mapping = Array.from({ length: width }, (_, i) => {
-    const field = fieldFor(table.rows[table.header]?.[i]);
+    const raw = table.rows[table.header]?.[i];
+    const field = table.fixed ? raw : fieldFor(raw) || extraKey(raw);
     if (seen.has(field)) return "";
     seen.add(field);
     return field;
@@ -293,7 +313,7 @@ export function extract(table) {
     table.mapping.forEach((key, j) => {
       if (!key) return;
       const v = cell(row[j]);
-      if (!v) return;
+      if (!v && !key.startsWith("extra:")) return;
       if (choices[key]) {
         const index = choices[key].findIndex(
           (label, n) => matches(label, v) || String(n) === norm(v),

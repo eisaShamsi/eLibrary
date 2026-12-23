@@ -5,6 +5,7 @@ import { randomUUID } from "node:crypto";
 // Use a distinct entry point for users upgrading from those clients.
 copyFileSync("dist/index.html", "dist/import.html");
 copyFileSync("dist/index.html", "dist/covers.html");
+copyFileSync("dist/index.html", "dist/library.html");
 const files = [
   "logo.svg",
   "shelf.svg",
@@ -16,7 +17,7 @@ writeFileSync(
   `
 const version='elibrary-${randomUUID()}'
 const pathFor = file => new URL(file,self.registration.scope).pathname
-const documents = ["","index.html","import.html","covers.html"].map(pathFor)
+const documents = ["","index.html","import.html","covers.html","library.html"].map(pathFor)
 const assets = ${JSON.stringify(files)}.map(pathFor)
 self.addEventListener("install",event=>event.waitUntil((async()=>{
   const cache=await caches.open(version)

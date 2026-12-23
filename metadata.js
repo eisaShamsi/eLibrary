@@ -25,7 +25,7 @@ export const identity = (b) =>
 export function eligible(b) {
   return (
     (isbnPattern.test(clean(b.isbn)) ||
-      (!b.isbn && words(b.title) && words(b.author))) &&
+      (!b.isbn && words(b.title) && words(b.title) !== "0")) &&
     ["cover", "publisher", "year", "pages", "isbn", "author", "language"].some(
       (k) => !b[k],
     )
@@ -40,15 +40,13 @@ const languages = {
   deu: "Deutsch",
 };
 export function choose(b, results) {
-  if (b.isbn) return results[0];
+  if (b.isbn)
+    return results.find((d) => d.exactISBN || clean(d.isbn) === clean(b.isbn));
   const matches = results.filter((d) => {
-    if (
-      !words(b.title) ||
-      !words(b.author) ||
-      words(b.title) !== words(d.title)
-    )
+    if (!words(b.title) || d.manual || words(b.title) !== words(d.title))
       return false;
     if (
+      words(b.author) &&
       !d.authors.some((name) => words(name) === words(b.author)) &&
       words(d.author) !== words(b.author)
     )
@@ -64,14 +62,38 @@ export function choose(b, results) {
     );
     return !lang || !d.language || words(languages[lang]) === words(d.language);
   });
+  if (
+    matches.length > 1 &&
+    matches[0].isbn &&
+    matches.every((d) => d.isbn === matches[0].isbn)
+  ) {
+    const merged = { ...matches[0] };
+    for (const candidate of matches.slice(1))
+      for (const key of [
+        "publisher",
+        "year",
+        "pages",
+        "language",
+        "cover",
+        "author",
+      ])
+        merged[key] ||= candidate[key];
+    matches.splice(0, matches.length, merged);
+  }
   if (matches.length !== 1) return;
   const d = matches[0];
   // A work may contain several editions. Don't infer a specific ISBN from a work alone.
   const confirmed =
     (year(b.year) && year(b.year) === year(d.year)) ||
     (b.publisher && words(b.publisher) === words(d.publisher));
+  if (!words(b.author) && (!confirmed || !d.author)) return;
   if ((d.multiple || b.edition) && !confirmed)
-    return { cover: d.cover, language: d.language, review: true };
+    return {
+      cover: d.cover,
+      language: d.language,
+      review: true,
+      provider: d.provider,
+    };
   return d;
 }
 export function additions(b, candidate) {
@@ -107,7 +129,7 @@ async function get(path, signal) {
   if (!res.ok) throw Error(String(res.status));
   return res.json();
 }
-export async function lookup(isbn, title, author, signal) {
+async function openLibrary(isbn, title, author, signal) {
   if (isbn) {
     if (!isbnPattern.test(isbn)) return [];
     const b = await get("isbn/" + isbn + ".json", signal);
@@ -200,4 +222,24 @@ export function verifyCover(url, signal) {
     image.onerror = () => finish(false);
     image.src = url;
   });
+}
+
+import { archive, google, safahat } from "./sources.js";
+export async function lookup(isbn, title, author, signal, options = {}) {
+  const calls = [openLibrary(isbn, title, author, signal)];
+  if (options.archive) calls.push(archive(isbn, title, author, signal));
+  if (options.google) calls.push(google(isbn, title, author, signal));
+  const local = options.arabic && !isbn ? safahat(title) : [];
+  const outcomes = await Promise.allSettled(calls);
+  signal.throwIfAborted();
+  if (!local.length && outcomes.every((o) => o.status === "rejected"))
+    throw Error("Sources unavailable");
+  const results = outcomes.flatMap((o, i) =>
+    o.status === "fulfilled"
+      ? o.value.map((r) =>
+          i === 0 ? { ...r, provider: "Open Library", exactISBN: !!isbn } : r,
+        )
+      : [],
+  );
+  return [...local, ...results.filter((r) => r.title || r.exactISBN)];
 }

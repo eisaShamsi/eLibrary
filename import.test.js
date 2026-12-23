@@ -77,3 +77,15 @@ assert.equal(
   ]).pages,
   undefined,
 );
+
+import { eligible } from "./metadata.js";
+assert(eligible({ title: "عنوان" }));
+assert.equal(choose({ title: "عنوان" }, [suggestion]), undefined);
+assert.equal(
+  choose({ title: "عنوان", year: "2010" }, [suggestion]).author,
+  "مؤلف",
+);
+assert.equal(
+  choose({ title: "عنوان", year: "2010" }, [{ ...suggestion, manual: true }]),
+  undefined,
+);

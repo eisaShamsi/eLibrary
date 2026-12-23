@@ -1,0 +1,112 @@
+import catalog from "./safahat.json" with { type: "json" };
+import { norm } from "./formats.js";
+
+const compact = (s) => norm(s).replace(/[^\p{L}\p{N}]/gu, "");
+const titles = catalog.map(([id, version, title]) => ({
+  id,
+  version,
+  title,
+  match: compact(title),
+}));
+export function safahat(title) {
+  const q = compact(title);
+  if (!q || !/[ء-ي]/.test(q)) return [];
+  return titles
+    .filter(
+      (row) => row.match === q || (q.length >= 4 && row.match.includes(q)),
+    )
+    .sort((a, b) => a.match.length - b.match.length)
+    .slice(0, 5)
+    .map(({ id, version, title }) => ({
+      title,
+      authors: [],
+      language: "العربية",
+      provider: "صفحات · هنداوي",
+      manual: true,
+      cover: `https://downloads.hindawi.org/covers/svg/270x360/${id}.svg?v=${version}`,
+      link: `https://www.safahat.org/books/${id}/`,
+    }));
+}
+
+const array = (v) =>
+  [v]
+    .flat()
+    .filter((x) => typeof x === "string" || typeof x === "number")
+    .map(String);
+const first = (v) => array(v)[0];
+const quote = (v) => '"' + String(v).replace(/["\\]/g, " ") + '"';
+const number = (values) =>
+  array(values)
+    .map((n) => n.replace(/[ -]/g, ""))
+    .find((n) => /^(\d{9}[0-9X]|\d{13})$/.test(n));
+const cooldown = new Map();
+async function json(url, signal) {
+  if (cooldown.get(url.host) > Date.now()) throw Error("Rate limited");
+  const controller = new AbortController();
+  const abort = () => controller.abort();
+  signal.throwIfAborted();
+  signal.addEventListener("abort", abort, { once: true });
+  const timer = setTimeout(abort, 6500);
+  try {
+    const response = await fetch(url, {
+      signal: controller.signal,
+      referrerPolicy: "no-referrer",
+    });
+    if (response.status === 429 || response.status === 403)
+      cooldown.set(url.host, Date.now() + 600000);
+    if (!response.ok) throw Error(String(response.status));
+    return await response.json();
+  } finally {
+    clearTimeout(timer);
+    signal.removeEventListener("abort", abort);
+  }
+}
+export async function archive(isbn, title, author, signal) {
+  const url = new URL("https://archive.org/advancedsearch.php");
+  const q = isbn
+    ? "isbn:" + quote(isbn)
+    : "title:" + quote(title) + (author ? " AND creator:" + quote(author) : "");
+  url.search = new URLSearchParams({
+    q: "mediatype:texts AND " + q,
+    "fl[]": "identifier,title,creator,publisher,year,language,isbn",
+    rows: "5",
+    output: "json",
+  });
+  const data = await json(url, signal);
+  return data.response.docs
+    .filter((d) => d.title && d.identifier)
+    .map((d) => ({
+      provider: "Internet Archive",
+      title: first(d.title),
+      authors: array(d.creator),
+      author: array(d.creator).join(", "),
+      publisher: first(d.publisher),
+      year: first(d.year),
+      language: { ara: "العربية", eng: "English" }[first(d.language)],
+      isbn: number(d.isbn),
+      cover:
+        "https://archive.org/services/img/" + encodeURIComponent(d.identifier),
+      link: "https://archive.org/details/" + encodeURIComponent(d.identifier),
+    }));
+}
+export async function google(isbn, title, author, signal) {
+  const url = new URL("https://www.googleapis.com/books/v1/volumes");
+  const q = isbn
+    ? "isbn:" + isbn
+    : "intitle:" + quote(title) + (author ? " inauthor:" + quote(author) : "");
+  url.search = new URLSearchParams({ q, maxResults: 5, printType: "books" });
+  const data = await json(url, signal);
+  return (data.items || []).map(({ volumeInfo: d, id }) => ({
+    provider: "Google Books",
+    title: d.title,
+    authors: array(d.authors),
+    author: array(d.authors).join(", "),
+    publisher: d.publisher,
+    year: d.publishedDate,
+    pages: d.pageCount,
+    language: { ar: "العربية", en: "English" }[d.language],
+    isbn: number(d.industryIdentifiers?.map((e) => e.identifier)),
+    cover: d.imageLinks?.thumbnail?.replace(/^http:/, "https:"),
+    link: "https://books.google.com/books?id=" + encodeURIComponent(id),
+  }));
+}
