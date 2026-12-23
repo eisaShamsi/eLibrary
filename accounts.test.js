@@ -1,3 +1,4 @@
+import { registrations } from "./provider-config.js";
 import { gzipSync } from "node:zlib";
 import { preview } from "vite";
 import { chromium } from "playwright";
@@ -41,7 +42,7 @@ async function scenario(provider, bad = false) {
     if (u.hostname === "accounts.google.com")
       return route.fulfill({
         contentType: "application/javascript",
-        body: `window.google={accounts:{oauth2:{initTokenClient:cfg=>({requestAccessToken:()=>cfg.callback({access_token:"test-token"})})}}}`,
+        body: `window.google={accounts:{oauth2:{initTokenClient:cfg=>({requestAccessToken:()=>{window.googleRequest=[cfg.client_id,cfg.scope];cfg.callback({access_token:"test-token"})}})}}}`,
       });
     if (u.hostname === "cdn.apple-cloudkit.com")
       return route.fulfill({
@@ -162,6 +163,14 @@ async function scenario(provider, bad = false) {
     await page.selectOption("#accountMode", "manual");
     for (const input of await page.locator("[data-public]").all())
       await input.fill("test-id");
+    if (provider === "google") {
+      assert.match(
+        registrations.google,
+        /^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$/,
+      );
+      assert.equal(await page.locator("[data-public=google]").count(), 0);
+      assert(await page.isEnabled("#accountLogin"));
+    }
     await page.click("#accountLogin");
     if (bad) {
       await page.waitForURL(url);
@@ -176,6 +185,11 @@ async function scenario(provider, bad = false) {
       return;
     }
     await page.waitForSelector("#syncAccountNow");
+    if (provider === "google")
+      assert.deepEqual(await page.evaluate(() => window.googleRequest), [
+        registrations.google,
+        "https://www.googleapis.com/auth/drive.file",
+      ]);
     assert.equal(uploads, 0);
     await page.click("#syncAccountNow");
     await page.waitForFunction(

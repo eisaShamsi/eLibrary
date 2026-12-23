@@ -24,6 +24,8 @@
 
 ## Google Drive
 
+معرّف Google مدمج في [نسخة eLibrary المنشورة](https://eisashamsi.github.io/eLibrary/). اختر «التضبيطات» ثم «المزامنة بحساب سحابي» ثم Google Drive واضغط «تسجيل الدخول». إذا كان المشروع في وضع Testing فيجب أن يكون حسابك ضمن Test users. خطوات التسجيل التالية تخص مالك التطبيق عند إعداد مشروع جديد.
+
 1. من [Google Cloud Console](https://console.cloud.google.com/) أنشئ مشروعًا ثم فعّل [Google Drive API](https://console.cloud.google.com/apis/library/drive.googleapis.com).
 2. افتح Google Auth Platform. أكمل Branding باسم التطبيق وبريد الدعم والتواصل. في Audience اختر External للحسابات الشخصية وأضف بريدك ضمن Test users في وضع Testing.
 3. ضمن Data Access أضف `https://www.googleapis.com/auth/drive.file` حتى يتعامل التطبيق مع ملفاته. يستخدم التطبيق مجلدًا باسم eLibrary في جذر My Drive.
