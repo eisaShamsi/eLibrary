@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 220">
+<defs>
+<pattern id="lines" width="4" height="4" patternUnits="userSpaceOnUse"><path stroke="#714735" opacity=".4" d="M0 1h4"/></pattern>
+<pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle r=".9" fill="#143731"/></pattern>
+<g id="book" stroke="#102f2b" stroke-width="2"><path fill="#ecd4a2" d="M0 0H130v40H0z"/><path fill="url(#lines)" d="M2 2H130v36H2z"/><path fill="currentColor" d="M135 0H54q-12 20 0 40h81v4H-65q-30-23 0-48h200Z"/><path fill="none" stroke="#f1c47b" d="M-51 1q-9 18 0 38M-45 1q-9 18 0 38M34 1q-9 18 0 38M28 1q-9 18 0 38"/><path fill="#ecc88c" stroke="none" d="M-26 20l15-6 15 6-15 6Z"/></g>
+<g id="leaf"><path fill="#99b288" d="M0 0Q-24-15 0-55Q26-20 0 0"/><path fill="url(#dots)" d="M0 0Q26-20 0-55Z"/></g>
+<path id="star" fill="#ffdb94" d="M0-10Q1 0 8 0Q0 1 0 10Q-1 0-8 0Q0-1 0-10"/>
+</defs>
+<circle cx="201" cy="131" r="110" fill="#ffffff" opacity=".06"/>
+<g fill="none" stroke="#ecc582" opacity=".5"><circle cx="201" cy="131" r="118"/><path d="M12 193h395M59 199h291M110 205h203"/></g>
+<use href="#star" x="42" y="94"/><use href="#star" x="332" y="45"/><use href="#star" x="388" y="145"/><use href="#star" x="157" y="50"/>
+<g stroke="#abc598" stroke-width="3" fill="none"><path d="M120 150Q136 88 76 44M123 131Q122 94 57 103M122 120Q110 93 141 79"/></g>
+<use href="#leaf" transform="translate(96 63) rotate(-40)"/><use href="#leaf" transform="translate(108 79) rotate(10) scale(.87)"/><use href="#leaf" transform="translate(93 107) rotate(-78) scale(.83)"/><use href="#leaf" transform="translate(116 96) rotate(-61)"/><use href="#leaf" transform="translate(125 103) rotate(39) scale(.8)"/>
+<path fill="#c87246" stroke="#102f2b" stroke-width="2" d="M97 122h50l-4 13q40 24 2 57H95q-36-33 6-57z"/><path fill="url(#dots)" d="M97 122h15q-29 44 0 70H95q-36-33 6-57Z"/><path stroke="#ffd393" fill="none" stroke-width="3" d="M84 158h72m-72 7h72"/>
+<use href="#book" transform="translate(219 154) scale(1 .85)" color="#a54832"/>
+<use href="#book" transform="translate(224 116) scale(.89 .78)" color="#347168"/>
+<use href="#book" transform="translate(237 83) rotate(-4) scale(.72 .7)" color="#c78941"/>
+<path fill="#ac422b" d="M279 125l24-2-4 47-10-12-11 10z"/>
+<g transform="translate(210 70) rotate(-8)" stroke="#142b29" stroke-width="4" fill="#d1eadd" fill-opacity=".27"><circle r="20"/><circle cx="53" r="20"/><path fill="none" d="M20 0q6-8 13 0M73 0l28 13M-20 0l43 17"/></g></svg>
