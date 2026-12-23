@@ -896,3 +896,66 @@ legend {
     padding: 6px;
   }
 }
+.mapping,
+.more {
+  padding: 10px 12px;
+  margin: 10px 0;
+  background: #f5f7f3;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.mapping label {
+  margin: 2px 0;
+}
+.mapping summary,
+.more summary {
+  cursor: pointer;
+  color: var(--green);
+  font-weight: 600;
+  font-size: 14px;
+}
+.columnMap label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  border-top: 1px solid var(--border);
+  padding: 4px 0;
+}
+.columnMap small {
+  display: block;
+  color: #63746c;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.columnMap span {
+  min-width: 0;
+}
+.warning {
+  color: #8b4e11;
+  font-size: 13px;
+}
+#preview {
+  overflow-wrap: anywhere;
+}
+.moreResults {
+  grid-column: 1/-1;
+  margin: 16px auto;
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.duplicates {
+  margin: 10px 0;
+}
+.duplicates summary {
+  cursor: pointer;
+  color: var(--green);
+}
+.duplicates ol {
+  max-height: 180px;
+  overflow: auto;
+  font-size: 13px;
+}

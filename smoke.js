@@ -2,7 +2,10 @@ import { preview } from "vite";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-const server = await preview({ base: "/eLibrary/", preview: { host: "127.0.0.1", port: 0 } });
+const server = await preview({
+  base: "/eLibrary/",
+  preview: { host: "127.0.0.1", port: 0 },
+});
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH,
 });
@@ -90,6 +93,20 @@ try {
   await page.click(".actions button");
   await page.waitForSelector("dialog", { state: "hidden" });
   assert.equal(await page.locator(".rating").count(), 0);
+  await page.click("#transfer");
+  await page.setInputFiles("#import", {
+    name: "catalog.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from("North,Someone\nSouth,Someone else"),
+  });
+  await page.click(".mapping summary");
+  await page.fill(".offset", "0");
+  await page.selectOption('[data-col="0"]', "title");
+  await page.selectOption('[data-col="1"]', "author");
+  assert.match(await page.innerText("#preview"), /Valid 2/);
+  await page.click("#confirm");
+  await page.waitForSelector("dialog", { state: "hidden" });
+  assert.equal(await page.locator(".card").count(), 3);
 } finally {
   await browser.close();
   await server.close();

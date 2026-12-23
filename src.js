@@ -23,7 +23,19 @@ import {
   BookCheck,
   ArrowDownWideNarrow,
 } from "lucide";
-import { fields, choices, norm, read, save, normalizeCopy } from "./formats";
+import {
+  cell,
+  detect,
+  extract,
+  transpose,
+  autoMap,
+  fields,
+  choices,
+  norm,
+  read,
+  save,
+  normalizeCopy,
+} from "./formats";
 const icons = () =>
   createIcons({
     icons: {
@@ -213,9 +225,17 @@ function show() {
       (!place || place === b.location) &&
       (!kind || (b.type || "0") === kind) &&
       norm(
-        [b.title, b.author, b.location, b.isbn, b.publisher, b.language].join(
-          " ",
-        ),
+        [
+          b.title,
+          b.author,
+          b.location,
+          b.isbn,
+          b.publisher,
+          b.language,
+          b.serial,
+          b.translator,
+          b.contributors,
+        ].join(" "),
       ).includes(norm(query)),
   );
   if (order == 1) rows.reverse();
@@ -239,26 +259,152 @@ function show() {
     };
   const el = $("#results");
   el.className = list ? "list" : "grid";
-  el.innerHTML =
-    rows
-      .map(
-        (b, i) =>
-          `<button class="card" data-row="${i}"><div class="stage"><div class="cover c${b.art ?? i % 8}"><b dir="auto">${esc(b.title)}</b><small dir="auto">${esc(b.author)}</small>${safeCover(b.cover) ? `<img loading="lazy" referrerpolicy="no-referrer" src="${esc(b.cover)}" alt="">` : ""}</div></div><div class="meta"><b dir="auto">${esc(b.title)}</b><span dir="auto">${esc(b.author) || "—"}</span>${ratingDisplay(b.rating)}</div><div class="bottom"><small class="s${b.status || 0}">${t(choices.status[b.status || 0])}</small><span>${icon("map-pin")}${esc(b.location) || "—"}</span></div></button>`,
-      )
-      .join("") ||
-    `<p class="empty">${books().length ? t("لا توجد نتائج مطابقة|No matches") : t("أضف أول مقتنى أو استورد قائمة كتبك|Add your first item or import your collection")}</p>`;
-  el.querySelectorAll("img").forEach(
-    (img) => (img.onerror = () => img.remove()),
-  );
-  el.querySelectorAll(".card").forEach(
-    (btn) => (btn.onclick = () => edit(rows[btn.dataset.row])),
-  );
-  icons();
+  el.innerHTML = "";
+  let shown = 0;
+  function more() {
+    const first = shown;
+    shown += 80;
+    const part = rows.slice(first, shown);
+    const html =
+      part
+        .map(
+          (b, i) =>
+            `<button class="card" data-row="${first + i}"><div class="stage"><div class="cover c${b.art ?? i % 8}"><b dir="auto">${esc(b.title)}</b><small dir="auto">${esc(b.author)}</small>${safeCover(b.cover) ? `<img loading="lazy" referrerpolicy="no-referrer" src="${esc(b.cover)}" alt="">` : ""}</div></div><div class="meta"><b dir="auto">${esc(b.title)}</b><span dir="auto">${esc(b.author) || "—"}</span>${ratingDisplay(b.rating)}</div><div class="bottom"><small class="s${b.status || 0}">${t(choices.status[b.status || 0])}</small><span>${icon("map-pin")}${esc(b.location) || "—"}</span></div></button>`,
+        )
+        .join("") ||
+      `<p class="empty">${books().length ? t("لا توجد نتائج مطابقة|No matches") : t("أضف أول مقتنى أو استورد قائمة كتبك|Add your first item or import your collection")}</p>`;
+    el.insertAdjacentHTML("beforeend", html);
+    el.querySelectorAll("img").forEach(
+      (img) => (img.onerror = () => img.remove()),
+    );
+    el.querySelectorAll(".card").forEach(
+      (btn) => (btn.onclick = () => edit(rows[btn.dataset.row])),
+    );
+    if (shown < rows.length) {
+      const button = document.createElement("button");
+      button.className = "moreResults";
+      button.textContent =
+        t("عرض المزيد|Show more") + " (" + shown + " / " + rows.length + ")";
+      button.onclick = () => {
+        button.remove();
+        more();
+      };
+      el.append(button);
+    }
+    icons();
+  }
+  more();
 }
+function mappingPanel(tables, preview, update) {
+  const container = document.createElement("div");
+  preview.before(container);
+  for (const table of tables) {
+    const section = document.createElement("section");
+    section.className = "mapping";
+    container.append(section);
+    function draw(open = false) {
+      section.innerHTML = `<label><input type="checkbox" class="include" ${table.enabled ? "checked" : ""}> ${esc(table.sheet)} · <strong></strong></label><div class="warning"></div>
+ <details ${open ? "open" : ""}><summary>${t("مراجعة ربط الحقول|Review field mapping")}</summary>
+ <div class="pair"><label>${t("مكان أسماء الحقول|Field labels")}<select class="axis">
+ <option>${t("في صف|In a row")}</option><option ${table.vertical ? "selected" : ""}>${t("في عمود|In a column")}</option></select></label>
+ <label>${t("الرقم (0 بلا أسماء)|Number (0 if none)")}<input type="number" class="offset" min="0" max="${table.rows.length}" value="${table.header + 1}"></label></div>
+ <div class="columnMap"></div></details>`;
+      const find = (s) => section.querySelector(s);
+      const included = find(".include");
+      const refresh = () => {
+        const result = extract(table);
+        table.result = result;
+        find("strong").textContent =
+          result.books.length + " " + t("سجل|records");
+        find(".warning").textContent = !table.mapping.includes("title")
+          ? t(
+              "حدّد حقل العنوان لتضمين هذا الجدول.|Map the title to include this table.",
+            )
+          : result.flagged.length
+            ? t("عنوان بقيمة صفر، راجع السطر|Zero title, check line") +
+              " " +
+              result.flagged.join(", ")
+            : "";
+      };
+      refresh();
+      included.onchange = () => {
+        table.enabled = included.checked;
+        update();
+      };
+      if (table.fixed) {
+        find("details").remove();
+        return;
+      }
+      function reset() {
+        autoMap(table);
+        table.enabled = table.mapping.includes("title");
+        draw(true);
+        update();
+      }
+      find(".axis").onchange = (e) => {
+        table.vertical = !!e.target.selectedIndex;
+        table.rows = table.vertical ? transpose(table.data) : table.data;
+        table.header = 0;
+        reset();
+      };
+      find(".offset").onchange = (e) => {
+        table.header = Math.max(
+          -1,
+          Math.min(
+            table.rows.length - 1,
+            Math.floor(Number(e.target.value)) - 1,
+          ),
+        );
+        reset();
+      };
+      const map = find(".columnMap");
+      function columns() {
+        map.innerHTML = table.mapping
+          .map((key, i) => {
+            const sample = table.rows
+              .slice(table.header + 1, table.header + 30)
+              .map((r) => cell(r[i]))
+              .find(Boolean);
+            const label = cell(table.rows[table.header]?.[i]);
+            if (!sample && !label && !table.rows.some((r) => cell(r[i])))
+              return "";
+            return `<label><span>${i + 1}. ${esc(label.slice(0, 90))}<small dir="auto">${esc(sample?.slice(0, 64))}</small></span><select data-col="${i}"><option value="">${t("تجاهل|Ignore")}</option>${Object.keys(
+              fields,
+            )
+              .map(
+                (k) =>
+                  `<option value="${k}" ${k === key ? "selected" : ""}>${t(fields[k])}</option>`,
+              )
+              .join("")}</select></label>`;
+          })
+          .join("");
+      }
+      find("details").ontoggle = (e) => {
+        if (e.target.open && !map.childElementCount) columns();
+      };
+      if (open) columns();
+      map.onchange = (e) => {
+        const key = e.target.value;
+        const previous = table.mapping.indexOf(key);
+        if (key && previous >= 0) {
+          table.mapping[previous] = "";
+          map.querySelector('[data-col="' + previous + '"]').value = "";
+        }
+        table.mapping[Number(e.target.dataset.col)] = key;
+        included.checked = table.enabled = table.mapping.includes("title");
+        refresh();
+        update();
+      };
+    }
+    draw();
+  }
+  update();
+}
+
 function transfer() {
   openPanel(
     t("استيراد وتصدير|Import & export"),
-    `<p>${t("اختر جدولًا يحتوي على عمود العنوان في الصف الأول. يُقرأ أول جدول Word أو أول ورقة Excel.|Include Title in the first row. Only the first Word table or Excel sheet is read.")}</p>
+    `<p>${t("اختر ملفًا لاكتشاف الحقول في كل جدول، ثم راجع الربط قبل الإضافة.|Choose a file to detect fields in each table, then review the mapping.")}</p>
  <input type="file" id="import" accept=".csv,.xlsx,.docx,.json"><div id="preview"></div><hr>
  <p>${t("تصدير مكتبتي|Export my library")} (${items.length})</p>
  <div class="formats">${["xlsx", "docx", "csv", "json"].map((f, i) => `<button data-format="${f}">${icon("download")}${["Excel", "Word", "CSV", "JSON"][i]}</button>`).join("")}</div><p>${t("يتضمن JSON صورك المرفوعة. صدّر ملف Excel فارغًا للحصول على نموذج الأعمدة.|JSON includes uploaded images. Export an empty Excel file for a template.")}</p>`,
@@ -275,56 +421,97 @@ function transfer() {
     );
   $("#import").onchange = async (e) => {
     const preview = $("#preview");
-    preview.innerHTML = "";
+    preview.parentElement.querySelector(".mapping")?.parentElement.remove();
+    preview.textContent = t("جارٍ تحليل الملف…|Reading file…");
     error.textContent = "";
     const file = e.target.files[0];
-    if (!file) return;
+    if (!file) {
+      preview.textContent = "";
+      return;
+    }
     try {
-      const raw = await read(file),
-        valid = raw.filter((b) => b.title);
-      const key = (b) =>
-        norm(b.isbn || b.title + " " + (b.author || "")).replace(/[- ]/g, "") +
-        "|" +
-        norm(b.issue);
-      const seen = new Set(items.map(key));
-      const unique = valid.filter((b) => {
-        if (seen.has(key(b))) return false;
-        seen.add(key(b));
-        return true;
-      });
-      preview.innerHTML = `<p>${t("صالحة|Valid")} ${valid.length} · ${t("بلا عنوان|Missing title")} ${raw.length - valid.length} · ${t("تكرار محتمل|Possible duplicates")} ${valid.length - unique.length}</p>${valid
-        .slice(0, 3)
-        .map((b) => esc(b.title))
-        .join(
-          " · ",
-        )}<label><input id="skip" type="checkbox" checked> ${t("تخطي التكرار المحتمل|Skip possible duplicates")}</label><label><input id="covers" type="checkbox"> ${t("طلب الأغلفة الناقصة برقم ISBN من Open Library|Request missing covers by ISBN from Open Library")}</label><button class="primary" id="confirm">${t("إضافة إلى مكتبتي|Add to library")}</button>`;
-      $("#confirm").onclick = async (event) => {
-        const rows = $("#skip").checked ? unique : valid;
-        if (!rows.length) {
-          error.textContent = t(
-            "لا سجلات جديدة. راجع خيار تخطي التكرار.|No new records. Review duplicate settings.",
-          );
-          return;
-        }
-        if ($("#covers").checked)
-          for (const row of rows) {
-            const isbn = clean(row.isbn || "");
-            if (!row.cover && /^(\d{9}[X0-9]|\d{13})$/.test(isbn))
-              row.cover = coverUrl(isbn);
+      const tables = (await read(file))
+        .filter((table) => table.data.length)
+        .map(detect);
+      if (e.target.files[0] !== file) return;
+      if (!tables.length) throw Error();
+      mappingPanel(tables, preview, () => {
+        error.textContent = "";
+        const selected = tables.filter((table) => table.enabled);
+        const valid = selected.flatMap((table) => table.result.books);
+        const missing = selected.reduce(
+          (count, table) => count + table.result.missing,
+          0,
+        );
+        const key = (b) =>
+          norm(b.isbn || b.title + " " + (b.author || "")).replace(
+            /[- ]/g,
+            "",
+          ) +
+          "|" +
+          norm(b.issue);
+        const existing = new Set(items.map(key));
+        const seen = new Set(existing);
+        const duplicates = [];
+        const unique = valid.filter((b) => {
+          if (seen.has(key(b))) {
+            duplicates.push(b);
+            return false;
           }
-        event.target.disabled = true;
-        try {
-          await db.transaction("rw", db.copies, () =>
-            db.copies.bulkAdd(rows.slice().reverse()),
-          );
-          await refresh();
-          notify(t("تم الاستيراد|Imported"));
-        } catch {
-          error.textContent = t("تعذّر الحفظ|Save failed");
-          event.target.disabled = false;
-        }
-      };
+          seen.add(key(b));
+          return true;
+        });
+        const review = duplicates.length
+          ? `<details class="duplicates"><summary>${t("مراجعة التكرار المحتمل|Review possible duplicates")}</summary><ol>${duplicates.map((b) => `<li>${esc([b.serial, b.title, b.author, b.edition, b.year].filter(Boolean).join(" · "))}</li>`).join("")}</ol></details>`
+          : "";
+        preview.innerHTML = `<p>${t("صالحة|Valid")} ${valid.length} · ${t("بلا عنوان|Missing title")} ${missing} · ${t("تكرار محتمل|Possible duplicates")} ${valid.length - unique.length}</p>${valid
+          .slice(0, 3)
+          .map((b) => esc(b.title))
+          .join(
+            " · ",
+          )}${review}<label><input id="skip" type="checkbox" ${duplicates.some((b) => existing.has(key(b))) ? "checked" : ""}> ${t("تخطي التكرار المحتمل|Skip possible duplicates")}</label><label><input id="covers" type="checkbox"> ${t("طلب الأغلفة الناقصة برقم ISBN من Open Library|Request missing covers by ISBN from Open Library")}</label><button class="primary" id="confirm">${t("إضافة إلى مكتبتي|Add to library")}</button>`;
+        const updateCount = () => {
+          $("#confirm").textContent =
+            t("إضافة إلى مكتبتي|Add to library") +
+            " (" +
+            ($("#skip").checked ? unique : valid).length +
+            ")";
+        };
+        $("#skip").onchange = updateCount;
+        updateCount();
+        $("#confirm").disabled =
+          !valid.length ||
+          selected.some((table) => !table.mapping.includes("title"));
+        $("#confirm").onclick = async (event) => {
+          const rows = $("#skip").checked ? unique : valid;
+          if (!rows.length) {
+            error.textContent = t(
+              "لا سجلات جديدة. راجع خيار تخطي التكرار.|No new records. Review duplicate settings.",
+            );
+            return;
+          }
+          if ($("#covers").checked)
+            for (const row of rows) {
+              const isbn = clean(row.isbn || "");
+              if (!row.cover && /^(\d{9}[X0-9]|\d{13})$/.test(isbn))
+                row.cover = coverUrl(isbn);
+            }
+          event.target.disabled = true;
+          try {
+            await db.transaction("rw", db.copies, () =>
+              db.copies.bulkAdd(rows.slice().reverse()),
+            );
+            await refresh();
+            notify(t("تم الاستيراد|Imported"));
+          } catch {
+            error.textContent = t("تعذّر الحفظ|Save failed");
+            event.target.disabled = false;
+          }
+        };
+      });
     } catch {
+      if (e.target.files[0] !== file) return;
+      preview.textContent = "";
       error.textContent = t(
         "تحقق من التنسيق وعمود العنوان والحجم حتى 30 ميغابايت.|Check file format, Title column and 30 MB limit.",
       );
@@ -406,6 +593,8 @@ function edit(b = {}) {
  <div class="pair">${input("acquisition")}<label><span id="dateLabel"></span><input name="purchase" type="${b.purchase && !/^\d{4}-\d{2}-\d{2}$/.test(b.purchase) ? "text" : "date"}" value="${esc(b.purchase)}"></label></div>
  <div id="price" class="pair"><label>${t(fields.cost)}<input name="cost" dir="ltr" inputmode="decimal" placeholder="0.00" value="${esc(b.cost)}"></label>${input("currency")}</div>
  <div class="pair"><label><span id="sourceLabel"></span><input name="source" dir="auto" value="${esc(b.source)}"></label>${input("condition")}</div></fieldset>
+ <details class="more"><summary>${t("بيانات الفهرسة والنسخ|Catalog and copy details")}</summary>
+ <div class="pair">${["serial", "translator", "contributors", "volumes", "copies", "original", "photocopy"].map(input).join("")}</div></details>
  ${input("notes")}
  <div class="actions"><button class="primary">${icon("check")}${t("حفظ في مكتبتي|Save to library")}</button>${b.id ? `<button type="button" id="delete">${icon("trash-2")}${t("حذف|Delete")}</button>` : ""}</div></form>`,
   );

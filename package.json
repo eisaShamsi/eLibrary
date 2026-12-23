@@ -6,7 +6,7 @@
     "dev": "vite",
     "build": "vite build && node offline.js",
     "preview": "vite preview",
-    "test": "npm run build && node smoke.js"
+    "test": "node import.test.js && npm run build && node smoke.js"
   },
   "repository": {
     "type": "git",
