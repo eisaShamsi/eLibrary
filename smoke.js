@@ -2,7 +2,7 @@ import { preview } from "vite";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-const server = await preview({ preview: { host: "127.0.0.1", port: 0 } });
+const server = await preview({ base: "/eLibrary/", preview: { host: "127.0.0.1", port: 0 } });
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH,
 });

@@ -116,7 +116,7 @@ function render() {
   document.documentElement.lang = en ? "en" : "ar";
   document.documentElement.dir = en ? "ltr" : "rtl";
   $("header").innerHTML =
-    `<nav><strong dir="ltr"><img src="/logo.svg" width="39">eLibrary</strong><button id="transfer">${icon("arrow-left-right")}${t("استيراد وتصدير|Import & export")}</button><button id="lang">${icon("languages")}${en ? "العربية" : "English"}</button></nav>`;
+    `<nav><strong dir="ltr"><img src="./logo.svg" width="39">eLibrary</strong><button id="transfer">${icon("arrow-left-right")}${t("استيراد وتصدير|Import & export")}</button><button id="lang">${icon("languages")}${en ? "العربية" : "English"}</button></nav>`;
   $("#lang").onclick = () => {
     en = !en;
     localStorage.lang = en ? "en" : "ar";
@@ -587,4 +587,4 @@ function edit(b = {}) {
 render();
 
 if (import.meta.env.PROD && "serviceWorker" in navigator)
-  navigator.serviceWorker.register("/sw.js").catch(console.warn);
+  navigator.serviceWorker.register("./sw.js").catch(console.warn);

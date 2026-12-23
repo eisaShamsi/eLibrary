@@ -12,7 +12,7 @@ writeFileSync(
   "dist/sw.js",
   `
 const version='elibrary-${randomUUID()}'
-const paths=${JSON.stringify(paths)}
+const paths=${JSON.stringify(paths)}.map(path=>new URL(path.slice(1),self.registration.scope).pathname)
 self.addEventListener('install',event=>event.waitUntil(caches.open(version).then(cache=>cache.addAll(paths))))
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('elibrary-')&&k!==version).map(k=>caches.delete(k))))))
 self.addEventListener('fetch',event=>{
