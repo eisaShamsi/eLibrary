@@ -1,8 +1,8 @@
 
-const version='elibrary-bb795df9-75ec-4c50-a4e3-f6e591cdf81a'
+const version='elibrary-70c5a4b7-1fcc-44a7-98e2-a8905b41c73b'
 const pathFor = file => new URL(file,self.registration.scope).pathname
-const documents = ["","index.html","import.html","covers.html"].map(pathFor)
-const assets = ["logo.svg","shelf.svg","manifest.webmanifest","assets/browser-BSXxVA95.js","assets/browser-DLO3xTIx.js","assets/browser-IIhyLxHD.js","assets/index-BYyg-h5A.js","assets/index-CkQkuIaH.css","assets/noto-sans-arabic-arabic-wght-normal-BhzieyvS.woff2","assets/noto-sans-arabic-latin-ext-wght-normal-CIz31GGw.woff2","assets/noto-sans-arabic-latin-wght-normal-BQEJrIpl.woff2","assets/noto-sans-arabic-math-wght-normal-pS2d8anF.woff2","assets/noto-sans-arabic-symbols-wght-normal-BJ6p-EzA.woff2"].map(pathFor)
+const documents = ["","index.html","import.html","covers.html","library.html"].map(pathFor)
+const assets = ["logo.svg","shelf.svg","manifest.webmanifest","assets/amiri-arabic-400-normal-C_1DQziU.woff","assets/amiri-arabic-400-normal-D0NIBXga.woff2","assets/amiri-arabic-700-normal-D8FrblyB.woff2","assets/amiri-arabic-700-normal-dUd6sHq-.woff","assets/browser-BSXxVA95.js","assets/browser-DLO3xTIx.js","assets/browser-IIhyLxHD.js","assets/cairo-arabic-wght-normal-CJWMIGCx.woff2","assets/cairo-latin-ext-wght-normal-at8nfxId.woff2","assets/cairo-latin-wght-normal-PfPtmrPZ.woff2","assets/index-4AYHSyAk.js","assets/index-B7_QcLql.css","assets/noto-sans-arabic-arabic-wght-normal-BhzieyvS.woff2","assets/noto-sans-arabic-latin-ext-wght-normal-CIz31GGw.woff2","assets/noto-sans-arabic-latin-wght-normal-BQEJrIpl.woff2","assets/noto-sans-arabic-math-wght-normal-pS2d8anF.woff2","assets/noto-sans-arabic-symbols-wght-normal-BJ6p-EzA.woff2"].map(pathFor)
 self.addEventListener("install",event=>event.waitUntil((async()=>{
   const cache=await caches.open(version)
   await cache.addAll([...documents,...assets].map(path=>new Request(path,{cache:"reload"})))
