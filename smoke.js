@@ -14,6 +14,12 @@ try {
   await page.fill("[name=title]", "أطلس العالم");
   await page.fill("[name=location]", "رف ٢");
   await page.selectOption("[name=status]", "2");
+  await page.check('[name=rating][value="5"]');
+  await page.selectOption("[name=acquisition]", "1");
+  await page.fill("[name=purchase]", "2024-12-18");
+  await page.fill("[name=cost]", "٣٥٫٥٠");
+  await page.fill("[name=currency]", "AED");
+  await page.fill("[name=source]", "معرض الكتاب");
   await page.click(".actions button");
   await page.waitForSelector("dialog", { state: "hidden" });
   await page.evaluate(async () => {
@@ -46,6 +52,16 @@ try {
     await page.click(".card");
     assert.equal(await page.inputValue("[name=location]"), "رف ٢");
     assert.equal(await page.inputValue("[name=status]"), "2");
+    assert.equal(await page.inputValue("[name=rating]:checked"), "5");
+    for (const [key, value] of Object.entries({
+      acquisition: "1",
+      purchase: "2024-12-18",
+      cost: "35.50",
+      currency: "AED",
+      source: "معرض الكتاب",
+    })) {
+      assert.equal(await page.inputValue("[name=" + key + "]"), value);
+    }
     page.once("dialog", (dialog) => dialog.accept());
     await page.click("#delete");
     await page.waitForSelector("dialog", { state: "hidden" });
@@ -57,6 +73,23 @@ try {
   await page.click("#list");
   assert.equal(await page.innerText(".bottom small"), "Read");
   assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
+  assert.equal(await page.locator(".rating .gold").count(), 5);
+  await page.click(".card");
+  await page.check('[name=rating][value="3"]');
+  await page.selectOption("[name=acquisition]", "2");
+  assert(await page.isHidden("#price"));
+  await page.fill("[name=source]", "سارة");
+  await page.click(".actions button");
+  await page.waitForSelector("dialog", { state: "hidden" });
+  assert.equal(await page.locator(".rating .gold").count(), 3);
+  await page.click(".card");
+  assert.equal(await page.inputValue("[name=source]"), "سارة");
+  assert.equal(await page.inputValue("[name=cost]"), "");
+  assert.equal(await page.inputValue("[name=acquisition]"), "2");
+  await page.click("#clearRating");
+  await page.click(".actions button");
+  await page.waitForSelector("dialog", { state: "hidden" });
+  assert.equal(await page.locator(".rating").count(), 0);
 } finally {
   await browser.close();
   await server.close();

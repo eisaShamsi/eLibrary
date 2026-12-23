@@ -14,12 +14,26 @@ export const fields = {
   language: "اللغة|Language",
   location: "المكان|Location|الرف|الموقع",
   status: "حالة القراءة|Status|مقروء",
-  purchase: "تاريخ الشراء|Purchase date",
+  rating: "التقييم|Rating|النجوم|Stars",
+  acquisition: "طريقة الحصول|Acquisition method|طريقة الاقتناء|Acquisition",
+  purchase: "تاريخ الحصول|Acquisition date|تاريخ الشراء|Purchase date",
+  cost: "تكلفة الشراء|Purchase cost|السعر|Price|التكلفة|سعر الشراء",
+  currency: "العملة|Currency",
+  source: "مصدر الاقتناء|Source|المصدر",
   condition: "حالة النسخة|Condition",
   notes: "ملاحظات|Notes",
   cover: "رابط الغلاف|Cover URL",
 };
 export const choices = {
+  acquisition: [
+    "غير محدد|Unknown",
+    "شراء|Purchase|Purchased|شراء شخصي",
+    "هدية|Gift",
+    "تبادل|Exchange",
+    "إرث|Inheritance|ميراث",
+    "تبرع|Donation",
+    "أخرى|Other",
+  ],
   type: ["كتاب|Book", "مجلة|Magazine", "مرجع|Reference"],
   status: [
     "غير مقروء|Unread|لا|No",
@@ -36,6 +50,12 @@ export const norm = (s) =>
     .replace(/[\u064b-\u065fـ]/g, "")
     .replace(/[آأإ]/g, "ا")
     .replace(/[٠-٩]/g, (n) => n.charCodeAt(0) - 1632);
+export function normalizeCopy(b) {
+  // Older records only had a purchase date.
+  if (!b.acquisition && (b.purchase || b.cost)) b.acquisition = "1";
+  if (b.rating) b.rating = /^[1-5]$/.test(norm(b.rating)) ? norm(b.rating) : "";
+  return b;
+}
 const matches = (labels, s) =>
   labels.split("|").some((x) => norm(x) === norm(s));
 const xml = (s) =>
@@ -66,7 +86,7 @@ function word(rows, ar) {
       '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>',
     ),
     "word/document.xml": strToU8(
-      `<w:document xmlns:w="${w}"><w:body><w:tbl><w:tblPr>${ar ? "<w:bidiVisual/>" : ""}<w:tblW w:w="5000" w:type="pct"/></w:tblPr><w:tblGrid>${keys.map(() => '<w:gridCol w:w="1360"/>').join("")}</w:tblGrid>${table}</w:tbl><w:sectPr><w:pgSz w:w="23812" w:h="16838" w:orient="landscape"/><w:pgMar w:left="720" w:right="720" w:top="720" w:bottom="720"/></w:sectPr></w:body></w:document>`,
+      `<w:document xmlns:w="${w}"><w:body><w:tbl><w:tblPr>${ar ? "<w:bidiVisual/>" : ""}<w:tblW w:w="5000" w:type="pct"/></w:tblPr><w:tblGrid>${keys.map(() => '<w:gridCol w:w="1060"/>').join("")}</w:tblGrid>${table}</w:tbl><w:sectPr><w:pgSz w:w="23812" w:h="16838" w:orient="landscape"/><w:pgMar w:left="720" w:right="720" w:top="720" w:bottom="720"/></w:sectPr></w:body></w:document>`,
     ),
   });
 }
@@ -147,6 +167,6 @@ export async function read(file) {
         b[k] = String(Math.max(0, n));
       } else b[k] = v;
     });
-    return b;
+    return normalizeCopy(b);
   });
 }

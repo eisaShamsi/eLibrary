@@ -17,13 +17,13 @@ import {
   Camera,
   Trash2,
   Download,
-  Upload,
+  Star,
   LibraryBig,
   BookMarked,
   BookCheck,
   ArrowDownWideNarrow,
 } from "lucide";
-import { fields, choices, norm, read, save } from "./formats";
+import { fields, choices, norm, read, save, normalizeCopy } from "./formats";
 const icons = () =>
   createIcons({
     icons: {
@@ -41,7 +41,7 @@ const icons = () =>
       Camera,
       Trash2,
       Download,
-      Upload,
+      Star,
       LibraryBig,
       BookMarked,
       BookCheck,
@@ -59,7 +59,7 @@ const esc = (v) =>
 const db = new Dexie("eLibrary");
 db.version(1).stores({ copies: "++id" });
 let en = localStorage.lang === "en",
-  items = await db.copies.reverse().toArray(),
+  items = (await db.copies.reverse().toArray()).map(normalizeCopy),
   tab = 0,
   kind = "",
   place = "",
@@ -106,7 +106,7 @@ function openPanel(title, html) {
 async function refresh() {
   localStorage.started = "1";
   demo = false;
-  items = await db.copies.reverse().toArray();
+  items = (await db.copies.reverse().toArray()).map(normalizeCopy);
   query = place = kind = "";
   tab = 0;
   dialog.close();
@@ -243,7 +243,7 @@ function show() {
     rows
       .map(
         (b, i) =>
-          `<button class="card" data-row="${i}"><div class="stage"><div class="cover c${b.art ?? i % 8}"><b dir="auto">${esc(b.title)}</b><small dir="auto">${esc(b.author)}</small>${safeCover(b.cover) ? `<img loading="lazy" referrerpolicy="no-referrer" src="${esc(b.cover)}" alt="">` : ""}</div></div><div class="meta"><b dir="auto">${esc(b.title)}</b><span dir="auto">${esc(b.author) || "—"}</span></div><div class="bottom"><small class="s${b.status || 0}">${t(choices.status[b.status || 0])}</small><span>${icon("map-pin")}${esc(b.location) || "—"}</span></div></button>`,
+          `<button class="card" data-row="${i}"><div class="stage"><div class="cover c${b.art ?? i % 8}"><b dir="auto">${esc(b.title)}</b><small dir="auto">${esc(b.author)}</small>${safeCover(b.cover) ? `<img loading="lazy" referrerpolicy="no-referrer" src="${esc(b.cover)}" alt="">` : ""}</div></div><div class="meta"><b dir="auto">${esc(b.title)}</b><span dir="auto">${esc(b.author) || "—"}</span>${ratingDisplay(b.rating)}</div><div class="bottom"><small class="s${b.status || 0}">${t(choices.status[b.status || 0])}</small><span>${icon("map-pin")}${esc(b.location) || "—"}</span></div></button>`,
       )
       .join("") ||
     `<p class="empty">${books().length ? t("لا توجد نتائج مطابقة|No matches") : t("أضف أول مقتنى أو استورد قائمة كتبك|Add your first item or import your collection")}</p>`;
@@ -380,6 +380,17 @@ async function lookup(isbn, title, author, signal) {
     },
   ];
 }
+const stars = [1, 2, 3, 4, 5];
+const starLabel = (n) => n + t(" من 5| out of 5");
+function ratingDisplay(value) {
+  if (!value) return "";
+  return `<div class="rating" role="img" aria-label="${t(fields.rating)} ${starLabel(value)}">${stars.map((n) => `<span class="${n <= value ? "gold" : ""}">${icon("star")}</span>`).join("")}</div>`;
+}
+function ratingControl(value) {
+  return `<fieldset class="score"><legend>${t(fields.rating)}</legend>
+ <div class="stars">${stars.map((n) => `<label><input type="radio" name="rating" value="${n}" aria-label="${starLabel(n)}" ${n == value ? "checked" : ""}>${icon("star")}</label>`).join("")}</div>
+ <button type="button" id="clearRating">${t("مسح التقييم|Clear rating")}</button></fieldset>`;
+}
 function edit(b = {}) {
   const input = (k) =>
     `<label>${t(fields[k])}${choices[k] ? `<select name="${k}">${choices[k].map((s, i) => `<option value="${i}" ${b[k] == i ? "selected" : ""}>${t(s)}</option>`).join("")}</select>` : `<input name="${k}" dir="auto" ${k === "title" ? "required" : ""} value="${esc(b[k])}">`}</label>`;
@@ -389,7 +400,13 @@ function edit(b = {}) {
  <div class="pair">${["isbn", "type", "title", "author"].map(input).join("")}</div>
  <button id="lookup" type="button">${icon("search")}${t("استكمال البيانات والغلاف|Find details and cover")} · Open Library</button><div id="matches"></div>
  <div class="upload"><img id="photo" hidden alt=""><label>${icon("camera")} ${t("رفع غلاف أو التقاط صورة|Upload or take a photo")}<input id="file" type="file" accept="image/*"></label><button type="button" id="remove">${icon("x")}</button></div>
- <div class="pair">${["status", "location", "publisher", "year", "edition", "pages", "issue", "language", "purchase", "condition", "notes"].map(input).join("")}</div>
+ ${ratingControl(b.rating)}
+ <div class="pair">${["status", "location", "publisher", "year", "edition", "pages", "issue", "language"].map(input).join("")}</div>
+ <fieldset class="ownership"><legend>${t("بيانات الاقتناء|Acquisition details")}</legend>
+ <div class="pair">${input("acquisition")}<label><span id="dateLabel"></span><input name="purchase" type="${b.purchase && !/^\d{4}-\d{2}-\d{2}$/.test(b.purchase) ? "text" : "date"}" value="${esc(b.purchase)}"></label></div>
+ <div id="price" class="pair"><label>${t(fields.cost)}<input name="cost" dir="ltr" inputmode="decimal" placeholder="0.00" value="${esc(b.cost)}"></label>${input("currency")}</div>
+ <div class="pair"><label><span id="sourceLabel"></span><input name="source" dir="auto" value="${esc(b.source)}"></label>${input("condition")}</div></fieldset>
+ ${input("notes")}
  <div class="actions"><button class="primary">${icon("check")}${t("حفظ في مكتبتي|Save to library")}</button>${b.id ? `<button type="button" id="delete">${icon("trash-2")}${t("حذف|Delete")}</button>` : ""}</div></form>`,
   );
   const form = $("form"),
@@ -397,6 +414,29 @@ function edit(b = {}) {
     photo = $("#photo"),
     matches = $("#matches"),
     error = $(".error");
+  $("#clearRating").onclick = () => {
+    for (const radio of f.rating) radio.checked = false;
+    f.rating[0].focus();
+  };
+  function updateAcquisition() {
+    const method = f.acquisition.value;
+    const bought = method === "1";
+    $("#price").hidden = !bought;
+    f.cost.disabled = f.currency.disabled = !bought;
+    $("#dateLabel").textContent = bought
+      ? t("تاريخ الشراء|Purchase date")
+      : t(fields.purchase);
+    $("#sourceLabel").textContent = t(
+      {
+        1: "مكان الشراء|Seller",
+        2: "هدية من|Gift from",
+        3: "تبادل مع|Exchanged with",
+        6: "كيف حصلت عليه؟|How did you get it?",
+      }[method] || fields.source,
+    );
+  }
+  f.acquisition.onchange = updateAcquisition;
+  updateAcquisition();
   let cover = "",
     controller,
     pending;
@@ -505,6 +545,17 @@ function edit(b = {}) {
     delete form.dataset.busy;
     if (!form.isConnected || !dialog.open) return;
     const data = Object.fromEntries(new FormData(form));
+    if (data.cost?.trim()) {
+      const amount = norm(data.cost).replace(/[٫,]/g, ".");
+      if (!/^\d+(?:\.\d+)?$/.test(amount)) {
+        error.textContent = t(
+          "أدخل تكلفة موجبة أو صفرًا دون فواصل الآلاف.|Enter a non-negative price without thousands separators.",
+        );
+        f.cost.focus();
+        return;
+      }
+      data.cost = amount;
+    }
     data.title = data.title.trim();
     if (!data.title) {
       error.textContent = t("أدخل العنوان|Enter title");
