@@ -1,3 +1,4 @@
+import { accountSync } from "./accounts.js";
 import { enabled, snapshotSettings } from "./sync-options.js";
 // One writer per file. A cloud client may deliver older snapshots out of order.
 const providers = [
@@ -19,6 +20,13 @@ export function cloudStorage(db, merge, t) {
     timer,
     notice = "",
     provider = Number(localStorage.cloudProvider) || 0;
+  const accounts = accountSync({
+    snapshot,
+    read,
+    t,
+    folderLinked: () => !!folder,
+    redraw,
+  });
   const display = () => {
     const area = document.querySelector("#cloudState");
     if (area) area.textContent = notice;
@@ -61,6 +69,7 @@ export function cloudStorage(db, merge, t) {
     return merge(data.rows, check, data.card, data.preferences);
   }
   function changed() {
+    accounts.changed();
     dirty = true;
     if (active && !timer)
       timer = setTimeout(() => {
@@ -154,15 +163,17 @@ export function cloudStorage(db, merge, t) {
       redraw();
       run();
     })
-    .catch(failure);
+    .catch(failure)
+    .finally(() => accounts.start());
   function panel(box) {
+    accounts.panel(document.querySelector("#accountPanel"));
     const ever = provider === 4;
     box.onchange = (e) => e.stopPropagation();
-    box.innerHTML = `<legend>${t("التخزين السحابي|Cloud storage")}</legend>
+    box.innerHTML = `<legend>${t("مجلد متزامن أو نقل يدوي|Synced folder or manual transfer")}</legend>
  <label>${t("وجهة ملفات المزامنة|Sync file destination")}<select id="cloudService" ${folder ? "disabled" : ""}>${providers.map((p, i) => `<option value="${i}" ${i === provider ? "selected" : ""}>${p}</option>`).join("")}</select></label>
- <small>${t("ملف المزامنة غير مشفّر. قد يشمل السجل وصور المكتبة والأسعار والحذف حسب اختياراتك. استخدم مجلدًا خاصًا ومصدرًا موثوقًا. تُدمج التعديلات وفق أحدث توقيت لكل مقتنى. لا يتصل التطبيق بحساب الخدمة مباشرة.|Sync files are unencrypted and may include history, images, prices and deletions depending on your choices. Use a private folder and trusted files. Latest timestamp wins per item. No direct account connection.")}</small>
+ <small>${t("ملف المزامنة غير مشفّر. قد يشمل السجل وصور المكتبة والأسعار والحذف حسب اختياراتك. استخدم مجلدًا خاصًا ومصدرًا موثوقًا. تُدمج التعديلات وفق أحدث توقيت لكل مقتنى. هذا الخيار يستخدم تطبيق الملفات.|Sync files are unencrypted and may include history, images, prices and deletions depending on your choices. Use a private folder and trusted files. Latest timestamp wins per item. This option uses the file manager.")}</small>
  <small>${ever ? t("أرفق الملف بملاحظة في Evernote ثم نزّل المرفق وادمجه على الجهاز الآخر. هذه عملية يدوية.|Attach the file to an Evernote note, then download and merge the attachment on the other device. This is manual.") : t("اختر مجلدًا مخصصًا داخل الخدمة نفسها على كل جهاز، أو احفظ الملف وادمجه يدويًا من تطبيق الملفات. تعتمد سرعة النقل على الخدمة.|Choose the same dedicated synced folder on each device, or save and merge manually via Files. Transfer time depends on the provider.")}</small>
- ${!ever && window.showDirectoryPicker ? `<button id="linkFolder">${active ? t("مزامنة الآن|Sync now") : folder ? t("تجديد إذن المجلد|Renew permission") : t("ربط مجلد للمزامنة التلقائية|Connect folder for automatic sync")}</button>${folder ? `<b id="folderName"></b><button id="unlinkFolder">${t("فصل المجلد|Disconnect folder")}</button>` : ""}` : ever ? "" : `<small>${t("يدعم هذا المتصفح النقل اليدوي فقط.|This browser only supports manual file transfer.")}</small>`}
+ ${!ever && window.showDirectoryPicker && !accounts.linked() ? `<button id="linkFolder">${active ? t("مزامنة الآن|Sync now") : folder ? t("تجديد إذن المجلد|Renew permission") : t("ربط مجلد للمزامنة التلقائية|Connect folder for automatic sync")}</button>${folder ? `<b id="folderName"></b><button id="unlinkFolder">${t("فصل المجلد|Disconnect folder")}</button>` : ""}` : ever || accounts.linked() ? "" : `<small>${t("يدعم هذا المتصفح النقل اليدوي فقط.|This browser only supports manual file transfer.")}</small>`}
  <div class="pair"><button id="shareCloud">${t("حفظ أو مشاركة الملف|Save or share file")}</button><button id="mergeCloud">${t("دمج ملف مزامنة|Merge sync file")}</button></div>
  <input hidden type="file" accept=".json" id="cloudFile"><small id="cloudState" role="status"></small>`;
     const $ = (s) => box.querySelector(s);
@@ -245,6 +256,7 @@ export function cloudStorage(db, merge, t) {
     panel,
     changed,
     reconfigure() {
+      accounts.reconfigure();
       scopeVersion++;
       seen.clear();
       changed();

@@ -66,7 +66,7 @@ export function settings(open, t, changed, syncPanel) {
  ${toggle("archive", "أرشيف الإنترنت|Internet Archive")}
  ${toggle("google", "كتب Google|Google Books")}
  <small>${t("تتلقى المصادر الخارجية رقم ISBN أو العنوان واسم المؤلف المتاح. يُبحث في فهرس صفحات على الجهاز.|External sources receive the ISBN or title and available author. The Safahat index is searched locally.")}</small></fieldset>
- <fieldset class="ownership" id="syncOptions"></fieldset><fieldset class="ownership" id="cloudPanel"></fieldset><fieldset class="ownership" id="syncPanel"></fieldset> <button id="aboutPrefs">${t("حول التطبيق|About")}</button><div class="actions"><button id="done" class="primary">${t("تم|Done")}</button><button id="defaults">${t("استعادة الافتراضي|Reset defaults")}</button></div></div>`,
+ <fieldset class="ownership" id="syncOptions"></fieldset><fieldset class="ownership" id="accountPanel"></fieldset><fieldset class="ownership" id="cloudPanel"></fieldset><fieldset class="ownership" id="syncPanel"></fieldset> <button id="aboutPrefs">${t("حول التطبيق|About")}</button><div class="actions"><button id="done" class="primary">${t("تم|Done")}</button><button id="defaults">${t("استعادة الافتراضي|Reset defaults")}</button></div></div>`,
   );
   const panel = document.querySelector("#prefs");
   panel.querySelector("#customTitle").onclick = () =>

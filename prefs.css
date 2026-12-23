@@ -380,3 +380,24 @@ footer button {
   flex: none;
   margin: 0;
 }
+#accountPanel small,
+#accountPanel a,
+#accountPanel button {
+  display: block;
+  margin: 9px 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+#accountPanel summary {
+  cursor: pointer;
+}
+#accountPanel p {
+  overflow-wrap: anywhere;
+}
+#accountPanel [disabled] {
+  opacity: 0.6;
+}
+#accountPanel a {
+  color: inherit;
+  text-decoration: underline;
+}
