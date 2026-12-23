@@ -250,6 +250,93 @@ try {
   await a.click("#delete");
   await b.waitForSelector(".card", { state: "detached" });
   console.log("Simulated transport pairing, edit and deletion passed");
+
+  const opt = (k) => '[data-sync-option="' + k + '"]';
+  const search = async (p, term) => {
+    await p.fill("#q", term);
+    await p.press("#q", "Enter");
+    await p.fill("#q", "");
+  };
+  const exportSettings = async (p) => {
+    const download = p.waitForEvent("download");
+    await p.click("#shareCloud");
+    return JSON.parse(await readFile(await (await download).path(), "utf8"));
+  };
+  await search(a, "عبارة خاصة");
+  await a.click("#settings");
+  assert.equal(await a.isChecked(opt("recent")), false);
+  await a.click("#syncNone");
+  await a.check(opt("font"));
+  await a.check(opt("size"));
+  await a.selectOption("[name=font]", "cairo");
+  await a.selectOption("[name=size]", "120");
+  const limited = await exportSettings(a);
+  assert.deepEqual(Object.keys(limited.preferences).sort(), ["font", "size"]);
+  assert.deepEqual(limited.rows, []);
+  assert(!limited.card && !JSON.stringify(limited).includes("عبارة خاصة"));
+  await b.click("#settings");
+  await b.click("#syncNone");
+  await b.check(opt("font"));
+  await b.waitForSelector('html[data-font="cairo"]');
+  assert.equal(await b.inputValue("[name=size]"), "100");
+  await a.click("#syncAll");
+  await a.selectOption("[name=cover]", "large");
+  await a.check('[value="night"]');
+  await a.selectOption("[name=view]", "list");
+  const full = await exportSettings(a);
+  assert.equal(Object.keys(full.preferences).length, 16);
+  assert.equal(full.preferences.recent.value[0], "عبارة خاصة");
+  assert(!JSON.stringify(full).includes(secret));
+  assert.equal(
+    await b.evaluate(() => localStorage.getItem("eLibrary.recent")),
+    null,
+  );
+  await b.click("#syncAll");
+  await b.waitForSelector('html[data-theme="night"][data-cover="large"]');
+  await b.waitForFunction(
+    () =>
+      JSON.parse(localStorage.getItem("eLibrary.recent") || "[]")[0] ===
+      "عبارة خاصة",
+  );
+  assert.equal(await b.inputValue("[name=size]"), "120");
+  assert.equal(await b.inputValue("[name=view]"), "list");
+  await b.uncheck(opt("cover"));
+  await a.selectOption("[name=cover]", "small");
+  await a.selectOption("[name=font]", "amiri");
+  await b.waitForSelector('html[data-font="amiri"]');
+  assert.equal(await b.getAttribute("html", "data-cover"), "large");
+  await b.click("#done");
+  await b.click("#q");
+  await b.click("[data-clear]");
+  await a.waitForFunction(
+    () => localStorage.getItem("eLibrary.recent") === "[]",
+  );
+  await a.click("#done");
+  await a.click("#lang");
+  await b.waitForSelector('html[lang="en"]');
+  await b.reload();
+  await b.click("#settings");
+  assert.equal(await b.isChecked(opt("cover")), false);
+  assert.equal(await b.isChecked(opt("recent")), true);
+  await c.click("#syncNone");
+  await c.check(opt("font"));
+  c.once("dialog", (d) => d.accept());
+  await c.setInputFiles("#cloudFile", {
+    name: "settings.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(full)),
+  });
+  await c.waitForSelector('html[data-font="cairo"]');
+  assert.equal(await c.getAttribute("html", "data-theme"), "light");
+  assert.equal(
+    await c.evaluate(() => localStorage.getItem("eLibrary.recent")),
+    null,
+  );
+  assert.equal(await c.innerText("h1"), "Folder title");
+  assert.equal(await c.locator(".card").count(), 1);
+  console.log(
+    "Selective settings, private history, live changes, clearing and file filters passed",
+  );
   const legacy = await device();
   await legacy.waitForSelector("main .hero");
   await legacy.evaluate(

@@ -2,7 +2,7 @@ import { editTitle } from "./title.js";
 import "@fontsource/amiri/arabic-400.css";
 import "@fontsource/amiri/arabic-700.css";
 import "@fontsource-variable/cairo";
-const defaults = {
+export const defaults = {
   history: true,
   theme: "light",
   font: "noto",
@@ -21,12 +21,13 @@ export const prefs = {
   ...defaults,
   ...JSON.parse(localStorage.elibraryPrefs || "{}"),
 };
-export function apply() {
+export function apply(notify = true) {
   const root = document.documentElement;
   for (const k of ["font", "theme", "cover", "location", "rating", "wide"])
     root.dataset[k] = prefs[k];
   root.style.setProperty("--scale", Number(prefs.size) / 100);
   localStorage.elibraryPrefs = JSON.stringify(prefs);
+  if (notify) window.dispatchEvent(new Event("settings-edited"));
 }
 export function settings(open, t, changed, syncPanel) {
   const select = (k, label, options) =>
@@ -65,7 +66,7 @@ export function settings(open, t, changed, syncPanel) {
  ${toggle("archive", "أرشيف الإنترنت|Internet Archive")}
  ${toggle("google", "كتب Google|Google Books")}
  <small>${t("تتلقى المصادر الخارجية رقم ISBN أو العنوان واسم المؤلف المتاح. يُبحث في فهرس صفحات على الجهاز.|External sources receive the ISBN or title and available author. The Safahat index is searched locally.")}</small></fieldset>
- <fieldset class="ownership" id="cloudPanel"></fieldset><fieldset class="ownership" id="syncPanel"></fieldset> <button id="aboutPrefs">${t("حول التطبيق|About")}</button><div class="actions"><button id="done" class="primary">${t("تم|Done")}</button><button id="defaults">${t("استعادة الافتراضي|Reset defaults")}</button></div></div>`,
+ <fieldset class="ownership" id="syncOptions"></fieldset><fieldset class="ownership" id="cloudPanel"></fieldset><fieldset class="ownership" id="syncPanel"></fieldset> <button id="aboutPrefs">${t("حول التطبيق|About")}</button><div class="actions"><button id="done" class="primary">${t("تم|Done")}</button><button id="defaults">${t("استعادة الافتراضي|Reset defaults")}</button></div></div>`,
   );
   const panel = document.querySelector("#prefs");
   panel.querySelector("#customTitle").onclick = () =>

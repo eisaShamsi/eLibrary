@@ -8,8 +8,10 @@ export function attachHistory(input, t, esc) {
   let dirty = false,
     timer;
   const read = () => JSON.parse(localStorage.getItem(key) || "[]");
-  const save = (rows) =>
+  const save = (rows) => {
     localStorage.setItem(key, JSON.stringify(rows.slice(0, 20)));
+    window.dispatchEvent(new Event("settings-edited"));
+  };
   const hide = () => {
     panel.hidden = true;
     input.setAttribute("aria-expanded", "false");
@@ -34,6 +36,9 @@ export function attachHistory(input, t, esc) {
     panel.hidden = false;
     input.setAttribute("aria-expanded", "true");
   }
+  input.onhistorychange = () => {
+    if (!panel.hidden) draw();
+  };
   input.onfocus = input.onclick = draw;
   input.addEventListener("input", () => {
     dirty = true;
@@ -70,7 +75,7 @@ export function attachHistory(input, t, esc) {
     if (!button) return;
     const rows = read();
     if (button.hasAttribute("data-clear")) {
-      localStorage.removeItem(key);
+      save([]);
       hide();
     } else if (button.dataset.drop !== undefined) {
       rows.splice(+button.dataset.drop, 1);

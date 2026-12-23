@@ -1,3 +1,11 @@
+import {
+  syncKeys,
+  enabled,
+  snapshotSettings,
+  receiveSettings,
+  watchSettings,
+  optionsPanel,
+} from "./sync-options.js";
 import { liveQuery } from "dexie";
 import { setTitleCommit, applyCard, validateCard } from "./title.js";
 import { cloudStorage } from "./cloud.js";
@@ -50,6 +58,31 @@ export function syncLibrary(db, refresh, t) {
     refreshTimer,
     status = "off",
     count = 0;
+  const interests = new Map();
+  let announceOptions;
+  function canSend(id, k) {
+    const scope = interests.get(id);
+    return enabled(k) && (scope ? scope.has(k) : k === "books" || k === "card");
+  }
+  function broadcast(kind, data, except) {
+    if (!action || !count || !localStorage[key]) return;
+    for (const id of Object.keys(room.getPeers())) {
+      if (id === except) continue;
+      if (kind === "preferences") {
+        const preferences = Object.fromEntries(
+          Object.entries(data).filter(([k]) => canSend(id, k)),
+        );
+        if (Object.keys(preferences).length)
+          action.send({ rows: [], preferences }, { target: id }).catch(fail);
+      } else if (canSend(id, kind)) {
+        action
+          .send(kind === "card" ? { rows: [], card: data } : { rows: data }, {
+            target: id,
+          })
+          .catch(fail);
+      }
+    }
+  }
   // Another tab can receive a newer card before this tab's sync completes.
   liveQuery(() => db.cards.get(1)).subscribe((card) => {
     if (card) applyCard(card, t);
@@ -65,7 +98,7 @@ export function syncLibrary(db, refresh, t) {
     let card;
     const accepted = [];
     await db.transaction("rw", db.copies, db.deleted, db.cards, async () => {
-      if (incomingCard !== undefined) {
+      if (enabled("card") && incomingCard !== undefined) {
         if (!alive()) throw Error("Disconnected");
         const next = validateCard(incomingCard);
         const old = await db.cards.get(1);
@@ -75,7 +108,7 @@ export function syncLibrary(db, refresh, t) {
         }
       }
 
-      for (const incoming of rows) {
+      for (const incoming of enabled("books") ? rows : []) {
         if (!alive()) throw Error("Disconnected");
         const row = sanitize(incoming);
         const old = await db.copies.where({ syncId: row.syncId }).first();
@@ -101,18 +134,28 @@ export function syncLibrary(db, refresh, t) {
   }
   const cloud = cloudStorage(
     db,
-    async (rows, alive, incomingCard) => {
+    async (rows, alive, incomingCard, data) => {
       const { accepted, card } = await merge(rows, alive, incomingCard);
       if (card) publishCard(card);
       accepted.forEach(publish);
-      return card ? [...accepted, card] : accepted;
+      const changes = alive() ? receiveSettings(data) : {};
+      broadcast("preferences", changes);
+      return [...accepted, ...(card ? [card] : []), ...Object.values(changes)];
     },
     t,
   );
-  function publishCard(card) {
+  function reconfigure() {
+    cloud.reconfigure();
+    announceOptions?.().catch(fail);
+  }
+  watchSettings((data) => {
     cloud.changed();
-    if (action && count && localStorage[key])
-      action.send({ rows: [], card }).catch(fail);
+    broadcast("preferences", data);
+  }, reconfigure);
+  function publishCard(card) {
+    if (!enabled("card")) return;
+    cloud.changed();
+    broadcast("card", card);
   }
   setTitleCommit(async (draft, base) => {
     const card = await db.transaction("rw", db.cards, async () => {
@@ -140,7 +183,8 @@ export function syncLibrary(db, refresh, t) {
       secret = localStorage[key];
     clearInterval(timer);
     const old = room;
-    room = action = null;
+    room = action = announceOptions = null;
+    interests.clear();
     count = 0;
     update(secret ? "waiting" : "off");
     await old?.leave();
@@ -157,38 +201,78 @@ export function syncLibrary(db, refresh, t) {
       count = Object.keys(current.getPeers()).length;
       update(count ? "connected" : "waiting");
     };
-    async function announce(target) {
+    async function announce(target, request = false) {
       if (!alive() || !Object.keys(current.getPeers()).length) return;
       const summary = [];
-      await db.transaction("r", db.copies, db.deleted, async () => {
-        for (const table of [db.copies, db.deleted])
-          await table.each((r) => {
-            summary.push([r.syncId, r.rev]);
-          });
-      });
-      const cardRev = (await db.cards.get(1))?.rev || "";
-      if (alive()) await channel.send({ summary, cardRev }, { target });
+      if (enabled("books"))
+        await db.transaction("r", db.copies, db.deleted, async () => {
+          for (const table of [db.copies, db.deleted])
+            await table.each((r) => {
+              summary.push([r.syncId, r.rev]);
+            });
+        });
+      const cardRev = enabled("card")
+        ? (await db.cards.get(1))?.rev || ""
+        : undefined;
+      const settings = snapshotSettings();
+      const versions = Object.fromEntries(
+        Object.entries(settings).map(([k, r]) => [k, r.rev]),
+      );
+      if (alive())
+        await channel.send(
+          {
+            summary: enabled("books") ? summary : [],
+            ...(cardRev === undefined ? {} : { cardRev }),
+            versions,
+            scope: syncKeys(),
+            request,
+          },
+          { target },
+        );
     }
+    announceOptions = () => announce(undefined, true);
     current.onPeerJoin(({ peerId }) => {
       peers();
       announce(peerId).catch(fail);
     });
-    current.onPeerLeave(peers);
+    current.onPeerLeave(({ peerId }) => {
+      interests.delete(peerId);
+      peers();
+    });
     timer = setInterval(() => announce().catch(fail), 60000);
     channel.onMessage(async (msg, { peerId }) => {
       try {
         if (!alive()) return;
         if (msg.summary) {
-          if (typeof msg.cardRev === "string") {
+          interests.set(
+            peerId,
+            new Set(Array.isArray(msg.scope) ? msg.scope : ["books", "card"]),
+          );
+          if (msg.request) await announce(peerId);
+          const preferences = Object.fromEntries(
+            Object.entries(snapshotSettings()).filter(
+              ([k, r]) =>
+                canSend(peerId, k) && r.rev > (msg.versions?.[k] || ""),
+            ),
+          );
+          if (Object.keys(preferences).length && alive())
+            await channel.send({ rows: [], preferences }, { target: peerId });
+          if (canSend(peerId, "card") && typeof msg.cardRev === "string") {
             const local = await db.cards.get(1);
-            if (local && local.rev > msg.cardRev && alive())
+            if (
+              local &&
+              local.rev > msg.cardRev &&
+              alive() &&
+              canSend(peerId, "card")
+            )
               await channel.send({ rows: [], card: local }, { target: peerId });
           }
+          if (!canSend(peerId, "books")) return;
           const known = new Map(msg.summary);
           let batch = [],
             size = 0;
           async function flush() {
-            if (batch.length && alive())
+            if (batch.length && alive() && canSend(peerId, "books"))
               await channel.send({ rows: batch }, { target: peerId });
             batch = [];
             size = 0;
@@ -208,17 +292,13 @@ export function syncLibrary(db, refresh, t) {
           return;
         }
         const { accepted, card } = await merge(msg.rows, alive, msg.card);
-        if (accepted.length || card) {
+        if (!alive()) return;
+        const changes = receiveSettings(msg.preferences);
+        if (accepted.length || card || Object.keys(changes).length)
           cloud.changed();
-          const others = Object.keys(current.getPeers()).filter(
-            (id) => id !== peerId,
-          );
-          if (others.length && alive())
-            await channel.send(
-              card ? { rows: accepted, card } : { rows: accepted },
-              { target: others },
-            );
-        }
+        if (card) broadcast("card", card, peerId);
+        if (accepted.length) broadcast("books", accepted, peerId);
+        broadcast("preferences", changes, peerId);
         peers();
       } catch {
         if (alive()) fail();
@@ -230,9 +310,9 @@ export function syncLibrary(db, refresh, t) {
   });
   connect().catch(fail);
   function publish(row) {
+    if (!enabled("books")) return;
     cloud.changed();
-    if (action && count && localStorage[key])
-      action.send({ rows: [row] }).catch(fail);
+    broadcast("books", [row]);
   }
   async function save(row, old) {
     const record = stamp(row, old);
@@ -254,13 +334,14 @@ export function syncLibrary(db, refresh, t) {
     return success;
   }
   function panel(el) {
+    optionsPanel(document.querySelector("#syncOptions"), t, reconfigure);
     cloud.panel(document.querySelector("#cloudPanel"));
     const enabled = !!localStorage[key];
     el.onchange = (e) => e.stopPropagation();
     el.innerHTML = `<legend>${t("المزامنة الفورية بين الأجهزة|Live device sync")}</legend>
  <b id="syncStatus" role="status"></b>
  <small>${t("افتح التطبيق على الجهازين. الاتصال المباشر مشفّر عبر WebRTC ويستخدم خوادم عامة لاكتشاف الأجهزة. قد تمنعه بعض الشبكات. لا توجد نسخة سحابية.|Keep both apps open. Encrypted WebRTC uses public discovery servers. Some networks may block it. No cloud backup.")}</small>
- <small>${t("من يملك الرمز يستطيع قراءة مكتبتك وتعديلها وحذفها. تُدمج المكتبتان بما فيهما بطاقة العنوان وخلفيتها والصور والتكاليف، وقد تتكرر النسخ المستوردة سابقًا. يُفضّل البدء بجهاز ثانٍ فارغ. يسود آخر تعديل للمقتنى بحسب ساعة الجهاز.|Code holders can read, edit and delete your collection. Libraries merge, including title cards, backgrounds, photos and costs. Start with an empty second device to avoid duplicate imports. Latest device timestamp wins per item.")}</small>
+ <small>${t("من يملك الرمز يستطيع قراءة البيانات المحددة وتعديلها وحذفها. عند مزامنة المقتنيات قد تتكرر النسخ المستوردة سابقًا. يُفضّل البدء بجهاز ثانٍ فارغ. يسود آخر تعديل للمقتنى بحسب ساعة الجهاز.|Code holders can read, edit and delete selected data. Start with an empty second device to avoid duplicate imports. Latest device timestamp wins per item.")}</small>
  <label>${t("رمز الربط الخاص|Private pairing code")}<input type="password" dir="ltr" autocomplete="off" id="pairKey" ${enabled ? "readonly" : ""}></label>
  <div class="pair">${enabled ? `<button id="copyKey">${t("نسخ الرمز|Copy code")}</button><button id="disableSync">${t("إيقاف ونسيان الرمز|Disable and forget code")}</button>` : `<button id="newSync">${t("إنشاء رمز وتفعيل|Create code and enable")}</button><button id="joinSync">${t("ربط بالرمز وتفعيل|Pair and enable")}</button>`}</div>`;
     update(status);

@@ -1,0 +1,183 @@
+import { prefs, defaults, apply } from "./preferences.js";
+
+const scopeKey = "eLibrary.syncChoices",
+  versionsKey = "eLibrary.settingVersions",
+  historyKey = "eLibrary.recent";
+const labels = {
+  books: "المقتنيات والأغلفة والحذف|Items, covers and deletions",
+  card: "بطاقة عنوان المكتبة وخلفيتها|Library title card and background",
+  lang: "لغة الواجهة|Interface language",
+  font: "نوع الخط|Font family",
+  size: "حجم الخط|Text size",
+  theme: "ثيم التطبيق|App theme",
+  view: "شكل العرض|Layout",
+  cover: "حجم الأغلفة|Cover size",
+  order: "ترتيب المقتنيات|Sort order",
+  wide: "العناوين الكاملة|Full titles",
+  rating: "عرض التقييم|Show ratings",
+  location: "عرض الموقع|Show location",
+  history: "خيار حفظ سجل البحث|Remember searches setting",
+  recent: "عبارات البحث الأخيرة ومسحها|Recent searches and deletions",
+  arabic: "مصدر صفحات|Safahat source",
+  google: "مصدر كتب Google|Google Books source",
+  archive: "مصدر أرشيف الإنترنت|Internet Archive source",
+  automatic: "تشغيل البحث التلقائي وإيقافه|Automatic lookup on or off",
+};
+const choices = {
+  lang: ["ar", "en"],
+  font: ["noto", "cairo", "amiri", "system"],
+  size: ["90", "100", "110", "120", "135"],
+  theme: ["light", "sand", "mint", "night"],
+  view: ["grid", "list"],
+  cover: ["small", "normal", "large"],
+  order: ["0", "1", "2", "3"],
+};
+const keys = Object.keys(labels);
+const fields = keys.filter((k) => k !== "books" && k !== "card");
+const initial = { ...defaults, lang: "ar", recent: [], automatic: false };
+const get = (key, fallback) =>
+  JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback));
+const readScope = () =>
+  new Set(get(scopeKey, ["books", "card"]).filter((k) => keys.includes(k)));
+let selected = readScope();
+export const enabled = (k) => selected.has(k);
+function current() {
+  return {
+    ...prefs,
+    lang: localStorage.lang === "en" ? "en" : "ar",
+    recent: get(historyKey, []),
+    automatic: localStorage.multiSourceBooks === "on",
+  };
+}
+function valid(k, v) {
+  if (k === "recent")
+    return (
+      Array.isArray(v) &&
+      v.length <= 20 &&
+      v.every((x) => typeof x === "string" && x.length <= 4096)
+    );
+  return choices[k] ? choices[k].includes(v) : typeof v === "boolean";
+}
+const equal = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+let previous = current();
+const revisions = get(versionsKey, {});
+for (const k of fields) {
+  if (!revisions[k])
+    revisions[k] = equal(previous[k], initial[k])
+      ? "0000000000000-00000000-0000-0000-0000-000000000000"
+      : "0000000000001-" + crypto.randomUUID();
+}
+const persist = () =>
+  localStorage.setItem(versionsKey, JSON.stringify(revisions));
+persist();
+
+export function snapshotSettings() {
+  const data = current();
+  return Object.fromEntries(
+    fields
+      .filter((k) => enabled(k) && revisions[k] && valid(k, data[k]))
+      .map((k) => [k, { value: data[k], rev: revisions[k] }]),
+  );
+}
+export function receiveSettings(data) {
+  const changed = {};
+  for (const k of fields) {
+    const record = data?.[k];
+    if (
+      !enabled(k) ||
+      !record ||
+      !valid(k, record.value) ||
+      typeof record.rev !== "string" ||
+      !/^\d{13}-[0-9a-f-]{36}$/.test(record.rev) ||
+      record.rev <= (revisions[k] || "")
+    )
+      continue;
+    const { value, rev } = record;
+    changed[k] = { value, rev };
+    revisions[k] = rev;
+    if (k === "lang") localStorage.lang = value;
+    else if (k === "automatic")
+      localStorage.multiSourceBooks = value ? "on" : "off";
+    else if (k === "recent")
+      localStorage.setItem(historyKey, JSON.stringify(value));
+    else prefs[k] = value;
+  }
+  if (Object.keys(changed).length) {
+    previous = current();
+    apply(false);
+    persist();
+    window.dispatchEvent(
+      new CustomEvent("settings-received", { detail: Object.keys(changed) }),
+    );
+  }
+  return changed;
+}
+export function watchSettings(send, reconfigure) {
+  window.addEventListener("settings-edited", () => {
+    const next = current(),
+      changed = [];
+    for (const k of fields)
+      if (!equal(previous[k], next[k])) {
+        revisions[k] =
+          Math.max(Date.now(), (parseInt(revisions[k]) || 0) + 1) +
+          "-" +
+          crypto.randomUUID();
+        if (enabled(k)) changed.push(k);
+      }
+    previous = next;
+    persist();
+    if (changed.length) {
+      const snapshot = snapshotSettings();
+      send(
+        Object.fromEntries(
+          changed.filter((k) => snapshot[k]).map((k) => [k, snapshot[k]]),
+        ),
+      );
+    }
+  });
+  window.addEventListener("storage", (e) => {
+    if (e.key === scopeKey) {
+      selected = readScope();
+      reconfigure();
+      reflect();
+    }
+    if (e.key === versionsKey) {
+      Object.assign(revisions, get(versionsKey, {}));
+      Object.assign(prefs, get("elibraryPrefs", {}));
+      previous = current();
+      apply(false);
+      window.dispatchEvent(
+        new CustomEvent("settings-received", { detail: fields }),
+      );
+    }
+  });
+}
+function reflect() {
+  for (const input of document.querySelectorAll("[data-sync-option]"))
+    input.checked = enabled(input.dataset.syncOption);
+}
+export function optionsPanel(el, t, reconfigure) {
+  el.innerHTML = `<legend>${t("ما الذي تريد مزامنته؟|Choose what to sync")}</legend>
+ <small>${t("حدّد العناصر على كل جهاز للإرسال والاستقبال عبر الربط المباشر والملفات. تبقى خيارات المزامنة ورمز الربط وأذونات المجلد محلية.|Choose items on each device for sending and receiving via pairing and files. Sync choices, pairing codes and folder permissions stay local.")}</small>
+ <div class="scopeButtons"><button id="syncAll">${t("تحديد الكل|Select all")}</button><button id="syncNone">${t("إلغاء التحديد|Clear selection")}</button></div>
+ <div class="scopeGrid">${keys.map((k) => `<label><input type="checkbox" data-sync-option="${k}">${t(labels[k])}</label>`).join("")}</div>
+ <small>${t("يتضمن السجل آخر ٢٠ عبارة. تعتمد المزامنة أحدث نسخة للسجل بما فيها الحذف. قد يرسل البحث التلقائي عناوين الكتب إلى المصادر المحددة. إلغاء التحديد لا يمحو النسخ السابقة.|The latest history of 20 searches wins, including deletions. Automatic lookup can send titles to selected sources. Deselecting does not erase earlier copies.")}</small>`;
+  function select(next) {
+    selected = next;
+    localStorage.setItem(scopeKey, JSON.stringify([...selected]));
+    reflect();
+    reconfigure();
+  }
+  el.onchange = (e) => {
+    e.stopPropagation();
+    const next = new Set(selected),
+      k = e.target.dataset.syncOption;
+    if (e.target.checked) next.add(k);
+    else next.delete(k);
+    select(next);
+  };
+  el.querySelector("#syncAll").onclick = () => select(new Set(keys));
+  el.querySelector("#syncNone").onclick = () => select(new Set());
+  reflect();
+}
+export const syncKeys = () => [...selected];

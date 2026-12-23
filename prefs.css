@@ -352,3 +352,31 @@ footer button {
 #cloudPanel button {
   white-space: normal;
 }
+#syncOptions small {
+  display: block;
+  margin-block: 8px;
+  line-height: 1.7;
+}
+.scopeButtons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.scopeGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr));
+  gap: 4px 10px;
+  margin: 12px 0;
+}
+#syncOptions .scopeGrid label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  cursor: pointer;
+  padding-block: 4px;
+}
+#syncOptions .scopeGrid input {
+  flex: none;
+  margin: 0;
+}

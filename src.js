@@ -166,6 +166,34 @@ async function refresh() {
   dialog.close();
   render();
 }
+window.addEventListener("settings-received", ({ detail: keys }) => {
+  if (keys.every((k) => k === "recent")) {
+    $("#q")?.onhistorychange?.();
+    return;
+  }
+  if (
+    keys.some((k) => ["automatic", "arabic", "archive", "google"].includes(k))
+  ) {
+    activeSearch?.abort();
+    searchError = false;
+    deferred.clear();
+  }
+  en = localStorage.lang === "en";
+  list = prefs.view === "list";
+  order = prefs.order;
+  const focused = document.activeElement?.id === "q";
+  render();
+  if (focused) $("#q").focus();
+  const panel = dialog.open && $("#prefs");
+  if (panel) {
+    for (const input of panel.querySelectorAll("[name]")) {
+      const value = prefs[input.name];
+      if (input.type === "radio") input.checked = input.value === value;
+      else if (input.type === "checkbox") input.checked = value;
+      else input.value = value;
+    }
+  }
+});
 function render() {
   document.documentElement.lang = en ? "en" : "ar";
   document.documentElement.dir = en ? "ltr" : "rtl";
@@ -174,6 +202,7 @@ function render() {
   $("#lang").onclick = () => {
     en = !en;
     localStorage.lang = en ? "en" : "ar";
+    window.dispatchEvent(new Event("settings-edited"));
     render();
   };
   $("#transfer").onclick = transfer;
@@ -597,6 +626,7 @@ function transfer() {
               ...new Set([...extraFields(), ...extraKeys(rows)]),
             ]);
             localStorage.multiSourceBooks = enableSearch ? "on" : "off";
+            window.dispatchEvent(new Event("settings-edited"));
             if (!enableSearch) activeSearch?.abort();
             await refresh();
             notify(t("تم الاستيراد|Imported"));
@@ -649,6 +679,7 @@ function searchStatus() {
  </div><button id="automatic" aria-pressed="${auto()}">${label}</button>`;
   $("#automatic").onclick = () => {
     localStorage.multiSourceBooks = auto() ? "off" : "on";
+    window.dispatchEvent(new Event("settings-edited"));
     if (!auto()) activeSearch?.abort();
     searchError = false;
     searchStatus();
