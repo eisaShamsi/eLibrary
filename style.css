@@ -959,3 +959,38 @@ button:disabled {
   overflow: auto;
   font-size: 13px;
 }
+#enrichment:not(:empty) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 18px;
+  background: #eaf1ea;
+  border-radius: 14px;
+  margin: 0 0 18px;
+}
+#enrichment small {
+  display: block;
+  color: #39584f;
+  margin-top: 3px;
+}
+#enrichment button {
+  color: #fff;
+  background: var(--green);
+}
+#enrichment button[aria-pressed="true"] {
+  color: var(--green);
+  background: #fff;
+}
+.meta .reviewBook[hidden] {
+  display: none;
+}
+.reviewBook {
+  font-size: 12px;
+  color: #935712;
+}
+#matches button {
+  width: 100%;
+  margin: 5px 0;
+}

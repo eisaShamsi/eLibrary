@@ -48,3 +48,32 @@ assert.equal(b.currency, "USD");
 assert.equal(c.acquisition, "2");
 assert.equal(c.photocopy, "✓");
 console.log("Import detection passed");
+
+import { choose, additions } from "./metadata.js";
+const original = {
+  title: "عنوان",
+  author: "مؤلف",
+  year: "2010",
+  cover: "data:image/jpeg;base64,xyz",
+  location: "A",
+};
+const suggestion = {
+  ...original,
+  authors: ["مؤلف"],
+  cover: "https://example.org/cover",
+  pages: 111,
+  location: "B",
+};
+assert.deepEqual(additions(original, suggestion), { pages: "111" });
+assert.equal(choose(original, [suggestion, suggestion]), undefined);
+assert.equal(choose(original, [{ ...suggestion, year: "2011" }]), undefined);
+assert.equal(
+  choose(original, [{ ...suggestion, title: "عنوان آخر" }]),
+  undefined,
+);
+assert.equal(
+  choose({ title: "عنوان", author: "مؤلف" }, [
+    { ...suggestion, multiple: true },
+  ]).pages,
+  undefined,
+);

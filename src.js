@@ -1,3 +1,13 @@
+import {
+  clean,
+  lookup,
+  choose,
+  identity,
+  eligible,
+  additions,
+  verifyCover,
+  editionDetails,
+} from "./metadata.js";
 import "@fontsource-variable/noto-sans-arabic";
 import "./style.css";
 import Dexie from "dexie";
@@ -144,6 +154,7 @@ function render() {
   $("main").innerHTML =
     `<section class="hero"><h1>${t("مكتبتي|My library")}</h1>
  <div class="stats">${["إجمالي المقتنيات|Total items", "مقروء|Read", "قيد القراءة|Reading", "غير مقروء|Unread"].map((s, i) => `<button data-tab="${i}" aria-pressed="${i === tab}">${icon(["library-big", "book-check", "book-open", "book-marked"][i])}<b>${totals[i]}</b><small>${t(s)}</small></button>`).join("")}</div></section>
+ <aside id="enrichment"></aside>
  <div class="bar"><label class="search">${icon("search")}<input id="q" value="${esc(query)}" type="search" placeholder="${t("ابحث بالعنوان، المؤلف، الرقم الدولي أو المكان…|Search title, author, ISBN or location…")}"></label>
  <button class="primary" id="add">${icon("plus")}${t("إضافة مقتنى|Add item")}</button></div>
  <div class="bar tools"><div class="tabs">${["الكل|All", "كتب|Books", "مجلات|Magazines", "مراجع|References"].map((s, i) => `<button data-kind="${i ? i - 1 : ""}">${t(s)}</button>`).join("")}</div>
@@ -184,7 +195,16 @@ function render() {
       }),
   );
   show();
+  searchStatus();
+  startSearch();
 }
+let detailsFilter = 0;
+const detailOptions = [
+  "الكل|All",
+  "بحاجة إلى مراجعة|Review matches",
+  "بلا غلاف|Missing cover",
+  "بلا مؤلف ورقم ISBN|Missing both author and ISBN",
+];
 function filters() {
   const locations = [
     ...new Set(
@@ -196,11 +216,13 @@ function filters() {
   openPanel(
     t("تصفية المكتبة|Filter library"),
     `<label>${t(fields.location)}<select id="location"><option value="">${t("كل الأماكن|All locations")}</option>${locations.map((s) => `<option ${place === s ? "selected" : ""}>${esc(s)}</option>`).join("")}</select></label>
- <label>${t(fields.status)}<select id="reading">${["الكل|All", ...choices.status.slice().reverse()].map((s, i) => `<option ${i === tab ? "selected" : ""}>${t(s)}</option>`).join("")}</select></label><button class="primary" id="apply">${t("تطبيق|Apply")}</button>`,
+ <label>${t(fields.status)}<select id="reading">${["الكل|All", ...choices.status.slice().reverse()].map((s, i) => `<option ${i === tab ? "selected" : ""}>${t(s)}</option>`).join("")}</select></label>
+ <label>${t("الأغلفة والبيانات|Covers and details")}<select id="detailsFilter">${detailOptions.map((s, i) => `<option ${detailsFilter === i ? "selected" : ""}>${t(s)}</option>`).join("")}</select></label><button class="primary" id="apply">${t("تطبيق|Apply")}</button>`,
   );
   $("#apply").onclick = () => {
     place = $("#location").value;
     tab = $("#reading").selectedIndex;
+    detailsFilter = $("#detailsFilter").selectedIndex;
     dialog.close();
     show();
   };
@@ -216,13 +238,14 @@ function show() {
     .forEach((btn) =>
       btn.classList.toggle("active", btn.dataset.kind === kind),
     );
-  $("#filters").classList.toggle("active", !!(place || tab));
+  $("#filters").classList.toggle("active", !!(place || tab || detailsFilter));
   $("#list").classList.toggle("active", list);
   $("#grid").classList.toggle("active", !list);
   let rows = books().filter(
     (b) =>
       (!tab || (b.status || "0") === String(3 - tab)) &&
       (!place || place === b.location) &&
+      [true, b.needsReview, !b.cover, !b.author && !b.isbn][detailsFilter] &&
       (!kind || (b.type || "0") === kind) &&
       norm(
         [
@@ -247,13 +270,14 @@ function show() {
     (demo
       ? `<span>${t("مقتنيات تجريبية|Sample collection")}</span><button id="start">${t("بدء مكتبتي الفارغة|Start empty")}</button>`
       : "") +
-    (place || tab
-      ? `<button id="clear">${esc(place)} ${tab ? t(choices.status[3 - tab]) : ""} ${icon("x")}</button>`
+    (place || tab || detailsFilter
+      ? `<button id="clear">${detailsFilter ? t(detailOptions[detailsFilter]) : ""} ${esc(place)} ${tab ? t(choices.status[3 - tab]) : ""} ${icon("x")}</button>`
       : "");
   if ($("#start")) $("#start").onclick = refresh;
   if ($("#clear"))
     $("#clear").onclick = () => {
       place = "";
+      detailsFilter = 0;
       tab = 0;
       show();
     };
@@ -269,7 +293,7 @@ function show() {
       part
         .map(
           (b, i) =>
-            `<button class="card" data-row="${first + i}"><div class="stage"><div class="cover c${b.art ?? i % 8}"><b dir="auto">${esc(b.title)}</b><small dir="auto">${esc(b.author)}</small>${safeCover(b.cover) ? `<img loading="lazy" referrerpolicy="no-referrer" src="${esc(b.cover)}" alt="">` : ""}</div></div><div class="meta"><b dir="auto">${esc(b.title)}</b><span dir="auto">${esc(b.author) || "—"}</span>${ratingDisplay(b.rating)}</div><div class="bottom"><small class="s${b.status || 0}">${t(choices.status[b.status || 0])}</small><span>${icon("map-pin")}${esc(b.location) || "—"}</span></div></button>`,
+            `<button class="card" data-book="${b.id || 0}" data-row="${first + i}"><div class="stage"><div class="cover c${b.art ?? i % 8}"><b dir="auto">${esc(b.title)}</b><small dir="auto">${esc(b.author)}</small>${safeCover(b.cover) ? `<img loading="lazy" referrerpolicy="no-referrer" src="${esc(b.cover)}" alt="">` : ""}</div></div><div class="meta"><b dir="auto">${esc(b.title)}</b><span dir="auto">${esc(b.author) || "—"}</span>${ratingDisplay(b.rating)}<small class="reviewBook" ${b.needsReview ? "" : "hidden"}>${t("راجع المطابقات|Review matches")}</small></div><div class="bottom"><small class="s${b.status || 0}">${t(choices.status[b.status || 0])}</small><span>${icon("map-pin")}${esc(b.location) || "—"}</span></div></button>`,
         )
         .join("") ||
       `<p class="empty">${books().length ? t("لا توجد نتائج مطابقة|No matches") : t("أضف أول مقتنى أو استورد قائمة كتبك|Add your first item or import your collection")}</p>`;
@@ -469,7 +493,7 @@ function transfer() {
           .map((b) => esc(b.title))
           .join(
             " · ",
-          )}${review}<label><input id="skip" type="checkbox" ${duplicates.some((b) => existing.has(key(b))) ? "checked" : ""}> ${t("تخطي التكرار المحتمل|Skip possible duplicates")}</label><label><input id="covers" type="checkbox"> ${t("طلب الأغلفة الناقصة برقم ISBN من Open Library|Request missing covers by ISBN from Open Library")}</label><button class="primary" id="confirm">${t("إضافة إلى مكتبتي|Add to library")}</button>`;
+          )}${review}<label><input id="skip" type="checkbox" ${duplicates.some((b) => existing.has(key(b))) ? "checked" : ""}> ${t("تخطي التكرار المحتمل|Skip possible duplicates")}</label><label><input id="covers" type="checkbox" ${auto() ? "checked" : ""}> ${t("تفعيل البحث التلقائي لجميع المقتنيات عبر Open Library برقم ISBN أو العنوان والمؤلف|Enable automatic Open Library lookup for the entire library by ISBN or title and author")}</label><button class="primary" id="confirm">${t("إضافة إلى مكتبتي|Add to library")}</button>`;
         const updateCount = () => {
           $("#confirm").textContent =
             t("إضافة إلى مكتبتي|Add to library") +
@@ -490,17 +514,14 @@ function transfer() {
             );
             return;
           }
-          if ($("#covers").checked)
-            for (const row of rows) {
-              const isbn = clean(row.isbn || "");
-              if (!row.cover && /^(\d{9}[X0-9]|\d{13})$/.test(isbn))
-                row.cover = coverUrl(isbn);
-            }
+          const enableSearch = $("#covers").checked;
           event.target.disabled = true;
           try {
             await db.transaction("rw", db.copies, () =>
               db.copies.bulkAdd(rows.slice().reverse()),
             );
+            localStorage.autoBooks = enableSearch ? "on" : "off";
+            if (!enableSearch) activeSearch?.abort();
             await refresh();
             notify(t("تم الاستيراد|Imported"));
           } catch {
@@ -518,55 +539,141 @@ function transfer() {
     }
   };
 }
-const coverUrl = (isbn) =>
-  `https://covers.openlibrary.org/b/isbn/${isbn}-L.jpg?default=false`;
-const clean = (s) => norm(s).toUpperCase().replace(/[\s-]/g, "");
-async function lookup(isbn, title, author, signal) {
-  async function get(path) {
-    const res = await fetch("https://openlibrary.org/" + path, { signal });
-    if (!res.ok) throw Error();
-    return res.json();
-  }
-  if (!isbn) {
-    const params = new URLSearchParams({
-      title,
-      fields:
-        "title,author_name,cover_i,editions,editions.key,editions.isbn,editions.publish_date,editions.publisher,editions.number_of_pages,editions.cover_i",
-      limit: "5",
-    });
-    if (author) params.set("author", author);
-    const data = await get("search.json?" + params);
-    return data.docs.map((d) => {
-      const ed = d.editions?.docs?.[0] || {},
-        cover = ed.cover_i || d.cover_i;
-      return {
-        title: d.title,
-        author: d.author_name?.join(", "),
-        year: ed.publish_date?.[0],
-        publisher: ed.publisher?.[0],
-        isbn: ed.isbn?.[0],
-        pages: ed.number_of_pages,
-        cover: cover && `https://covers.openlibrary.org/b/id/${cover}-L.jpg`,
-      };
-    });
-  }
-  if (!/^(\d{9}[X0-9]|\d{13})$/.test(isbn)) throw Error();
-  const b = await get("isbn/" + isbn + ".json");
-  const name = b.authors?.[0]?.key;
-  return [
-    {
-      title: b.title,
-      author: name
-        ? (await get(name.slice(1) + ".json").catch(() => null))?.name
-        : "",
-      publisher: b.publishers?.[0],
-      edition: b.edition_name,
-      year: b.publish_date,
-      pages: b.number_of_pages,
-      cover: coverUrl(isbn),
-    },
-  ];
+let activeSearch,
+  searchError = false;
+const deferred = new Set();
+const auto = () => localStorage.autoBooks === "on";
+function pendingBook(b) {
+  return eligible(b) && b.checkedBook !== identity(b);
 }
+function searchStatus() {
+  const area = $("#enrichment");
+  if (!area || !items.length) return;
+  const remaining = items.filter(pendingBook).length;
+  const checked = items.filter((b) => b.checkedBook).length;
+  const updated = items.filter((b) => b.autoUpdated).length;
+  const needAuthor = items.filter((b) => !b.isbn && !b.author).length;
+  const paused = remaining > 0 && auto() && (!navigator.onLine || searchError);
+  const label = auto()
+    ? t("إيقاف مؤقت|Pause")
+    : checked
+      ? t("استئناف البحث|Resume search")
+      : t("بدء البحث التلقائي|Start automatic search");
+  area.innerHTML = `<div><b>${t("الأغلفة والبيانات الناقصة|Covers and missing details")}</b>
+ <small>${t("يرسل البحث إلى Open Library رقم ISBN أو عنوان الكتاب واسم المؤلف. يُستأنف عند فتح المكتبة.|Search sends the ISBN or title and author to Open Library. Resumes on reopening.")}</small>
+ <small>${t("بانتظار البحث|Pending")} ${remaining} · ${t("تم فحصها|Checked")} ${checked} · ${t("تم تحديثها|Updated")} ${updated} · ${t("بلا مؤلف أو ISBN|Missing both author and ISBN")} ${needAuthor}</small>
+ ${auto() && !remaining ? `<small>${t("اكتمل فحص السجلات المؤهلة. البحث مفعّل للإضافات الجديدة.|Eligible items checked. Automatic search is on for new items.")}</small>` : ""}
+ ${paused ? `<small>${t("تعذر الاتصال. سيُستأنف البحث تلقائيًا.|Connection unavailable. Search will resume automatically.")}</small>` : ""}
+ </div><button id="automatic" aria-pressed="${auto()}">${label}</button>`;
+  $("#automatic").onclick = () => {
+    localStorage.autoBooks = auto() ? "off" : "on";
+    if (!auto()) activeSearch?.abort();
+    searchError = false;
+    searchStatus();
+    startSearch();
+  };
+}
+function startSearch() {
+  if (
+    dialog.open ||
+    activeSearch ||
+    !auto() ||
+    !navigator.onLine ||
+    !items.some(pendingBook)
+  )
+    return;
+  const controller = new AbortController();
+  activeSearch = controller;
+  runSearch(controller.signal)
+    .catch(() => {
+      if (!controller.signal.aborted) searchError = true;
+    })
+    .finally(() => {
+      activeSearch = null;
+      searchStatus();
+      if (auto() && navigator.onLine && items.some(pendingBook))
+        setTimeout(startSearch, searchError ? 60000 : 100);
+    });
+}
+async function runSearch(stop) {
+  while (auto() && !stop.aborted && navigator.onLine) {
+    const book = items.find((b) => !deferred.has(b.id) && pendingBook(b));
+    if (!book) {
+      deferred.clear();
+      if (items.some(pendingBook)) throw Error("Retry deferred lookups");
+      return;
+    }
+    const request = new AbortController();
+    const cancel = () => request.abort();
+    stop.addEventListener("abort", cancel, { once: true });
+    const timeout = setTimeout(cancel, 22000);
+    const signal = request.signal;
+    let patch, review;
+    try {
+      const results = await lookup(
+        clean(book.isbn),
+        book.title,
+        book.author,
+        signal,
+      );
+      let match = choose(book, results);
+      if (match?.key) {
+        const full = await editionDetails(match, book, signal);
+        match = choose(book, [full]);
+      }
+      review = results.length > 0 && (!match || match.review === true);
+      patch = additions(book, match);
+      if (patch.cover && !(await verifyCover(patch.cover, signal)))
+        delete patch.cover;
+      signal.throwIfAborted();
+    } catch (err) {
+      if (!stop.aborted) deferred.add(book.id);
+      throw err;
+    } finally {
+      clearTimeout(timeout);
+      stop.removeEventListener("abort", cancel);
+    }
+    if (stop.aborted || !auto()) return;
+    // Re-read inside the transaction so a pending request cannot undo user edits.
+    const saved = await db.transaction("rw", db.copies, async () => {
+      const current = await db.copies.get(book.id);
+      if (!current || identity(current) !== identity(book)) return current;
+      const changes = additions(current, patch);
+      Object.assign(current, changes);
+      current.checkedBook = identity(current);
+      current.autoUpdated = !!Object.keys(changes).length;
+      current.needsReview = review;
+      await db.copies.put(current);
+      return current;
+    });
+    const target = items.find((b) => b.id === book.id);
+    if (target && saved) {
+      Object.assign(target, saved);
+      const card = document.querySelector('[data-book="' + book.id + '"]');
+      if (
+        card &&
+        saved.cover &&
+        !card.querySelector("img") &&
+        safeCover(saved.cover)
+      ) {
+        const image = new Image();
+        image.referrerPolicy = "no-referrer";
+        image.onerror = () => image.remove();
+        image.src = saved.cover;
+        card.querySelector(".cover").append(image);
+      }
+      if (card && saved.author)
+        card.querySelector(".meta span").textContent = saved.author;
+      if (card && saved.needsReview)
+        card.querySelector(".reviewBook").hidden = false;
+    } else if (!saved) items = items.filter((b) => b.id !== book.id);
+    searchError = false;
+    searchStatus();
+  }
+}
+dialog.addEventListener("close", startSearch);
+window.addEventListener("online", startSearch);
+window.addEventListener("offline", searchStatus);
 const stars = [1, 2, 3, 4, 5];
 const starLabel = (n) => n + t(" من 5| out of 5");
 function ratingDisplay(value) {
@@ -579,6 +686,7 @@ function ratingControl(value) {
  <button type="button" id="clearRating">${t("مسح التقييم|Clear rating")}</button></fieldset>`;
 }
 function edit(b = {}) {
+  activeSearch?.abort();
   const input = (k) =>
     `<label>${t(fields[k])}${choices[k] ? `<select name="${k}">${choices[k].map((s, i) => `<option value="${i}" ${b[k] == i ? "selected" : ""}>${t(s)}</option>`).join("")}</select>` : `<input name="${k}" dir="auto" ${k === "title" ? "required" : ""} value="${esc(b[k])}">`}</label>`;
   openPanel(
@@ -626,6 +734,7 @@ function edit(b = {}) {
   }
   f.acquisition.onchange = updateAcquisition;
   updateAcquisition();
+  let removed = false;
   let cover = "",
     controller,
     pending;
@@ -637,13 +746,16 @@ function edit(b = {}) {
     else photo.removeAttribute("src");
   }
   photo.onerror = () => {
-    setCover("");
+    photo.hidden = true;
     matches.textContent = t(
       "الغلاف غير متاح، ارفع صورة.|Cover unavailable. Upload a photo.",
     );
   };
   setCover(b.cover);
-  $("#remove").onclick = () => setCover("");
+  $("#remove").onclick = () => {
+    removed = true;
+    setCover("");
+  };
   $("#file").onchange = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -677,7 +789,10 @@ function edit(b = {}) {
     );
     matches.textContent = t("جارٍ البحث…|Searching…");
     function fill(data) {
-      for (const [k, v] of Object.entries(data))
+      if (signal.aborted) return;
+      for (const [k, v] of Object.entries(
+        additions(Object.fromEntries(new FormData(form)), data),
+      ))
         if (v && f[k] && !f[k].value.trim()) f[k].value = v;
       if (!cover && data.cover) setCover(data.cover);
       matches.textContent = t(
@@ -688,12 +803,20 @@ function edit(b = {}) {
       const results = await lookup(isbn, title, author, signal);
       if (signal.aborted) return;
       if (!results.length) throw Error();
-      if (isbn) fill(results[0]);
+      const exact = choose(Object.fromEntries(new FormData(form)), results);
+      if (exact && !exact.review)
+        fill(
+          await editionDetails(
+            exact,
+            Object.fromEntries(new FormData(form)),
+            signal,
+          ),
+        );
       else {
         matches.innerHTML = results
           .map(
             (d) =>
-              `<button type="button">${esc([d.title, d.author, d.year, d.isbn].filter(Boolean).join(" · "))}</button>`,
+              `<button type="button">${d.cover ? `<img src="${esc(d.cover)}" width="45" referrerpolicy="no-referrer" alt="">` : ""}${esc([d.title, d.author, d.publisher, d.year, d.isbn].filter(Boolean).join(" · "))}</button>`,
           )
           .join("");
         matches
@@ -763,7 +886,14 @@ function edit(b = {}) {
     )
       return;
     try {
-      await db.copies.put({ ...data, cover, ...(b.id ? { id: b.id } : {}) });
+      const record = { ...data, cover, ...(b.id ? { id: b.id } : {}) };
+      if (b.checkedBook && identity(record) === b.checkedBook) {
+        record.checkedBook = b.checkedBook;
+        record.autoUpdated = b.autoUpdated;
+        record.needsReview = b.needsReview;
+      }
+      if (removed && !cover) record.checkedBook = identity(record);
+      await db.copies.put(record);
       await refresh();
       notify(t("تم الحفظ|Saved"));
     } catch {

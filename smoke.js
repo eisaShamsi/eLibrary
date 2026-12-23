@@ -110,6 +110,86 @@ try {
   await page.click("#confirm");
   await page.waitForSelector("dialog", { state: "hidden" });
   assert.equal(await page.locator(".card").count(), 3);
+  const online = await browser.newPage({
+    serviceWorkers: "block",
+    viewport: { width: 390, height: 844 },
+  });
+  online.setDefaultTimeout(8000);
+  const queries = [];
+  await online.route("https://openlibrary.org/**", (route) => {
+    const url = new URL(route.request().url());
+    if (url.pathname === "/books/OL12M.json")
+      return route.fulfill({ json: { number_of_pages: 219 } });
+    const title = url.searchParams.get("title");
+    queries.push(url);
+    return route.fulfill({
+      json: {
+        docs: [
+          {
+            title,
+            author_name: [title === "كتاب أول" ? "أحمد علي" : "Another writer"],
+            cover_i: 123,
+            editions: {
+              numFound: 1,
+              docs: [
+                {
+                  key: "/books/OL12M",
+                  publisher: ["دار العلم"],
+                  publish_date: ["2020"],
+                  isbn: ["9780140328721"],
+                },
+              ],
+            },
+          },
+        ],
+      },
+    });
+  });
+  await online.route("https://covers.openlibrary.org/**", (route) =>
+    route.fulfill({ path: "public/logo.svg", contentType: "image/svg+xml" }),
+  );
+  await online.goto(new URL("covers.html", server.resolvedUrls.local[0]).href);
+  await online.click("#transfer");
+  await online.setInputFiles("#import", {
+    name: "books.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from(
+      "Title,Author,Year,Location,Notes\nكتاب أول,احمد علي,2020,private,secret\nBook Two,Writer,2020,B,Note",
+    ),
+  });
+  await online.click("#confirm");
+  await online.waitForSelector("#automatic");
+  assert.equal(queries.length, 0);
+  await online.click("#automatic");
+  await online.waitForSelector(".card img");
+  await online.waitForSelector(".reviewBook:visible");
+  await online.click("#automatic");
+  assert.equal(queries.length, 2);
+  assert.equal(queries[0].searchParams.get("author"), "احمد علي");
+  assert(
+    !queries[0].href.includes("private") && !queries[0].href.includes("secret"),
+  );
+  await online.reload();
+  await online.waitForSelector(".card img");
+  assert.equal(await online.locator(".card img").count(), 1);
+  await online.locator(".card").first().click();
+  for (const [key, value] of Object.entries({
+    location: "private",
+    notes: "secret",
+    author: "احمد علي",
+    pages: "219",
+    isbn: "9780140328721",
+    publisher: "دار العلم",
+  })) {
+    assert.equal(await online.inputValue("[name=" + key + "]"), value);
+  }
+  await online.click("#close");
+  await online.click("#automatic");
+  await online.reload();
+  await online.waitForSelector("#automatic");
+  assert.equal(await online.getAttribute("#automatic", "aria-pressed"), "true");
+  assert.equal(queries.length, 2);
+  console.log("Automatic matching, review and persistence passed");
 } finally {
   await browser.close();
   await server.close();
