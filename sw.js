@@ -1,8 +1,8 @@
 
-const version='elibrary-c9d2991f-39d3-49db-b83f-97afd18c1492'
+const version='elibrary-bb795df9-75ec-4c50-a4e3-f6e591cdf81a'
 const pathFor = file => new URL(file,self.registration.scope).pathname
-const documents = ["","index.html","import.html"].map(pathFor)
-const assets = ["logo.svg","shelf.svg","manifest.webmanifest","assets/browser-BSXxVA95.js","assets/browser-DLO3xTIx.js","assets/browser-IIhyLxHD.js","assets/index-BPjaHb3V.css","assets/index-DRCSj5sI.js","assets/noto-sans-arabic-arabic-wght-normal-BhzieyvS.woff2","assets/noto-sans-arabic-latin-ext-wght-normal-CIz31GGw.woff2","assets/noto-sans-arabic-latin-wght-normal-BQEJrIpl.woff2","assets/noto-sans-arabic-math-wght-normal-pS2d8anF.woff2","assets/noto-sans-arabic-symbols-wght-normal-BJ6p-EzA.woff2"].map(pathFor)
+const documents = ["","index.html","import.html","covers.html"].map(pathFor)
+const assets = ["logo.svg","shelf.svg","manifest.webmanifest","assets/browser-BSXxVA95.js","assets/browser-DLO3xTIx.js","assets/browser-IIhyLxHD.js","assets/index-BYyg-h5A.js","assets/index-CkQkuIaH.css","assets/noto-sans-arabic-arabic-wght-normal-BhzieyvS.woff2","assets/noto-sans-arabic-latin-ext-wght-normal-CIz31GGw.woff2","assets/noto-sans-arabic-latin-wght-normal-BQEJrIpl.woff2","assets/noto-sans-arabic-math-wght-normal-pS2d8anF.woff2","assets/noto-sans-arabic-symbols-wght-normal-BJ6p-EzA.woff2"].map(pathFor)
 self.addEventListener("install",event=>event.waitUntil((async()=>{
   const cache=await caches.open(version)
   await cache.addAll([...documents,...assets].map(path=>new Request(path,{cache:"reload"})))
