@@ -32,7 +32,7 @@ export function cloudStorage(db, merge, t) {
       );
   }
   async function snapshot() {
-    return db.transaction("r", db.copies, db.deleted, async () => {
+    return db.transaction("r", db.copies, db.deleted, db.cards, async () => {
       const rows = [
         ...(await db.copies.toArray()),
         ...(await db.deleted.toArray()),
@@ -41,6 +41,7 @@ export function cloudStorage(db, merge, t) {
         [
           JSON.stringify({
             format: "eLibrary-1",
+            card: await db.cards.get(1),
             rows: rows.map(({ id, ...r }) => r),
           }),
         ],
@@ -55,7 +56,7 @@ export function cloudStorage(db, merge, t) {
     const data = JSON.parse(await file.text());
     if (data?.format !== "eLibrary-1" || !Array.isArray(data.rows))
       throw Error("Invalid snapshot");
-    return merge(data.rows, check);
+    return merge(data.rows, check, data.card);
   }
   function changed() {
     dirty = true;
@@ -156,7 +157,7 @@ export function cloudStorage(db, merge, t) {
     box.onchange = (e) => e.stopPropagation();
     box.innerHTML = `<legend>${t("التخزين السحابي|Cloud storage")}</legend>
  <label>${t("وجهة ملفات المزامنة|Sync file destination")}<select id="cloudService" ${folder ? "disabled" : ""}>${providers.map((p, i) => `<option value="${i}" ${i === provider ? "selected" : ""}>${p}</option>`).join("")}</select></label>
- <small>${t("ملف المزامنة غير مشفّر ويشمل الصور والأسعار والحذف. استخدم مجلدًا خاصًا ومصدرًا موثوقًا. تُدمج التعديلات وفق أحدث توقيت لكل مقتنى. لا يتصل التطبيق بحساب الخدمة مباشرة.|Sync files are unencrypted and include photos, prices and deletions. Use a private folder and trusted files. Latest timestamp wins per item. No direct account connection.")}</small>
+ <small>${t("ملف المزامنة غير مشفّر ويشمل بطاقة العنوان وخلفيتها والصور والأسعار والحذف. استخدم مجلدًا خاصًا ومصدرًا موثوقًا. تُدمج التعديلات وفق أحدث توقيت لكل مقتنى. لا يتصل التطبيق بحساب الخدمة مباشرة.|Sync files are unencrypted and include the title card, background, photos, prices and deletions. Use a private folder and trusted files. Latest timestamp wins per item. No direct account connection.")}</small>
  <small>${ever ? t("أرفق الملف بملاحظة في Evernote ثم نزّل المرفق وادمجه على الجهاز الآخر. هذه عملية يدوية.|Attach the file to an Evernote note, then download and merge the attachment on the other device. This is manual.") : t("اختر مجلدًا مخصصًا داخل الخدمة نفسها على كل جهاز، أو احفظ الملف وادمجه يدويًا من تطبيق الملفات. تعتمد سرعة النقل على الخدمة.|Choose the same dedicated synced folder on each device, or save and merge manually via Files. Transfer time depends on the provider.")}</small>
  ${!ever && window.showDirectoryPicker ? `<button id="linkFolder">${active ? t("مزامنة الآن|Sync now") : folder ? t("تجديد إذن المجلد|Renew permission") : t("ربط مجلد للمزامنة التلقائية|Connect folder for automatic sync")}</button>${folder ? `<b id="folderName"></b><button id="unlinkFolder">${t("فصل المجلد|Disconnect folder")}</button>` : ""}` : ever ? "" : `<small>${t("يدعم هذا المتصفح النقل اليدوي فقط.|This browser only supports manual file transfer.")}</small>`}
  <div class="pair"><button id="shareCloud">${t("حفظ أو مشاركة الملف|Save or share file")}</button><button id="mergeCloud">${t("دمج ملف مزامنة|Merge sync file")}</button></div>

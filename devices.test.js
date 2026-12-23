@@ -107,13 +107,39 @@ try {
   console.log("OCR passed");
   await a.click("form .actions button");
   await a.click("#settings");
+  await a.click("#customTitle");
+  const name = "مكتبة بيت الرميثي";
+  await a.fill("#libraryName", name);
+  await a.click('[data-palette="3"]');
+  await a.selectOption("#cardTheme", "pattern");
+  await a.setInputFiles("#cardFile", {
+    name: "card.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(picture, "base64"),
+  });
+  await a.waitForSelector("#photoPosition");
+  await a.fill("#photoPosition", "26");
+  await a.click("#saveTitle");
+  await a.waitForSelector('main [data-design="photo"]');
+  const appearance = (p) =>
+    p
+      .locator("main .hero")
+      .evaluate((el) => [
+        el.dataset.design,
+        el.querySelector("h1").textContent,
+        ...["--ink", "--tint", "--highlight", "--photo", "--focus"].map((k) =>
+          el.style.getPropertyValue(k),
+        ),
+      ]);
+  const expected = await appearance(a);
+  await a.click("#settings");
   await a.selectOption("#cloudService", "4");
   const download = a.waitForEvent("download");
   await a.click("#shareCloud");
   const path = await (await download).path();
   const c = await device();
   await c.click("#settings");
-  for (let i = 1; i >= 0; i--) {
+  for (const i of [2, 0]) {
     c.once("dialog", (d) => d.accept());
     await c.setInputFiles("#cloudFile", path);
     await c.waitForFunction(
@@ -122,7 +148,17 @@ try {
       i,
     );
   }
+  assert.deepEqual(await appearance(c), expected);
+  c.once("dialog", (d) => d.accept());
+  await c.setInputFiles("#cloudFile", {
+    name: "old.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify({ format: "eLibrary-1", rows: [] })),
+  });
   await c.click("#done");
+  await c.reload();
+  await c.waitForSelector("main .hero");
+  assert.deepEqual(await appearance(c), expected);
   await c.waitForSelector(".card img", { state: "attached" });
   assert.equal(await c.locator(".card").count(), 1);
   console.log("Portable cloud file merge and replay passed");
@@ -142,6 +178,8 @@ try {
     for await (const handle of root.values()) {
       const snapshot = JSON.parse(await (await handle.getFile()).text());
       const row = snapshot.rows[0];
+      snapshot.card.name = "Folder title";
+      snapshot.card.rev = Date.now() + 1 + "-" + crypto.randomUUID();
       row.title = "FOLDER EDIT";
       row.rev = Date.now() + 1 + "-" + crypto.randomUUID();
       const handle2 = await root.getFileHandle(
@@ -158,6 +196,7 @@ try {
   await c.waitForSelector('.card:has-text("FOLDER EDIT")', {
     state: "attached",
   });
+  assert.equal(await c.innerText("h1"), "Folder title");
   await c.click("#unlinkFolder");
   console.log("Folder save and incoming update passed");
   await a.click("#newSync");
@@ -168,6 +207,40 @@ try {
   await b.click("#done");
   await a.click("#done");
   await b.waitForSelector(".card img", { state: "attached" });
+  await b.waitForSelector('main [data-design="photo"]');
+  assert.deepEqual(await appearance(b), expected);
+  await a.click("#settings");
+  await a.click("#customTitle");
+  await a.fill("#libraryName", "Unsaved local draft");
+  await b.click("#settings");
+  await b.click("#customTitle");
+  await b.click("#clearPhoto");
+  assert.equal(await b.inputValue("#cardTheme"), "pattern");
+  await b.fill("#libraryName", "New library");
+  await b.click("#saveTitle");
+  await a.waitForSelector('main [data-design="pattern"]');
+  assert.equal(await a.innerText("h1"), "New library");
+  await a.click("#saveTitle");
+  await a.waitForSelector("#titleEditor .error:visible");
+  assert.equal(await a.innerText("h1"), "New library");
+  await a.click("#close");
+  await a.click("#settings");
+  await a.click("#customTitle");
+  await a.click("#resetTitle");
+  await a.click("#saveTitle");
+  await b.waitForSelector('main [data-design="shelf"]');
+  assert.equal(await b.innerText("h1"), "مكتبتي");
+  b.once("dialog", (d) => d.accept());
+  await b.click("#settings");
+  await b.setInputFiles("#cloudFile", path);
+  await b.waitForFunction(() =>
+    document.querySelector("#cloudState").textContent.endsWith("· 0"),
+  );
+  await b.click("#done");
+  assert.equal(await b.innerText("h1"), "مكتبتي");
+  console.log(
+    "Title sync, photo positioning, removal, reset and stale file passed",
+  );
   await b.click(".card");
   await b.fill("[name=title]", "SYNCED");
   await b.click("form .actions button");
@@ -177,6 +250,32 @@ try {
   await a.click("#delete");
   await b.waitForSelector(".card", { state: "detached" });
   console.log("Simulated transport pairing, edit and deletion passed");
+  const legacy = await device();
+  await legacy.waitForSelector("main .hero");
+  await legacy.evaluate(
+    () =>
+      new Promise((resolve, reject) => {
+        const request = indexedDB.open("eLibraryAppearance", 10);
+        request.onupgradeneeded = () =>
+          request.result.createObjectStore("cards", { keyPath: "id" }).put({
+            id: 1,
+            name: "Legacy",
+            theme: "glow",
+            photo: "",
+            position: 50,
+            palette: 2,
+          });
+        request.onsuccess = () => {
+          request.result.close();
+          resolve();
+        };
+        request.onerror = () => reject(request.error);
+      }),
+  );
+  await legacy.reload();
+  await legacy.waitForSelector('main [data-design="glow"]');
+  assert.equal(await legacy.innerText("h1"), "Legacy");
+  console.log("Existing local title migration passed");
 } catch (e) {
   console.error(e);
   process.exitCode = 1;

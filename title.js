@@ -1,8 +1,6 @@
 import Dexie from "dexie";
 import "./title.css";
 
-const db = new Dexie("eLibraryAppearance");
-db.version(1).stores({ cards: "id" });
 const palettes = [
   ["زمرد|Emerald", "#103f39", "#255e50", "#f7d299"],
   ["ياقوت|Sapphire", "#132743", "#325888", "#bbdcff"],
@@ -19,7 +17,64 @@ const defaults = {
   photo: "",
   position: 50,
 };
-let saved = (await db.cards.get(1).catch(() => null)) || defaults;
+let saved = defaults,
+  commit;
+export function validateCard({ name, palette, theme, photo, position, rev }) {
+  if (
+    typeof name !== "string" ||
+    name.length > 120 ||
+    !Number.isInteger(palette) ||
+    !palettes[palette] ||
+    !["shelf", "plain", "glow", "pattern"].includes(theme) ||
+    !Number.isInteger(position) ||
+    position < 0 ||
+    position > 100 ||
+    typeof photo !== "string" ||
+    photo.length > 16000000 ||
+    (photo !== "" &&
+      (!photo.startsWith("data:image/jpeg;base64,/9j/") ||
+        !/^[A-Za-z0-9+/]+=*$/.test(photo.slice(23)))) ||
+    typeof rev !== "string" ||
+    !/^\d{13}-[a-f0-9-]{36}$/.test(rev)
+  )
+    throw Error("Invalid title card");
+  return { id: 1, name, palette, theme, photo, position, rev };
+}
+export async function initTitle(db) {
+  let card = await db.cards.get(1);
+  if (!card && (await Dexie.exists("eLibraryAppearance"))) {
+    const legacy = new Dexie("eLibraryAppearance");
+    legacy.version(1).stores({ cards: "id" });
+    try {
+      const previous = await legacy.cards.get(1);
+      // Legacy cards predate every explicitly versioned save.
+      if (previous) {
+        card = await db.transaction("rw", db.cards, async () => {
+          const current = await db.cards.get(1);
+          if (current) return current;
+          const migrated = validateCard({
+            ...previous,
+            rev: "0000000000001-" + crypto.randomUUID(),
+          });
+          await db.cards.put(migrated);
+          return migrated;
+        });
+      }
+    } finally {
+      legacy.close();
+    }
+  }
+  saved = card || defaults;
+}
+export function setTitleCommit(fn) {
+  commit = fn;
+}
+export function applyCard(card, t) {
+  if (saved.rev && saved.rev >= card.rev) return;
+  saved = card;
+  if (document.querySelector("main .hero")) showTitle(t);
+}
+
 function draw(el, card, t) {
   const [, dark, light, accent] = palettes[card.palette];
   el.querySelector(".libraryName").textContent =
@@ -39,6 +94,7 @@ export function showTitle(t) {
   document.title = saved.name ? saved.name + " · eLibrary" : "eLibrary";
 }
 export function editTitle(open, t, back) {
+  const base = saved.rev;
   let draft = { ...saved },
     generation = 0;
   open(
@@ -60,7 +116,7 @@ export function editTitle(open, t, back) {
  <label>${t("صورة خلفية خاصة|Custom background image")}<input type="file" accept="image/*" id="cardFile"></label>
  <div id="photoTools"><label>${t("موضع الصورة عموديًا|Vertical position")}<input id="photoPosition" type="range" min="0" max="100"></label>
  <button type="button" id="clearPhoto">${t("إزالة الصورة والعودة للثيم|Remove image and restore theme")}</button></div>
- <small>${t("تُحفظ البطاقة في هذا المتصفح فقط. اترك الاسم فارغًا لاستخدام العنوان الافتراضي.|This card is saved in this browser only. Leave the name blank to use the default title.")}</small>
+ <small>${t("تتزامن البطاقة وصورتها مع مكتبتك عند تفعيل المزامنة. اترك الاسم فارغًا لاستخدام العنوان الافتراضي.|The card and its photo sync with your library when sync is enabled. Leave the name blank to use the default title.")}</small>
  <p role="alert" class="error"></p>
  <div class="actions"><button class="primary" id="saveTitle">${t("حفظ البطاقة|Save card")}</button><button type="button" id="backTitle">${t("إلغاء|Cancel")}</button><button type="button" id="resetTitle">${t("استعادة الافتراضي|Reset")}</button></div></form>`,
   );
@@ -162,9 +218,13 @@ export function editTitle(open, t, back) {
     save.disabled = true;
     const next = { ...draft };
     try {
-      await db.cards.put(next);
-      saved = next;
-      showTitle(t);
+      if (!(await commit(next, base))) {
+        error.textContent = t(
+          "تغيّرت البطاقة على جهاز آخر. أعد فتح التخصيص لمراجعتها.|Card updated elsewhere. Reopen the editor to review it.",
+        );
+        save.disabled = false;
+        return;
+      }
       if (form.isConnected) form.closest("dialog").close();
     } catch {
       error.textContent = t(

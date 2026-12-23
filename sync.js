@@ -1,3 +1,5 @@
+import { liveQuery } from "dexie";
+import { setTitleCommit, applyCard, validateCard } from "./title.js";
 import { cloudStorage } from "./cloud.js";
 import { fields, choices } from "./formats.js";
 const key = "elibrarySync",
@@ -19,6 +21,7 @@ export function schema(db) {
         .toCollection()
         .modify((row) => Object.assign(row, stamp(row))),
     );
+  db.version(3).stores({ cards: "id" });
 }
 function sanitize(row) {
   const { syncId, rev } = row;
@@ -47,6 +50,10 @@ export function syncLibrary(db, refresh, t) {
     refreshTimer,
     status = "off",
     count = 0;
+  // Another tab can receive a newer card before this tab's sync completes.
+  liveQuery(() => db.cards.get(1)).subscribe((card) => {
+    if (card) applyCard(card, t);
+  });
   const labels = {
     off: "متوقفة|Off",
     waiting: "بانتظار جهاز آخر|Waiting for another device",
@@ -54,9 +61,20 @@ export function syncLibrary(db, refresh, t) {
     error:
       "تعذّر التزامن. تحقّق من الاتصال والمساحة.|Sync failed. Check connection and storage.",
   };
-  async function merge(rows, alive) {
+  async function merge(rows, alive, incomingCard) {
+    let card;
     const accepted = [];
-    await db.transaction("rw", db.copies, db.deleted, async () => {
+    await db.transaction("rw", db.copies, db.deleted, db.cards, async () => {
+      if (incomingCard !== undefined) {
+        if (!alive()) throw Error("Disconnected");
+        const next = validateCard(incomingCard);
+        const old = await db.cards.get(1);
+        if (!old || old.rev < next.rev) {
+          await db.cards.put(next);
+          card = next;
+        }
+      }
+
       for (const incoming of rows) {
         if (!alive()) throw Error("Disconnected");
         const row = sanitize(incoming);
@@ -78,17 +96,37 @@ export function syncLibrary(db, refresh, t) {
       clearTimeout(refreshTimer);
       refreshTimer = setTimeout(refresh, 100);
     }
-    return accepted;
+    if (card) applyCard(card, t);
+    return { accepted, card };
   }
   const cloud = cloudStorage(
     db,
-    async (rows, alive) => {
-      const accepted = await merge(rows, alive);
+    async (rows, alive, incomingCard) => {
+      const { accepted, card } = await merge(rows, alive, incomingCard);
+      if (card) publishCard(card);
       accepted.forEach(publish);
-      return accepted;
+      return card ? [...accepted, card] : accepted;
     },
     t,
   );
+  function publishCard(card) {
+    cloud.changed();
+    if (action && count && localStorage[key])
+      action.send({ rows: [], card }).catch(fail);
+  }
+  setTitleCommit(async (draft, base) => {
+    const card = await db.transaction("rw", db.cards, async () => {
+      const old = await db.cards.get(1);
+      if (old?.rev !== base) return null;
+      const next = validateCard({ ...draft, rev: stamp({}, old).rev });
+      await db.cards.put(next);
+      return next;
+    });
+    if (!card) return false;
+    applyCard(card, t);
+    publishCard(card);
+    return true;
+  });
   function update(state) {
     status = state;
     const el = document.querySelector("#syncStatus");
@@ -128,7 +166,8 @@ export function syncLibrary(db, refresh, t) {
             summary.push([r.syncId, r.rev]);
           });
       });
-      if (alive()) await channel.send({ summary }, { target });
+      const cardRev = (await db.cards.get(1))?.rev || "";
+      if (alive()) await channel.send({ summary, cardRev }, { target });
     }
     current.onPeerJoin(({ peerId }) => {
       peers();
@@ -140,6 +179,11 @@ export function syncLibrary(db, refresh, t) {
       try {
         if (!alive()) return;
         if (msg.summary) {
+          if (typeof msg.cardRev === "string") {
+            const local = await db.cards.get(1);
+            if (local && local.rev > msg.cardRev && alive())
+              await channel.send({ rows: [], card: local }, { target: peerId });
+          }
           const known = new Map(msg.summary);
           let batch = [],
             size = 0;
@@ -163,14 +207,17 @@ export function syncLibrary(db, refresh, t) {
           await flush();
           return;
         }
-        const accepted = await merge(msg.rows, alive);
-        if (accepted.length) {
+        const { accepted, card } = await merge(msg.rows, alive, msg.card);
+        if (accepted.length || card) {
           cloud.changed();
           const others = Object.keys(current.getPeers()).filter(
             (id) => id !== peerId,
           );
           if (others.length && alive())
-            await channel.send({ rows: accepted }, { target: others });
+            await channel.send(
+              card ? { rows: accepted, card } : { rows: accepted },
+              { target: others },
+            );
         }
         peers();
       } catch {
@@ -213,7 +260,7 @@ export function syncLibrary(db, refresh, t) {
     el.innerHTML = `<legend>${t("المزامنة الفورية بين الأجهزة|Live device sync")}</legend>
  <b id="syncStatus" role="status"></b>
  <small>${t("افتح التطبيق على الجهازين. الاتصال المباشر مشفّر عبر WebRTC ويستخدم خوادم عامة لاكتشاف الأجهزة. قد تمنعه بعض الشبكات. لا توجد نسخة سحابية.|Keep both apps open. Encrypted WebRTC uses public discovery servers. Some networks may block it. No cloud backup.")}</small>
- <small>${t("من يملك الرمز يستطيع قراءة مكتبتك وتعديلها وحذفها. تُدمج المكتبتان بما فيهما الصور والتكاليف، وقد تتكرر النسخ المستوردة سابقًا. يُفضّل البدء بجهاز ثانٍ فارغ. يسود آخر تعديل للمقتنى بحسب ساعة الجهاز.|Code holders can read, edit and delete your collection. Libraries merge, including photos and costs. Start with an empty second device to avoid duplicate imports. Latest device timestamp wins per item.")}</small>
+ <small>${t("من يملك الرمز يستطيع قراءة مكتبتك وتعديلها وحذفها. تُدمج المكتبتان بما فيهما بطاقة العنوان وخلفيتها والصور والتكاليف، وقد تتكرر النسخ المستوردة سابقًا. يُفضّل البدء بجهاز ثانٍ فارغ. يسود آخر تعديل للمقتنى بحسب ساعة الجهاز.|Code holders can read, edit and delete your collection. Libraries merge, including title cards, backgrounds, photos and costs. Start with an empty second device to avoid duplicate imports. Latest device timestamp wins per item.")}</small>
  <label>${t("رمز الربط الخاص|Private pairing code")}<input type="password" dir="ltr" autocomplete="off" id="pairKey" ${enabled ? "readonly" : ""}></label>
  <div class="pair">${enabled ? `<button id="copyKey">${t("نسخ الرمز|Copy code")}</button><button id="disableSync">${t("إيقاف ونسيان الرمز|Disable and forget code")}</button>` : `<button id="newSync">${t("إنشاء رمز وتفعيل|Create code and enable")}</button><button id="joinSync">${t("ربط بالرمز وتفعيل|Pair and enable")}</button>`}</div>`;
     update(status);

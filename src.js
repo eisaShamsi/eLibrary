@@ -15,7 +15,7 @@ import "./style.css";
 import { attachHistory } from "./history.js";
 import { prefs, settings, apply, about } from "./preferences.js";
 import "./prefs.css";
-import { showTitle } from "./title.js";
+import { showTitle, initTitle } from "./title.js";
 apply();
 import Dexie from "dexie";
 import {
@@ -92,6 +92,7 @@ const esc = (v) =>
 const db = new Dexie("eLibrary");
 db.version(1).stores({ copies: "++id" });
 schema(db);
+await initTitle(db);
 let en = localStorage.lang === "en",
   items = (await db.copies.reverse().toArray()).map(normalizeCopy),
   tab = 0,
