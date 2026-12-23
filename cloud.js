@@ -1,0 +1,241 @@
+// One writer per file. A cloud client may deliver older snapshots out of order.
+const providers = [
+  "iCloud Drive",
+  "Microsoft OneDrive",
+  "Google Drive",
+  "Dropbox",
+  "Evernote",
+];
+const filePattern = /^eLibrary-[a-f0-9-]{36}\.sync\.json$/;
+const permission = { mode: "readwrite" };
+export function cloudStorage(db, merge, t) {
+  let folder,
+    active = false,
+    dirty = true,
+    working = false,
+    seen = new Map(),
+    timer,
+    notice = "",
+    provider = Number(localStorage.cloudProvider) || 0;
+  const display = () => {
+    const area = document.querySelector("#cloudState");
+    if (area) area.textContent = notice;
+  };
+  function report(label) {
+    notice = t(label);
+    display();
+  }
+  function failure(e) {
+    if (e.name !== "AbortError")
+      report(
+        "تعذّرت المزامنة. تحقق من الأذونات والملف والمساحة ثم أعد المحاولة.|Sync failed. Check permissions, file and space, then retry.",
+      );
+  }
+  async function snapshot() {
+    return db.transaction("r", db.copies, db.deleted, async () => {
+      const rows = [
+        ...(await db.copies.toArray()),
+        ...(await db.deleted.toArray()),
+      ];
+      return new File(
+        [
+          JSON.stringify({
+            format: "eLibrary-1",
+            rows: rows.map(({ id, ...r }) => r),
+          }),
+        ],
+        "eLibrary-" +
+          (localStorage.libraryDevice ||= crypto.randomUUID()) +
+          ".sync.json",
+        { type: "application/json" },
+      );
+    });
+  }
+  async function read(file, check) {
+    const data = JSON.parse(await file.text());
+    if (data?.format !== "eLibrary-1" || !Array.isArray(data.rows))
+      throw Error("Invalid snapshot");
+    return merge(data.rows, check);
+  }
+  function changed() {
+    dirty = true;
+    if (active && !timer)
+      timer = setTimeout(() => {
+        timer = null;
+        run();
+      }, 850);
+  }
+  async function run() {
+    if (!active || working) return;
+    working = true;
+    const root = folder;
+    const alive = () => active && folder === root;
+    try {
+      if ((await root.queryPermission(permission)) !== "granted") {
+        active = false;
+        report(
+          "أعد منح المجلد إذن القراءة والكتابة.|Grant folder access again.",
+        );
+        redraw();
+        return;
+      }
+      for await (const [name, entry] of root.entries()) {
+        if (!alive()) return;
+        if (entry.kind !== "file" || !filePattern.test(name)) continue;
+        const file = await entry.getFile();
+        const version = file.lastModified + "-" + file.size;
+        if (seen.get(name) === version) continue;
+        await read(file, alive);
+        seen.set(name, version);
+      }
+      if (alive() && dirty) {
+        dirty = false;
+        const file = await snapshot();
+        if (!alive()) return;
+        const handle = await root.getFileHandle(file.name, { create: true });
+        const stream = await handle.createWritable();
+        try {
+          await stream.write(file);
+          if (!alive()) {
+            await stream.abort();
+            return;
+          }
+          await stream.close();
+        } catch (e) {
+          await stream.abort().catch(() => {});
+          throw e;
+        }
+      }
+      if (alive()) {
+        notice =
+          t("آخر مزامنة مع المجلد|Last folder sync") +
+          " · " +
+          new Date().toLocaleTimeString();
+        display();
+      }
+    } catch (e) {
+      dirty = true;
+      if (alive()) failure(e);
+    } finally {
+      working = false;
+    }
+  }
+  setInterval(() => {
+    if (active && !document.hidden) run();
+  }, 10000);
+  window.addEventListener("focus", () => run());
+  function redraw() {
+    const box = document.querySelector("#cloudPanel");
+    if (box) panel(box);
+  }
+  async function link(handle) {
+    if ((await handle.requestPermission(permission)) !== "granted")
+      throw Error("Permission");
+    await db.cloud.put({ id: 1, handle, provider });
+    folder = handle;
+    active = true;
+    dirty = true;
+    seen.clear();
+    redraw();
+    await run();
+  }
+  db.cloud
+    .get(1)
+    .then(async (saved) => {
+      if (!saved) return;
+      provider = saved.provider;
+      folder = saved.handle;
+      active = (await folder.queryPermission(permission)) === "granted";
+      if (!active) report("يلزم تجديد إذن المجلد.|Renew folder permission.");
+      redraw();
+      run();
+    })
+    .catch(failure);
+  function panel(box) {
+    const ever = provider === 4;
+    box.onchange = (e) => e.stopPropagation();
+    box.innerHTML = `<legend>${t("التخزين السحابي|Cloud storage")}</legend>
+ <label>${t("وجهة ملفات المزامنة|Sync file destination")}<select id="cloudService" ${folder ? "disabled" : ""}>${providers.map((p, i) => `<option value="${i}" ${i === provider ? "selected" : ""}>${p}</option>`).join("")}</select></label>
+ <small>${t("ملف المزامنة غير مشفّر ويشمل الصور والأسعار والحذف. استخدم مجلدًا خاصًا ومصدرًا موثوقًا. تُدمج التعديلات وفق أحدث توقيت لكل مقتنى. لا يتصل التطبيق بحساب الخدمة مباشرة.|Sync files are unencrypted and include photos, prices and deletions. Use a private folder and trusted files. Latest timestamp wins per item. No direct account connection.")}</small>
+ <small>${ever ? t("أرفق الملف بملاحظة في Evernote ثم نزّل المرفق وادمجه على الجهاز الآخر. هذه عملية يدوية.|Attach the file to an Evernote note, then download and merge the attachment on the other device. This is manual.") : t("اختر مجلدًا مخصصًا داخل الخدمة نفسها على كل جهاز، أو احفظ الملف وادمجه يدويًا من تطبيق الملفات. تعتمد سرعة النقل على الخدمة.|Choose the same dedicated synced folder on each device, or save and merge manually via Files. Transfer time depends on the provider.")}</small>
+ ${!ever && window.showDirectoryPicker ? `<button id="linkFolder">${active ? t("مزامنة الآن|Sync now") : folder ? t("تجديد إذن المجلد|Renew permission") : t("ربط مجلد للمزامنة التلقائية|Connect folder for automatic sync")}</button>${folder ? `<b id="folderName"></b><button id="unlinkFolder">${t("فصل المجلد|Disconnect folder")}</button>` : ""}` : ever ? "" : `<small>${t("يدعم هذا المتصفح النقل اليدوي فقط.|This browser only supports manual file transfer.")}</small>`}
+ <div class="pair"><button id="shareCloud">${t("حفظ أو مشاركة الملف|Save or share file")}</button><button id="mergeCloud">${t("دمج ملف مزامنة|Merge sync file")}</button></div>
+ <input hidden type="file" accept=".json" id="cloudFile"><small id="cloudState" role="status"></small>`;
+    const $ = (s) => box.querySelector(s);
+    display();
+    $("#cloudService").onchange = (e) => {
+      provider = +e.target.value;
+      localStorage.cloudProvider = provider;
+      notice = "";
+      panel(box);
+    };
+    if ($("#linkFolder"))
+      $("#linkFolder").onclick = async () => {
+        try {
+          if (active) return run();
+          if (
+            !confirm(
+              t(
+                "سيُقرأ مجلد المزامنة وتُدمج ملفاته بما فيها عمليات الحذف، وستُحفظ مكتبتك فيه. متابعة؟|Merge files including deletions and save your library in this folder?",
+              ),
+            )
+          )
+            return;
+          await link(folder || (await window.showDirectoryPicker(permission)));
+        } catch (e) {
+          failure(e);
+        }
+      };
+    if ($("#unlinkFolder")) {
+      $("#folderName").textContent = folder.name;
+      $("#unlinkFolder").onclick = async () => {
+        active = false;
+        folder = null;
+        await db.cloud.delete(1);
+        notice = "";
+        panel(box);
+      };
+    }
+    $("#shareCloud").onclick = async () => {
+      try {
+        const file = await snapshot();
+        if (navigator.canShare?.({ files: [file] }))
+          await navigator.share({ files: [file], title: "eLibrary" });
+        else {
+          const url = URL.createObjectURL(file);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = file.name;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 30000);
+        }
+      } catch (e) {
+        failure(e);
+      }
+    };
+    $("#mergeCloud").onclick = () => $("#cloudFile").click();
+    $("#cloudFile").onchange = async (e) => {
+      const file = e.target.files[0];
+      e.target.value = "";
+      if (
+        !file ||
+        !confirm(
+          t(
+            "دمج التغييرات وعمليات الحذف من هذا الملف؟|Merge changes and deletions from this file?",
+          ),
+        )
+      )
+        return;
+      try {
+        const rows = await read(file, () => true);
+        notice =
+          t("عدد التغييرات المطبقة|Changes applied") + " · " + rows.length;
+        display();
+        if (rows.length) changed();
+      } catch (e) {
+        failure(e);
+      }
+    };
+  }
+  return { panel, changed };
+}

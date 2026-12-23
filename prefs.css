@@ -309,3 +309,46 @@ footer button {
   margin-top: 12px;
   width: 100%;
 }
+#scanner details {
+  border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  border-radius: 12px;
+  padding: 12px;
+}
+#scanner summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+#scanner details[open] > *,
+#syncPanel > * {
+  margin-block: 6px;
+}
+#scanner small,
+#syncPanel small {
+  display: block;
+  line-height: 1.7;
+}
+#scanner input,
+#syncPanel input {
+  max-width: 100%;
+  min-width: 0;
+}
+#scanner button,
+#syncPanel button {
+  white-space: normal;
+}
+#lines {
+  overflow-wrap: anywhere;
+}
+#lines button {
+  margin: 4px;
+  padding: 4px 10px;
+}
+#cloudPanel small,
+#cloudPanel b {
+  display: block;
+  margin-block: 10px;
+  overflow-wrap: anywhere;
+}
+#cloudPanel button {
+  white-space: normal;
+}

@@ -219,8 +219,13 @@ try {
   await online.click("#confirm");
   await online.waitForSelector("#automatic");
   assert.equal(queries.length, 0);
+  await online.fill("#q", "9780140328721");
+  assert.equal(await online.locator(".card").count(), 0);
   await online.click("#automatic");
   await online.waitForSelector(".card img");
+  assert.equal(await online.locator(".card").count(), 1);
+  await online.fill("#q", "");
+
   await online.waitForSelector(".reviewBook:visible");
   await online.click("#automatic");
   assert.equal(queries.length, 2);

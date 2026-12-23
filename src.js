@@ -1,3 +1,5 @@
+import { stamp, schema, syncLibrary } from "./sync.js";
+import { attachScanner } from "./scanner.js";
 import {
   clean,
   lookup,
@@ -88,6 +90,7 @@ const esc = (v) =>
     .replaceAll('"', "&quot;");
 const db = new Dexie("eLibrary");
 db.version(1).stores({ copies: "++id" });
+schema(db);
 let en = localStorage.lang === "en",
   items = (await db.copies.reverse().toArray()).map(normalizeCopy),
   tab = 0,
@@ -97,6 +100,19 @@ let en = localStorage.lang === "en",
   order = prefs.order,
   list = prefs.view === "list";
 const t = (s) => s.split("|")[+en];
+const sync = syncLibrary(
+  db,
+  async () => {
+    activeSearch?.abort();
+    items = (await db.copies.reverse().toArray()).map(normalizeCopy);
+    localStorage.started = "1";
+    demo = false;
+    const focus = document.activeElement?.id === "q";
+    render();
+    if (focus) $("#q").focus();
+  },
+  t,
+);
 const dialog = $("dialog");
 const sample = [
   ["مقدمة ابن خلدون", "ابن خلدون", 2, 2],
@@ -161,13 +177,18 @@ function render() {
   $("#transfer").onclick = transfer;
   $("#settings").onclick = () => {
     activeSearch?.abort();
-    settings(openPanel, t, () => {
-      list = prefs.view === "list";
-      order = prefs.order;
-      $("#order").value = order;
-      show();
-      searchStatus();
-    });
+    settings(
+      openPanel,
+      t,
+      () => {
+        list = prefs.view === "list";
+        order = prefs.order;
+        $("#order").value = order;
+        show();
+        searchStatus();
+      },
+      sync.panel,
+    );
   };
   const totals = [
     books().length,
@@ -235,6 +256,7 @@ const detailOptions = [
   "بحاجة إلى مراجعة|Review matches",
   "بلا غلاف|Missing cover",
   "بلا مؤلف ورقم ISBN|Missing both author and ISBN",
+  "حُدّثت تلقائيًا|Automatically updated",
 ];
 function filters() {
   const locations = [
@@ -258,7 +280,7 @@ function filters() {
     show();
   };
 }
-function show() {
+function show(keepPage = false) {
   document
     .querySelectorAll("[data-tab]")
     .forEach((btn) =>
@@ -276,7 +298,9 @@ function show() {
     (b) =>
       (!tab || (b.status || "0") === String(3 - tab)) &&
       (!place || place === b.location) &&
-      [true, b.needsReview, !b.cover, !b.author && !b.isbn][detailsFilter] &&
+      [true, b.needsReview, !b.cover, !b.author && !b.isbn, b.autoUpdated][
+        detailsFilter
+      ] &&
       (!kind || (b.type || "0") === kind) &&
       norm(
         [
@@ -284,6 +308,7 @@ function show() {
           b.author,
           b.location,
           b.isbn,
+          b.barcode,
           b.publisher,
           b.language,
           b.serial,
@@ -316,12 +341,15 @@ function show() {
       show();
     };
   const el = $("#results");
+  const limit = keepPage
+    ? Math.max(80, el.querySelectorAll(".card").length)
+    : 80;
   el.className = list ? "list" : "grid";
   el.innerHTML = "";
   let shown = 0;
   function more() {
     const first = shown;
-    shown += 80;
+    shown += first ? 80 : limit;
     const part = rows.slice(first, shown);
     const html =
       part
@@ -555,9 +583,14 @@ function transfer() {
           const enableSearch = $("#covers").checked;
           event.target.disabled = true;
           try {
+            const records = rows
+              .slice()
+              .reverse()
+              .map((row) => stamp(row));
             await db.transaction("rw", db.copies, () =>
-              db.copies.bulkAdd(rows.slice().reverse()),
+              db.copies.bulkAdd(records),
             );
+            records.forEach(sync.publish);
             localStorage.extraFields = JSON.stringify([
               ...new Set([...extraFields(), ...extraKeys(rows)]),
             ]);
@@ -584,7 +617,7 @@ let activeSearch,
   searchError = false;
 const deferred = new Set();
 const signature = (b) =>
-  JSON.stringify([prefs.arabic, prefs.archive, prefs.google, identity(b)]);
+  JSON.stringify([2, prefs.arabic, prefs.archive, prefs.google, identity(b)]);
 const auto = () => localStorage.multiSourceBooks === "on";
 function pendingBook(b) {
   return eligible(b) && b.checkedBook !== signature(b);
@@ -593,7 +626,11 @@ function searchStatus() {
   const area = $("#enrichment");
   if (!area || !items.length) return;
   const remaining = items.filter(pendingBook).length;
-  const checked = items.filter((b) => b.checkedBook).length;
+  const checked = items.filter((b) => b.checkedBook && !pendingBook(b)).length;
+  const reviewCount = items.filter((b) => b.needsReview).length;
+  const unchanged = items.filter(
+    (b) => b.checkedBook && !pendingBook(b) && !b.autoUpdated && !b.needsReview,
+  ).length;
   const updated = items.filter((b) => b.autoUpdated).length;
   const needAuthor = items.filter((b) => !b.isbn && !b.author).length;
   const paused = remaining > 0 && auto() && (!navigator.onLine || searchError);
@@ -604,7 +641,7 @@ function searchStatus() {
       : t("بدء البحث التلقائي|Start automatic search");
   area.innerHTML = `<div><b>${t("الأغلفة والبيانات الناقصة|Covers and missing details")}</b>
  <small>${t("يُرسل رقم ISBN أو العنوان واسم المؤلف إن توفر إلى المصادر المحددة في التضبيطات. تُراجع النتائج الملتبسة يدويًا.|Selected sources receive ISBN or title and available author. Review uncertain matches manually.")}</small>
- <small>${t("بانتظار البحث|Pending")} ${remaining} · ${t("تم فحصها|Checked")} ${checked} · ${t("تم تحديثها|Updated")} ${updated} · ${t("بلا مؤلف أو ISBN|Missing both author and ISBN")} ${needAuthor}</small>
+ <small>${t("بانتظار البحث|Pending")} ${remaining} · ${t("تم فحصها|Checked")} ${checked} · ${t("تم تحديثها|Updated")} ${updated} · ${t("للمراجعة|Review")} ${reviewCount} · ${t("دون تغيير|Unchanged")} ${unchanged} · ${t("بلا مؤلف أو ISBN|Missing both author and ISBN")} ${needAuthor}</small>
  ${auto() && !remaining ? `<small>${t("اكتمل فحص السجلات المؤهلة. البحث مفعّل للإضافات الجديدة.|Eligible items checked. Automatic search is on for new items.")}</small>` : ""}
  ${paused ? `<small>${t("تعذر الاتصال. سيُستأنف البحث تلقائيًا.|Connection unavailable. Search will resume automatically.")}</small>` : ""}
  </div><button id="automatic" aria-pressed="${auto()}">${label}</button>`;
@@ -643,6 +680,8 @@ async function runSearch(stop) {
     const book = items.find((b) => !deferred.has(b.id) && pendingBook(b));
     if (!book) {
       deferred.clear();
+      items = (await db.copies.reverse().toArray()).map(normalizeCopy);
+      show(true);
       if (items.some(pendingBook)) throw Error("Retry deferred lookups");
       return;
     }
@@ -662,13 +701,23 @@ async function runSearch(stop) {
       );
       let match = choose(book, results);
       if (match?.key) {
-        const full = await editionDetails(match, book, signal);
+        const full = await editionDetails(match, book, signal).catch(
+          () => match,
+        );
         match = choose(book, [full]);
       }
       review = results.length > 0 && (!match || match.review === true);
       patch = additions(book, match);
-      if (patch.cover && !(await verifyCover(patch.cover, signal)))
+      if (patch.cover) {
+        const urls = match.covers || [patch.cover];
         delete patch.cover;
+        for (const url of urls) {
+          if (await verifyCover(url, signal)) {
+            patch.cover = url;
+            break;
+          }
+        }
+      }
       signal.throwIfAborted();
     } catch (err) {
       if (!stop.aborted) deferred.add(book.id);
@@ -683,33 +732,21 @@ async function runSearch(stop) {
       const current = await db.copies.get(book.id);
       if (!current || identity(current) !== identity(book)) return current;
       const changes = additions(current, patch);
-      Object.assign(current, changes);
+      if (Object.keys(changes).length)
+        Object.assign(current, stamp({ ...current, ...changes }, current));
       current.checkedBook = signature(current);
-      current.autoUpdated = !!Object.keys(changes).length;
+      current.autoUpdated ||= !!Object.keys(changes).length;
+      if (Object.keys(changes).length)
+        current.enrichedFields = Object.keys(changes);
       current.needsReview = review;
       await db.copies.put(current);
       return current;
     });
     const target = items.find((b) => b.id === book.id);
     if (target && saved) {
+      if (target.rev !== saved.rev) sync.publish(saved);
       Object.assign(target, saved);
-      const card = document.querySelector('[data-book="' + book.id + '"]');
-      if (
-        card &&
-        saved.cover &&
-        !card.querySelector("img") &&
-        safeCover(saved.cover)
-      ) {
-        const image = new Image();
-        image.referrerPolicy = "no-referrer";
-        image.onerror = () => image.remove();
-        image.src = saved.cover;
-        card.querySelector(".cover").append(image);
-      }
-      if (card && saved.author)
-        card.querySelector(".meta span").textContent = saved.author;
-      if (card && saved.needsReview)
-        card.querySelector(".reviewBook").hidden = false;
+      if (saved.autoUpdated || saved.needsReview) show(true);
     } else if (!saved) items = items.filter((b) => b.id !== book.id);
     searchError = false;
     searchStatus();
@@ -737,6 +774,8 @@ function edit(b = {}) {
     t(b.id ? "تعديل المقتنى|Edit item" : "إضافة مقتنى|Add item"),
     `<form>
  <div class="pair">${["isbn", "type", "title", "author"].map(input).join("")}</div>
+ ${b.enrichedFields?.length ? `<small>${t("آخر حقول استُكملت تلقائيًا|Last fields filled automatically")} · ${b.enrichedFields.map((k) => t(fields[k])).join(" · ")}</small>` : ""}
+ <div id="scanner"></div>
  <button id="lookup" type="button">${icon("search")}${t("استكمال البيانات والغلاف|Find details and cover")}</button><div id="matches"></div>
  <div class="upload"><img id="photo" hidden alt=""><label>${icon("camera")} ${t("رفع غلاف أو التقاط صورة|Upload or take a photo")}<input id="file" type="file" accept="image/*"></label><button type="button" id="remove">${icon("x")}</button></div>
  ${ratingControl(b.rating)}
@@ -808,6 +847,7 @@ function edit(b = {}) {
   }
   photo.onerror = () => {
     photo.hidden = true;
+    if (!b.cover && cover === photo.getAttribute("src")) setCover("");
     matches.textContent = t(
       "الغلاف غير متاح، ارفع صورة.|Cover unavailable. Upload a photo.",
     );
@@ -893,6 +933,15 @@ function edit(b = {}) {
     }
   }
   $("#lookup").onclick = () => (pending = find());
+  attachScanner({
+    form,
+    t,
+    setPhoto: (url) => {
+      if (!cover) setCover(url);
+    },
+    search: () => (pending = find()),
+    barcode: input("barcode"),
+  });
   f.isbn.onchange = () => {
     if ([10, 13].includes(clean(f.isbn.value).length)) pending = find();
   };
@@ -906,7 +955,12 @@ function edit(b = {}) {
   if (b.id)
     $("#delete").onclick = async () => {
       if (confirm(t("حذف هذه النسخة؟|Delete this copy?"))) {
-        await db.copies.delete(b.id);
+        if (!(await sync.save({ deleted: true }, b))) {
+          error.textContent = t(
+            "تغيّر السجل على جهاز آخر. أعد فتحه.|Item changed elsewhere. Reopen it.",
+          );
+          return;
+        }
         await refresh();
       }
     };
@@ -951,10 +1005,16 @@ function edit(b = {}) {
       if (b.checkedBook && signature(record) === b.checkedBook) {
         record.checkedBook = b.checkedBook;
         record.autoUpdated = b.autoUpdated;
+        record.enrichedFields = b.enrichedFields;
         record.needsReview = b.needsReview;
       }
       if (removed && !cover) record.checkedBook = signature(record);
-      await db.copies.put(record);
+      if (!(await sync.save(record, b))) {
+        error.textContent = t(
+          "تغيّر السجل على جهاز آخر. أعد فتحه.|Item changed elsewhere. Reopen it.",
+        );
+        return;
+      }
       await refresh();
       notify(t("تم الحفظ|Saved"));
     } catch {

@@ -8,6 +8,7 @@ copyFileSync("dist/index.html", "dist/covers.html");
 copyFileSync("dist/index.html", "dist/library.html");
 const files = [
   "logo.svg",
+  ...readdirSync("dist/scan").map((file) => "scan/" + file),
   "shelf.svg",
   "manifest.webmanifest",
   ...readdirSync("dist/assets").map((file) => "assets/" + file),

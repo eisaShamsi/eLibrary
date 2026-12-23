@@ -27,7 +27,7 @@ export function apply() {
   root.style.setProperty("--scale", Number(prefs.size) / 100);
   localStorage.elibraryPrefs = JSON.stringify(prefs);
 }
-export function settings(open, t, changed) {
+export function settings(open, t, changed, syncPanel) {
   const select = (k, label, options) =>
     `<label>${t(label)}<select name="${k}">${Object.entries(options)
       .map(
@@ -64,9 +64,10 @@ export function settings(open, t, changed) {
  ${toggle("archive", "أرشيف الإنترنت|Internet Archive")}
  ${toggle("google", "كتب Google|Google Books")}
  <small>${t("تتلقى المصادر الخارجية رقم ISBN أو العنوان واسم المؤلف المتاح. يُبحث في فهرس صفحات على الجهاز.|External sources receive the ISBN or title and available author. The Safahat index is searched locally.")}</small></fieldset>
- <button id="aboutPrefs">${t("حول التطبيق|About")}</button><div class="actions"><button id="done" class="primary">${t("تم|Done")}</button><button id="defaults">${t("استعادة الافتراضي|Reset defaults")}</button></div></div>`,
+ <fieldset class="ownership" id="cloudPanel"></fieldset><fieldset class="ownership" id="syncPanel"></fieldset> <button id="aboutPrefs">${t("حول التطبيق|About")}</button><div class="actions"><button id="done" class="primary">${t("تم|Done")}</button><button id="defaults">${t("استعادة الافتراضي|Reset defaults")}</button></div></div>`,
   );
   const panel = document.querySelector("#prefs");
+  syncPanel(panel.querySelector("#syncPanel"));
   panel.querySelector("#aboutPrefs").onclick = () => about(open, t);
   panel.onchange = ({ target }) => {
     prefs[target.name] =
@@ -79,7 +80,7 @@ export function settings(open, t, changed) {
     Object.assign(prefs, defaults);
     apply();
     changed();
-    settings(open, t, changed);
+    settings(open, t, changed, syncPanel);
   };
 }
 
@@ -89,7 +90,7 @@ export function about(open, t) {
     `<section class="about">
  <img src="./logo.svg" alt="" width="62"><h3 dir="ltr">eLibrary</h3>
  <svg class="uae" role="img" aria-label="${t("علم دولة الإمارات العربية المتحدة|Flag of the United Arab Emirates")}" viewBox="0 0 12 6"><path fill="#009639" d="M0 0h12v2H0z"/><path fill="#fff" d="M0 2h12v2H0z"/><path fill="#000" d="M0 4h12v2H0z"/><path fill="#EF3340" d="M0 0h3v6H0z"/></svg>
- <p>${t("طور في دولة الإمارات العربية، بواسطة|Developed in the United Arab Emirates by")} <b>${t("عيسى بن راشد الحصان الشامسي|Eisa Rashid ALSHAMSI")}</b></p>
+ <p>${t("طُوِّر في دولة الإمارات العربية المتحدة بواسطة|Developed in the United Arab Emirates by")} <b>${t("عيسى بن راشد الحصان الشامسي|Eisa Rashid ALSHAMSI")}</b></p>
  </section>`,
   );
 }

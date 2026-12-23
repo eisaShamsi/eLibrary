@@ -39,9 +39,37 @@ const languages = {
   spa: "Español",
   deu: "Deutsch",
 };
+function isbnKey(value) {
+  const n = clean(value);
+  if (
+    /^\d{9}[\dX]$/.test(n) &&
+    [...n].reduce(
+      (sum, x, i) => sum + (x === "X" ? 10 : Number(x)) * (10 - i),
+      0,
+    ) %
+      11 ===
+      0
+  )
+    return "978" + n.slice(0, 9);
+  if (
+    /^978\d{10}$/.test(n) &&
+    [...n].reduce((sum, x, i) => sum + Number(x) * (i % 2 ? 3 : 1), 0) % 10 ===
+      0
+  )
+    return n.slice(0, 12);
+  return n;
+}
 export function choose(b, results) {
-  if (b.isbn)
-    return results.find((d) => d.exactISBN || clean(d.isbn) === clean(b.isbn));
+  if (b.isbn) {
+    const exact = results.filter(
+      (d) => d.exactISBN || isbnKey(d.isbn) === isbnKey(b.isbn),
+    );
+    if (!exact.length) return;
+    const merged = { ...exact[0] };
+    for (const d of exact.slice(1)) Object.assign(merged, additions(merged, d));
+    merged.covers = [...new Set(exact.map((d) => d.cover).filter(Boolean))];
+    return merged;
+  }
   const matches = results.filter((d) => {
     if (!words(b.title) || d.manual || words(b.title) !== words(d.title))
       return false;
@@ -65,7 +93,7 @@ export function choose(b, results) {
   if (
     matches.length > 1 &&
     matches[0].isbn &&
-    matches.every((d) => d.isbn === matches[0].isbn)
+    matches.every((d) => isbnKey(d.isbn) === isbnKey(matches[0].isbn))
   ) {
     const merged = { ...matches[0] };
     for (const candidate of matches.slice(1))
@@ -207,8 +235,11 @@ export async function editionDetails(candidate, book, signal) {
 }
 export function verifyCover(url, signal) {
   return new Promise((resolve, reject) => {
+    signal.throwIfAborted();
     const image = new Image();
+    const timer = setTimeout(() => finish(false), 4200);
     const finish = (ok) => {
+      clearTimeout(timer);
       signal.removeEventListener("abort", abort);
       image.onload = image.onerror = null;
       if (signal.aborted) reject(signal.reason);

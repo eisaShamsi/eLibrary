@@ -8,6 +8,7 @@ export const fields = {
     "المؤلف|Author|الكاتب|Authors|مؤلف الكتاب|اسم المؤلف|اسم الكاتب|المؤلفون|Writer|Author name|Book author",
   type: "النوع|Type",
   isbn: "الرقم الدولي|ISBN|ISBN13|ISSN",
+  barcode: "الباركود|Barcode|رمز شريطي",
   publisher: "الناشر|Publisher|دار النشر|Puplisher|Publishing house|اسم الناشر",
   year: "تاريخ النشر|Published|Year|سنة النشر|سنة الإصدار|تاريخ الإصدار|عام النشر|Publication year|Publication date|Year published",
   edition: "الطبعة|Edition|الإصدار",

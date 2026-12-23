@@ -89,3 +89,11 @@ assert.equal(
   choose({ title: "عنوان", year: "2010" }, [{ ...suggestion, manual: true }]),
   undefined,
 );
+const combined = choose({ isbn: "0-306-40615-2" }, [
+  { exactISBN: true, title: "Book", cover: "https://example.org/a" },
+  { isbn: "9780306406157", pages: 245, cover: "https://example.org/b" },
+  { isbn: "9780140328721", year: "2001" },
+]);
+assert.equal(combined.pages, "245");
+assert.equal(combined.year, undefined);
+assert.equal(combined.covers.length, 2);
