@@ -15,6 +15,7 @@ import "./style.css";
 import { attachHistory } from "./history.js";
 import { prefs, settings, apply, about } from "./preferences.js";
 import "./prefs.css";
+import { showTitle } from "./title.js";
 apply();
 import Dexie from "dexie";
 import {
@@ -196,8 +197,7 @@ function render() {
       (n) => books().filter((b) => (b.status || "0") === n).length,
     ),
   ];
-  $("main").innerHTML =
-    `<section class="hero"><h1>${t("مكتبتي|My library")}</h1>
+  $("main").innerHTML = `<section class="hero"><h1 class="libraryName"></h1>
  <div class="stats">${["إجمالي المقتنيات|Total items", "مقروء|Read", "قيد القراءة|Reading", "غير مقروء|Unread"].map((s, i) => `<button data-tab="${i}" aria-pressed="${i === tab}">${icon(["library-big", "book-check", "book-open", "book-marked"][i])}<b>${totals[i]}</b><small>${t(s)}</small></button>`).join("")}</div></section>
  <aside id="enrichment"></aside>
  <div class="bar"><div class="search">${icon("search")}<input id="q" autocomplete="off" aria-controls="recent" aria-expanded="false" value="${esc(query)}" type="search" placeholder="${t("ابحث بالعنوان، المؤلف، الرقم الدولي أو المكان…|Search title, author, ISBN or location…")}"><div id="recent" hidden></div></div>
@@ -207,6 +207,7 @@ function render() {
  <label class="sort">${icon("arrow-down-wide-narrow")}<select aria-label="${t("ترتيب|Sort")}" id="order">${["الأحدث إضافة|Newest", "الأقدم إضافة|Oldest", "العنوان|Title", "المؤلف|Author"].map((s, i) => `<option value="${i}" ${order == i ? "selected" : ""}>${t(s)}</option>`).join("")}</select></label>
  <div class="views"><button id="grid" aria-label="${t("شبكة|Grid")}">${icon("layout-grid")}</button><button id="list" aria-label="${t("قائمة|List")}">${icon("list")}</button></div></div>
  <div id="info"></div><div id="results"></div><footer>${t("تُحفظ مكتبتك في هذا المتصفح. احتفظ بنسخة احتياطية دورية.|Stored in this browser. Back up regularly.")} · <a href="https://openlibrary.org/">Open Library</a> · <a href="https://www.safahat.org/books/">صفحات</a><button id="about">${t("حول التطبيق|About")}</button></footer>`;
+  showTitle(t);
   $("#about").onclick = () => about(openPanel, t);
   attachHistory($("#q"), t, esc);
   $("#add").onclick = () => edit();

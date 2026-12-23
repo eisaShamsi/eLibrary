@@ -163,6 +163,59 @@ try {
   assert.equal(await page.getAttribute("html", "data-theme"), "night");
   assert.equal(await page.getAttribute("html", "data-font"), "cairo");
   assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
+  const editTitle = async () => {
+    await page.click("#settings");
+    await page.click("#customTitle");
+  };
+  await editTitle();
+  await page.fill("#libraryName", "مكتبة محمد سالم النعيمي");
+  await page.click('[data-palette="2"]');
+  await page.selectOption("#cardTheme", "pattern");
+  assert.equal(
+    await page.innerText("#titlePreview"),
+    "مكتبة محمد سالم النعيمي",
+  );
+  const background = await page.locator("#titlePreview").screenshot();
+  await page.setInputFiles("#cardFile", {
+    name: "library.png",
+    mimeType: "image/png",
+    buffer: background,
+  });
+  await page.waitForSelector("#photoPosition");
+  await page.fill("#photoPosition", "31");
+  await page.click("#saveTitle");
+  await page.waitForSelector("dialog", { state: "hidden" });
+  await page.reload();
+  await page.waitForSelector('main .hero[data-design="photo"]');
+  assert.equal(await page.innerText("h1"), "مكتبة محمد سالم النعيمي");
+  assert.match(
+    await page
+      .locator("main .hero")
+      .evaluate((el) => getComputedStyle(el).backgroundImage),
+    /data:image\/jpeg/,
+  );
+  assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
+  await editTitle();
+  assert.equal(await page.inputValue("#photoPosition"), "31");
+  await page.click("#clearPhoto");
+  assert.equal(
+    await page.getAttribute("#titlePreview", "data-design"),
+    "pattern",
+  );
+  await page.click("#resetTitle");
+  await page.click("#backTitle");
+  await page.click("#done");
+  assert.equal(await page.innerText("h1"), "مكتبة محمد سالم النعيمي");
+  await editTitle();
+  await page.click("#resetTitle");
+  await page.click("#saveTitle");
+  await page.waitForSelector("dialog", { state: "hidden" });
+  assert.equal(await page.innerText("h1"), "My library");
+  await page.click("#lang");
+  assert.equal(await page.innerText("h1"), "مكتبتي");
+  console.log(
+    "Title preview, background, persistence, cancel and reset passed",
+  );
   const online = await browser.newPage({
     serviceWorkers: "block",
     viewport: { width: 390, height: 844 },

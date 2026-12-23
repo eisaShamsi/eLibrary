@@ -1,3 +1,4 @@
+import { editTitle } from "./title.js";
 import "@fontsource/amiri/arabic-400.css";
 import "@fontsource/amiri/arabic-700.css";
 import "@fontsource-variable/cairo";
@@ -39,7 +40,7 @@ export function settings(open, t, changed, syncPanel) {
     `<label><input type="checkbox" name="${k}" ${prefs[k] ? "checked" : ""}> ${t(label)}</label>`;
   open(
     t("التضبيطات|Settings"),
-    `<div id="prefs">
+    `<div id="prefs"><button id="customTitle">${t("تخصيص بطاقة عنوان المكتبة|Customize library title card")}</button>
  <div class="schemes">${Object.entries({
    light: "فاتح|Light",
    sand: "ورقي|Paper",
@@ -67,6 +68,8 @@ export function settings(open, t, changed, syncPanel) {
  <fieldset class="ownership" id="cloudPanel"></fieldset><fieldset class="ownership" id="syncPanel"></fieldset> <button id="aboutPrefs">${t("حول التطبيق|About")}</button><div class="actions"><button id="done" class="primary">${t("تم|Done")}</button><button id="defaults">${t("استعادة الافتراضي|Reset defaults")}</button></div></div>`,
   );
   const panel = document.querySelector("#prefs");
+  panel.querySelector("#customTitle").onclick = () =>
+    editTitle(open, t, () => settings(open, t, changed, syncPanel));
   syncPanel(panel.querySelector("#syncPanel"));
   panel.querySelector("#aboutPrefs").onclick = () => about(open, t);
   panel.onchange = ({ target }) => {
