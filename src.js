@@ -1,0 +1,539 @@
+import "@fontsource-variable/noto-sans-arabic";
+import "./style.css";
+import Dexie from "dexie";
+import {
+  createIcons,
+  BookOpen,
+  MapPin,
+  Languages,
+  ArrowLeftRight,
+  Plus,
+  Search,
+  LayoutGrid,
+  List,
+  SlidersHorizontal,
+  Check,
+  X,
+  Camera,
+  Trash2,
+  Download,
+  Upload,
+  LibraryBig,
+  BookMarked,
+  BookCheck,
+  ArrowDownWideNarrow,
+} from "lucide";
+import { fields, choices, norm, read, save } from "./formats";
+const icons = () =>
+  createIcons({
+    icons: {
+      BookOpen,
+      MapPin,
+      Languages,
+      ArrowLeftRight,
+      Plus,
+      Search,
+      LayoutGrid,
+      List,
+      SlidersHorizontal,
+      Check,
+      X,
+      Camera,
+      Trash2,
+      Download,
+      Upload,
+      LibraryBig,
+      BookMarked,
+      BookCheck,
+      ArrowDownWideNarrow,
+    },
+  });
+const icon = (name) => `<i data-lucide="${name}"></i>`;
+const $ = (selector) => document.querySelector(selector);
+const esc = (v) =>
+  String(v ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+const db = new Dexie("eLibrary");
+db.version(1).stores({ copies: "++id" });
+let en = localStorage.lang === "en",
+  items = await db.copies.reverse().toArray(),
+  tab = 0,
+  kind = "",
+  place = "",
+  query = "",
+  order = "",
+  list = false;
+const t = (s) => s.split("|")[+en];
+const dialog = $("dialog");
+const sample = [
+  ["مقدمة ابن خلدون", "ابن خلدون", 2, 2],
+  ["The Great Gatsby", "F. Scott Fitzgerald", 0, 1],
+  ["الأيام", "طه حسين", 0, 0],
+  ["فن الحرب", "سون تزو", 0, 2],
+  ["ناشيونال جيوغرافيك", "العربية", 1, 0],
+  ["حي بن يقظان", "ابن طفيل", 0, 1],
+  ["العبرات", "مصطفى لطفي المنفلوطي", 0, 2],
+  ["Pride and Prejudice", "Jane Austen", 0, 0],
+].map(([title, author, type, status], art) => ({
+  title,
+  author,
+  type: String(type),
+  status: String(status),
+  art,
+  location: "رف " + ((art % 3) + 1),
+}));
+let demo = !items.length && !localStorage.started;
+const books = () => (demo ? sample : items);
+const safeCover = (url) =>
+  /^(https:\/\/|data:image\/(png|jpeg|webp|gif);base64,)/i.test(url || "");
+function notify(msg) {
+  const out = $("output");
+  out.hidden = false;
+  out.textContent = msg;
+  clearTimeout(notify.timer);
+  notify.timer = setTimeout(() => (out.hidden = true), 4000);
+}
+function openPanel(title, html) {
+  dialog.innerHTML = `<div class="heading"><h2>${title}</h2><button id="close" aria-label="${t("إغلاق|Close")}">${icon("x")}</button></div>${html}<p class="error" role="alert"></p>`;
+  $("#close").onclick = () => dialog.close();
+  icons();
+  dialog.showModal();
+  dialog.scrollTop = 0;
+}
+async function refresh() {
+  localStorage.started = "1";
+  demo = false;
+  items = await db.copies.reverse().toArray();
+  query = place = kind = "";
+  tab = 0;
+  dialog.close();
+  render();
+}
+function render() {
+  document.documentElement.lang = en ? "en" : "ar";
+  document.documentElement.dir = en ? "ltr" : "rtl";
+  $("header").innerHTML =
+    `<nav><strong dir="ltr"><img src="/logo.svg" width="39">eLibrary</strong><button id="transfer">${icon("arrow-left-right")}${t("استيراد وتصدير|Import & export")}</button><button id="lang">${icon("languages")}${en ? "العربية" : "English"}</button></nav>`;
+  $("#lang").onclick = () => {
+    en = !en;
+    localStorage.lang = en ? "en" : "ar";
+    render();
+  };
+  $("#transfer").onclick = transfer;
+  const totals = [
+    books().length,
+    ...["2", "1", "0"].map(
+      (n) => books().filter((b) => (b.status || "0") === n).length,
+    ),
+  ];
+  $("main").innerHTML =
+    `<section class="hero"><h1>${t("مكتبتي|My library")}</h1>
+ <div class="stats">${["إجمالي المقتنيات|Total items", "مقروء|Read", "قيد القراءة|Reading", "غير مقروء|Unread"].map((s, i) => `<button data-tab="${i}" aria-pressed="${i === tab}">${icon(["library-big", "book-check", "book-open", "book-marked"][i])}<b>${totals[i]}</b><small>${t(s)}</small></button>`).join("")}</div></section>
+ <div class="bar"><label class="search">${icon("search")}<input id="q" value="${esc(query)}" type="search" placeholder="${t("ابحث بالعنوان، المؤلف، الرقم الدولي أو المكان…|Search title, author, ISBN or location…")}"></label>
+ <button class="primary" id="add">${icon("plus")}${t("إضافة مقتنى|Add item")}</button></div>
+ <div class="bar tools"><div class="tabs">${["الكل|All", "كتب|Books", "مجلات|Magazines", "مراجع|References"].map((s, i) => `<button data-kind="${i ? i - 1 : ""}">${t(s)}</button>`).join("")}</div>
+ <button id="filters">${icon("sliders-horizontal")}${t("تصفية|Filter")}</button>
+ <label class="sort">${icon("arrow-down-wide-narrow")}<select aria-label="${t("ترتيب|Sort")}" id="order">${["الأحدث إضافة|Newest", "الأقدم إضافة|Oldest", "العنوان|Title", "المؤلف|Author"].map((s, i) => `<option value="${i}" ${order == i ? "selected" : ""}>${t(s)}</option>`).join("")}</select></label>
+ <div class="views"><button id="grid" aria-label="${t("شبكة|Grid")}">${icon("layout-grid")}</button><button id="list" aria-label="${t("قائمة|List")}">${icon("list")}</button></div></div>
+ <div id="info"></div><div id="results"></div><footer>${t("تُحفظ مكتبتك في هذا المتصفح. احتفظ بنسخة احتياطية دورية.|Stored in this browser. Back up regularly.")} · <a href="https://openlibrary.org/">Open Library</a></footer>`;
+  $("#add").onclick = () => edit();
+  $("#q").oninput = (e) => {
+    query = e.target.value;
+    show();
+  };
+  $("#order").onchange = (e) => {
+    order = e.target.value;
+    show();
+  };
+  $("#filters").onclick = filters;
+  $("#list").onclick = () => {
+    list = true;
+    show();
+  };
+  $("#grid").onclick = () => {
+    list = false;
+    show();
+  };
+  document.querySelectorAll("[data-tab]").forEach(
+    (btn) =>
+      (btn.onclick = () => {
+        tab = tab === +btn.dataset.tab ? 0 : +btn.dataset.tab;
+        show();
+      }),
+  );
+  document.querySelectorAll("[data-kind]").forEach(
+    (btn) =>
+      (btn.onclick = () => {
+        kind = btn.dataset.kind;
+        show();
+      }),
+  );
+  show();
+}
+function filters() {
+  const locations = [
+    ...new Set(
+      books()
+        .map((b) => b.location)
+        .filter(Boolean),
+    ),
+  ];
+  openPanel(
+    t("تصفية المكتبة|Filter library"),
+    `<label>${t(fields.location)}<select id="location"><option value="">${t("كل الأماكن|All locations")}</option>${locations.map((s) => `<option ${place === s ? "selected" : ""}>${esc(s)}</option>`).join("")}</select></label>
+ <label>${t(fields.status)}<select id="reading">${["الكل|All", ...choices.status.slice().reverse()].map((s, i) => `<option ${i === tab ? "selected" : ""}>${t(s)}</option>`).join("")}</select></label><button class="primary" id="apply">${t("تطبيق|Apply")}</button>`,
+  );
+  $("#apply").onclick = () => {
+    place = $("#location").value;
+    tab = $("#reading").selectedIndex;
+    dialog.close();
+    show();
+  };
+}
+function show() {
+  document
+    .querySelectorAll("[data-tab]")
+    .forEach((btn) =>
+      btn.setAttribute("aria-pressed", +btn.dataset.tab === tab),
+    );
+  document
+    .querySelectorAll("[data-kind]")
+    .forEach((btn) =>
+      btn.classList.toggle("active", btn.dataset.kind === kind),
+    );
+  $("#filters").classList.toggle("active", !!(place || tab));
+  $("#list").classList.toggle("active", list);
+  $("#grid").classList.toggle("active", !list);
+  let rows = books().filter(
+    (b) =>
+      (!tab || (b.status || "0") === String(3 - tab)) &&
+      (!place || place === b.location) &&
+      (!kind || (b.type || "0") === kind) &&
+      norm(
+        [b.title, b.author, b.location, b.isbn, b.publisher, b.language].join(
+          " ",
+        ),
+      ).includes(norm(query)),
+  );
+  if (order == 1) rows.reverse();
+  if (order >= 2) {
+    const k = order == 2 ? "title" : "author";
+    rows.sort((a, b) => norm(a[k]).localeCompare(norm(b[k]), en ? "en" : "ar"));
+  }
+  $("#info").innerHTML =
+    (demo
+      ? `<span>${t("مقتنيات تجريبية|Sample collection")}</span><button id="start">${t("بدء مكتبتي الفارغة|Start empty")}</button>`
+      : "") +
+    (place || tab
+      ? `<button id="clear">${esc(place)} ${tab ? t(choices.status[3 - tab]) : ""} ${icon("x")}</button>`
+      : "");
+  if ($("#start")) $("#start").onclick = refresh;
+  if ($("#clear"))
+    $("#clear").onclick = () => {
+      place = "";
+      tab = 0;
+      show();
+    };
+  const el = $("#results");
+  el.className = list ? "list" : "grid";
+  el.innerHTML =
+    rows
+      .map(
+        (b, i) =>
+          `<button class="card" data-row="${i}"><div class="stage"><div class="cover c${b.art ?? i % 8}"><b dir="auto">${esc(b.title)}</b><small dir="auto">${esc(b.author)}</small>${safeCover(b.cover) ? `<img loading="lazy" referrerpolicy="no-referrer" src="${esc(b.cover)}" alt="">` : ""}</div></div><div class="meta"><b dir="auto">${esc(b.title)}</b><span dir="auto">${esc(b.author) || "—"}</span></div><div class="bottom"><small class="s${b.status || 0}">${t(choices.status[b.status || 0])}</small><span>${icon("map-pin")}${esc(b.location) || "—"}</span></div></button>`,
+      )
+      .join("") ||
+    `<p class="empty">${books().length ? t("لا توجد نتائج مطابقة|No matches") : t("أضف أول مقتنى أو استورد قائمة كتبك|Add your first item or import your collection")}</p>`;
+  el.querySelectorAll("img").forEach(
+    (img) => (img.onerror = () => img.remove()),
+  );
+  el.querySelectorAll(".card").forEach(
+    (btn) => (btn.onclick = () => edit(rows[btn.dataset.row])),
+  );
+  icons();
+}
+function transfer() {
+  openPanel(
+    t("استيراد وتصدير|Import & export"),
+    `<p>${t("اختر جدولًا يحتوي على عمود العنوان في الصف الأول. يُقرأ أول جدول Word أو أول ورقة Excel.|Include Title in the first row. Only the first Word table or Excel sheet is read.")}</p>
+ <input type="file" id="import" accept=".csv,.xlsx,.docx,.json"><div id="preview"></div><hr>
+ <p>${t("تصدير مكتبتي|Export my library")} (${items.length})</p>
+ <div class="formats">${["xlsx", "docx", "csv", "json"].map((f, i) => `<button data-format="${f}">${icon("download")}${["Excel", "Word", "CSV", "JSON"][i]}</button>`).join("")}</div><p>${t("يتضمن JSON صورك المرفوعة. صدّر ملف Excel فارغًا للحصول على نموذج الأعمدة.|JSON includes uploaded images. Export an empty Excel file for a template.")}</p>`,
+  );
+  const error = $(".error");
+  document
+    .querySelectorAll("[data-format]")
+    .forEach(
+      (btn) =>
+        (btn.onclick = () =>
+          save(items, btn.dataset.format, t).catch(
+            () => (error.textContent = t("تعذّر التصدير|Export failed")),
+          )),
+    );
+  $("#import").onchange = async (e) => {
+    const preview = $("#preview");
+    preview.innerHTML = "";
+    error.textContent = "";
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      const raw = await read(file),
+        valid = raw.filter((b) => b.title);
+      const key = (b) =>
+        norm(b.isbn || b.title + " " + (b.author || "")).replace(/[- ]/g, "") +
+        "|" +
+        norm(b.issue);
+      const seen = new Set(items.map(key));
+      const unique = valid.filter((b) => {
+        if (seen.has(key(b))) return false;
+        seen.add(key(b));
+        return true;
+      });
+      preview.innerHTML = `<p>${t("صالحة|Valid")} ${valid.length} · ${t("بلا عنوان|Missing title")} ${raw.length - valid.length} · ${t("تكرار محتمل|Possible duplicates")} ${valid.length - unique.length}</p>${valid
+        .slice(0, 3)
+        .map((b) => esc(b.title))
+        .join(
+          " · ",
+        )}<label><input id="skip" type="checkbox" checked> ${t("تخطي التكرار المحتمل|Skip possible duplicates")}</label><label><input id="covers" type="checkbox"> ${t("طلب الأغلفة الناقصة برقم ISBN من Open Library|Request missing covers by ISBN from Open Library")}</label><button class="primary" id="confirm">${t("إضافة إلى مكتبتي|Add to library")}</button>`;
+      $("#confirm").onclick = async (event) => {
+        const rows = $("#skip").checked ? unique : valid;
+        if (!rows.length) {
+          error.textContent = t(
+            "لا سجلات جديدة. راجع خيار تخطي التكرار.|No new records. Review duplicate settings.",
+          );
+          return;
+        }
+        if ($("#covers").checked)
+          for (const row of rows) {
+            const isbn = clean(row.isbn || "");
+            if (!row.cover && /^(\d{9}[X0-9]|\d{13})$/.test(isbn))
+              row.cover = coverUrl(isbn);
+          }
+        event.target.disabled = true;
+        try {
+          await db.transaction("rw", db.copies, () =>
+            db.copies.bulkAdd(rows.slice().reverse()),
+          );
+          await refresh();
+          notify(t("تم الاستيراد|Imported"));
+        } catch {
+          error.textContent = t("تعذّر الحفظ|Save failed");
+          event.target.disabled = false;
+        }
+      };
+    } catch {
+      error.textContent = t(
+        "تحقق من التنسيق وعمود العنوان والحجم حتى 30 ميغابايت.|Check file format, Title column and 30 MB limit.",
+      );
+    }
+  };
+}
+const coverUrl = (isbn) =>
+  `https://covers.openlibrary.org/b/isbn/${isbn}-L.jpg?default=false`;
+const clean = (s) => norm(s).toUpperCase().replace(/[\s-]/g, "");
+async function lookup(isbn, title, author, signal) {
+  async function get(path) {
+    const res = await fetch("https://openlibrary.org/" + path, { signal });
+    if (!res.ok) throw Error();
+    return res.json();
+  }
+  if (!isbn) {
+    const params = new URLSearchParams({
+      title,
+      fields:
+        "title,author_name,cover_i,editions,editions.key,editions.isbn,editions.publish_date,editions.publisher,editions.number_of_pages,editions.cover_i",
+      limit: "5",
+    });
+    if (author) params.set("author", author);
+    const data = await get("search.json?" + params);
+    return data.docs.map((d) => {
+      const ed = d.editions?.docs?.[0] || {},
+        cover = ed.cover_i || d.cover_i;
+      return {
+        title: d.title,
+        author: d.author_name?.join(", "),
+        year: ed.publish_date?.[0],
+        publisher: ed.publisher?.[0],
+        isbn: ed.isbn?.[0],
+        pages: ed.number_of_pages,
+        cover: cover && `https://covers.openlibrary.org/b/id/${cover}-L.jpg`,
+      };
+    });
+  }
+  if (!/^(\d{9}[X0-9]|\d{13})$/.test(isbn)) throw Error();
+  const b = await get("isbn/" + isbn + ".json");
+  const name = b.authors?.[0]?.key;
+  return [
+    {
+      title: b.title,
+      author: name
+        ? (await get(name.slice(1) + ".json").catch(() => null))?.name
+        : "",
+      publisher: b.publishers?.[0],
+      edition: b.edition_name,
+      year: b.publish_date,
+      pages: b.number_of_pages,
+      cover: coverUrl(isbn),
+    },
+  ];
+}
+function edit(b = {}) {
+  const input = (k) =>
+    `<label>${t(fields[k])}${choices[k] ? `<select name="${k}">${choices[k].map((s, i) => `<option value="${i}" ${b[k] == i ? "selected" : ""}>${t(s)}</option>`).join("")}</select>` : `<input name="${k}" dir="auto" ${k === "title" ? "required" : ""} value="${esc(b[k])}">`}</label>`;
+  openPanel(
+    t(b.id ? "تعديل المقتنى|Edit item" : "إضافة مقتنى|Add item"),
+    `<form>
+ <div class="pair">${["isbn", "type", "title", "author"].map(input).join("")}</div>
+ <button id="lookup" type="button">${icon("search")}${t("استكمال البيانات والغلاف|Find details and cover")} · Open Library</button><div id="matches"></div>
+ <div class="upload"><img id="photo" hidden alt=""><label>${icon("camera")} ${t("رفع غلاف أو التقاط صورة|Upload or take a photo")}<input id="file" type="file" accept="image/*"></label><button type="button" id="remove">${icon("x")}</button></div>
+ <div class="pair">${["status", "location", "publisher", "year", "edition", "pages", "issue", "language", "purchase", "condition", "notes"].map(input).join("")}</div>
+ <div class="actions"><button class="primary">${icon("check")}${t("حفظ في مكتبتي|Save to library")}</button>${b.id ? `<button type="button" id="delete">${icon("trash-2")}${t("حذف|Delete")}</button>` : ""}</div></form>`,
+  );
+  const form = $("form"),
+    f = form.elements,
+    photo = $("#photo"),
+    matches = $("#matches"),
+    error = $(".error");
+  let cover = "",
+    controller,
+    pending;
+  function setCover(url) {
+    cover = safeCover(url) ? url : "";
+    photo.hidden = !cover;
+    $("#remove").hidden = !cover;
+    if (cover) photo.src = cover;
+    else photo.removeAttribute("src");
+  }
+  photo.onerror = () => {
+    setCover("");
+    matches.textContent = t(
+      "الغلاف غير متاح، ارفع صورة.|Cover unavailable. Upload a photo.",
+    );
+  };
+  setCover(b.cover);
+  $("#remove").onclick = () => setCover("");
+  $("#file").onchange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      const img = await createImageBitmap(file);
+      const canvas = document.createElement("canvas"),
+        scale = Math.min(1, 900 / Math.max(img.width, img.height));
+      canvas.width = img.width * scale;
+      canvas.height = img.height * scale;
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      setCover(canvas.toDataURL("image/jpeg", 0.86));
+      img.close();
+    } catch {
+      matches.textContent = t("تعذّر فتح الصورة|Cannot read image");
+    }
+  };
+  async function find() {
+    const isbn = clean(f.isbn.value),
+      title = f.title.value.trim(),
+      author = f.author.value.trim();
+    if (!isbn && !title) {
+      matches.textContent = t("أدخل العنوان أو ISBN|Enter title or ISBN");
+      return;
+    }
+    controller?.abort();
+    controller = new AbortController();
+    const signal = controller.signal;
+    const timeout = setTimeout(
+      () => controller?.signal === signal && controller.abort(),
+      12000,
+    );
+    matches.textContent = t("جارٍ البحث…|Searching…");
+    function fill(data) {
+      for (const [k, v] of Object.entries(data))
+        if (v && f[k] && !f[k].value.trim()) f[k].value = v;
+      if (!cover && data.cover) setCover(data.cover);
+      matches.textContent = t(
+        "راجع بيانات الطبعة قبل الحفظ.|Check edition details before saving.",
+      );
+    }
+    try {
+      const results = await lookup(isbn, title, author, signal);
+      if (signal.aborted) return;
+      if (!results.length) throw Error();
+      if (isbn) fill(results[0]);
+      else {
+        matches.innerHTML = results
+          .map(
+            (d) =>
+              `<button type="button">${esc([d.title, d.author, d.year, d.isbn].filter(Boolean).join(" · "))}</button>`,
+          )
+          .join("");
+        matches
+          .querySelectorAll("button")
+          .forEach((btn, i) => (btn.onclick = () => fill(results[i])));
+      }
+    } catch {
+      matches.textContent = t(
+        "تعذّر العثور على بيانات. جرّب العنوان وحده أو أدخلها يدويًا.|No data available. Try title alone or enter manually.",
+      );
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+  $("#lookup").onclick = () => (pending = find());
+  f.isbn.onchange = () => {
+    if ([10, 13].includes(clean(f.isbn.value).length)) pending = find();
+  };
+  form.oninput = (e) => {
+    if (["isbn", "title", "author"].includes(e.target.name)) {
+      controller?.abort();
+      matches.innerHTML = "";
+    }
+  };
+  dialog.onclose = () => controller?.abort();
+  if (b.id)
+    $("#delete").onclick = async () => {
+      if (confirm(t("حذف هذه النسخة؟|Delete this copy?"))) {
+        await db.copies.delete(b.id);
+        await refresh();
+      }
+    };
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    if (form.dataset.busy) return;
+    form.dataset.busy = 1;
+    await pending;
+    delete form.dataset.busy;
+    if (!form.isConnected || !dialog.open) return;
+    const data = Object.fromEntries(new FormData(form));
+    data.title = data.title.trim();
+    if (!data.title) {
+      error.textContent = t("أدخل العنوان|Enter title");
+      return;
+    }
+    if (
+      data.isbn &&
+      items.some(
+        (item) => item.id !== b.id && clean(item.isbn) === clean(data.isbn),
+      ) &&
+      !confirm(
+        t(
+          "الرقم مسجل. إضافة نسخة أخرى؟|Already catalogued. Save another copy?",
+        ),
+      )
+    )
+      return;
+    try {
+      await db.copies.put({ ...data, cover, ...(b.id ? { id: b.id } : {}) });
+      await refresh();
+      notify(t("تم الحفظ|Saved"));
+    } catch {
+      error.textContent = t(
+        "تعذّر الحفظ. تحقق من المساحة.|Cannot save. Check available storage.",
+      );
+    }
+  };
+}
+render();
+
+if (import.meta.env.PROD && "serviceWorker" in navigator)
+  navigator.serviceWorker.register("/sw.js").catch(console.warn);

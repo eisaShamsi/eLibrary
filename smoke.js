@@ -1,0 +1,63 @@
+import { preview } from "vite";
+import { chromium } from "playwright";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+const server = await preview({ preview: { host: "127.0.0.1", port: 0 } });
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM_PATH,
+});
+try {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  page.setDefaultTimeout(6000);
+  await page.goto(server.resolvedUrls.local[0]);
+  await page.click("#add");
+  await page.fill("[name=title]", "أطلس العالم");
+  await page.fill("[name=location]", "رف ٢");
+  await page.selectOption("[name=status]", "2");
+  await page.click(".actions button");
+  await page.waitForSelector("dialog", { state: "hidden" });
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await page.context().setOffline(true);
+  await page.reload();
+  await page.waitForSelector(".card");
+  assert.equal(await page.locator(".card").count(), 1);
+  await page.fill("#q", "اطلس");
+  assert.equal(await page.innerText(".meta b"), "أطلس العالم");
+  await page.click("#transfer");
+  for (const ext of ["xlsx", "docx", "csv", "json"]) {
+    const [file] = await Promise.all([
+      page.waitForEvent("download"),
+      page.click("[data-format=" + ext + "]"),
+    ]);
+    await page.setInputFiles("#import", {
+      name: file.suggestedFilename(),
+      mimeType: "application/octet-stream",
+      buffer: await readFile(await file.path()),
+    });
+    await page.waitForSelector("#confirm");
+    assert.match(await page.innerText("#preview"), /تكرار محتمل 1/);
+    assert.match(await page.innerText("#preview"), /أطلس العالم/);
+    await page.uncheck("#skip");
+    await page.click("#confirm");
+    await page.waitForSelector("dialog", { state: "hidden" });
+    assert.equal(await page.locator(".card").count(), 2);
+    await page.click(".card");
+    assert.equal(await page.inputValue("[name=location]"), "رف ٢");
+    assert.equal(await page.inputValue("[name=status]"), "2");
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.click("#delete");
+    await page.waitForSelector("dialog", { state: "hidden" });
+    await page.click("#transfer");
+    console.log(ext, "passed");
+  }
+  await page.click("#close");
+  await page.click("#lang");
+  await page.click("#list");
+  assert.equal(await page.innerText(".bottom small"), "Read");
+  assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
+} finally {
+  await browser.close();
+  await server.close();
+}
