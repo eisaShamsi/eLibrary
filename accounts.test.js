@@ -39,11 +39,7 @@ async function scenario(provider, bad = false) {
       u = new URL(r.url()),
       path = u.pathname;
     const respond = (json) => route.fulfill({ json });
-    if (u.hostname === "accounts.google.com")
-      return route.fulfill({
-        contentType: "application/javascript",
-        body: `window.google={accounts:{oauth2:{initTokenClient:cfg=>({requestAccessToken:()=>{window.googleRequest=[cfg.client_id,cfg.scope];cfg.callback({access_token:"test-token"})}})}}}`,
-      });
+    if (u.hostname === "accounts.google.com") return mockGoogleLogin(route);
     if (u.hostname === "cdn.apple-cloudkit.com")
       return route.fulfill({
         contentType: "application/javascript",
@@ -256,7 +252,131 @@ async function scenario(provider, bad = false) {
     await page.close();
   }
 }
+function mockGoogleLogin(route) {
+  return route.fulfill({
+    contentType: "application/javascript",
+    body: `window.google={accounts:{oauth2:{initTokenClient:cfg=>({requestAccessToken:()=>{window.googleRequest=[cfg.client_id,cfg.scope];cfg.callback({access_token:"test-token"})}})}}}`,
+  });
+}
+// Keep the Drive file store shared but isolate IndexedDB and preferences.
+async function googleDevices() {
+  const files = new Map();
+  let folder;
+  async function drive(route) {
+    const req = route.request();
+    const { pathname, searchParams } = new URL(req.url());
+    const reply = (json) => route.fulfill({ json });
+    if (pathname.endsWith("/about"))
+      return reply({ user: { emailAddress: "test@example.com" } });
+    if (pathname === "/drive/v3/files") {
+      if (req.method() === "POST") {
+        assert.equal(req.postDataJSON().name, "eLibrary");
+        folder = { id: "folder" };
+        return reply(folder);
+      }
+      return reply({
+        files: searchParams.get("q").includes("mimeType")
+          ? folder
+            ? [folder]
+            : []
+          : Array.from(files.values(), ({ id, name, version }) => ({
+              id,
+              name,
+              version,
+            })),
+      });
+    }
+    if (searchParams.get("uploadType") === "multipart") {
+      const [, meta, data] = req.postData().split("\r\n\r\n");
+      const { name, parents } = JSON.parse(meta.split("\r\n")[0]);
+      assert.deepEqual(parents, ["folder"]);
+      const id = String(files.size + 1);
+      files.set(id, {
+        id,
+        name,
+        version: "1",
+        body: JSON.parse(data.split("\r\n--")[0]),
+      });
+      return reply({ id });
+    }
+    const file = files.get(pathname.split("/").pop());
+    if (!file) return route.fulfill({ status: 404 });
+    if (req.method() === "PATCH") {
+      file.body = req.postDataJSON();
+      file.version = String(Number(file.version) + 1);
+      return reply({ id: file.id });
+    }
+    return reply(file.body);
+  }
+  async function device(width, title) {
+    const page = await browser.newPage({
+      serviceWorkers: "block",
+      viewport: { width, height: 850 },
+    });
+    page.setDefaultTimeout(8000);
+    page.on("dialog", (d) => d.accept());
+    await page.route("https://**/*", (route) => route.abort());
+    await page.route("https://www.googleapis.com/**", drive);
+    await page.route("https://accounts.google.com/**", mockGoogleLogin);
+    await page.goto(url);
+    await page.click("#add");
+    await page.fill("[name=title]", title);
+    await page.click("form .actions button");
+    await page.click("#settings");
+    if (width === 1200) {
+      await page.click("#customTitle");
+      await page.fill("#libraryName", "مكتبة تجريبية");
+      await page.click("#saveTitle");
+      await page.click("#settings");
+    }
+    await page.selectOption("#accountProvider", "google");
+    await page.selectOption("#accountMode", "manual");
+    await page.click("#accountLogin");
+    await page.waitForSelector("#syncAccountNow");
+    return page;
+  }
+  async function sync(page) {
+    await page.click("#syncAccountNow");
+    await page.waitForFunction(
+      () =>
+        document.querySelector("#accountState")?.textContent === "تمت المزامنة",
+    );
+  }
+  const laptop = await device(1200, "كتاب الحاسوب"),
+    phone = await device(390, "كتاب الهاتف");
+  await sync(laptop);
+  await sync(phone);
+  await sync(laptop);
+  await Promise.all(
+    [laptop, phone].map(async (page, i) => {
+      await page.click("#done");
+      await page.click("#add");
+      await page.fill("[name=title]", "إضافة " + i);
+      await page.click("form .actions button");
+      await page.click("#settings");
+      await sync(page);
+    }),
+  );
+  for (const page of [phone, laptop]) {
+    await sync(page);
+    await page.click("#done");
+    await page.reload();
+    await page.waitForSelector(".card");
+    assert.equal(await page.innerText("main .hero h1"), "مكتبة تجريبية");
+    assert.equal(await page.locator(".card").count(), 4);
+    for (const title of ["كتاب الحاسوب", "كتاب الهاتف", "إضافة 0", "إضافة 1"])
+      assert.equal(
+        await page.locator(".card").filter({ hasText: title }).count(),
+        1,
+      );
+    await page.close();
+  }
+  assert.equal(files.size, 2);
+  assert(Array.from(files.values()).every((f) => Number(f.version) > 1));
+  console.log("Google Drive two-device merge, title and replay passed");
+}
 try {
+  await googleDevices();
   for (const provider of [
     "google",
     "microsoft",
