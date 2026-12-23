@@ -12,7 +12,10 @@ const browser = await chromium.launch({
 try {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   page.setDefaultTimeout(6000);
-  await page.goto(server.resolvedUrls.local[0]);
+  await page.goto(new URL("import.html", server.resolvedUrls.local[0]).href);
+  await page.waitForSelector("dialog #import");
+  assert.match(await page.innerText("dialog h2"), /متعدد الأوراق/);
+  await page.click("#close");
   await page.click("#add");
   await page.fill("[name=title]", "أطلس العالم");
   await page.fill("[name=location]", "رف ٢");

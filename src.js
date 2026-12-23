@@ -403,7 +403,7 @@ function mappingPanel(tables, preview, update) {
 
 function transfer() {
   openPanel(
-    t("استيراد وتصدير|Import & export"),
+    t("استيراد متعدد الأوراق|Multi-sheet import"),
     `<p>${t("اختر ملفًا لاكتشاف الحقول في كل جدول، ثم راجع الربط قبل الإضافة.|Choose a file to detect fields in each table, then review the mapping.")}</p>
  <input type="file" id="import" accept=".csv,.xlsx,.docx,.json"><div id="preview"></div><hr>
  <p>${t("تصدير مكتبتي|Export my library")} (${items.length})</p>
@@ -774,6 +774,12 @@ function edit(b = {}) {
   };
 }
 render();
+if (location.pathname.endsWith("/import.html")) {
+  transfer();
+  history.replaceState(null, "", "./");
+}
 
 if (import.meta.env.PROD && "serviceWorker" in navigator)
-  navigator.serviceWorker.register("./sw.js").catch(console.warn);
+  navigator.serviceWorker
+    .register("./sw.js", { updateViaCache: "none" })
+    .catch(console.warn);
