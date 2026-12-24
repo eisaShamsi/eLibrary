@@ -18,11 +18,17 @@ git clone https://github.com/eisaShamsi/eLibrary.git
 cd eLibrary
 npm ci
 npx wrangler@4 login
-npx wrangler@4 secret put MAINTENANCE_KEY
 npx wrangler@4 deploy
+npx wrangler@4 secret put MAINTENANCE_KEY
 ```
 
 ألصق المفتاح في المطالبة المخفية بعد أمر `secret put`. إذا سُئلت عن إنشاء العامل الجديد بالاسم المحدد فوافق. يقرأ النشر تعريف كائنات التخزين وجدولة العمل من إعدادات المشروع وشفرته. لا تحتاج لتشغيل كمبيوتر دائم أو إعداد Cron. عند تحديث الخادم من هذا المجلد استخدم `git pull --ff-only` ثم `npm ci` ثم `npx wrangler@4 deploy`.
+
+## التحقق من مفتاح التشغيل بعد النشر
+
+يمكن نشر العامل قبل إضافة المفتاح. يرفض العامل فحص الاتصال وجميع عمليات المكتبة حتى يتوفر المفتاح الصحيح. افتح **Workers & Pages → elibrary-maintenance → Production → Settings → Variables and Secrets**. تأكد من وجود `MAINTENANCE_KEY` من النوع **Secret**، ثم اختر **Deploy** عند إضافة المفتاح أو تعديله. وضع المفتاح في **Build variables** وحده لا يتيح للخدمة قراءته وقت التشغيل.
+
+إذا ظهر خطأ `The following required secrets have not been set` في سجل قديم، تحقق من أن النشر يستخدم أحدث نسخة من `main`. تعرض الخدمة الرمز 503 عند غياب مفتاح التشغيل أو عدم صلاحية تنسيقه، والرمز 401 عند اختلاف المفتاح المرسل من التطبيق. لا تنشر المفتاح أو تضعه في أمر النشر.
 
 ## التفعيل والتجربة
 

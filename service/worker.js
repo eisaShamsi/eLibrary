@@ -15,11 +15,11 @@ export default {
     if (req.headers.get("Origin") !== origin) return reply({}, 403);
     if (req.method === "OPTIONS") return new Response(null, { headers });
     const token = env.MAINTENANCE_KEY;
-    if (
-      !token ||
-      token.length < 32 ||
-      req.headers.get("Authorization") !== "Bearer " + token
-    )
+    // The dashboard can provision the runtime secret after first deployment.
+    // Fail closed before any job access, including the connection check.
+    if (typeof token !== "string" || !/^[!-~]{32,256}$/.test(token))
+      return reply({ error: "MAINTENANCE_KEY_UNAVAILABLE" }, 503);
+    if (req.headers.get("Authorization") !== "Bearer " + token)
       return reply({}, 401);
     if (url.pathname === "/check") return reply({ version: 1 });
     if (!/^\/jobs\/[a-f0-9-]{36}$/.test(url.pathname)) return reply({}, 404);

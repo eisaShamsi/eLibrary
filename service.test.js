@@ -35,6 +35,27 @@ const env = {
   JOBS: { idFromName: (n) => n, get: fresh },
 };
 const url = "https://elibrary-maintenance.test.workers.dev";
+for (const secret of [undefined, "", "short", " ".repeat(48)]) {
+  for (const path of ["/check", "/jobs/" + crypto.randomUUID()]) {
+    const response = await api.fetch(
+      new Request(url + path, {
+        method: path === "/check" ? "GET" : "PUT",
+        headers: { origin, Authorization: "Bearer " + secret },
+      }),
+      { MAINTENANCE_KEY: secret },
+    );
+    assert.equal(response.status, 503);
+  }
+}
+assert.equal(
+  (await api.fetch(
+    new Request(url + "/check", {
+      headers: { origin, Authorization: "Bearer " + crypto.randomUUID() },
+    }),
+    env,
+  )).status,
+  401,
+);
 assert.equal(
   (await api.fetch(new Request(url + "/check", { headers: { origin } }), env))
     .status,

@@ -6,6 +6,5 @@
   "durable_objects": {
     "bindings": [{ "name": "JOBS", "class_name": "LibraryJob" }]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["LibraryJob"] }],
-  "secrets": {"required": ["MAINTENANCE_KEY"]}
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["LibraryJob"] }]
 }
