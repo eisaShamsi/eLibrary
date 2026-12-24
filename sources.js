@@ -69,12 +69,22 @@ export async function archive(isbn, title, author, signal) {
   url.search = new URLSearchParams({
     q: "mediatype:texts AND " + q,
     "fl[]": "identifier,title,creator,publisher,year,language,isbn",
-    rows: "5",
+    rows: "24",
     output: "json",
   });
-  const data = await json(url, signal);
+  let data = await json(url, signal);
+  if (!data.response.docs.length && title && (author || isbn)) {
+    url.searchParams.set("q", "mediatype:texts AND title:" + quote(title));
+    data = await json(url, signal);
+  }
   return data.response.docs
     .filter((d) => d.title && d.identifier)
+    .sort(
+      (a, b) =>
+        Number(compact(first(b.title)) === compact(title)) -
+        Number(compact(first(a.title)) === compact(title)),
+    )
+    .slice(0, 10)
     .map((d) => ({
       provider: "Internet Archive",
       title: first(d.title),
@@ -109,4 +119,61 @@ export async function google(isbn, title, author, signal) {
     cover: d.imageLinks?.thumbnail?.replace(/^http:/, "https:"),
     link: "https://books.google.com/books?id=" + encodeURIComponent(id),
   }));
+}
+
+import shamelaIndex from "./shamela.json" with { type: "json" };
+const shamelaTitles = shamelaIndex.map(([id, title, author]) => ({
+  id,
+  title,
+  author,
+  key: compact(title),
+}));
+export function shamela(title, author) {
+  const q = compact(title),
+    a = compact(author);
+  if (!/[ء-ي]/.test(q)) return [];
+  return shamelaTitles
+    .filter((row) => row.key === q || (q.length >= 6 && row.key.includes(q)))
+    .sort(
+      (x, y) =>
+        Number(y.key === q) - Number(x.key === q) ||
+        Number(compact(y.author) === a) - Number(compact(x.author) === a) ||
+        x.key.length - y.key.length,
+    )
+    .slice(0, 5)
+    .map(({ id, title, author }) => ({
+      title,
+      author,
+      manual: true,
+      provider: "المكتبة الشاملة",
+      link: "https://shamela.ws/book/" + id,
+    }));
+}
+let nextApple = 0;
+export async function appleBooks(title, author, signal) {
+  if (!title) return [];
+  const start = Math.max(Date.now(), nextApple);
+  nextApple = start + 3200;
+  if (start > Date.now())
+    await new Promise((resolve) => setTimeout(resolve, start - Date.now()));
+  signal.throwIfAborted();
+  const url = new URL("https://itunes.apple.com/search");
+  url.search = new URLSearchParams({
+    term: [title, author].filter(Boolean).join(" "),
+    country: "ae",
+    entity: "ebook",
+    limit: "5",
+  });
+  const data = await json(url, signal);
+  return data.results
+    .filter((d) => d.trackName && d.artworkUrl100)
+    .map((d) => ({
+      provider: "Apple Books",
+      title: d.trackName,
+      author: d.artistName,
+      manual: true,
+      cover: d.artworkUrl100,
+      link:
+        "https://books.apple.com/ae/book/id" + encodeURIComponent(d.trackId),
+    }));
 }

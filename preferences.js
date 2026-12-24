@@ -20,6 +20,8 @@ export const defaults = {
   rating: true,
   wide: false,
   archive: true,
+  shamela: true,
+  appleBooks: false,
   google: true,
   arabic: true,
 };
@@ -76,9 +78,11 @@ export function settings(open, t, changed, syncPanel) {
  <div class="toggles">${toggle("history", "حفظ سجل البحث|Save search history")}${toggle("rating", "عرض التقييم|Show ratings")}${toggle("location", "عرض الموقع|Show location")}${toggle("wide", "العناوين الكاملة|Full titles")}</div>
  <fieldset class="ownership"><legend>${t("مصادر البحث مع Open Library|Search alongside Open Library")}</legend>
  ${toggle("arabic", "صفحات · أغلفة هنداوي|Safahat · Hindawi covers")}
+ ${toggle("shamela", "المكتبة الشاملة · فهرس محلي|Shamela · local catalog")}
+ ${toggle("appleBooks", "أغلفة Apple Books · الإمارات|Apple Books covers · UAE")}
  ${toggle("archive", "أرشيف الإنترنت|Internet Archive")}
  ${toggle("google", "كتب Google|Google Books")}
- <small>${t("تتلقى المصادر الخارجية رقم ISBN أو العنوان واسم المؤلف المتاح. يُبحث في فهرس صفحات على الجهاز.|External sources receive the ISBN or title and available author. The Safahat index is searched locally.")}</small></fieldset>
+ <small>${t("تتلقى المصادر الخارجية رقم ISBN أو العنوان واسم المؤلف المتاح. يُبحث في فهرسَي صفحات والشاملة على الجهاز.|External sources receive the ISBN or title and available author. Safahat and Shamela are searched locally.")}</small></fieldset>
  <fieldset class="ownership" id="syncOptions"></fieldset><fieldset class="ownership" id="accountPanel"></fieldset><fieldset class="ownership" id="cloudPanel"></fieldset><fieldset class="ownership" id="syncPanel"></fieldset> <button id="aboutPrefs">${t("حول التطبيق|About")}</button><div class="actions"><button id="done" class="primary">${t("تم|Done")}</button><button id="defaults">${t("استعادة الافتراضي|Reset defaults")}</button></div></div>`,
   );
   const panel = document.querySelector("#prefs");

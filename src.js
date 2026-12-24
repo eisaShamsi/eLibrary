@@ -1,9 +1,18 @@
 import {
+  safeCover,
+  hasCover,
+  failedLinks,
+  obtainCover,
+  suggestions,
+  reviewPanel,
+  catalogLinks,
+} from "./covers.js";
+import { orders, sortBooks } from "./ordering.js";
+import {
   classOptions,
   matchesClass,
   catalogPanel,
   bindCatalog,
-  sortCatalog,
 } from "./classification.js";
 import { layoutShelves } from "./shelves.js";
 import { stamp, schema, syncLibrary } from "./sync.js";
@@ -15,7 +24,6 @@ import {
   identity,
   eligible,
   additions,
-  verifyCover,
   editionDetails,
 } from "./metadata.js";
 import "@fontsource-variable/noto-sans-arabic";
@@ -187,8 +195,6 @@ const extraFields = () => [
 ];
 let demo = !items.length && !localStorage.started;
 const books = () => (demo ? sample : items);
-const safeCover = (url) =>
-  /^(https:\/\/|data:image\/(png|jpeg|webp|gif);base64,)/i.test(url || "");
 function notify(msg) {
   const out = $("output");
   out.hidden = false;
@@ -218,7 +224,16 @@ window.addEventListener("settings-received", ({ detail: keys }) => {
     return;
   }
   if (
-    keys.some((k) => ["automatic", "arabic", "archive", "google"].includes(k))
+    keys.some((k) =>
+      [
+        "automatic",
+        "arabic",
+        "archive",
+        "google",
+        "appleBooks",
+        "shamela",
+      ].includes(k),
+    )
   ) {
     activeSearch?.abort();
     searchError = false;
@@ -280,7 +295,7 @@ function render() {
  <button id="imageSearch" aria-label="${t("بحث بالصورة|Search by image")}" title="${t("بحث بالصورة|Search by image")}">${icon("camera")}</button><button class="primary" id="add">${icon("plus")}${t("إضافة مقتنى|Add item")}</button></div>
  <div class="bar tools"><div class="tabs">${["الكل|All", "كتب|Books", "مجلات|Magazines", "مراجع|References"].map((s, i) => `<button data-kind="${i ? i - 1 : ""}">${t(s)}</button>`).join("")}</div>
  <button id="filters">${icon("sliders-horizontal")}${t("تصفية|Filter")}</button>
- <label class="sort">${icon("arrow-down-wide-narrow")}<select aria-label="${t("ترتيب|Sort")}" id="order">${["الأحدث إضافة|Newest", "الأقدم إضافة|Oldest", "العنوان|Title", "المؤلف|Author", "ديوي|Dewey", "الكونغرس|LCC", "رقم الطلب|Call number"].map((s, i) => `<option value="${i}" ${order == i ? "selected" : ""}>${t(s)}</option>`).join("")}</select></label>
+ <label class="sort">${icon("arrow-down-wide-narrow")}<select aria-label="${t("ترتيب|Sort")}" id="order">${orders.map((s, i) => `<option value="${i}" ${order == i ? "selected" : ""}>${t(s)}</option>`).join("")}</select></label>
  <div class="views"><button id="shelves" aria-label="${t("أرفف|Shelves")}" title="${t("أرفف|Shelves")}">${icon("library-big")}</button><button id="grid" aria-label="${t("شبكة|Grid")}">${icon("layout-grid")}</button><button id="list" aria-label="${t("قائمة|List")}">${icon("list")}</button></div></div>
  <div id="info"></div><div id="results"></div><footer>${t("تُحفظ مكتبتك في هذا المتصفح. احتفظ بنسخة احتياطية دورية.|Stored in this browser. Back up regularly.")} · <a href="https://openlibrary.org/">Open Library</a> · <a href="https://www.safahat.org/books/">صفحات</a><button id="about">${t("حول التطبيق|About")}</button></footer>`;
   showTitle(t);
@@ -343,6 +358,9 @@ const detailOptions = [
   "بلا غلاف|Missing cover",
   "بلا مؤلف ورقم ISBN|Missing both author and ISBN",
   "حُدّثت تلقائيًا|Automatically updated",
+  "غلاف محفوظ محليًا|Stored cover",
+  "تعذّر تحميل الغلاف|Failed cover",
+  "أغلفة مقترحة|Cover suggestions",
 ];
 function filters() {
   const locations = [
@@ -441,9 +459,16 @@ function show(keepPage = false) {
       (!tab || (b.status || "0") === String(3 - tab)) &&
       matchesClass(b, subject) &&
       (!place || place === b.location) &&
-      [true, b.needsReview, !b.cover, !b.author && !b.isbn, b.autoUpdated][
-        detailsFilter
-      ] &&
+      [
+        true,
+        b.needsReview,
+        !hasCover(b),
+        !b.author && !b.isbn,
+        b.autoUpdated,
+        b.cover?.startsWith("data:"),
+        b.coverFailed || failedLinks.has(b.cover),
+        b.coverOptions?.length,
+      ][detailsFilter] &&
       (!kind || (b.type || "0") === kind) &&
       ((!!clean(query) &&
         [b.isbn, b.barcode].some((v) => clean(v) === clean(query))) ||
@@ -468,12 +493,7 @@ function show(keepPage = false) {
           ].join(" "),
         ).includes(norm(query))),
   );
-  if (order == 1) rows.reverse();
-  if (order >= 4) sortCatalog(rows, ["ddc", "lcc", "callNumber"][order - 4]);
-  else if (order >= 2) {
-    const k = order == 2 ? "title" : "author";
-    rows.sort((a, b) => norm(a[k]).localeCompare(norm(b[k]), en ? "en" : "ar"));
-  }
+  sortBooks(rows, order, en, hasCover);
   $("#info").innerHTML =
     (demo
       ? `<span>${t("مقتنيات تجريبية|Sample collection")}</span><button id="start">${t("بدء مكتبتي الفارغة|Start empty")}</button>`
@@ -528,9 +548,22 @@ function show(keepPage = false) {
         .join("") ||
       `<p class="empty">${books().length ? t("لا توجد نتائج مطابقة|No matches") : t("أضف أول مقتنى أو استورد قائمة كتبك|Add your first item or import your collection")}</p>`;
     el.insertAdjacentHTML("beforeend", html);
-    el.querySelectorAll("img").forEach(
-      (img) => (img.onerror = () => img.remove()),
-    );
+    el.querySelectorAll("img").forEach((img) => {
+      img.onerror = () => {
+        if (
+          img.isConnected &&
+          img.src.startsWith("https:") &&
+          !failedLinks.has(img.getAttribute("src"))
+        ) {
+          failedLinks.add(img.getAttribute("src"));
+          searchStatus();
+        }
+        img.remove();
+      };
+      img.onload = () => {
+        if (failedLinks.delete(img.getAttribute("src"))) searchStatus();
+      };
+    });
     el.querySelectorAll(".card").forEach(
       (btn) => (btn.onclick = () => edit(rows[btn.dataset.row])),
     );
@@ -774,6 +807,7 @@ function transfer() {
             localStorage.extraFields = JSON.stringify([
               ...new Set([...extraFields(), ...extraKeys(rows)]),
             ]);
+            localStorage.removeItem(scopeKey());
             localStorage.multiSourceBooks = enableSearch ? "on" : "off";
             window.dispatchEvent(new Event("settings-edited"));
             if (!enableSearch) activeSearch?.abort();
@@ -799,42 +833,177 @@ let activeSearch,
 const deferred = new Set(),
   retry = new Set();
 const signature = (b) =>
-  JSON.stringify([2, prefs.arabic, prefs.archive, prefs.google, identity(b)]);
-const auto = () => localStorage.multiSourceBooks === "on";
+  JSON.stringify([
+    2,
+    prefs.arabic,
+    prefs.archive,
+    prefs.google,
+    identity(b),
+    ...(prefs.appleBooks || !prefs.shamela
+      ? [prefs.appleBooks, prefs.shamela]
+      : []),
+  ]);
+const scopeKey = () => "eLibrary.coverScope." + currentLibrary();
+const coversOnly = () => !!localStorage.getItem(scopeKey());
+const coverSignature = (b) => JSON.stringify([signature(b), hasCover(b)]);
+const checkedFor = (b) => (coversOnly() ? b.coverChecked : b.checkedBook);
+
+const auto = () =>
+  coversOnly()
+    ? localStorage.getItem(scopeKey()) === "covers"
+    : localStorage.multiSourceBooks === "on";
 function pendingBook(b) {
+  if (coversOnly())
+    return (
+      !hasCover(b) && (retry.has(b.id) || b.coverChecked !== coverSignature(b))
+    );
   return eligible(b) && (retry.has(b.id) || b.checkedBook !== signature(b));
 }
 function searchStatus() {
   const area = $("#enrichment");
   if (!area || !items.length) return;
   const remaining = items.filter(pendingBook).length;
-  const checked = items.filter((b) => b.checkedBook && !pendingBook(b)).length;
+  const checked = items.filter((b) => checkedFor(b) && !pendingBook(b)).length;
   const reviewCount = items.filter((b) => b.needsReview).length;
   const unchanged = items.filter(
-    (b) => b.checkedBook && !pendingBook(b) && !b.autoUpdated && !b.needsReview,
+    (b) => checkedFor(b) && !pendingBook(b) && !b.autoUpdated && !b.needsReview,
   ).length;
   const updated = items.filter((b) => b.autoUpdated).length;
+  const local = items.filter(
+    (b) => hasCover(b) && b.cover.startsWith("data:"),
+  ).length;
+  const remote = items.filter(
+    (b) => hasCover(b) && b.cover.startsWith("https:"),
+  ).length;
+  const failed = items.filter(
+    (b) => b.coverFailed || failedLinks.has(b.cover),
+  ).length;
+  const proposed = items.filter((b) => b.coverOptions?.length).length;
+  const missing = items.length - local - remote;
   const needAuthor = items.filter((b) => !b.isbn && !b.author).length;
   const paused = remaining > 0 && auto() && (!navigator.onLine || searchError);
   const running = auto() && remaining > 0;
   const label = running
     ? t("إيقاف مؤقت|Pause")
-    : checked || auto() || localStorage.multiSourceBooks === "off"
+    : checked ||
+        coversOnly() ||
+        auto() ||
+        localStorage.multiSourceBooks === "off"
       ? t("استئناف البحث|Resume search")
       : t("بدء البحث التلقائي|Start automatic search");
   area.innerHTML = `<div><b>${t("الأغلفة والبيانات الناقصة|Covers and missing details")}</b>
  <small>${t("يُرسل رقم ISBN أو العنوان واسم المؤلف إن توفر إلى المصادر المحددة في التضبيطات. تُراجع النتائج الملتبسة يدويًا.|Selected sources receive ISBN or title and available author. Review uncertain matches manually.")}</small>
- <small>${t("بانتظار البحث|Pending")} ${remaining} · ${t("تم فحصها|Checked")} ${checked} · ${t("تم تحديثها|Updated")} ${updated} · ${t("للمراجعة|Review")} ${reviewCount} · ${t("دون تغيير|Unchanged")} ${unchanged} · ${t("بلا مؤلف أو ISBN|Missing both author and ISBN")} ${needAuthor}</small>
+ <small id="coverStats">${t("صور محفوظة على الجهاز|Stored images")} ${local} · ${t("روابط خارجية|External links")} ${remote} · ${t("بلا غلاف|Missing cover")} ${missing} · ${t("تعذّر التحميل|Failed downloads")} ${failed} · ${t("مقتنيات لها مقترحات|Items with suggestions")} ${proposed}</small>
+ <small>${t("بانتظار البحث|Pending")} ${remaining} · ${t("تم فحصها|Checked")} ${checked} · ${t("حُدّثت تلقائيًا بأي حقل|Any field updated")} ${updated} · ${t("للمراجعة|Review")} ${reviewCount} · ${t("دون تغيير|Unchanged")} ${unchanged} · ${t("بلا مؤلف أو ISBN|Missing both author and ISBN")} ${needAuthor}</small>
  ${auto() && !remaining ? `<small>${t("اكتمل الفحص. استأنف لإعادة البحث عن النواقص. تُفحص الإضافات الجديدة تلقائيًا.|Finished. Resume to retry missing details. New items are checked automatically.")}</small>` : ""}
  ${paused ? `<small>${t("تعذر الاتصال. سيُستأنف البحث تلقائيًا.|Connection unavailable. Search will resume automatically.")}</small>` : ""}
- </div><button id="automatic" aria-pressed="${running}">${label}</button>`;
+ </div><div class="coverNav"><button id="reviewCovers" ${missing || proposed || reviewCount ? "" : "disabled"}>${t("مراجعة الأغلفة|Review covers")}</button>
+ ${remote ? `<button id="cacheLinks">${t("حفظ الأغلفة المرتبطة|Save linked covers")}</button>` : ""}
+ <button id="coverScope">${coversOnly() ? t("العودة للبحث الشامل|Return to full lookup") : t("بحث الأغلفة الناقصة فقط|Find missing covers only")}</button>
+ <button id="automatic" aria-pressed="${running}">${label}</button></div>${coversOnly() ? `<small>${t("وضع الأغلفة فقط · لا تتغير بيانات الكتب|Covers only · metadata stays unchanged")}</small>` : ""}`;
+  if ($("#cacheLinks"))
+    $("#cacheLinks").onclick = async () => {
+      activeSearch?.abort();
+      const controller = new AbortController(),
+        signal = controller.signal;
+      const links = items.filter(
+        (b) => safeCover(b.cover) && b.cover.startsWith("https:"),
+      );
+      openPanel(
+        t("حفظ الأغلفة على الجهاز|Store covers locally"),
+        `<p id="cacheStatus" role="status"></p><small>${t("أغلق النافذة للتوقف. تبقى الروابط إذا لم يسمح المصدر بتنزيل الصورة.|Close to stop. Links are retained when downloading is unavailable.")}</small>`,
+      );
+      dialog.addEventListener("close", () => controller.abort(), {
+        once: true,
+      });
+      const state = $("#cacheStatus");
+      let count = 0,
+        done = 0;
+      function progress() {
+        state.textContent =
+          done + " / " + links.length + " · " + t("محفوظة|Saved") + " " + count;
+      }
+      progress();
+      try {
+        for (const b of links) {
+          const value = await obtainCover(b.cover, signal);
+          signal.throwIfAborted();
+          if (value) failedLinks.delete(b.cover);
+          else failedLinks.add(b.cover);
+          if (value.startsWith("data:")) {
+            const row = { ...b, cover: value, coverFailed: false };
+            if (b.checkedBook === signature(b))
+              row.checkedBook = signature(row);
+            if (await sync.save(row, b)) count++;
+          }
+          done++;
+          progress();
+        }
+      } catch {
+        if (!signal.aborted)
+          state.textContent = t(
+            "تعذر الحفظ. تحقق من المساحة.|Check available storage.",
+          );
+      } finally {
+        items = await loadLibrary();
+        show(true);
+        searchStatus();
+      }
+    };
+  $("#coverScope").onclick = () => {
+    activeSearch?.abort();
+    deferred.clear();
+    retry.clear();
+    searchError = false;
+    if (coversOnly()) localStorage.removeItem(scopeKey());
+    else {
+      localStorage.setItem(scopeKey(), "covers");
+      for (const b of items) if (!hasCover(b)) retry.add(b.id);
+    }
+    searchStatus();
+    startSearch();
+  };
+  $("#reviewCovers").onclick = () => {
+    activeSearch?.abort();
+    reviewPanel({
+      items,
+      t,
+      esc,
+      openPanel,
+      prefs,
+      edit,
+      save: async (b, cover) => {
+        const row = {
+          ...b,
+          cover,
+          coverUpdatedAt: Date.now(),
+          coverOptions: [],
+          coverFailed: false,
+          needsReview: false,
+        };
+        if (b.checkedBook === signature(b)) row.checkedBook = signature(row);
+        if (!(await sync.save(row, b))) return false;
+        failedLinks.delete(cover);
+        retry.delete(b.id);
+        items = await loadLibrary();
+        show(true);
+        searchStatus();
+        return true;
+      },
+    });
+  };
   $("#automatic").onclick = () => {
     if (!remaining) {
-      for (const b of items) if (eligible(b)) retry.add(b.id);
+      for (const b of items)
+        if (coversOnly() ? !hasCover(b) : eligible(b)) retry.add(b.id);
       deferred.clear();
     }
-    localStorage.multiSourceBooks = running ? "off" : "on";
-    window.dispatchEvent(new Event("settings-edited"));
+    if (coversOnly())
+      localStorage.setItem(scopeKey(), running ? "paused" : "covers");
+    else {
+      localStorage.multiSourceBooks = running ? "off" : "on";
+      window.dispatchEvent(new Event("settings-edited"));
+    }
     if (!auto()) activeSearch?.abort();
     searchError = false;
     searchStatus();
@@ -880,7 +1049,12 @@ async function runSearch(stop) {
     stop.addEventListener("abort", cancel, { once: true });
     const timeout = setTimeout(cancel, 22000);
     const signal = request.signal;
-    let patch, review;
+    let patch,
+      review,
+      options = [],
+      failed = false;
+    const only = coversOnly();
+    const missing = !hasCover(book);
     try {
       const results = await lookup(
         clean(book.isbn),
@@ -890,24 +1064,34 @@ async function runSearch(stop) {
         prefs,
       );
       let match = choose(book, results);
-      if (match?.key) {
+      if (match?.key && (!only || !match.cover)) {
         const full = await editionDetails(match, book, signal).catch(
           () => match,
         );
         match = choose(book, [full]);
       }
       review = results.length > 0 && (!match || match.review === true);
-      patch = additions(book, match);
-      if (patch.cover) {
-        const urls = [...new Set([patch.cover, ...(match.covers || [])])];
-        delete patch.cover;
-        const candidates = urls.slice(0, 3).filter(safeCover);
-        const verified = await Promise.all(
-          candidates.map((url) => verifyCover(url, signal)),
-        );
-        const valid = candidates.find((_, i) => verified[i]);
-        if (valid) patch.cover = valid;
-        if (!patch.cover) review = true;
+      patch = only ? {} : additions(book, match);
+      delete patch.cover;
+      if (missing) {
+        options = suggestions(book, results);
+        if (only) review = false;
+        const urls = [...new Set([match?.cover, ...(match?.covers || [])])]
+          .filter(safeCover)
+          .slice(0, 3);
+        if (urls.length) {
+          const values = await Promise.all(
+            urls.map((url) => obtainCover(url, signal)),
+          );
+          const valid =
+            values.find((value) => value.startsWith("data:")) ||
+            values.find(Boolean);
+          if (valid) {
+            patch.cover = valid;
+            if (!review) options = [];
+          } else failed = true;
+        }
+        if (options.length || failed) review = true;
       }
       signal.throwIfAborted();
     } catch (err) {
@@ -928,10 +1112,21 @@ async function runSearch(stop) {
         identity(current) !== identity(book)
       )
         return current;
+      if (current.rev !== book.rev) return current;
       const changes = additions(current, patch);
+      if (missing) {
+        current.coverFailed = failed;
+        current.coverOptions = options;
+        if (patch.cover) {
+          changes.cover = patch.cover;
+          current.coverUpdatedAt = Date.now();
+          failedLinks.delete(patch.cover);
+        }
+      }
       if (Object.keys(changes).length)
         Object.assign(current, stamp({ ...current, ...changes }, current));
-      current.checkedBook = signature(current);
+      if (only) current.coverChecked = coverSignature(current);
+      else current.checkedBook = signature(current);
       current.autoUpdated ||= !!Object.keys(changes).length;
       if (Object.keys(changes).length)
         current.enrichedFields = Object.keys(changes);
@@ -948,7 +1143,13 @@ async function runSearch(stop) {
     if (target && saved) {
       if (target.rev !== saved.rev) sync.publish(saved);
       Object.assign(target, saved);
-      if (saved.autoUpdated || saved.needsReview || detailsFilter) show(true);
+      if (
+        saved.autoUpdated ||
+        saved.needsReview ||
+        detailsFilter ||
+        options.length
+      )
+        show(true);
     } else if (!saved) items = items.filter((b) => b.id !== book.id);
     searchError = false;
     searchStatus();
@@ -989,7 +1190,7 @@ function edit(b = {}) {
  <div class="pair">${["isbn", "type", "title", "author"].map(input).join("")}</div>
  ${b.enrichedFields?.length ? `<small>${t("آخر حقول استُكملت تلقائيًا|Last fields filled automatically")} · ${b.enrichedFields.map((k) => t(fields[k])).join(" · ")}</small>` : ""}
  <div id="scanner"></div>
- <button id="lookup" type="button">${icon("search")}${t("استكمال البيانات والغلاف|Find details and cover")}</button><div id="matches"></div>
+ <button id="lookup" type="button">${icon("search")}${t("استكمال البيانات والغلاف|Find details and cover")}</button><div id="matches"></div>${b.title ? `<p class="coverLinks">${catalogLinks(b, t)}</p>` : ""}
  <div class="upload"><img id="photo" hidden alt=""><label>${icon("camera")} ${t("رفع غلاف أو التقاط صورة|Upload or take a photo")}<input id="file" type="file" accept="image/*"></label><button type="button" id="remove">${icon("x")}</button></div>
  ${ratingControl(b.rating)}
  ${catalogPanel(input, t)}
@@ -1301,6 +1502,30 @@ function edit(b = {}) {
         },
         targetLibrary,
       );
+      if (cover && cover !== b.cover && cover.startsWith("https:")) {
+        const original = cover;
+        const stored = await obtainCover(cover, new AbortController().signal);
+        if (!form.isConnected || !dialog.open || cover !== original) return;
+        if (!stored) {
+          error.textContent = t(
+            "تعذر تحميل الغلاف. أزله أو اختر صورة أخرى.|Image unavailable. Remove or choose another cover.",
+          );
+          return;
+        }
+        record.cover = stored;
+      }
+      if (record.cover && record.cover !== b.cover)
+        record.coverUpdatedAt = Date.now();
+      else if (record.cover && b.coverUpdatedAt)
+        record.coverUpdatedAt = b.coverUpdatedAt;
+      if (
+        record.cover === b.cover &&
+        b.title === record.title &&
+        b.author === record.author
+      ) {
+        for (const key of ["coverChecked", "coverFailed", "coverOptions"])
+          if (b[key] != null) record[key] = b[key];
+      }
       if (returning || keeping)
         record.transfer = {
           ...prior,

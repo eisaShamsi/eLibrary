@@ -284,7 +284,7 @@ try {
   await a.check('[value="night"]');
   await a.selectOption("[name=view]", "list");
   const full = await exportSettings(a);
-  assert.equal(Object.keys(full.preferences).length, 21);
+  assert.equal(Object.keys(full.preferences).length, 23);
   assert.equal(full.preferences.recent.value[0], "عبارة خاصة");
   assert(!JSON.stringify(full).includes(secret));
   assert.equal(

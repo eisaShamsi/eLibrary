@@ -52,6 +52,12 @@ function sanitize(row) {
       copy[k] = v;
     }
   }
+  if (
+    copy.cover &&
+    Number.isSafeInteger(row.coverUpdatedAt) &&
+    row.coverUpdatedAt > 0
+  )
+    copy.coverUpdatedAt = row.coverUpdatedAt;
   if (validLibrary(row.libraryId)) copy.libraryId = row.libraryId;
   const move = row.transfer;
   if (

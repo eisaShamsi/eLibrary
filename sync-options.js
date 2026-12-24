@@ -1,3 +1,4 @@
+import { orders } from "./ordering.js";
 import { shelfOptions, shelfLabels } from "./shelves.js";
 import { prefs, defaults, apply } from "./preferences.js";
 
@@ -23,6 +24,8 @@ const labels = {
   recent: "عبارات البحث الأخيرة ومسحها|Recent searches and deletions",
   arabic: "مصدر صفحات|Safahat source",
   google: "مصدر كتب Google|Google Books source",
+  shamela: "المكتبة الشاملة|Shamela",
+  appleBooks: "أغلفة Apple Books|Apple Books covers",
   archive: "مصدر أرشيف الإنترنت|Internet Archive source",
   automatic: "تشغيل البحث التلقائي وإيقافه|Automatic lookup on or off",
 };
@@ -36,7 +39,7 @@ const choices = {
     Object.entries(shelfOptions).map(([k, v]) => [k, Object.keys(v)]),
   ),
   cover: ["small", "normal", "large"],
-  order: ["0", "1", "2", "3", "4", "5", "6"],
+  order: orders.map((_, i) => String(i)),
 };
 const keys = Object.keys(labels);
 const fields = keys.filter((k) => k !== "books" && k !== "card");

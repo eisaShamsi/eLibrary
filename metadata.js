@@ -1,11 +1,14 @@
 import { norm } from "./formats.js";
 export const clean = (s) => norm(s).toUpperCase().replace(/[\s-]/g, "");
 const isbnPattern = /^(\d{9}[X0-9]|\d{13})$/;
-const words = (s) => norm(s).replace(/[^\p{L}\p{N}]/gu, "");
+const words = (s) =>
+  norm(s)
+    .replace(/ى/g, "ي")
+    .replace(/[^\p{L}\p{N}]/gu, "");
 const authorKey = (s) =>
   words(
     norm(s)
-      .replace(/^(?:د\.|الدكتور|تاليف|ترجمة)\s+/u, "")
+      .replace(/^(?:د\.|الدكتور|تاليف|الشيخ|الاستاذ|ا\.د\.)\s+/u, "")
       .split(/[،,]/)
       .reverse()
       .join(" "),
@@ -83,7 +86,9 @@ function isbnKey(value) {
 export function choose(b, results) {
   if (isbnPattern.test(clean(b.isbn))) {
     const exact = results.filter(
-      (d) => d.exactISBN || isbnKey(d.isbn) === isbnKey(b.isbn),
+      (d) =>
+        !d.manual &&
+        (d.exactISBN || (d.isbn && isbnKey(d.isbn) === isbnKey(b.isbn))),
     );
     if (!exact.length) return;
     const merged = { ...exact[0] };
@@ -92,8 +97,17 @@ export function choose(b, results) {
     return merged;
   }
   const matches = results.filter((d) => {
-    if (!words(b.title) || d.manual || words(b.title) !== words(d.title))
-      return false;
+    if (!words(b.title) || d.manual) return false;
+    if (words(b.title) !== words(d.title)) {
+      // A subtitle may differ between catalogs. Only use the main title with a matching author.
+      const main = (s) => words(norm(s).split(/[:：]|\s[–—-]\s/u)[0]);
+      if (
+        !words(b.author) ||
+        main(b.title).length < 10 ||
+        main(b.title) !== main(d.title)
+      )
+        return false;
+    }
     if (
       words(b.author) &&
       !d.authors?.some((name) => authorKey(name) === authorKey(b.author)) &&
@@ -161,7 +175,10 @@ export function choose(b, results) {
       };
     return;
   }
-  if ((d.multiple || (b.edition && !d.edition)) && !confirmed)
+  if (
+    words(b.title) !== words(d.title) ||
+    ((d.multiple || (b.edition && !d.edition)) && !confirmed)
+  )
     return {
       cover: d.cover,
       language: d.language,
@@ -287,35 +304,17 @@ export async function editionDetails(candidate, book, signal) {
     cover: byId(ed.covers?.[0]) || candidate.cover,
   };
 }
-export function verifyCover(url, signal) {
-  return new Promise((resolve, reject) => {
-    signal.throwIfAborted();
-    const image = new Image();
-    const timer = setTimeout(() => finish(false), 4200);
-    const finish = (ok) => {
-      clearTimeout(timer);
-      signal.removeEventListener("abort", abort);
-      image.onload = image.onerror = null;
-      if (signal.aborted) reject(signal.reason);
-      else resolve(ok);
-    };
-    const abort = () => finish(false);
-    signal.addEventListener("abort", abort, { once: true });
-    image.referrerPolicy = "no-referrer";
-    image.onload = () =>
-      finish(image.naturalWidth > 1 && image.naturalHeight > 1);
-    image.onerror = () => finish(false);
-    image.src = url;
-  });
-}
-
-import { archive, google, safahat } from "./sources.js";
+import { archive, google, safahat, shamela, appleBooks } from "./sources.js";
 export async function lookup(isbn, title, author, signal, options = {}) {
   if (!isbnPattern.test(isbn)) isbn = "";
   const calls = [openLibrary(isbn, title, author, signal)];
   if (options.archive) calls.push(archive(isbn, title, author, signal));
   if (options.google) calls.push(google(isbn, title, author, signal));
-  const local = options.arabic && !isbn ? safahat(title) : [];
+  if (options.appleBooks) calls.push(appleBooks(title, author, signal));
+  const local = [
+    ...(options.arabic ? safahat(title) : []),
+    ...(options.shamela ? shamela(title, author) : []),
+  ];
   const outcomes = await Promise.allSettled(calls);
   signal.throwIfAborted();
   if (!local.length && outcomes.every((o) => o.status === "rejected"))
