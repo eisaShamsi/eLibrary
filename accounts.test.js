@@ -167,6 +167,11 @@ async function scenario(provider, bad = false) {
       assert.equal(await page.locator("[data-public=google]").count(), 0);
       assert(await page.isEnabled("#accountLogin"));
     }
+    if (provider === "microsoft") {
+      assert.match(registrations.microsoft, /^[a-f0-9-]{36}$/);
+      assert.equal(await page.locator("[data-public=microsoft]").count(), 0);
+      assert(await page.isEnabled("#accountLogin"));
+    }
     await page.click("#accountLogin");
     if (bad) {
       await page.waitForURL(url);
@@ -259,7 +264,7 @@ function mockGoogleLogin(route) {
   });
 }
 // Keep the Drive file store shared but isolate IndexedDB and preferences.
-async function googleDevices() {
+async function cloudDevices(provider) {
   const files = new Map();
   let folder;
   async function drive(route) {
@@ -316,8 +321,65 @@ async function googleDevices() {
     page.setDefaultTimeout(8000);
     page.on("dialog", (d) => d.accept());
     await page.route("https://**/*", (route) => route.abort());
-    await page.route("https://www.googleapis.com/**", drive);
-    await page.route("https://accounts.google.com/**", mockGoogleLogin);
+    if (provider === "microsoft") {
+      await page.route("https://login.microsoftonline.com/**", (route) => {
+        const req = route.request(),
+          u = new URL(req.url());
+        if (u.pathname.endsWith("/token"))
+          return route.fulfill({
+            json: { access_token: "test-token", expires_in: 3600 },
+          });
+        assert.equal(u.searchParams.get("client_id"), registrations.microsoft);
+        assert.equal(
+          u.searchParams.get("scope"),
+          "User.Read Files.ReadWrite.AppFolder",
+        );
+        const cb = new URL(url);
+        cb.searchParams.set("state", u.searchParams.get("state"));
+        cb.searchParams.set("code", "synthetic");
+        return route.fulfill({ status: 302, headers: { location: cb.href } });
+      });
+      await page.route("https://fixture.example/**", (route) =>
+        route.fulfill({
+          json: files.get(new URL(route.request().url()).pathname.slice(1))
+            .body,
+        }),
+      );
+      await page.route("https://graph.microsoft.com/**", (route) => {
+        const req = route.request(),
+          path = new URL(req.url()).pathname;
+        if (path === "/v1.0/me")
+          return route.fulfill({ json: { displayName: "Test" } });
+        if (path.endsWith("/drive"))
+          return route.fulfill({ status: 403, json: {} });
+        const root = "/v1.0/me/drive/special/approot";
+        if (path === root + "/children")
+          return route.fulfill({
+            json: {
+              value: Array.from(files, ([name, f]) => ({
+                name,
+                file: {},
+                eTag: f.version,
+                "@microsoft.graph.downloadUrl":
+                  "https://fixture.example/" + name,
+              })),
+            },
+          });
+        assert.equal(req.method(), "PUT");
+        assert(path.startsWith(root + ":/") && path.endsWith(":/content"));
+        const name = path.slice(root.length + 2, -9);
+        const old = files.get(name);
+        assert.equal(req.headers()["if-match"], old?.version);
+        files.set(name, {
+          version: String(Number(old?.version || 0) + 1),
+          body: JSON.parse(req.postData()),
+        });
+        return route.fulfill({ json: { name } });
+      });
+    } else {
+      await page.route("https://www.googleapis.com/**", drive);
+      await page.route("https://accounts.google.com/**", mockGoogleLogin);
+    }
     await page.goto(url);
     await page.click("#add");
     await page.fill("[name=title]", title);
@@ -329,7 +391,7 @@ async function googleDevices() {
       await page.click("#saveTitle");
       await page.click("#settings");
     }
-    await page.selectOption("#accountProvider", "google");
+    await page.selectOption("#accountProvider", provider);
     await page.selectOption("#accountMode", "manual");
     await page.click("#accountLogin");
     await page.waitForSelector("#syncAccountNow");
@@ -373,10 +435,11 @@ async function googleDevices() {
   }
   assert.equal(files.size, 2);
   assert(Array.from(files.values()).every((f) => Number(f.version) > 1));
-  console.log("Google Drive two-device merge, title and replay passed");
+  console.log(provider, "two-device merge, title and replay passed");
 }
 try {
-  await googleDevices();
+  await cloudDevices("microsoft");
+  await cloudDevices("google");
   for (const provider of [
     "google",
     "microsoft",

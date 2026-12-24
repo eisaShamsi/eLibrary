@@ -36,6 +36,8 @@
 
 ## Microsoft OneDrive
 
+معرّف Microsoft مدمج في النسخة المنشورة. اختر OneDrive ضمن «المزامنة بحساب سحابي» وسجّل الدخول. الخطوات التالية لمالك نسخة مستقلة.
+
 1. افتح [Microsoft Entra](https://entra.microsoft.com/) ثم App registrations ثم New registration. قد تحتاج إلى صلاحية إنشاء التطبيقات في مستأجر Entra.
 2. اختر Accounts in any organizational directory and personal Microsoft accounts ليتوافق التسجيل مع نقطة الدخول common. أضف رابط العودة أعلاه بمنصة **Single-page application (SPA)**.
 3. في API permissions أضف Microsoft Graph ثم Delegated permissions وحدّد `User.Read` و`Files.ReadWrite.AppFolder`. قد تطلب جهة العمل موافقة المسؤول.
