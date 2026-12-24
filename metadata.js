@@ -26,34 +26,55 @@ const byId = (id) =>
     : "";
 const coverUrl = (isbn) =>
   `https://covers.openlibrary.org/b/isbn/${isbn}-L.jpg?default=false`;
+// These are the only bibliographic fields eligible for automatic completion.
+// Ownership and reading data always belong to the user.
+export const catalogFields = [
+  "author",
+  "publisher",
+  "year",
+  "pages",
+  "isbn",
+  "edition",
+  "language",
+  "ddc",
+  "lcc",
+  "series",
+  "translator",
+  "contributors",
+];
+export const blank = (value) => !String(value ?? "").trim();
 export const identity = (b) =>
   JSON.stringify([
     b.title,
-    b.author,
-    b.isbn,
-    b.year,
-    b.publisher,
-    b.edition,
-    b.language,
-    b.pages,
+    ...catalogFields.map((k) => b[k]),
     b.cover?.startsWith("data:") ? "uploaded" : b.cover,
   ]);
 export function eligible(b) {
   return (
-    (isbnPattern.test(clean(b.isbn)) ||
-      (words(b.title) && words(b.title) !== "0")) &&
-    ((!b.ddc && !b.lcc) ||
-      [
-        "cover",
-        "publisher",
-        "year",
-        "pages",
-        "isbn",
-        "author",
-        "language",
-        "edition",
-      ].some((k) => !b[k]))
+    !!(
+      isbnPattern.test(clean(b.isbn)) ||
+      (words(b.title) && words(b.title) !== "0")
+    ) &&
+    (blank(b.cover) || catalogFields.some((k) => blank(b[k])))
   );
+}
+function editionExtras(ed) {
+  const names = (translation) =>
+    (Array.isArray(ed.contributors) ? ed.contributors : [])
+      .filter(
+        (c) =>
+          c?.name &&
+          /translator|translated by|مترجم|ترجمة/i.test(c.role || "") ===
+            translation,
+      )
+      .map((c) => c.name)
+      .join("، ");
+  const series = first(ed.series);
+  return {
+    series: typeof series === "string" ? series : "",
+    translator: names(true),
+    contributors: names(false),
+  };
 }
 const languages = {
   ara: "العربية",
@@ -91,10 +112,7 @@ export function choose(b, results) {
         (d.exactISBN || (d.isbn && isbnKey(d.isbn) === isbnKey(b.isbn))),
     );
     if (!exact.length) return;
-    const merged = { ...exact[0] };
-    for (const d of exact.slice(1)) Object.assign(merged, additions(merged, d));
-    merged.covers = [...new Set(exact.map((d) => d.cover).filter(Boolean))];
-    return merged;
+    return mergeEdition(exact);
   }
   const matches = results.filter((d) => {
     if (!words(b.title) || d.manual) return false;
@@ -134,19 +152,7 @@ export function choose(b, results) {
     matches[0].isbn &&
     matches.every((d) => isbnKey(d.isbn) === isbnKey(matches[0].isbn))
   ) {
-    const merged = { ...matches[0] };
-    for (const candidate of matches.slice(1))
-      for (const key of [
-        "publisher",
-        "year",
-        "pages",
-        "language",
-        "cover",
-        "author",
-      ])
-        merged[key] ||= candidate[key];
-    merged.covers = [...new Set(matches.map((x) => x.cover).filter(Boolean))];
-    matches.splice(0, matches.length, merged);
+    matches.splice(0, matches.length, mergeEdition(matches));
   }
   if (matches.length !== 1) return;
   const d = matches[0];
@@ -187,23 +193,47 @@ export function choose(b, results) {
     };
   return d;
 }
+function mergeEdition(results) {
+  const merged = { ...results[0] };
+  for (const candidate of results.slice(1))
+    Object.assign(merged, additions(merged, candidate));
+  merged.covers = [...new Set(results.map((d) => d.cover).filter(Boolean))];
+  merged.key = results.find((d) => d.key)?.key;
+  // Even exact ISBN records can disagree. Leave disputed facts for review.
+  for (const k of catalogFields) {
+    const normalize =
+      k === "year"
+        ? (v) => year(v) || words(v)
+        : k === "isbn"
+          ? isbnKey
+          : k === "edition"
+            ? editionKey
+            : k === "author"
+              ? authorKey
+              : words;
+    const values = new Set(
+      results
+        .map((d) => d[k])
+        .filter((v) => !blank(v))
+        .map(normalize),
+    );
+    if (values.size > 1) {
+      delete merged[k];
+      merged.review = true;
+    }
+  }
+  return merged;
+}
 export function additions(b, candidate) {
   const patch = {};
-  for (const k of [
-    "title",
-    "ddc",
-    "lcc",
-    "cover",
-    "publisher",
-    "year",
-    "pages",
-    "isbn",
-    "edition",
-    "language",
-    "author",
-  ]) {
-    if (!String(b[k] ?? "").trim() && candidate?.[k])
-      patch[k] = String(candidate[k]);
+  for (const k of ["title", "cover", ...catalogFields]) {
+    const v = candidate?.[k];
+    if (!blank(b[k]) || !["string", "number"].includes(typeof v) || blank(v))
+      continue;
+    const text = String(v).trim();
+    if (k === "pages" && !/^[1-9]\d*$/.test(norm(text))) continue;
+    if (k === "isbn" && !isbnPattern.test(clean(text))) continue;
+    patch[k] = text;
   }
   return patch;
 }
@@ -228,10 +258,11 @@ async function openLibrary(isbn, title, author, signal) {
   if (isbn) {
     if (!isbnPattern.test(isbn)) return [];
     const b = await get("isbn/" + isbn + ".json", signal);
-    if (!b) return [];
+    if (!b?.title) return [];
     const name = b.authors?.[0]?.key;
     return [
       {
+        ...editionExtras(b),
         title: b.title,
         ddc: first(b.dewey_decimal_class),
         lcc: first(b.lc_classifications),
@@ -279,9 +310,7 @@ async function openLibrary(isbn, title, author, signal) {
 export async function editionDetails(candidate, book, signal) {
   if (
     !/^\/books\/OL[0-9]+M$/.test(candidate?.key) ||
-    ["pages", "year", "publisher", "isbn", "edition", "ddc", "lcc"].every(
-      (k) => book[k] || candidate[k],
-    )
+    catalogFields.every((k) => book[k] || candidate[k])
   )
     return candidate;
   const ed = await get(candidate.key.slice(1) + ".json", signal).catch(
@@ -290,6 +319,9 @@ export async function editionDetails(candidate, book, signal) {
   if (!ed) return candidate;
   return {
     ...candidate,
+    ...additions(candidate, editionExtras(ed)),
+    language:
+      candidate.language || languages[ed.languages?.[0]?.key?.split("/").pop()],
     pages: candidate.pages || ed.number_of_pages,
     ddc: candidate.ddc || first(ed.dewey_decimal_class),
     lcc: candidate.lcc || first(ed.lc_classifications),

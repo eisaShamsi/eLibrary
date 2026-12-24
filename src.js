@@ -25,6 +25,8 @@ import {
   choose,
   identity,
   eligible,
+  blank,
+  catalogFields,
   additions,
   editionDetails,
 } from "./metadata.js";
@@ -385,6 +387,9 @@ function render() {
 }
 let detailsFilter = 0,
   subject = "";
+const missingKeys = [...catalogFields, "location", "purchase", "cost"];
+const missingLabel = (k) =>
+  "ينقصه " + fields[k].split("|")[0] + "|Missing " + fields[k].split("|")[1];
 const detailOptions = [
   "الكل|All",
   "بحاجة إلى مراجعة|Review matches",
@@ -394,7 +399,9 @@ const detailOptions = [
   "غلاف محفوظ محليًا|Stored cover",
   "تعذّر تحميل الغلاف|Failed cover",
   "أغلفة مقترحة|Cover suggestions",
+  ...missingKeys.map(missingLabel),
 ];
+const gapOffset = detailOptions.length - missingKeys.length;
 function filters() {
   const locations = [
     ...new Set(
@@ -477,6 +484,14 @@ function show(keepPage = false) {
     .forEach((btn) =>
       btn.classList.toggle("active", btn.dataset.kind === kind),
     );
+  document
+    .querySelectorAll("[data-gap]")
+    .forEach((btn) =>
+      btn.setAttribute(
+        "aria-pressed",
+        String(detailsFilter === gapOffset + Number(btn.dataset.gap)),
+      ),
+    );
   $("#filters").classList.toggle(
     "active",
     !!(place || tab || detailsFilter || subject),
@@ -504,16 +519,18 @@ function show(keepPage = false) {
       (!tab || (b.status || "0") === String(3 - tab)) &&
       matchesClass(b, subject) &&
       (!place || place === b.location) &&
-      [
-        true,
-        b.needsReview,
-        !hasCover(b),
-        !b.author && !b.isbn,
-        b.autoUpdated,
-        b.cover?.startsWith("data:"),
-        b.coverFailed || failedLinks.has(b.cover),
-        b.coverOptions?.length,
-      ][detailsFilter] &&
+      (detailsFilter >= gapOffset
+        ? blank(b[missingKeys[detailsFilter - gapOffset]])
+        : [
+            true,
+            b.needsReview,
+            !hasCover(b),
+            !b.author && !b.isbn,
+            b.autoUpdated,
+            b.cover?.startsWith("data:"),
+            b.coverFailed || failedLinks.has(b.cover),
+            b.coverOptions?.length,
+          ][detailsFilter]) &&
       (!kind || (b.type || "0") === kind) &&
       ((!!clean(query) &&
         [b.isbn, b.barcode].some((v) => clean(v) === clean(query))) ||
@@ -944,6 +961,14 @@ function searchStatus() {
   const proposed = items.filter((b) => b.coverOptions?.length).length;
   const missing = items.length - local - remote;
   const needAuthor = items.filter((b) => !b.isbn && !b.author).length;
+  const counts = maintenance
+    ? missingKeys.map((k, i) => {
+        const n = items.filter((b) => blank(b[k])).length;
+        return n
+          ? `<button data-gap="${i}" aria-pressed="${detailsFilter === i + gapOffset}">${t(fields[k])} · ${n}</button>`
+          : "";
+      })
+    : [];
   const paused = remaining > 0 && auto() && (!navigator.onLine || searchError);
   const running = auto() && remaining > 0;
   const label = running
@@ -957,6 +982,15 @@ function searchStatus() {
   area.classList.toggle("compact", !maintenance);
   area.innerHTML = `<button id="maintenance" aria-expanded="${maintenance}">${maintenance ? "−" : "+"} ${t("صيانة المكتبة|Maintenance")} · ${running ? t("متبقٍ|Pending") + " " + remaining : t("بلا غلاف|Missing covers") + " " + missing}</button><div class="report"><b>${t("الأغلفة والبيانات الناقصة|Covers and missing details")}</b>
  <small>${t("يُرسل رقم ISBN أو العنوان واسم المؤلف إن توفر إلى المصادر المحددة في التضبيطات. تُراجع النتائج الملتبسة يدويًا.|Selected sources receive ISBN or title and available author. Review uncertain matches manually.")}</small>
+ ${
+   maintenance
+     ? `<div id="missingFields"><small>${t("اختر حقلًا لعرض الكتب التي ينقصها. تُحفظ البيانات المطابقة فور العثور عليها، وتُستكمل بيانات السلسلة والمساهمين والترجمة عند توفرها.|Select a field to see missing entries. Matching details are saved as found, including series, contributors and translators when available.")}</small>
+ ${counts.slice(0, catalogFields.length).join("") || t("اكتملت بيانات الفهرسة|Catalog fields complete")}
+ <small>${t("بيانات شخصية تُستكمل يدويًا عند الحاجة|Personal details to enter manually where applicable")}</small>
+ ${counts.slice(catalogFields.length).join("") || "—"}
+ </div>`
+     : ""
+ }
  ${webEnabled() ? `<small id="webBudget">${webStatus(t)}</small>` : ""}
  <small id="coverStats">${t("صور محفوظة على الجهاز|Stored images")} ${local} · ${t("روابط خارجية|External links")} ${remote} · ${t("بلا غلاف|Missing cover")} ${missing} · ${t("تعذّر التحميل|Failed downloads")} ${failed} · ${t("مقتنيات لها مقترحات|Items with suggestions")} ${proposed}</small>
  <small>${t("بانتظار البحث|Pending")} ${remaining} · ${t("تم فحصها|Checked")} ${checked} · ${t("حُدّثت تلقائيًا بأي حقل|Any field updated")} ${updated} · ${t("للمراجعة|Review")} ${reviewCount} · ${t("دون تغيير|Unchanged")} ${unchanged} · ${t("بلا مؤلف أو ISBN|Missing both author and ISBN")} ${needAuthor}</small>
@@ -970,6 +1004,17 @@ function searchStatus() {
     maintenance = !maintenance;
     searchStatus();
   };
+  area.querySelectorAll("[data-gap]").forEach(
+    (btn) =>
+      (btn.onclick = () => {
+        const n = gapOffset + Number(btn.dataset.gap);
+        detailsFilter = detailsFilter === n ? 0 : n;
+        place = kind = subject = query = $("#q").value = "";
+        tab = 0;
+        show();
+        searchStatus();
+      }),
+  );
   if ($("#cacheLinks"))
     $("#cacheLinks").onclick = async () => {
       activeSearch?.abort();
@@ -1101,6 +1146,49 @@ function startSearch() {
         setTimeout(startSearch, searchError ? 60000 : 100);
     });
 }
+// Persist bibliographic facts before slow or blocked image requests. A new
+// ISBN leaves the item pending for one exact lookup, including after reload.
+async function saveFacts(book, patch, stop) {
+  if (!Object.keys(patch).length) return true;
+  const saved = await db.transaction("rw", db.copies, async () => {
+    const current = await db.copies.get(book.id);
+    if (
+      stop.aborted ||
+      !auto() ||
+      coversOnly() ||
+      !current ||
+      current.rev !== book.rev ||
+      bookLibrary(current) !== currentLibrary()
+    )
+      return;
+    const changes = additions(current, patch);
+    const next = stamp(
+      {
+        ...current,
+        ...changes,
+        autoUpdated: true,
+        enrichedFields: [
+          ...new Set([
+            ...(current.enrichedFields || []),
+            ...Object.keys(changes),
+          ]),
+        ],
+      },
+      current,
+    );
+    await db.copies.put(next);
+    return next;
+  });
+  if (!saved) return false;
+  sync.publish(saved);
+  Object.assign(book, saved);
+  if (!stop.aborted) {
+    show(true);
+    searchStatus();
+  }
+  return true;
+}
+
 async function runSearch(stop) {
   while (auto() && !stop.aborted && navigator.onLine) {
     const book = items.find((b) => !deferred.has(b.id) && pendingBook(b));
@@ -1124,18 +1212,23 @@ async function runSearch(stop) {
       failed = false;
     const only = coversOnly();
     const missing = !hasCover(book);
+    const hadNumber = !!clean(book.isbn);
+
     try {
-      const [extra, standard] = await Promise.all([
-        missing ? webImages(book, signal, { bulk: true }) : [],
-        lookup(clean(book.isbn), book.title, book.author, signal, prefs).catch(
-          (error) => ({ error }),
-        ),
-      ]);
+      let unavailable = false;
+      const results = await lookup(
+        clean(book.isbn),
+        book.title,
+        book.author,
+        signal,
+        prefs,
+      ).catch(() => {
+        unavailable = true;
+        return [];
+      });
       signal.throwIfAborted();
-      if (standard.error && !extra.length) throw standard.error;
-      const results = standard.error ? [] : standard;
       let match = choose(book, results);
-      if (match?.key && (!only || !match.cover)) {
+      if (match?.key && !match.review && (!only || !match.cover)) {
         const full = await editionDetails(match, book, signal).catch(
           () => match,
         );
@@ -1144,6 +1237,19 @@ async function runSearch(stop) {
       review = results.length > 0 && (!match || match.review === true);
       patch = only ? {} : additions(book, match);
       delete patch.cover;
+      signal.throwIfAborted();
+      if (!only && !(await saveFacts(book, patch, stop))) {
+        if (stop.aborted) return;
+        items = await loadLibrary();
+        show(true);
+        continue;
+      }
+      if (stop.aborted) return;
+      patch = {};
+      const extra = missing
+        ? await webImages(book, signal, { bulk: true }).catch(() => [])
+        : [];
+      if (unavailable && !extra.length) throw Error("Unavailable");
       if (missing) {
         options = suggestions(book, results);
         if (only) review = false;
@@ -1201,10 +1307,17 @@ async function runSearch(stop) {
       if (Object.keys(changes).length)
         Object.assign(current, stamp({ ...current, ...changes }, current));
       if (only) current.coverChecked = coverSignature(current);
+      else if (!hadNumber && clean(current.isbn) && eligible(current))
+        delete current.checkedBook;
       else current.checkedBook = signature(current);
       current.autoUpdated ||= !!Object.keys(changes).length;
       if (Object.keys(changes).length)
-        current.enrichedFields = Object.keys(changes);
+        current.enrichedFields = [
+          ...new Set([
+            ...(current.enrichedFields || []),
+            ...Object.keys(changes),
+          ]),
+        ];
       current.needsReview = review;
       await db.copies.put(current);
       return current;
@@ -1622,7 +1735,12 @@ function edit(b = {}) {
         record.enrichedFields = b.enrichedFields;
         record.needsReview = b.needsReview;
       }
-      if (removed && !cover) record.checkedBook = signature(record);
+      if (
+        removed &&
+        !cover &&
+        identity({ ...record, cover: b.cover }) === identity(b)
+      )
+        record.checkedBook = signature(record);
       if (!(await sync.save(record, b))) {
         error.textContent = t(
           "تغيّر السجل على جهاز آخر. أعد فتحه.|Item changed elsewhere. Reopen it.",

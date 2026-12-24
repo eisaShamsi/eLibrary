@@ -222,6 +222,7 @@ try {
   });
   online.setDefaultTimeout(8000);
   const queries = [];
+  let followups = 0;
   await online.route("https://archive.org/**", (r) =>
     r.fulfill({ json: { response: { docs: [] } } }),
   );
@@ -230,6 +231,24 @@ try {
   );
   await online.route("https://openlibrary.org/**", (route) => {
     const url = new URL(route.request().url());
+    if (url.pathname === "/isbn/9780140328721.json") {
+      followups++;
+      return route.fulfill({
+        json: {
+          title: "كتاب أول",
+          publishers: ["ناشر مختلف"],
+          number_of_pages: 500,
+          series: ["سلسلة العلم"],
+          contributors: [
+            { role: "Translator", name: "سالم" },
+            { role: "Editor", name: "ماجد" },
+          ],
+          dewey_decimal_class: ["900"],
+          lc_classifications: ["D12"],
+          edition_name: "الأولى",
+        },
+      });
+    }
     if (url.pathname === "/books/OL12M.json")
       return route.fulfill({ json: { number_of_pages: 219 } });
     const title = url.searchParams.get("title");
@@ -257,9 +276,15 @@ try {
       },
     });
   });
-  await online.route("https://covers.openlibrary.org/**", (route) =>
-    route.fulfill({ path: "public/logo.svg", contentType: "image/svg+xml" }),
-  );
+  let release;
+  const gate = new Promise((resolve) => (release = resolve));
+  await online.route("https://covers.openlibrary.org/**", async (route) => {
+    await gate;
+    await route.fulfill({
+      path: "public/logo.svg",
+      contentType: "image/svg+xml",
+    });
+  });
   await online.goto(new URL("covers.html", server.resolvedUrls.local[0]).href);
   await online.click("#transfer");
   await online.setInputFiles("#import", {
@@ -275,6 +300,9 @@ try {
   await online.fill("#q", "9780140328721");
   assert.equal(await online.locator(".card").count(), 0);
   await online.click("#automatic");
+  await online.waitForSelector(".card");
+  assert.equal(await online.locator(".card img").count(), 0);
+  release();
   await online.waitForSelector(".card img");
   assert.equal(await online.locator(".card").count(), 1);
   await online.fill("#q", "");
@@ -282,7 +310,13 @@ try {
   await online.waitForSelector(".reviewBook:visible");
   await online.waitForSelector('#automatic[aria-pressed="false"]');
   assert.equal(await online.innerText("#automatic"), "استئناف البحث");
+  assert.equal(followups, 1);
   assert.equal(queries.length, 2);
+  await online.click("#maintenance");
+  await online.click("#missingFields button:has-text('عدد الصفحات')");
+  assert.equal(await online.locator(".card").count(), 1);
+  assert.equal(await online.innerText(".meta b"), "Book Two");
+  await online.click("#clear");
   assert.equal(queries[0].searchParams.get("author"), "احمد علي");
   assert(
     !queries[0].href.includes("private") && !queries[0].href.includes("secret"),
@@ -296,6 +330,12 @@ try {
     notes: "secret",
     author: "احمد علي",
     pages: "219",
+    edition: "الأولى",
+    ddc: "900",
+    lcc: "D12",
+    series: "سلسلة العلم",
+    translator: "سالم",
+    contributors: "ماجد",
     isbn: "9780140328721",
     publisher: "دار العلم",
   })) {
@@ -308,6 +348,7 @@ try {
     await online.getAttribute("#automatic", "aria-pressed"),
     "false",
   );
+  assert.equal(followups, 1);
   assert.equal(queries.length, 2);
   await online.click("#automatic");
   await online.waitForSelector('#automatic[aria-pressed="true"]');

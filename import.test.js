@@ -97,3 +97,29 @@ const combined = choose({ isbn: "0-306-40615-2" }, [
 assert.equal(combined.pages, "245");
 assert.equal(combined.year, undefined);
 assert.equal(combined.covers.length, 2);
+
+const conflict = choose({ isbn: "9780306406157" }, [
+  { exactISBN: true, year: "2010", publisher: "دار", pages: 101 },
+  { isbn: "0-306-40615-2", year: "2010-02-01", pages: 120, edition: "1" },
+]);
+assert.equal(conflict.pages, undefined);
+assert.equal(conflict.review, true);
+assert.equal(conflict.year, "2010");
+assert.equal(conflict.edition, "1");
+assert.deepEqual(
+  additions(
+    { author: "  ", publisher: "دار" },
+    {
+      author: "مؤلف",
+      publisher: "جهة أخرى",
+      year: " ",
+      pages: -2,
+      location: "رف",
+      purchase: "2020",
+      cost: 12,
+      notes: "ملاحظات",
+      rating: "5",
+    },
+  ),
+  { author: "مؤلف" },
+);

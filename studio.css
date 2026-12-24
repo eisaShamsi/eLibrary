@@ -284,3 +284,18 @@ textarea,
   font-size: 0.9rem;
   color: var(--muted);
 }
+#enrichment #missingFields button {
+  background: var(--surface);
+  color: inherit;
+  border: 1px solid var(--border);
+  padding: 0.32rem 0.7rem;
+  margin: 0.25rem 0.15rem;
+  font-size: 0.86rem;
+}
+#enrichment #missingFields button[aria-pressed="true"] {
+  background: var(--green);
+  color: var(--surface);
+}
+#missingFields {
+  margin-block: 0.55rem;
+}
