@@ -994,3 +994,58 @@ button:disabled {
   width: 100%;
   margin: 5px 0;
 }
+
+.libraryBar,
+.libraryBar label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.libraryBar {
+  margin-top: 18px;
+}
+.libraryBar + .hero {
+  margin-top: 12px;
+}
+#photoSearch #lines {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 160px;
+  overflow: auto;
+}
+#photoSearch #lines button {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.libraryBar label {
+  flex: 1;
+  color: var(--muted);
+}
+.libraryBar select {
+  min-width: 0;
+  max-width: 100%;
+  flex: 1;
+  text-overflow: ellipsis;
+  font-weight: 700;
+}
+.libraryBar button,
+#imageSearch {
+  padding: 9px 12px;
+  white-space: nowrap;
+}
+@media (max-width: 560px) {
+  .libraryBar label svg {
+    display: none;
+  }
+  .libraryBar button,
+  #imageSearch {
+    padding: 9px;
+    font-size: 0.87rem;
+    gap: 4px;
+  }
+  .libraryBar {
+    gap: 5px;
+  }
+}

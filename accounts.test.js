@@ -1,5 +1,4 @@
 import { registrations } from "./provider-config.js";
-import { gzipSync } from "node:zlib";
 import { preview } from "vite";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
@@ -22,7 +21,6 @@ const remote = {
     },
   ],
 };
-const content = JSON.stringify(remote);
 async function scenario(provider, bad = false) {
   const page = await browser.newPage({
     viewport: { width: 390, height: 844 },
@@ -49,7 +47,6 @@ async function scenario(provider, bad = false) {
  async saveRecords(records){window.upload=await records[0].fields.snapshot.value.text();return {records}}
  }})}`,
       });
-    if (path.endsWith("/register")) return respond({ client_id: "test-id" });
     if (path.endsWith("/authorize")) {
       assert.equal(u.searchParams.get("code_challenge_method"), "S256");
       const cb = new URL(u.searchParams.get("redirect_uri"));
@@ -71,44 +68,6 @@ async function scenario(provider, bad = false) {
       return respond(remote);
     }
     assert.equal(r.headers().authorization, "Bearer test-token");
-    if (path === "/mcp") {
-      const { id, method, params } = r.postDataJSON();
-      let result = {};
-      if (method === "initialize") result.protocolVersion = "2025-06-18";
-      if (method === "tools/list")
-        result.tools = ["search_notes", "create_note", "get_note"].map(
-          (name) => ({
-            name,
-            inputSchema: {
-              properties: { query: {}, title: {}, content: {}, noteId: {} },
-            },
-          }),
-        );
-      if (method === "tools/call") {
-        if (params.name === "search_notes")
-          result.structuredContent = {
-            notes: [
-              {
-                id: "test-note",
-                title: "ELibrarySync " + filename.slice(9, -10),
-              },
-            ],
-          };
-        else if (params.name === "get_note")
-          result.structuredContent = {
-            content:
-              "ELIBRARY1:" +
-              gzipSync(content).toString("base64") +
-              ":ENDLIBRARY",
-          };
-        else {
-          assert.match(params.arguments.content, /^ELIBRARY1:/);
-          uploads++;
-          result.structuredContent = { success: true };
-        }
-      }
-      return respond({ jsonrpc: "2.0", id, result });
-    }
     if (path.endsWith("/about"))
       return respond({ user: { emailAddress: "test@example.com" } });
     if (path === "/drive/v3/files")
@@ -131,19 +90,7 @@ async function scenario(provider, bad = false) {
           },
         ],
       });
-    if (path.endsWith("/get_current_account"))
-      return respond({ email: "test@example.com" });
-    if (path.endsWith("/get_space_usage")) return respond({});
-    if (path.endsWith("/list_folder"))
-      return respond({
-        entries: [{ name: filename, ".tag": "file", rev: "1" }],
-      });
-    if (path.endsWith("/download")) return respond(remote);
-    if (
-      path.includes("/upload/") ||
-      path.endsWith("/upload") ||
-      path.endsWith("/content")
-    ) {
+    if (path.includes("/upload/") || path.endsWith("/content")) {
       const body = r.postDataBuffer().toString();
       assert(body.includes("Account fixture") && !body.includes("test-token"));
       uploads++;
@@ -240,7 +187,7 @@ async function scenario(provider, bad = false) {
       assert(uploads >= 2);
       await page.click("#settings");
     }
-    if (provider === "dropbox") {
+    if (provider === "microsoft") {
       await page.evaluate(() => {
         const session = JSON.parse(
           sessionStorage.getItem("eLibrary.oauth.session"),
@@ -449,15 +396,9 @@ async function cloudDevices(provider) {
 try {
   await cloudDevices("microsoft");
   await cloudDevices("google");
-  for (const provider of [
-    "google",
-    "microsoft",
-    "dropbox",
-    "apple",
-    "evernote",
-  ])
+  for (const provider of ["google", "microsoft", "apple"])
     await scenario(provider);
-  await scenario("dropbox", true);
+  await scenario("microsoft", true);
   console.log("Invalid state rejected");
 } finally {
   await browser.close();

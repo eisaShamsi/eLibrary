@@ -2,6 +2,19 @@ import { norm } from "./formats.js";
 export const clean = (s) => norm(s).toUpperCase().replace(/[\s-]/g, "");
 const isbnPattern = /^(\d{9}[X0-9]|\d{13})$/;
 const words = (s) => norm(s).replace(/[^\p{L}\p{N}]/gu, "");
+const authorKey = (s) =>
+  words(
+    norm(s)
+      .replace(/^(?:د\.|الدكتور|تاليف|ترجمة)\s+/u, "")
+      .split(/[،,]/)
+      .reverse()
+      .join(" "),
+  );
+const editionKey = (s) =>
+  words(norm(s).replace(/^(?:الطبعة|طبعة|ط)\s*/u, ""))
+    .replace(/^الاولي$|^الاولى$/, "1")
+    .replace(/^الثانية$/, "2")
+    .replace(/^الثالثة$/, "3");
 const year = (s) => norm(s).match(/\d{4}/)?.[0];
 const first = (v) => (Array.isArray(v) ? v[0] : v);
 const byId = (id) =>
@@ -25,10 +38,18 @@ export const identity = (b) =>
 export function eligible(b) {
   return (
     (isbnPattern.test(clean(b.isbn)) ||
-      (!b.isbn && words(b.title) && words(b.title) !== "0")) &&
-    ["cover", "publisher", "year", "pages", "isbn", "author", "language"].some(
-      (k) => !b[k],
-    )
+      (words(b.title) && words(b.title) !== "0")) &&
+    ((!b.ddc && !b.lcc) ||
+      [
+        "cover",
+        "publisher",
+        "year",
+        "pages",
+        "isbn",
+        "author",
+        "language",
+        "edition",
+      ].some((k) => !b[k]))
   );
 }
 const languages = {
@@ -60,7 +81,7 @@ function isbnKey(value) {
   return n;
 }
 export function choose(b, results) {
-  if (b.isbn) {
+  if (isbnPattern.test(clean(b.isbn))) {
     const exact = results.filter(
       (d) => d.exactISBN || isbnKey(d.isbn) === isbnKey(b.isbn),
     );
@@ -75,15 +96,19 @@ export function choose(b, results) {
       return false;
     if (
       words(b.author) &&
-      !d.authors.some((name) => words(name) === words(b.author)) &&
-      words(d.author) !== words(b.author)
+      !d.authors?.some((name) => authorKey(name) === authorKey(b.author)) &&
+      authorKey(d.author) !== authorKey(b.author)
     )
       return false;
     if (year(b.year) && year(d.year) && year(b.year) !== year(d.year))
       return false;
     if (b.publisher && d.publisher && words(b.publisher) !== words(d.publisher))
       return false;
-    if (b.edition && d.edition && words(b.edition) !== words(d.edition))
+    if (
+      b.edition &&
+      d.edition &&
+      editionKey(b.edition) !== editionKey(d.edition)
+    )
       return false;
     const lang = Object.keys(languages).find((k) =>
       [words(k), words(languages[k])].includes(words(b.language)),
@@ -106,6 +131,7 @@ export function choose(b, results) {
         "author",
       ])
         merged[key] ||= candidate[key];
+    merged.covers = [...new Set(matches.map((x) => x.cover).filter(Boolean))];
     matches.splice(0, matches.length, merged);
   }
   if (matches.length !== 1) return;
@@ -114,8 +140,28 @@ export function choose(b, results) {
   const confirmed =
     (year(b.year) && year(b.year) === year(d.year)) ||
     (b.publisher && words(b.publisher) === words(d.publisher));
-  if (!words(b.author) && (!confirmed || !d.author)) return;
-  if ((d.multiple || b.edition) && !confirmed)
+  if (!words(b.author) && (!confirmed || !d.author)) {
+    // A single distinctive title can suggest a cover, but not an edition.
+    if (
+      !b.publisher &&
+      !b.year &&
+      !b.edition &&
+      d.author &&
+      d.cover &&
+      !d.multiple &&
+      words(b.title).length >= 10 &&
+      norm(b.title).split(/\s+/).length >= 3 &&
+      results.filter((r) => words(r.title) === words(b.title)).length === 1
+    )
+      return {
+        cover: d.cover,
+        language: d.language,
+        review: true,
+        provider: d.provider,
+      };
+    return;
+  }
+  if ((d.multiple || (b.edition && !d.edition)) && !confirmed)
     return {
       cover: d.cover,
       language: d.language,
@@ -128,6 +174,8 @@ export function additions(b, candidate) {
   const patch = {};
   for (const k of [
     "title",
+    "ddc",
+    "lcc",
     "cover",
     "publisher",
     "year",
@@ -150,7 +198,9 @@ async function get(path, signal) {
     await new Promise((resolve) => setTimeout(resolve, at - Date.now()));
   signal.throwIfAborted();
   const res = await fetch("https://openlibrary.org/" + path, {
-    signal,
+    signal: AbortSignal.any
+      ? AbortSignal.any([signal, AbortSignal.timeout(5500)])
+      : signal,
     referrerPolicy: "no-referrer",
   });
   if ([400, 404, 422].includes(res.status)) return null;
@@ -166,6 +216,8 @@ async function openLibrary(isbn, title, author, signal) {
     return [
       {
         title: b.title,
+        ddc: first(b.dewey_decimal_class),
+        lcc: first(b.lc_classifications),
         author: name
           ? (await get(name.slice(1) + ".json", signal).catch(() => null))?.name
           : "",
@@ -210,7 +262,7 @@ async function openLibrary(isbn, title, author, signal) {
 export async function editionDetails(candidate, book, signal) {
   if (
     !/^\/books\/OL[0-9]+M$/.test(candidate?.key) ||
-    ["pages", "year", "publisher", "isbn", "edition"].every(
+    ["pages", "year", "publisher", "isbn", "edition", "ddc", "lcc"].every(
       (k) => book[k] || candidate[k],
     )
   )
@@ -222,6 +274,8 @@ export async function editionDetails(candidate, book, signal) {
   return {
     ...candidate,
     pages: candidate.pages || ed.number_of_pages,
+    ddc: candidate.ddc || first(ed.dewey_decimal_class),
+    lcc: candidate.lcc || first(ed.lc_classifications),
     year: candidate.year || (year(ed.publish_date) ? ed.publish_date : ""),
     publisher: candidate.publisher || ed.publishers?.[0],
     edition: candidate.edition || ed.edition_name,
@@ -257,6 +311,7 @@ export function verifyCover(url, signal) {
 
 import { archive, google, safahat } from "./sources.js";
 export async function lookup(isbn, title, author, signal, options = {}) {
+  if (!isbnPattern.test(isbn)) isbn = "";
   const calls = [openLibrary(isbn, title, author, signal)];
   if (options.archive) calls.push(archive(isbn, title, author, signal));
   if (options.google) calls.push(google(isbn, title, author, signal));

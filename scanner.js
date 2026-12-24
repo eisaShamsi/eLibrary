@@ -37,13 +37,17 @@ function bookNumber(n) {
       0
   );
 }
-export function attachScanner({ form, t, setPhoto, search, barcode }) {
+export function attachScanner({ form, t, setPhoto, search, barcode, onText }) {
   const box = form.querySelector("#scanner");
-  box.innerHTML = `<details><summary>${t("مسح الباركود أو التعرّف على الغلاف|Scan barcode or recognize cover")}</summary>
+  const photos = `<div class="pair"><label>${t("اختيار صورة محفوظة|Choose saved image")}<input id="readCover" type="file" accept="image/*"></label>
+  <label>${t("التقاط صورة|Take a photo")}<input id="captureCover" type="file" accept="image/*" capture="environment"></label></div>`;
+  box.innerHTML = onText
+    ? `${photos}<small>${t("صوّر الغلاف أو الباركود. تُقرأ الصورة محليًا بالعربية والإنجليزية.|Photograph a cover or barcode. Images are read locally in Arabic and English.")}</small><p role="status"></p><div id="lines"></div>`
+    : `<details><summary>${t("مسح الباركود أو التعرّف على الغلاف|Scan barcode or recognize cover")}</summary>
  ${barcode}<small>${t("ضع المؤشر في حقل الباركود واستخدم قارئ USB أو Bluetooth، ثم اضغط إدخال.|Focus the barcode field and scan with a USB or Bluetooth reader, then press Enter.")}</small>
  <button type="button" id="live">${t("مسح بالكاميرا|Scan with camera")}</button><video muted playsinline hidden style="width:100%"></video>
  <div class="pair"><label>${t("صورة الباركود|Barcode photo")}<input type="file" accept="image/*" id="barcodePhoto"></label>
- <label>${t("قراءة الغلاف بالعربية والإنجليزية|Read Arabic and English cover")}<input type="file" accept="image/*" capture="environment" id="readCover"></label></div>
+ </div>${photos}
  <small>${t("تُقرأ الصورة على الجهاز. يحتاج الاستخدام الأول إلى الإنترنت. يُبحث عن رقم ISBN تلقائيًا.|Images are read locally. First use requires internet. ISBN lookup starts automatically.")}</small>
  <p role="status"></p><div id="lines"></div></details>`;
   const $ = (s) => box.querySelector(s),
@@ -58,15 +62,15 @@ export function attachScanner({ form, t, setPhoto, search, barcode }) {
   function stop() {
     session++;
     clearTimeout(timer);
-    video.srcObject?.getTracks().forEach((track) => track.stop());
-    video.srcObject = null;
-    video.hidden = true;
+    video?.srcObject?.getTracks().forEach((track) => track.stop());
+    if (video) video.srcObject = null;
+    if (video) video.hidden = true;
     worker?.terminate();
     worker = null;
-    live.textContent = t("مسح بالكاميرا|Scan with camera");
+    if (live) live.textContent = t("مسح بالكاميرا|Scan with camera");
   }
   const hide = () => {
-    if (document.hidden && video.srcObject) stop();
+    if (document.hidden && video?.srcObject) stop();
   };
   document.addEventListener("visibilitychange", hide);
   form.closest("dialog").addEventListener(
@@ -77,9 +81,10 @@ export function attachScanner({ form, t, setPhoto, search, barcode }) {
     },
     { once: true },
   );
-  $("details").ontoggle = () => {
-    if (!$("details").open) stop();
-  };
+  if (!onText)
+    $("details").ontoggle = () => {
+      if (!$("details").open) stop();
+    };
   function use(code) {
     stop();
     if (!code) {
@@ -99,56 +104,62 @@ export function attachScanner({ form, t, setPhoto, search, barcode }) {
         "تم إدخال الباركود. لا يطابق رقم ISBN صالحًا.|Barcode entered. It is not a valid ISBN.",
       );
   }
-  for (const input of [f.barcode, f.isbn])
-    input.onkeydown = (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        if (input === f.barcode) use(input.value.trim());
-        else search();
-      }
+  if (!onText) {
+    for (const input of [f.barcode, f.isbn])
+      input.onkeydown = (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          if (input === f.barcode) use(input.value.trim());
+          else search();
+        }
+      };
+    f.barcode.oninput = () => {
+      clearTimeout(timer);
+      if (bookNumber(clean(f.barcode.value)))
+        timer = setTimeout(() => use(f.barcode.value), 350);
     };
-  f.barcode.oninput = () => {
-    clearTimeout(timer);
-    if (bookNumber(clean(f.barcode.value)))
-      timer = setTimeout(() => use(f.barcode.value), 350);
-  };
+  }
   const fail = () => {
     stop();
     status.textContent = t(
       "تعذّرت القراءة. تحقّق من الإذن والاتصال أو اختر صورة أو أدخل البيانات يدويًا.|Cannot read. Check permission and connection or try a photo or manual entry.",
     );
   };
-  live.onclick = async () => {
-    if (video.srcObject) {
-      stop();
-      return;
-    }
-    stop();
-    const id = session;
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 } },
-      });
-      if (id !== session || document.hidden) {
-        stream.getTracks().forEach((track) => track.stop());
+  if (live)
+    live.onclick = async () => {
+      if (video.srcObject) {
+        stop();
         return;
       }
-      video.srcObject = stream;
-      video.hidden = false;
-      live.textContent = t("إيقاف الكاميرا|Stop camera");
-      await video.play();
-      while (id === session) {
-        const code = await decode(snapshot(video));
-        if (id === session && code) {
-          use(code);
-          break;
+      stop();
+      const id = session;
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: { ideal: "environment" },
+            width: { ideal: 1280 },
+          },
+        });
+        if (id !== session || document.hidden) {
+          stream.getTracks().forEach((track) => track.stop());
+          return;
         }
-        await new Promise((r) => setTimeout(r, 300));
+        video.srcObject = stream;
+        video.hidden = false;
+        live.textContent = t("إيقاف الكاميرا|Stop camera");
+        await video.play();
+        while (id === session) {
+          const code = await decode(snapshot(video));
+          if (id === session && code) {
+            use(code);
+            break;
+          }
+          await new Promise((r) => setTimeout(r, 300));
+        }
+      } catch {
+        if (id === session) fail();
       }
-    } catch {
-      if (id === session) fail();
-    }
-  };
+    };
   for (const input of box.querySelectorAll("input[type=file]"))
     input.onchange = async () => {
       const file = input.files[0];
@@ -157,6 +168,7 @@ export function attachScanner({ form, t, setPhoto, search, barcode }) {
       stop();
       const id = session;
       lines.replaceChildren();
+      onText?.("");
       status.textContent = t("جارٍ قراءة الصورة…|Reading image…");
       try {
         const img = await createImageBitmap(file);
@@ -168,7 +180,15 @@ export function attachScanner({ form, t, setPhoto, search, barcode }) {
           if (session === id) use(code);
           return;
         }
-        setPhoto(snapshot(canvas, 900).toDataURL("image/jpeg", 0.86));
+        if (onText) {
+          const code = await decode(canvas).catch(() => null);
+          if (session !== id) return;
+          if (code) {
+            status.textContent = t("تمت قراءة الباركود|Barcode detected");
+            onText(code);
+            return;
+          }
+        } else setPhoto(snapshot(canvas, 900).toDataURL("image/jpeg", 0.86));
         const { createWorker } = await import("tesseract.js");
         const reader = await createWorker(["ara", "eng"], 1, {
           workerPath: base + "worker.min.js",
@@ -202,6 +222,20 @@ export function attachScanner({ form, t, setPhoto, search, barcode }) {
           status.textContent = t(
             "لم يظهر نص واضح. أدخل العنوان يدويًا.|No clear text. Enter title manually.",
           );
+          return;
+        }
+        if (onText) {
+          status.textContent = t(
+            "راجع النص أو اختر سطرًا للبحث.|Review the text or select a line.",
+          );
+          for (const text of new Set(texts.slice(0, 12))) {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.textContent = text;
+            button.onclick = () => onText(text);
+            lines.append(button);
+          }
+          onText(texts[0]);
           return;
         }
         const fill = (key, text) => {

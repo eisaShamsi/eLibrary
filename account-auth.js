@@ -7,38 +7,17 @@ const redirect =
   params.has("state") && (params.has("code") || params.has("error"));
 if (redirect) history.replaceState(null, "", callbackURL);
 const ms = "https://login.microsoftonline.com/common/oauth2/v2.0/";
-const ever = "https://accounts.evernote.com/auth/";
-export const everEndpoint = (path) =>
-  registrations.evernoteGateway
-    ? registrations.evernoteGateway.replace(/\/$/, "") + "/" + path
-    : path === "mcp"
-      ? "https://mcp.evernote.com/mcp"
-      : ever + path;
 const oauth = {
   microsoft: {
     authorize: ms + "authorize",
     token: ms + "token",
     scope: "User.Read Files.ReadWrite.AppFolder",
   },
-  dropbox: {
-    authorize: "https://www.dropbox.com/oauth2/authorize",
-    token: "https://api.dropboxapi.com/oauth2/token",
-    scope:
-      "account_info.read files.metadata.read files.content.read files.content.write",
-  },
-  evernote: {
-    authorize: ever + "authorize",
-    token: everEndpoint("token"),
-    scope: "read create write",
-  },
 };
 export const publicId = (k) =>
   registrations[k] || localStorage.getItem("eLibrary.public." + k) || "";
 export function configured(k) {
-  return (
-    k === "evernote" ||
-    !!(publicId(k) && (k !== "apple" || publicId("appleToken")))
-  );
+  return !!(publicId(k) && (k !== "apple" || publicId("appleToken")));
 }
 const b64 = (buf) =>
   btoa(String.fromCharCode(...new Uint8Array(buf)))
@@ -79,7 +58,7 @@ export function forget() {
   sessionStorage.removeItem(pendingKey);
 }
 export async function login(provider) {
-  let client_id = publicId(provider);
+  const client_id = publicId(provider);
   if (!configured(provider)) throw Error("config");
   if (provider === "google") {
     const google = await library(
@@ -99,28 +78,6 @@ export async function login(provider) {
     });
     return remember(provider, result);
   }
-  if (provider === "evernote") {
-    const key = "eLibrary.evernoteClient";
-    client_id = localStorage.getItem(key);
-    if (!client_id) {
-      const response = await check(
-        await fetch(everEndpoint("register"), {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            client_name: "eLibrary",
-            redirect_uris: [callbackURL],
-            token_endpoint_auth_method: "none",
-            grant_types: ["authorization_code"],
-            response_types: ["code"],
-          }),
-        }),
-      );
-      client_id = (await response.json()).client_id;
-      if (!client_id) throw Error("auth");
-      localStorage.setItem(key, client_id);
-    }
-  }
   const cfg = oauth[provider],
     state = random(),
     verifier = random();
@@ -137,8 +94,6 @@ export async function login(provider) {
     scope: cfg.scope,
   });
   if (provider === "microsoft") query.set("prompt", "select_account");
-  if (provider === "evernote")
-    query.set("resource", "https://mcp.evernote.com");
   sessionStorage.setItem(
     pendingKey,
     JSON.stringify({ state, verifier, client_id, provider, time: Date.now() }),
@@ -151,6 +106,7 @@ export async function finishLogin() {
   sessionStorage.removeItem(pendingKey);
   if (
     !pending ||
+    pending.provider !== "microsoft" ||
     pending.state !== params.get("state") ||
     Date.now() - pending.time > 600000 ||
     !params.get("code")
@@ -164,7 +120,6 @@ export async function finishLogin() {
     code: params.get("code"),
     grant_type: "authorization_code",
   });
-  if (provider === "evernote") body.set("resource", "https://mcp.evernote.com");
   const response = await check(
     await fetch(oauth[provider].token, {
       method: "POST",

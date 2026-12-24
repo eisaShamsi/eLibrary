@@ -1,0 +1,152 @@
+.rackNav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  font-size: 0.9rem;
+}
+.rackNav button:first-child {
+  margin-inline-end: auto;
+}
+.rackNav button {
+  padding: 7px 10px;
+}
+.rackNav button:disabled {
+  opacity: 0.45;
+}
+.rack {
+  --wood: #885536;
+  --edge: 13px;
+  --height: 170px;
+  --dark: color-mix(in srgb, var(--wood), black 50%);
+  --light: color-mix(in srgb, var(--wood), white 28%);
+  --grain: repeating-linear-gradient(
+    177deg,
+    #ffffff09 0 1px,
+    transparent 2px 5px,
+    #00000008 6px 7px,
+    transparent 9px 14px
+  );
+  display: grid;
+  gap: 8px;
+}
+.rack.oak {
+  --wood: #c58d51;
+}
+.rack.pine {
+  --wood: #296050;
+}
+.rack.blue {
+  --wood: #344964;
+}
+.rack.ivory {
+  --wood: #ddceaf;
+}
+.rack.slim {
+  --edge: 7px;
+}
+.rack.thick {
+  --edge: 20px;
+}
+[data-cover="small"] .rack {
+  --height: 126px;
+}
+[data-cover="large"] .rack {
+  --height: 222px;
+}
+.rack.framed {
+  gap: 0;
+  border: var(--edge) solid var(--wood);
+  border-bottom: none;
+  border-radius: 8px;
+  box-shadow: 0 6px 14px #0003;
+}
+.shelf {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(82px, 1fr));
+  align-items: end;
+  overflow-x: auto;
+  padding: 16px 6px var(--edge);
+  background:
+    var(--grain),
+    linear-gradient(var(--light), var(--wood) 25%, var(--dark)) bottom / 100%
+      var(--edge) no-repeat,
+    linear-gradient(#0004, transparent 22%, #0002 70%, #0007) var(--wood);
+  box-shadow:
+    inset 0 6px 12px #0004,
+    0 4px 6px #0002;
+  border-radius: 4px;
+}
+.framed .shelf {
+  border-radius: 0;
+}
+.modern .shelf {
+  background: linear-gradient(var(--wood), var(--dark)) bottom / 100%
+    var(--edge) no-repeat;
+  box-shadow: 0 7px 6px -5px #0006;
+}
+:root[data-theme] #results .rack .shelf button.card,
+:root[data-theme] #results .rack .shelf .stage {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  border-radius: 0;
+  overflow: visible;
+  padding: 0;
+  min-width: 0;
+}
+.shelf .card:focus-visible {
+  outline-offset: -3px;
+}
+.shelf .stage {
+  container-type: inline-size;
+}
+.shelf .cover {
+  height: auto;
+  width: min(
+    86%,
+    calc(var(--height) * 0.68),
+    max(70px, calc((100svh / var(--rows) - 46px) * 0.68))
+  );
+  padding: min(13%, 17px) min(9%, 10px) min(8%, 12px);
+  box-shadow:
+    -5px 1px 5px #0004,
+    0 -1px 2px #0002;
+}
+.shelf .cover:after {
+  font-size: clamp(12px, 16cqw, 24px);
+}
+.shelf .cover b {
+  font-size: clamp(11px, 10cqw, 1.15rem);
+}
+.shelf .cover small {
+  font-size: clamp(9px, 7cqw, 0.85rem);
+}
+.shelf .cover::before {
+  z-index: 1;
+  pointer-events: none;
+}
+.shelf .meta,
+.shelf .bottom {
+  display: none;
+}
+.shelf .card:hover {
+  transform: translateY(-5px);
+}
+.loanBadge {
+  font-size: 0.82rem;
+  background: #fff0bf;
+  color: #5d3508;
+  border-radius: 6px;
+  padding: 2px 6px;
+}
+.shelf .loanBadge {
+  position: absolute;
+  inset-inline-start: 5px;
+  bottom: 6px;
+  z-index: 2;
+}
+.shelf .card {
+  position: relative;
+}

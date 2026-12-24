@@ -133,7 +133,7 @@ try {
       ]);
   const expected = await appearance(a);
   await a.click("#settings");
-  await a.selectOption("#cloudService", "4");
+  await a.selectOption("#cloudService", "0");
   const download = a.waitForEvent("download");
   await a.click("#shareCloud");
   const path = await (await download).path();
@@ -284,7 +284,7 @@ try {
   await a.check('[value="night"]');
   await a.selectOption("[name=view]", "list");
   const full = await exportSettings(a);
-  assert.equal(Object.keys(full.preferences).length, 16);
+  assert.equal(Object.keys(full.preferences).length, 21);
   assert.equal(full.preferences.recent.value[0], "عبارة خاصة");
   assert(!JSON.stringify(full).includes(secret));
   assert.equal(
@@ -336,6 +336,170 @@ try {
   assert.equal(await c.locator(".card").count(), 1);
   console.log(
     "Selective settings, private history, live changes, clearing and file filters passed",
+  );
+  const many = await device();
+  await many.click("#start");
+  await many.click("#add");
+  await many.fill("[name=title]", "الكتاب الأصلي");
+  await many.click("form .actions button");
+  await many.click("#editLibrary");
+  await many.fill("#libraryName", "مكتبة البيت");
+  await many.fill("#librarySite", "العين");
+  await many.click("#saveTitle");
+  for (const city of ["أبوظبي", "دبي"]) {
+    await many.click("#newLibrary");
+    await many.fill("#libraryName", "مكتبة " + city);
+    await many.fill("#librarySite", city);
+    await many.click("#saveTitle");
+    await many.waitForSelector("h1:text-is('مكتبة " + city + "')");
+    assert.equal(await many.locator(".card").count(), 0);
+    await many.click("#transfer");
+    await many.setInputFiles("#import", {
+      name: "library.csv",
+      mimeType: "text/csv",
+      buffer: Buffer.from("Title,Location\nقصة الحضارة,تاريخ 15"),
+    });
+    await many.click("#confirm");
+    await many.waitForSelector(".card");
+    assert.equal(await many.locator(".card").count(), 1);
+  }
+  await many.reload();
+  await many.waitForSelector("h1:text-is('مكتبة دبي')");
+  await many.selectOption("#libraryPicker", "1");
+  await many.waitForSelector(".card:has-text('الكتاب الأصلي')");
+  assert.equal(await many.locator(".card").count(), 1);
+  await many.click("#settings");
+  assert.deepEqual(
+    await many
+      .locator("#accountProvider option")
+      .evaluateAll((opts) => opts.map((o) => o.value)),
+    ["local", "google", "microsoft", "apple"],
+  );
+  assert.equal(await many.locator("#cloudService option").count(), 3);
+  const transfer = many.waitForEvent("download");
+  await many.click("#shareCloud");
+  const destination = await device();
+  await destination.click("#settings");
+  destination.once("dialog", (d) => d.accept());
+  await destination.setInputFiles("#cloudFile", await (await transfer).path());
+  await destination.waitForFunction(
+    () => document.querySelector("#libraryPicker").options.length === 3,
+  );
+  await destination.click("#done");
+  await destination.selectOption("#libraryPicker", {
+    label: "مكتبة أبوظبي — أبوظبي",
+  });
+  await destination.waitForSelector(".card:has-text('تاريخ 15')");
+  assert.equal(await destination.locator(".card").count(), 1);
+  await destination.click("#imageSearch");
+  assert.equal(
+    await destination.getAttribute("#captureCover", "capture"),
+    "environment",
+  );
+  assert.equal(await destination.getAttribute("#readCover", "capture"), null);
+  await destination.setInputFiles("#readCover", {
+    name: "title.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(picture, "base64"),
+  });
+  await destination.waitForSelector("#lines button");
+  assert.match(await destination.inputValue("#photoQuery"), /LIBRARY/i);
+  await destination.fill("#photoQuery", "قصة الحضارة");
+  await destination.click("#findLocal");
+  assert.equal(await destination.locator(".card").count(), 1);
+  await destination.click("#imageSearch");
+  await destination.setInputFiles("#captureCover", {
+    name: "code.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(await image.arrayBuffer()),
+  });
+  await destination.waitForFunction(
+    () => document.querySelector("#photoQuery").value === "9780306406157",
+  );
+  await destination.click("#findOnline");
+  await destination.waitForSelector("[name=isbn]");
+  assert.equal(await destination.inputValue("[name=isbn]"), "9780306406157");
+  await destination.close();
+  await many.click("#done");
+  await many.click(".card");
+  await many.selectOption("#bookLibrary", { label: "مكتبة دبي — دبي" });
+  await many.fill("[name=location]", "رف خاص");
+  await many.click("form .actions button");
+  await many.waitForSelector(".card", { state: "detached" });
+  await many.selectOption("#libraryPicker", { label: "مكتبة دبي — دبي" });
+  await many.waitForSelector(".card:has-text('رف خاص')");
+  assert.equal(await many.locator(".card").count(), 2);
+  await many.click("#shelves");
+  await many.click(".rackNav button");
+  await many.selectOption("[name=shelfRows]", "1");
+  await many.selectOption("[name=shelfColumns]", "1");
+  await many.selectOption("[name=shelfStyle]", "framed");
+  await many.selectOption("[name=shelfTone]", "pine");
+  await many.click("#done");
+  await many.reload();
+  await many.waitForSelector(".rack.framed.pine .shelf .card");
+  assert.equal(await many.locator(".card").count(), 1);
+  assert.deepEqual(
+    await many
+      .locator(".shelf .card, .shelf .stage")
+      .evaluateAll((nodes) =>
+        nodes.map((n) => getComputedStyle(n).backgroundColor),
+      ),
+    ["rgba(0, 0, 0, 0)", "rgba(0, 0, 0, 0)"],
+  );
+  const firstBook = await many.getAttribute(".card", "data-book");
+  await many.click(".rackNav button:last-child");
+  assert.notEqual(await many.getAttribute(".card", "data-book"), firstBook);
+  await many.click("#grid");
+  await many.click(".card:has-text('رف خاص')");
+  await many.selectOption("#bookLibrary", "1");
+  await many.selectOption("#moveMode", "loan");
+  await many.selectOption("#moveCondition", "2");
+  await many.fill("[name=location]", "مكتب");
+  await many.click("form .actions button");
+  await many.waitForSelector("#info summary");
+  await many.reload();
+  await many.click("#info summary");
+  await many.click("[data-loan]");
+  await many.waitForSelector("#returnLoan");
+  assert.match(await many.innerText("#originalShelf"), /رف خاص.*مستعمل/);
+  many.once("dialog", (d) => d.accept());
+  await many.click("#returnLoan");
+  await many.waitForSelector("#returnLoan", { state: "hidden" });
+  await many.selectOption("#libraryPicker", { label: "مكتبة دبي — دبي" });
+  await many.waitForSelector(".card:has-text('رف خاص')");
+  assert.equal(await many.locator(".card").count(), 2);
+  assert.equal(await many.locator(".loanBadge").count(), 0);
+  await many.click(".card:has-text('رف خاص')");
+  await many.click("#catalog summary");
+  await many.selectOption("#mainClass", "ddc:900");
+  await many.selectOption("#mainClass", "lcc:D");
+  await many.click("#assignCall");
+  assert.equal(await many.inputValue("[name=callNumber]"), "900 / 001");
+  await many.click("form .actions button");
+  await many.waitForSelector(".callNumber");
+  await many.selectOption("#order", "4");
+  await many.click("#filters");
+  await many.selectOption("#subject", "lcc:D");
+  await many.click("#apply");
+  assert.equal(await many.locator(".card").count(), 1);
+  await many.click(".card");
+  await many.selectOption("#bookLibrary", "1");
+  await many.selectOption("#moveMode", "loan");
+  await many.click("form .actions button");
+  await many.waitForSelector("#info summary");
+  await many.click("#info summary");
+  await many.click("[data-loan]");
+  many.once("dialog", (d) => d.accept());
+  await many.click("#keepLoan");
+  await many.waitForSelector("#keepLoan", { state: "hidden" });
+  await many.click(".card");
+  await many.waitForSelector("#originalShelf");
+  assert.match(await many.innerText("#originalShelf"), /نقل دائم/);
+  assert.equal(await many.inputValue("[name=ddc]"), "900");
+  await many.close();
+  console.log(
+    "Three libraries, scoped import, shelf, sync and photo lookup passed",
   );
   const legacy = await device();
   await legacy.waitForSelector("main .hero");

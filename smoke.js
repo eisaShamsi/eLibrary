@@ -280,7 +280,8 @@ try {
   await online.fill("#q", "");
 
   await online.waitForSelector(".reviewBook:visible");
-  await online.click("#automatic");
+  await online.waitForSelector('#automatic[aria-pressed="false"]');
+  assert.equal(await online.innerText("#automatic"), "استئناف البحث");
   assert.equal(queries.length, 2);
   assert.equal(queries[0].searchParams.get("author"), "احمد علي");
   assert(
@@ -301,11 +302,15 @@ try {
     assert.equal(await online.inputValue("[name=" + key + "]"), value);
   }
   await online.click("#close");
-  await online.click("#automatic");
   await online.reload();
   await online.waitForSelector("#automatic");
-  assert.equal(await online.getAttribute("#automatic", "aria-pressed"), "true");
+  assert.equal(
+    await online.getAttribute("#automatic", "aria-pressed"),
+    "false",
+  );
   assert.equal(queries.length, 2);
+  await online.click("#automatic");
+  await online.waitForSelector('#automatic[aria-pressed="true"]');
   await online.click("#automatic");
   await online.click("#add");
   await online.fill("[name=title]", "الأيام");

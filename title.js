@@ -12,15 +12,55 @@ const palettes = [
 const defaults = {
   id: 1,
   name: "",
+  site: "",
   palette: 0,
   theme: "shelf",
   photo: "",
   position: 50,
 };
+const libraries = new Map([[1, defaults]]);
+export const validLibrary = (id) =>
+  typeof id === "string" &&
+  /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(id);
+export function bookLibrary(book) {
+  return validLibrary(book.libraryId) ? book.libraryId : 1;
+}
+export function rememberLibraries(rows) {
+  for (const row of rows) {
+    const id = bookLibrary(row);
+    if (!libraries.has(id)) libraries.set(id, { ...defaults, id });
+    const home = row.transfer?.home;
+    if (validLibrary(home) && !libraries.has(home))
+      libraries.set(home, { ...defaults, id: home });
+  }
+}
+export const currentLibrary = () => saved.id;
+export function selectLibrary(id) {
+  saved = libraries.get(id) || libraries.get(1);
+  localStorage.activeLibrary = String(saved.id);
+}
+export function libraryName(card, t) {
+  return (
+    card.name ||
+    t("مكتبتي|My library") + (card.id === 1 ? "" : " · " + card.id.slice(0, 6))
+  );
+}
 let saved = defaults,
   commit;
-export function validateCard({ name, palette, theme, photo, position, rev }) {
+export function validateCard({
+  id = 1,
+  site = "",
+  name,
+  palette,
+  theme,
+  photo,
+  position,
+  rev,
+}) {
   if (
+    (id !== 1 && !validLibrary(id)) ||
+    typeof site !== "string" ||
+    site.length > 200 ||
     typeof name !== "string" ||
     name.length > 120 ||
     !Number.isInteger(palette) ||
@@ -38,7 +78,7 @@ export function validateCard({ name, palette, theme, photo, position, rev }) {
     !/^\d{13}-[a-f0-9-]{36}$/.test(rev)
   )
     throw Error("Invalid title card");
-  return { id: 1, name, palette, theme, photo, position, rev };
+  return { id, site, name, palette, theme, photo, position, rev };
 }
 export async function initTitle(db) {
   let card = await db.cards.get(1);
@@ -64,21 +104,23 @@ export async function initTitle(db) {
       legacy.close();
     }
   }
-  saved = card || defaults;
+  for (const item of await db.cards.toArray()) libraries.set(item.id, item);
+  saved = libraries.get(1);
 }
 export function setTitleCommit(fn) {
   commit = fn;
 }
 export function applyCard(card, t) {
-  if (saved.rev && saved.rev >= card.rev) return;
-  saved = card;
+  const old = libraries.get(card.id);
+  if (old?.rev && old.rev >= card.rev) return;
+  libraries.set(card.id, card);
+  if (saved.id === card.id) saved = card;
   if (document.querySelector("main .hero")) showTitle(t);
 }
 
 function draw(el, card, t) {
   const [, dark, light, accent] = palettes[card.palette];
-  el.querySelector(".libraryName").textContent =
-    card.name || t("مكتبتي|My library");
+  el.querySelector(".libraryName").textContent = libraryName(card, t);
   el.dataset.design = card.photo ? "photo" : card.theme;
   el.style.setProperty("--ink", dark);
   el.style.setProperty("--tint", light);
@@ -91,18 +133,35 @@ function draw(el, card, t) {
 }
 export function showTitle(t) {
   draw(document.querySelector("main .hero"), saved, t);
+  const select = document.querySelector("#libraryPicker");
+  if (select) {
+    select.replaceChildren(
+      ...Array.from(
+        libraries.values(),
+        (card) =>
+          new Option(
+            libraryName(card, t) + (card.site ? " — " + card.site : ""),
+            String(card.id),
+          ),
+      ),
+    );
+    select.value = String(saved.id);
+  }
   document.title = saved.name ? saved.name + " · eLibrary" : "eLibrary";
 }
-export function editTitle(open, t, back) {
-  const base = saved.rev;
-  let draft = { ...saved },
+export function editTitle(open, t, back, created) {
+  const base = created ? undefined : saved.rev;
+  let draft = created ? { ...defaults, id: crypto.randomUUID() } : { ...saved },
     generation = 0;
   open(
-    t("بطاقة عنوان المكتبة|Library title card"),
+    created
+      ? t("مكتبة جديدة|New library")
+      : t("بطاقة عنوان المكتبة|Library title card"),
     `
  <form id="titleEditor">
  <div class="hero" id="titlePreview"><b class="libraryName"></b></div>
  <label>${t("اسم المكتبة|Library name")}<input id="libraryName" dir="auto" maxlength="120" placeholder="${t("مكتبة بيت الرميثي|The family library")}"></label>
+ <label>${t("موقع المكتبة|Library location")}<input id="librarySite" dir="auto" maxlength="200" placeholder="${t("أبوظبي، المنزل|Abu Dhabi, home")}"></label>
  <fieldset><legend>${t("لوحة الألوان|Color palette")}</legend>
  <div class="palette">${palettes.map(([label, dark, light, accent], i) => `<button type="button" data-palette="${i}"><span style="background:linear-gradient(115deg,${dark} 44%,${light} 44% 78%,${accent} 78%)"></span>${t(label)}</button>`).join("")}</div></fieldset>
  <label>${t("ثيم البطاقة|Card theme")}<select id="cardTheme">${Object.entries({
@@ -141,12 +200,14 @@ export function editTitle(open, t, back) {
     generation++;
     save.disabled = false;
     error.textContent = "";
+    $("#librarySite").value = draft.site || "";
     $("#libraryName").value = draft.name;
     $("#cardTheme").value = draft.theme;
     $("#photoPosition").value = draft.position;
     preview();
   }
   resetInputs();
+  $("#librarySite").oninput = (e) => (draft.site = e.target.value.trim());
   $("#libraryName").oninput = (e) => {
     draft.name = e.target.value.trim();
     preview();
@@ -172,7 +233,7 @@ export function editTitle(open, t, back) {
     resetInputs();
   };
   $("#resetTitle").onclick = () => {
-    draft = { ...defaults };
+    draft = { ...defaults, id: draft.id, site: draft.site };
     resetInputs();
   };
   $("#backTitle").onclick = back;
@@ -216,6 +277,11 @@ export function editTitle(open, t, back) {
     e.preventDefault();
     if (save.disabled) return;
     save.disabled = true;
+    if (created && !draft.name) {
+      save.disabled = false;
+      error.textContent = t("أدخل اسم المكتبة|Enter a library name");
+      return;
+    }
     const next = { ...draft };
     try {
       if (!(await commit(next, base))) {
@@ -225,7 +291,10 @@ export function editTitle(open, t, back) {
         save.disabled = false;
         return;
       }
-      if (form.isConnected) form.closest("dialog").close();
+      if (form.isConnected) {
+        form.closest("dialog").close();
+        created?.(next.id);
+      }
     } catch {
       error.textContent = t(
         "تعذّر الحفظ. تحقّق من مساحة المتصفح.|Could not save. Check browser storage.",

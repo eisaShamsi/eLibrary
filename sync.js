@@ -7,7 +7,12 @@ import {
   optionsPanel,
 } from "./sync-options.js";
 import { liveQuery } from "dexie";
-import { setTitleCommit, applyCard, validateCard } from "./title.js";
+import {
+  setTitleCommit,
+  applyCard,
+  validateCard,
+  validLibrary,
+} from "./title.js";
 import { cloudStorage } from "./cloud.js";
 import { fields, choices } from "./formats.js";
 const key = "elibrarySync",
@@ -47,6 +52,22 @@ function sanitize(row) {
       copy[k] = v;
     }
   }
+  if (validLibrary(row.libraryId)) copy.libraryId = row.libraryId;
+  const move = row.transfer;
+  if (
+    move &&
+    (move.home === 1 || validLibrary(move.home)) &&
+    ["loan", "permanent", "returned"].includes(move.mode) &&
+    typeof move.shelf === "string" &&
+    ["0", "1", "2"].includes(move.condition)
+  ) {
+    copy.transfer = {
+      home: move.home,
+      shelf: move.shelf,
+      condition: move.condition,
+      mode: move.mode,
+    };
+  }
   if (!copy.title) throw Error("Missing title");
   return copy;
 }
@@ -76,16 +97,23 @@ export function syncLibrary(db, refresh, t) {
           action.send({ rows: [], preferences }, { target: id }).catch(fail);
       } else if (canSend(id, kind)) {
         action
-          .send(kind === "card" ? { rows: [], card: data } : { rows: data }, {
-            target: id,
-          })
+          .send(
+            kind === "card"
+              ? data.id === 1
+                ? { rows: [], card: data }
+                : { rows: [], library: data }
+              : { rows: data },
+            {
+              target: id,
+            },
+          )
           .catch(fail);
       }
     }
   }
   // Another tab can receive a newer card before this tab's sync completes.
-  liveQuery(() => db.cards.get(1)).subscribe((card) => {
-    if (card) applyCard(card, t);
+  liveQuery(() => db.cards.toArray()).subscribe((cards) => {
+    for (const card of cards) applyCard(card, t);
   });
   const labels = {
     off: "متوقفة|Off",
@@ -94,17 +122,19 @@ export function syncLibrary(db, refresh, t) {
     error:
       "تعذّر التزامن. تحقّق من الاتصال والمساحة.|Sync failed. Check connection and storage.",
   };
-  async function merge(rows, alive, incomingCard) {
-    let card;
+  async function merge(rows, alive, incomingCard, libraries = []) {
+    const cards = [];
     const accepted = [];
     await db.transaction("rw", db.copies, db.deleted, db.cards, async () => {
-      if (enabled("card") && incomingCard !== undefined) {
+      for (const input of enabled("card")
+        ? [...(incomingCard ? [incomingCard] : []), ...libraries]
+        : []) {
         if (!alive()) throw Error("Disconnected");
-        const next = validateCard(incomingCard);
-        const old = await db.cards.get(1);
+        const next = validateCard(input);
+        const old = await db.cards.get(next.id);
         if (!old || old.rev < next.rev) {
           await db.cards.put(next);
-          card = next;
+          cards.push(next);
         }
       }
 
@@ -129,18 +159,23 @@ export function syncLibrary(db, refresh, t) {
       clearTimeout(refreshTimer);
       refreshTimer = setTimeout(refresh, 100);
     }
-    if (card) applyCard(card, t);
-    return { accepted, card };
+    for (const card of cards) applyCard(card, t);
+    return { accepted, cards };
   }
   const cloud = cloudStorage(
     db,
-    async (rows, alive, incomingCard, data) => {
-      const { accepted, card } = await merge(rows, alive, incomingCard);
-      if (card) publishCard(card);
+    async (rows, alive, incomingCard, data, libraries) => {
+      const { accepted, cards } = await merge(
+        rows,
+        alive,
+        incomingCard,
+        libraries,
+      );
+      cards.forEach(publishCard);
       accepted.forEach(publish);
       const changes = alive() ? receiveSettings(data) : {};
       broadcast("preferences", changes);
-      return [...accepted, ...(card ? [card] : []), ...Object.values(changes)];
+      return [...accepted, ...cards, ...Object.values(changes)];
     },
     t,
   );
@@ -159,7 +194,7 @@ export function syncLibrary(db, refresh, t) {
   }
   setTitleCommit(async (draft, base) => {
     const card = await db.transaction("rw", db.cards, async () => {
-      const old = await db.cards.get(1);
+      const old = await db.cards.get(draft.id);
       if (old?.rev !== base) return null;
       const next = validateCard({ ...draft, rev: stamp({}, old).rev });
       await db.cards.put(next);
@@ -214,6 +249,11 @@ export function syncLibrary(db, refresh, t) {
       const cardRev = enabled("card")
         ? (await db.cards.get(1))?.rev || ""
         : undefined;
+      const libraryRevs = enabled("card")
+        ? Object.fromEntries(
+            (await db.cards.toArray()).map((c) => [c.id, c.rev]),
+          )
+        : undefined;
       const settings = snapshotSettings();
       const versions = Object.fromEntries(
         Object.entries(settings).map(([k, r]) => [k, r.rev]),
@@ -223,6 +263,7 @@ export function syncLibrary(db, refresh, t) {
           {
             summary: enabled("books") ? summary : [],
             ...(cardRev === undefined ? {} : { cardRev }),
+            libraryRevs,
             versions,
             scope: syncKeys(),
             request,
@@ -267,6 +308,19 @@ export function syncLibrary(db, refresh, t) {
             )
               await channel.send({ rows: [], card: local }, { target: peerId });
           }
+          if (msg.libraryRevs && canSend(peerId, "card")) {
+            for (const c of await db.cards.toArray())
+              if (
+                c.id !== 1 &&
+                alive() &&
+                canSend(peerId, "card") &&
+                c.rev > (msg.libraryRevs[c.id] || "")
+              )
+                await channel.send(
+                  { rows: [], library: c },
+                  { target: peerId },
+                );
+          }
           if (!canSend(peerId, "books")) return;
           const known = new Map(msg.summary);
           let batch = [],
@@ -291,12 +345,17 @@ export function syncLibrary(db, refresh, t) {
           await flush();
           return;
         }
-        const { accepted, card } = await merge(msg.rows, alive, msg.card);
+        const { accepted, cards } = await merge(
+          msg.rows,
+          alive,
+          msg.card,
+          msg.library ? [msg.library] : [],
+        );
         if (!alive()) return;
         const changes = receiveSettings(msg.preferences);
-        if (accepted.length || card || Object.keys(changes).length)
+        if (accepted.length || cards.length || Object.keys(changes).length)
           cloud.changed();
-        if (card) broadcast("card", card, peerId);
+        for (const card of cards) broadcast("card", card, peerId);
         if (accepted.length) broadcast("books", accepted, peerId);
         broadcast("preferences", changes, peerId);
         peers();

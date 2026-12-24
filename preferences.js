@@ -1,3 +1,4 @@
+import { shelfOptions, shelfLabels } from "./shelves.js";
 import { editTitle } from "./title.js";
 import "@fontsource/amiri/arabic-400.css";
 import "@fontsource/amiri/arabic-700.css";
@@ -9,6 +10,11 @@ export const defaults = {
   size: "100",
   cover: "normal",
   view: "grid",
+  shelfRows: "3",
+  shelfColumns: "4",
+  shelfStyle: "classic",
+  shelfTone: "walnut",
+  shelfSize: "regular",
   order: "0",
   location: true,
   rating: true,
@@ -56,9 +62,16 @@ export function settings(open, t, changed, syncPanel) {
  <div class="pair">
  ${select("font", "نوع الخط|Font", { noto: "نوتو|Noto Sans", cairo: "القاهرة|Cairo", amiri: "أميري|Amiri", system: "خط الجهاز|System" })}
  ${select("size", "حجم الخط|Text size", Object.fromEntries([90, 100, 110, 120, 135].map((n) => [n, n + "%|" + n + "%"])))}
- ${select("view", "شكل العرض|Layout", { grid: "شبكة|Grid", list: "قائمة|List" })}
+ ${select("view", "شكل العرض|Layout", { grid: "شبكة|Grid", list: "قائمة|List", shelves: "أرفف|Shelves" })}
  ${select("cover", "حجم الغلاف|Cover size", { small: "صغير|Small", normal: "متوسط|Medium", large: "كبير|Large" })}
  </div>
+ <fieldset class="ownership" id="shelfPrefs"><legend>${t("تخصيص الأرفف|Customize shelves")}</legend><div class="pair">${Object.keys(
+   shelfLabels,
+ )
+   .map((k) => select(k, shelfLabels[k], shelfOptions[k]))
+   .join(
+     "",
+   )}</div><small>${t("إذا ضاق العرض، مرّر الرف أفقيًا لرؤية بقية الكتب.|On narrow screens, swipe across the shelf to see more books.")}</small></fieldset>
  <div class="specimen"><img src="./logo.svg" alt=""><div><b>${t("معاينة عنوان الكتاب|Sample book title")}</b><br>${t("اسم المؤلف|Author")}</div></div>
  <div class="toggles">${toggle("history", "حفظ سجل البحث|Save search history")}${toggle("rating", "عرض التقييم|Show ratings")}${toggle("location", "عرض الموقع|Show location")}${toggle("wide", "العناوين الكاملة|Full titles")}</div>
  <fieldset class="ownership"><legend>${t("مصادر البحث مع Open Library|Search alongside Open Library")}</legend>

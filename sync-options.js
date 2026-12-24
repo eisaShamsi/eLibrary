@@ -1,11 +1,14 @@
+import { shelfOptions, shelfLabels } from "./shelves.js";
 import { prefs, defaults, apply } from "./preferences.js";
 
 const scopeKey = "eLibrary.syncChoices",
   versionsKey = "eLibrary.settingVersions",
   historyKey = "eLibrary.recent";
 const labels = {
-  books: "المقتنيات والأغلفة والحذف|Items, covers and deletions",
-  card: "بطاقة عنوان المكتبة وخلفيتها|Library title card and background",
+  ...shelfLabels,
+  books:
+    "مقتنيات جميع المكتبات والأغلفة والحذف|All libraries’ items, covers and deletions",
+  card: "أسماء المكتبات ومواقعها وبطاقاتها وخلفياتها|Library names, locations, cards and backgrounds",
   lang: "لغة الواجهة|Interface language",
   font: "نوع الخط|Font family",
   size: "حجم الخط|Text size",
@@ -28,9 +31,12 @@ const choices = {
   font: ["noto", "cairo", "amiri", "system"],
   size: ["90", "100", "110", "120", "135"],
   theme: ["light", "sand", "mint", "night"],
-  view: ["grid", "list"],
+  view: ["grid", "list", "shelves"],
+  ...Object.fromEntries(
+    Object.entries(shelfOptions).map(([k, v]) => [k, Object.keys(v)]),
+  ),
   cover: ["small", "normal", "large"],
-  order: ["0", "1", "2", "3"],
+  order: ["0", "1", "2", "3", "4", "5", "6"],
 };
 const keys = Object.keys(labels);
 const fields = keys.filter((k) => k !== "books" && k !== "card");

@@ -27,6 +27,9 @@ export const fields = {
     "مصدر الاقتناء|Source|المصدر|مصدر الشراء|مكان الشراء|البائع|Vendor|Seller|Purchased from",
   condition: "حالة النسخة|Condition",
   notes: "ملاحظات|Notes|الملاحظات|Remarks|Comments",
+  ddc: "تصنيف ديوي|Dewey Decimal|DDC|Dewey|رقم ديوي|ديوي|تصنيف ديوي العشري|Dewey Decimal Classification",
+  lcc: "تصنيف مكتبة الكونغرس|Library of Congress Classification|LCC|LC Classification|تصنيف الكونجرس|تصنيف الكونغرس",
+  callNumber: "رقم الطلب|Call number|رقم الاستدعاء|رقم النداء|رمز الاستدعاء",
   serial: "الرقم التسلسلي|Serial number|ت|م|S|No|الرقم|رقم الكتاب|Sequence|ID",
   translator: "المترجم|Translator|مترجم الكتاب|ترجمة|Translated by",
   contributors:

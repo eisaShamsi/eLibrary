@@ -1,5 +1,4 @@
 import { check } from "./account-auth.js";
-import { evernoteStore } from "./evernote-store.js";
 
 const fileName = /^eLibrary-[a-f0-9-]{36}\.sync\.json$/;
 const json = async (result) => (await check(await result)).json();
@@ -214,75 +213,6 @@ async function microsoft(access, signal) {
     },
   };
 }
-async function dropbox(access, signal) {
-  const base = "https://api.dropboxapi.com",
-    content = "https://content.dropboxapi.com";
-  const request = api(access, signal, [base, content]);
-  const post = (method, args = null) =>
-    json(
-      request(base + "/2/" + method, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(args),
-      }),
-    );
-  const user = await post("users/get_current_account"),
-    quota = await post("users/get_space_usage").catch(() => null);
-  return {
-    user: user.email || user.name.display_name,
-    path: "Dropbox / Apps / eLibrary",
-    free:
-      quota?.allocation?.allocated != null
-        ? quota.allocation.allocated - quota.used
-        : null,
-    async list() {
-      const rows = [];
-      let page = await post("files/list_folder", { path: "" });
-      for (;;) {
-        for (const f of page.entries.filter(
-          (f) => fileName.test(f.name) && f[".tag"] === "file",
-        )) {
-          rows.push({
-            name: f.name,
-            version: f.rev,
-            size: f.size,
-            read: async () =>
-              (
-                await check(
-                  await request(content + "/2/files/download", {
-                    method: "POST",
-                    headers: {
-                      "Dropbox-API-Arg": JSON.stringify({ path: "/" + f.name }),
-                    },
-                  }),
-                )
-              ).blob(),
-          });
-        }
-        if (!page.has_more) return rows;
-        page = await post("files/list_folder/continue", {
-          cursor: page.cursor,
-        });
-      }
-    },
-    async write(file, old) {
-      return check(
-        await request(content + "/2/files/upload", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/octet-stream",
-            "Dropbox-API-Arg": JSON.stringify({
-              path: "/" + file.name,
-              mode: old ? { ".tag": "update", update: old.version } : "add",
-              autorename: false,
-            }),
-          },
-          body: file,
-        }),
-      );
-    },
-  };
-}
 export function appleStore({ container, user }, signal) {
   const db = container.privateCloudDatabase,
     recordType = "LibrarySnapshot";
@@ -324,4 +254,4 @@ export function appleStore({ container, user }, signal) {
     },
   };
 }
-export const stores = { google, microsoft, dropbox, evernote: evernoteStore };
+export const stores = { google, microsoft };

@@ -1,13 +1,7 @@
 import { accountSync } from "./accounts.js";
 import { enabled, snapshotSettings } from "./sync-options.js";
 // One writer per file. A cloud client may deliver older snapshots out of order.
-const providers = [
-  "iCloud Drive",
-  "Microsoft OneDrive",
-  "Google Drive",
-  "Dropbox",
-  "Evernote",
-];
+const providers = ["iCloud Drive", "Microsoft OneDrive", "Google Drive"];
 const filePattern = /^eLibrary-[a-f0-9-]{36}\.sync\.json$/;
 const permission = { mode: "readwrite" };
 export function cloudStorage(db, merge, t) {
@@ -20,6 +14,10 @@ export function cloudStorage(db, merge, t) {
     timer,
     notice = "",
     provider = Number(localStorage.cloudProvider) || 0;
+  if (!providers[provider]) {
+    provider = 0;
+    localStorage.removeItem("cloudProvider");
+  }
   const accounts = accountSync({
     snapshot,
     read,
@@ -51,6 +49,9 @@ export function cloudStorage(db, merge, t) {
           JSON.stringify({
             format: "eLibrary-1",
             card: enabled("card") ? await db.cards.get(1) : undefined,
+            libraries: enabled("card")
+              ? (await db.cards.toArray()).filter((c) => c.id !== 1)
+              : undefined,
             preferences: snapshotSettings(),
             rows: rows.map(({ id, ...r }) => r),
           }),
@@ -66,7 +67,7 @@ export function cloudStorage(db, merge, t) {
     const data = JSON.parse(await file.text());
     if (data?.format !== "eLibrary-1" || !Array.isArray(data.rows))
       throw Error("Invalid snapshot");
-    return merge(data.rows, check, data.card, data.preferences);
+    return merge(data.rows, check, data.card, data.preferences, data.libraries);
   }
   function changed() {
     accounts.changed();
@@ -156,6 +157,10 @@ export function cloudStorage(db, merge, t) {
     .get(1)
     .then(async (saved) => {
       if (!saved) return;
+      if (!providers[saved.provider]) {
+        await db.cloud.delete(1);
+        return;
+      }
       provider = saved.provider;
       folder = saved.handle;
       active = (await folder.queryPermission(permission)) === "granted";
@@ -167,13 +172,12 @@ export function cloudStorage(db, merge, t) {
     .finally(() => accounts.start());
   function panel(box) {
     accounts.panel(document.querySelector("#accountPanel"));
-    const ever = provider === 4;
     box.onchange = (e) => e.stopPropagation();
     box.innerHTML = `<legend>${t("مجلد متزامن أو نقل يدوي|Synced folder or manual transfer")}</legend>
  <label>${t("وجهة ملفات المزامنة|Sync file destination")}<select id="cloudService" ${folder ? "disabled" : ""}>${providers.map((p, i) => `<option value="${i}" ${i === provider ? "selected" : ""}>${p}</option>`).join("")}</select></label>
  <small>${t("ملف المزامنة غير مشفّر. قد يشمل السجل وصور المكتبة والأسعار والحذف حسب اختياراتك. استخدم مجلدًا خاصًا ومصدرًا موثوقًا. تُدمج التعديلات وفق أحدث توقيت لكل مقتنى. هذا الخيار يستخدم تطبيق الملفات.|Sync files are unencrypted and may include history, images, prices and deletions depending on your choices. Use a private folder and trusted files. Latest timestamp wins per item. This option uses the file manager.")}</small>
- <small>${ever ? t("أرفق الملف بملاحظة في Evernote ثم نزّل المرفق وادمجه على الجهاز الآخر. هذه عملية يدوية.|Attach the file to an Evernote note, then download and merge the attachment on the other device. This is manual.") : t("اختر مجلدًا مخصصًا داخل الخدمة نفسها على كل جهاز، أو احفظ الملف وادمجه يدويًا من تطبيق الملفات. تعتمد سرعة النقل على الخدمة.|Choose the same dedicated synced folder on each device, or save and merge manually via Files. Transfer time depends on the provider.")}</small>
- ${!ever && window.showDirectoryPicker && !accounts.linked() ? `<button id="linkFolder">${active ? t("مزامنة الآن|Sync now") : folder ? t("تجديد إذن المجلد|Renew permission") : t("ربط مجلد للمزامنة التلقائية|Connect folder for automatic sync")}</button>${folder ? `<b id="folderName"></b><button id="unlinkFolder">${t("فصل المجلد|Disconnect folder")}</button>` : ""}` : ever || accounts.linked() ? "" : `<small>${t("يدعم هذا المتصفح النقل اليدوي فقط.|This browser only supports manual file transfer.")}</small>`}
+ <small>${t("اختر مجلدًا مخصصًا داخل الخدمة نفسها على كل جهاز، أو احفظ الملف وادمجه يدويًا من تطبيق الملفات. تعتمد سرعة النقل على الخدمة.|Choose the same dedicated synced folder on each device, or save and merge manually via Files. Transfer time depends on the provider.")}</small>
+ ${window.showDirectoryPicker && !accounts.linked() ? `<button id="linkFolder">${active ? t("مزامنة الآن|Sync now") : folder ? t("تجديد إذن المجلد|Renew permission") : t("ربط مجلد للمزامنة التلقائية|Connect folder for automatic sync")}</button>${folder ? `<b id="folderName"></b><button id="unlinkFolder">${t("فصل المجلد|Disconnect folder")}</button>` : ""}` : accounts.linked() ? "" : `<small>${t("يدعم هذا المتصفح النقل اليدوي فقط.|This browser only supports manual file transfer.")}</small>`}
  <div class="pair"><button id="shareCloud">${t("حفظ أو مشاركة الملف|Save or share file")}</button><button id="mergeCloud">${t("دمج ملف مزامنة|Merge sync file")}</button></div>
  <input hidden type="file" accept=".json" id="cloudFile"><small id="cloudState" role="status"></small>`;
     const $ = (s) => box.querySelector(s);

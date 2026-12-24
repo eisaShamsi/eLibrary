@@ -7,11 +7,11 @@
 | الحقل | القيمة الدقيقة |
 | --- | --- |
 | اسم التطبيق | `eLibrary` |
-| عنوان التطبيق وعودة OAuth لمايكروسوفت ودروب بوكس وإيفرنوت | `https://eisashamsi.github.io/eLibrary/` |
+| عنوان التطبيق وعودة OAuth لمايكروسوفت | `https://eisashamsi.github.io/eLibrary/` |
 | أصل JavaScript لدى Google | `https://eisashamsi.github.io` |
 | النطاق المسموح لدى Apple | `eisashamsi.github.io` |
 
-احتفظ بحالة الأحرف والشرطة الأخيرة في رابط العودة، ولا تضف رقم الإصدار أو أي معاملات استعلام. عند تغيير النطاق حدّث التسجيلات وأصل بوابة Evernote. استخدم نطاقًا مخصصًا تملكه قبل الإطلاق العام إن طلب المزوّد إثبات الملكية أو إذا كانت مشاريع أخرى على الأصل نفسه غير موثوقة. تشترك صفحات الأصل نفسه في مساحة تخزين المتصفح.
+احتفظ بحالة الأحرف والشرطة الأخيرة في رابط العودة، ولا تضف رقم الإصدار أو أي معاملات استعلام. عند تغيير النطاق حدّث التسجيلات. استخدم نطاقًا مخصصًا تملكه قبل الإطلاق العام إن طلب المزوّد إثبات الملكية أو إذا كانت مشاريع أخرى على الأصل نفسه غير موثوقة. تشترك صفحات الأصل نفسه في مساحة تخزين المتصفح.
 
 ## بعد التسجيل
 
@@ -45,15 +45,6 @@
 
 [مجلد التطبيق](https://learn.microsoft.com/graph/onedrive-sharepoint-appfolder) · [التفويض مع PKCE](https://learn.microsoft.com/entra/identity-platform/v2-oauth2-auth-code-flow)
 
-## Dropbox
-
-1. افتح [App Console](https://www.dropbox.com/developers/apps) واختر Create app ثم Scoped access ثم **App folder**. اختر اسمًا فريدًا.
-2. في Permissions فعّل `account_info.read` و`files.metadata.read` و`files.content.read` و`files.content.write` ثم Submit.
-3. أضف رابط العودة في Settings ضمن OAuth 2 وRedirect URIs. انسخ **App key** فقط. لا تستخدم App secret أو Generated access token.
-4. جرّب بحساب المطوّر وراجع حدود وضع التطوير قبل النشر. تُحفظ البيانات داخل مجلد التطبيق في Apps باسم التسجيل الفعلي.
-
-[دليل OAuth الرسمي](https://developers.dropbox.com/oauth-guide)
-
 ## Apple iCloud عبر CloudKit
 
 يتعامل الربط المباشر مع قاعدة iCloud الخاصة بالمستخدم. إذا كنت تريد مجلدًا مرئيًا داخل iCloud Drive فاستخدم خيار «مجلد متزامن أو نقل يدوي» بدلًا منه.
@@ -66,17 +57,6 @@
 6. إذا لم يتضمن البناء الرمز، فأدخله في «إعداد المطوّر» على جهازك. ابدأ الربط ثم اضغط زر Apple الذي يظهر. أعد الدخول بعد إعادة تحميل الصفحة إذا انتهت الجلسة. لا يلزم إعداد Sign in with Apple OAuth منفصل لهذا المسار.
 
 [CloudKit JS](https://developer.apple.com/documentation/cloudkitjs) · [إنشاء رمز الويب](https://developer.apple.com/documentation/cloudkit/obtaining-an-api-token-for-an-icloud-container)
-
-## Evernote التجريبي
-
-تعتمد النسخة على [Evernote MCP](https://dev.evernote.com/mcp) التجريبي. التسجيل ديناميكي عبر OAuth ولا يوجد معرّف ثابت يطلبه المستخدم. لا تطلب مفتاح EDAM القديم. يُطلب الوصول للقراءة والإنشاء والكتابة، وهو أوسع من مجلد تطبيق. راجع نطاق الموافقة. لا تستخدم الحساب الرئيسي قبل تجربة نسخة صغيرة غير حساسة.
-
-1. اختر Evernote ثم سجّل الدخول. يحاول التطبيق تسجيل العميل تلقائيًا. إذا لم يتوفر MCP لحسابك أو تغيّرت أدواته أو رفض المزوّد طلبات المتصفح فقد يتعذر الربط.
-2. لم يسمح فحص CORS من نطاق النسخة المنشورة بالاتصال المباشر أثناء الاختبار. لذلك يحتاج مالك التطبيق إلى بوابة HTTPS يسيطر عليها. من [Cloudflare Workers](https://dash.cloudflare.com/) أنشئ Worker ثم اختر Edit code وضع محتوى [evernote-worker.js](evernote-worker.js) ثم Deploy. تحقّق من أصل الموقع داخل الملف وقيّد الوصول والطلبات وعطّل تسجيل محتوى الطلبات ورموز التفويض. لا تستخدم بوابة من جهة مجهولة، فالبيانات والتفويض يمران بها.
-3. ضع رابط البوابة المنشورة فقط في `evernoteGateway` بملف [provider-config.js](provider-config.js) وأعد البناء والنشر. لا يستضيف GitHub Pages خادم Worker. البوابة اختيارية ولم تُنشر ضمن الموقع.
-4. ينشئ التطبيق ملاحظة مضغوطة بعنوان يبدأ بـ `ELibrarySync` لكل جهاز. لا تغيّر محتواها يدويًا. قد تمنع حدود حجم الملاحظة أو صيغة ردود الأدوات المزامنة خصوصًا للصور الكبيرة. عند التعذر يمكن إرفاق ملف المزامنة يدويًا.
-
-[التسجيل الديناميكي](https://dev.evernote.com/mcp/authentication) · [الأدوات](https://dev.evernote.com/mcp/tools) · [القيود](https://dev.evernote.com/mcp/limitations)
 
 ## ما يلزم لتفعيل النسخة العامة
 

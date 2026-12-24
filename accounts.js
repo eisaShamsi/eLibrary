@@ -15,14 +15,11 @@ const providers = {
   local: "محلي فقط (دون حساب)|Local only (no account)",
   google: "Google Drive",
   microsoft: "Microsoft OneDrive",
-  dropbox: "Dropbox",
   apple: "Apple iCloud · CloudKit",
-  evernote: "Evernote · Beta",
 };
 const keys = {
   google: "OAuth Client ID",
   microsoft: "Application (client) ID",
-  dropbox: "App key",
   apple: "Container ID",
   appleToken: "CloudKit Web API Token",
 };
@@ -37,6 +34,10 @@ const format = (n) =>
     : (n / 1048576).toLocaleString(undefined, { maximumFractionDigits: 1 }) +
       " MB";
 export function accountSync({ snapshot, read, t, folderLinked, redraw }) {
+  if (!Object.hasOwn(providers, localStorage.accountProvider))
+    localStorage.removeItem("accountProvider");
+  localStorage.removeItem("eLibrary.evernoteClient");
+  localStorage.removeItem("eLibrary.public.dropbox");
   let provider = localStorage.accountProvider || "local",
     mode = localStorage.accountMode || "live";
   let paused = localStorage.pauseCloud === "yes",
@@ -230,6 +231,10 @@ export function accountSync({ snapshot, read, t, folderLinked, redraw }) {
           document.querySelector("#accountPanel")?.scrollIntoView();
         }, 0);
       if (!session) return;
+      if (!Object.hasOwn(stores, session.provider)) {
+        forget();
+        return;
+      }
       if (session.expires <= Date.now()) {
         forget();
         throw Error("auth");
@@ -282,8 +287,6 @@ export function accountSync({ snapshot, read, t, folderLinked, redraw }) {
          .join("")}</select></label>
  <small>${t("عند التغيير يُرسل الحفظ خلال ثانية وتُفحص التعديلات كل ٣٠ ثانية والتطبيق ظاهر. تنتهي الجلسة بإغلاق التبويب أو انتهاء التفويض. قد تحتاج إلى تسجيل الدخول مجددًا.|On change, saves are queued within a second and checked every 30 seconds while visible. Sign in again after authorization expires or the tab closes.")}</small>
  ${apple ? `<small>${t("تُستخدم قاعدة CloudKit الخاصة. أعد الدخول بعد إعادة التحميل.|Uses the private CloudKit database. Sign back in after a reload.")}</small>` : ""}
- ${provider === "evernote" && !registrations.evernoteGateway ? `<small>${t("بوابة Evernote غير مُعدّة. إذا منع المتصفح الاتصال، اتبع خطوات نشر البوابة في دليل التسجيل.|No Evernote gateway configured. If the browser blocks access, follow the gateway steps in the guide.")}</small>` : ""}
- ${provider === "evernote" ? `<small>${t("تجريبي. تُحفظ نسخة مضغوطة في ملاحظة لكل جهاز. قد تحدّ الخدمة من الحجم أو تمنع اتصال المتصفح.|Beta. Stores a compressed note per device. Service limits or browser restrictions may prevent syncing.")}</small>` : ""}
  ${
    blocked
      ? `<p>${t("افصل مجلد المزامنة أولًا.|Disconnect the synced folder first.")}</p>`
