@@ -1,3 +1,4 @@
+import { migrateDesk, receiveDesk } from "./desk-sync.js";
 import {
   syncKeys,
   enabled,
@@ -36,6 +37,7 @@ export function schema(db) {
     );
   db.version(3).stores({ cards: "id" });
   db.version(4).stores({ journal: "++id,copy", desk: "id" });
+  db.version(5).stores({ journal: "++id,copy,&after" }).upgrade(migrateDesk);
 }
 function sanitize(row) {
   const { syncId, rev } = row;
@@ -129,60 +131,79 @@ export function syncLibrary(db, refresh, t) {
     error:
       "تعذّر التزامن. تحقّق من الاتصال والمساحة.|Sync failed. Check connection and storage.",
   };
-  async function merge(rows, alive, incomingCard, libraries = []) {
+  async function merge(rows, alive, incomingCard, libraries = [], desk) {
     const cards = [];
     const accepted = [];
-    await db.transaction("rw", db.copies, db.deleted, db.cards, async () => {
-      for (const input of enabled("card")
-        ? [...(incomingCard ? [incomingCard] : []), ...libraries]
-        : []) {
-        if (!alive()) throw Error("Disconnected");
-        const next = validateCard(input);
-        const old = await db.cards.get(next.id);
-        if (!old || old.rev < next.rev) {
-          await db.cards.put(next);
-          cards.push(next);
+    const deskCount = await db.transaction(
+      "rw",
+      db.copies,
+      db.deleted,
+      db.cards,
+      db.desk,
+      db.journal,
+      async () => {
+        for (const input of enabled("card")
+          ? [...(incomingCard ? [incomingCard] : []), ...libraries]
+          : []) {
+          if (!alive()) throw Error("Disconnected");
+          const next = validateCard(input);
+          const old = await db.cards.get(next.id);
+          if (!old || old.rev < next.rev) {
+            await db.cards.put(next);
+            cards.push(next);
+          }
         }
-      }
 
-      for (const incoming of enabled("books") ? rows : []) {
-        if (!alive()) throw Error("Disconnected");
-        const row = sanitize(incoming);
-        const old = await db.copies.where({ syncId: row.syncId }).first();
-        const previous = old || (await db.deleted.get(row.syncId));
-        if (previous && previous.rev >= row.rev) continue;
-        if (row.deleted) {
-          if (old) await db.copies.delete(old.id);
-          await db.deleted.put(row);
-        } else {
-          if (old) row.id = old.id;
-          else await db.deleted.delete(row.syncId);
-          await db.copies.put(row);
+        for (const incoming of enabled("books") ? rows : []) {
+          if (!alive()) throw Error("Disconnected");
+          const row = sanitize(incoming);
+          const old = await db.copies.where({ syncId: row.syncId }).first();
+          const previous = old || (await db.deleted.get(row.syncId));
+          if (previous && previous.rev >= row.rev) continue;
+          if (row.deleted) {
+            if (old) await db.copies.delete(old.id);
+            await db.deleted.put(row);
+          } else {
+            if (old) row.id = old.id;
+            else await db.deleted.delete(row.syncId);
+            await db.copies.put(row);
+          }
+          accepted.push(row);
         }
-        accepted.push(row);
-      }
-    });
+        return receiveDesk(db, desk, enabled, sanitize, alive);
+      },
+    );
     if (accepted.length) {
       clearTimeout(refreshTimer);
       refreshTimer = setTimeout(refresh, 100);
     }
     for (const card of cards) applyCard(card, t);
-    return { accepted, cards };
+    return { accepted, cards, deskCount };
   }
   const cloud = cloudStorage(
     db,
-    async (rows, alive, incomingCard, data, libraries) => {
-      const { accepted, cards } = await merge(
+    async (rows, alive, incomingCard, data, libraries, desk) => {
+      const { accepted, cards, deskCount } = await merge(
         rows,
         alive,
         incomingCard,
         libraries,
+        desk,
       );
+      if (deskCount) {
+        cloud.changed();
+        window.dispatchEvent(new Event("desk-received"));
+      }
       cards.forEach(publishCard);
       accepted.forEach(publish);
       const changes = alive() ? receiveSettings(data) : {};
       broadcast("preferences", changes);
-      return [...accepted, ...cards, ...Object.values(changes)];
+      return [
+        ...accepted,
+        ...cards,
+        ...Object.values(changes),
+        ...Array(deskCount),
+      ];
     },
     t,
   );
@@ -376,7 +397,10 @@ export function syncLibrary(db, refresh, t) {
   });
   connect().catch(fail);
   function publish(row) {
-    if (!enabled("books")) return;
+    if (!enabled("books")) {
+      if (enabled("journal")) cloud.changed();
+      return;
+    }
     cloud.changed();
     broadcast("books", [row]);
   }
@@ -451,7 +475,14 @@ export function syncLibrary(db, refresh, t) {
         change(input.value.trim() || "invalid");
     }
   }
-  return { publish, save, panel };
+  return {
+    publish,
+    save,
+    panel,
+    deskChanged(...keys) {
+      if (keys.some(enabled)) cloud.changed();
+    },
+  };
 }
 
 export async function archiveVersion(db, before, next) {

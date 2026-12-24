@@ -1,3 +1,4 @@
+import { deskScopes } from "./desk-sync.js";
 import { orders } from "./ordering.js";
 import { shelfOptions, shelfLabels } from "./shelves.js";
 import { prefs, defaults, apply } from "./preferences.js";
@@ -6,6 +7,7 @@ const scopeKey = "eLibrary.syncChoices",
   versionsKey = "eLibrary.settingVersions",
   historyKey = "eLibrary.recent";
 const labels = {
+  ...deskScopes,
   ...shelfLabels,
   books:
     "مقتنيات جميع المكتبات والأغلفة والحذف|All libraries’ items, covers and deletions",
@@ -42,7 +44,9 @@ const choices = {
   order: orders.map((_, i) => String(i)),
 };
 const keys = Object.keys(labels);
-const fields = keys.filter((k) => k !== "books" && k !== "card");
+const fields = keys.filter(
+  (k) => k !== "books" && k !== "card" && !Object.hasOwn(deskScopes, k),
+);
 const initial = { ...defaults, lang: "ar", recent: [], automatic: false };
 const get = (key, fallback) =>
   JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback));
@@ -168,6 +172,7 @@ function reflect() {
 export function optionsPanel(el, t, reconfigure) {
   el.innerHTML = `<legend>${t("ما الذي تريد مزامنته؟|Choose what to sync")}</legend>
  <small>${t("حدّد العناصر على كل جهاز للإرسال والاستقبال عبر الربط المباشر والملفات. تبقى خيارات المزامنة ورمز الربط وأذونات المجلد محلية.|Choose items on each device for sending and receiving via pairing and files. Sync choices, pairing codes and folder permissions stay local.")}</small>
+ <small>${t("خيارات الرفوف الفعلية والرغبات والأرفف الذكية والاسترجاع تخص السحابة وملفات المزامنة. فعّل المقتنيات على الجهازين لمطابقة النسخ. قد يتضمن السجل بيانات الكتب السابقة وصورها حتى عند تعطيل المقتنيات. مسح السجل ينتقل للأجهزة المشاركة.|Physical shelves, wishes, smart shelves and recovery use cloud or sync files. Enable books on both devices to match copies. History can include old book data and covers even when books are off. Clearing history propagates to participating devices.")}</small>
  <div class="scopeButtons"><button id="syncAll">${t("تحديد الكل|Select all")}</button><button id="syncNone">${t("إلغاء التحديد|Clear selection")}</button></div>
  <div class="scopeGrid">${keys.map((k) => `<label><input type="checkbox" data-sync-option="${k}">${t(labels[k])}</label>`).join("")}</div>
  <small>${t("يتضمن السجل آخر ٢٠ عبارة. تعتمد المزامنة أحدث نسخة للسجل بما فيها الحذف. قد يرسل البحث التلقائي عناوين الكتب إلى المصادر المحددة. إلغاء التحديد لا يمحو النسخ السابقة.|The latest history of 20 searches wins, including deletions. Automatic lookup can send titles to selected sources. Deselecting does not erase earlier copies.")}</small>`;
@@ -189,4 +194,5 @@ export function optionsPanel(el, t, reconfigure) {
   el.querySelector("#syncNone").onclick = () => select(new Set());
   reflect();
 }
-export const syncKeys = () => [...selected];
+export const syncKeys = () =>
+  [...selected].filter((k) => !Object.hasOwn(deskScopes, k));

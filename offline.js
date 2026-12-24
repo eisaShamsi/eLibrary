@@ -11,7 +11,9 @@ const files = [
   ...readdirSync("dist/scan").map((file) => "scan/" + file),
   "shelf.svg",
   "manifest.webmanifest",
-  ...readdirSync("dist/assets").map((file) => "assets/" + file),
+  ...readdirSync("dist/assets")
+    .filter((file) => !file.endsWith(".wasm"))
+    .map((file) => "assets/" + file),
 ];
 writeFileSync(
   "dist/sw.js",

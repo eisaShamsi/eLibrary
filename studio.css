@@ -264,3 +264,23 @@ textarea,
 #enrichment[hidden] {
   display: none !important;
 }
+.deepOptions,
+.bookPair {
+  width: 100%;
+  padding: 0.6rem;
+  border-radius: 12px;
+  background: var(--soft);
+  margin-block: 0.55rem;
+}
+.deepOptions summary {
+  margin: 0;
+  padding: 0.2em;
+}
+#thinking {
+  display: block;
+}
+.bookPair p {
+  padding: 0.3rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+}

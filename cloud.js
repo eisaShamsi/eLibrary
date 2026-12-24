@@ -1,3 +1,4 @@
+import { deskSnapshot } from "./desk-sync.js";
 import { accountSync } from "./accounts.js";
 import { enabled, snapshotSettings } from "./sync-options.js";
 // One writer per file. A cloud client may deliver older snapshots out of order.
@@ -40,34 +41,50 @@ export function cloudStorage(db, merge, t) {
       );
   }
   async function snapshot() {
-    return db.transaction("r", db.copies, db.deleted, db.cards, async () => {
-      const rows = enabled("books")
-        ? [...(await db.copies.toArray()), ...(await db.deleted.toArray())]
-        : [];
-      return new File(
-        [
-          JSON.stringify({
-            format: "eLibrary-1",
-            card: enabled("card") ? await db.cards.get(1) : undefined,
-            libraries: enabled("card")
-              ? (await db.cards.toArray()).filter((c) => c.id !== 1)
-              : undefined,
-            preferences: snapshotSettings(),
-            rows: rows.map(({ id, ...r }) => r),
-          }),
-        ],
-        "eLibrary-" +
-          (localStorage.libraryDevice ||= crypto.randomUUID()) +
-          ".sync.json",
-        { type: "application/json" },
-      );
-    });
+    return db.transaction(
+      "r",
+      db.copies,
+      db.deleted,
+      db.cards,
+      db.desk,
+      db.journal,
+      async () => {
+        const rows = enabled("books")
+          ? [...(await db.copies.toArray()), ...(await db.deleted.toArray())]
+          : [];
+        return new File(
+          [
+            JSON.stringify({
+              format: "eLibrary-1",
+              card: enabled("card") ? await db.cards.get(1) : undefined,
+              libraries: enabled("card")
+                ? (await db.cards.toArray()).filter((c) => c.id !== 1)
+                : undefined,
+              preferences: snapshotSettings(),
+              desk: await deskSnapshot(db, enabled),
+              rows: rows.map(({ id, ...r }) => r),
+            }),
+          ],
+          "eLibrary-" +
+            (localStorage.libraryDevice ||= crypto.randomUUID()) +
+            ".sync.json",
+          { type: "application/json" },
+        );
+      },
+    );
   }
   async function read(file, check) {
     const data = JSON.parse(await file.text());
     if (data?.format !== "eLibrary-1" || !Array.isArray(data.rows))
       throw Error("Invalid snapshot");
-    return merge(data.rows, check, data.card, data.preferences, data.libraries);
+    return merge(
+      data.rows,
+      check,
+      data.card,
+      data.preferences,
+      data.libraries,
+      data.desk,
+    );
   }
   function changed() {
     accounts.changed();

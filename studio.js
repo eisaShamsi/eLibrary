@@ -1,3 +1,6 @@
+import { compare, compareIntent, description, similarity } from "./analysis.js";
+import { enabled } from "./sync-options.js";
+import { editDesk, clearJournal } from "./desk-sync.js";
 import { norm, fields, choices, save } from "./formats.js";
 import { stamp, archiveVersion } from "./sync.js";
 import { bookLibrary, currentLibrary } from "./title.js";
@@ -79,7 +82,25 @@ export function studio({
   visible,
   stop,
 }) {
-  const local = () => t("محفوظ على هذا الجهاز فقط|Stored only on this device");
+  const local = (k) =>
+    enabled(k)
+      ? t("محدد للمزامنة السحابية|Selected for cloud sync")
+      : t("على هذا الجهاز فقط|On this device only");
+  async function write(id, change, ...scopes) {
+    await editDesk(db, id, change);
+    sync.deskChanged(...scopes);
+  }
+  function watch(el, redraw) {
+    const handle = () => {
+      if (el.isConnected && $("dialog").open) redraw().catch(fail);
+    };
+    window.addEventListener("desk-received", handle);
+    $("dialog").addEventListener(
+      "close",
+      () => window.removeEventListener("desk-received", handle),
+      { once: true },
+    );
+  }
   const fail = () => {
     if ($("dialog .error"))
       $("dialog .error").textContent = t(
@@ -268,7 +289,7 @@ export function studio({
       `<label>${t("هل أملكه؟ ابحث في كل المكتبات|Do I own it? Search all libraries")}<input id="fairQuery" type="search" placeholder="${t("عنوان أو مؤلف أو باركود|Title, author or barcode")}"></label>
  <label>${t("قراءة باركود من صورة|Scan barcode from photo")}<input type="file" id="fairScan" accept="image/*"></label><p id="fairState"></p><div id="owned"></div>
  <button id="wish">${t("أضف البحث إلى قائمة الرغبات|Add search to wish list")}</button><button id="acquire">${t("إضافة إلى المكتبة الحالية|Add to current library")}</button>
- <h3>${t("قائمة الرغبات|Wish list")}</h3><small>${local()}</small><div id="wishes"></div>`,
+ <h3>${t("قائمة الرغبات|Wish list")}</h3><small>${local("wishes")}</small><div id="wishes"></div>`,
     );
     const q = $("#fairQuery"),
       out = $("#owned"),
@@ -311,6 +332,7 @@ export function studio({
       const wishes = await db.desk.where("id").startsWith("wish:").toArray();
       box.replaceChildren();
       for (const w of wishes) {
+        if (w.deleted) continue;
         const div = document.createElement("div"),
           btn = document.createElement("button"),
           remove = document.createElement("button");
@@ -321,15 +343,15 @@ export function studio({
           q.focus();
         };
         remove.textContent = t("إزالة|Remove");
-        remove.onclick = () => db.desk.delete(w.id).then(draw).catch(fail);
+        remove.onclick = () =>
+          write(w.id, { deleted: true }, "wishes").then(draw).catch(fail);
         div.append(btn, remove);
         box.append(div);
       }
     }
     $("#wish").onclick = () => {
       if (key(q.value))
-        db.desk
-          .put({ id: "wish:" + key(q.value), text: q.value.trim() })
+        write("wish:" + key(q.value), { text: q.value.trim() }, "wishes")
           .then(draw)
           .catch(fail);
     };
@@ -337,6 +359,7 @@ export function studio({
       const v = q.value.trim();
       edit(/^([0-9-]{10,17}X?)$/i.test(v) ? { isbn: v } : { title: v });
     };
+    watch(box, draw);
     await draw();
   }
   function scanInput(input, accept, state) {
@@ -445,10 +468,13 @@ export function studio({
   async function history() {
     panel(
       "السجل والمحذوفات|History and trash",
-      `<small>${local()} · ${t("تعديلات يدوية وحذف من هذا الجهاز. الاسترجاع يُزامَن عند تفعيل مزامنة الكتب.|Local edits and deletions. Restores sync when book sync is enabled.")}</small><div id="versions"></div>`,
+      `<small>${local("journal")} · ${t("التعديلات اليدوية والحذف. الاسترجاع يُزامَن عند تفعيل مزامنة الكتب.|Manual edits and deletions. Restores sync when book sync is enabled.")}</small><div id="versions"></div>`,
     );
     const el = $("#versions");
-    const entries = await db.journal.reverse().toArray();
+    watch(el, history);
+    const entries = (await db.journal.toArray()).sort(
+      (a, b) => b.time - a.time,
+    );
     const active = new Map(rows().map((b) => [b.syncId, b])),
       deleted = new Map((await db.deleted.toArray()).map((b) => [b.syncId, b]));
     for (const versions of groups(entries, (e) => e.copy)) {
@@ -456,9 +482,9 @@ export function studio({
       const { before: b, copy, time } = entry,
         live = active.get(copy),
         last = live || deleted.get(copy);
-      if (!last) continue;
+
       const d = document.createElement("details");
-      d.innerHTML = `<summary>${live ? t("تعديل|Edit") : t("محذوف|Deleted")} · ${esc(b.title)} · ${new Date(time).toLocaleString()}</summary>`;
+      d.innerHTML = `<summary>${live ? t("تعديل|Edit") : last ? t("محذوف|Deleted") : t("نسخة سابقة|Previous copy")} · ${esc(b.title)} · ${new Date(time).toLocaleString()}</summary>`;
       el.append(d);
       for (const version of versions) {
         const prev = version.before,
@@ -492,8 +518,18 @@ export function studio({
                     .where({ syncId: copy })
                     .first(),
                   now = existing || (await db.deleted.get(copy));
-                if (now?.rev !== last.rev) throw Error();
-                const next = stamp(prev, now);
+                if (
+                  now?.rev !== last?.rev ||
+                  !(await db.journal
+                    .where("after")
+                    .equals(version.after)
+                    .count())
+                )
+                  throw Error();
+                const next = stamp(
+                  prev,
+                  now || { syncId: copy, rev: version.after },
+                );
                 if (existing) {
                   next.id = existing.id;
                   await archiveVersion(db, existing, next);
@@ -517,16 +553,17 @@ export function studio({
     if (!el.children.length) el.textContent = t("السجل فارغ|No history");
     action(
       "clearHistory",
-      "مسح السجل والمحذوفات المحلية نهائيًا|Permanently clear local history and trash",
+      "مسح السجل والمحذوفات نهائيًا|Permanently clear history and trash",
       async () => {
         if (
           confirm(
             t(
-              "لن تستطيع الاسترجاع من السجل بعد المسح. متابعة؟|Clearing history prevents recovery. Continue?",
+              "المسح نهائي وينتقل للأجهزة الأخرى عند مزامنة السجل. متابعة؟|Clearing is permanent and propagates when history sync is enabled. Continue?",
             ),
           )
         ) {
-          await db.journal.clear();
+          await clearJournal(db);
+          sync.deskChanged("journal");
           await history();
         }
       },
@@ -675,7 +712,7 @@ export function studio({
     const locations = [...new Set(pool.map((b) => b.location).filter(Boolean))];
     panel(
       "ذاكرة الرف|Shelf memory",
-      `<small>${local()}</small><p>${t("اختر رفًا، أضف صورة ثم حدّد كتابًا والمس موضعه في الصورة. تُرتّب الجيرة من اليمين إلى اليسار.|Choose a shelf, add a photo, select a book and tap its position. Neighbors run right to left.")}</p>${!locations.length ? t("سجّل موقع كتاب أولًا|Set a book location first") : `<select id="shelfName">${locations.map((s) => `<option>${esc(s)}</option>`).join("")}</select><div id="shelfEditor"></div>`}`,
+      `<small>${local("shelfPhotos")} · ${t("المواضع|Positions")} · ${local("shelfPins")}</small><p>${t("اختر رفًا، أضف صورة ثم حدّد كتابًا والمس موضعه في الصورة. تُرتّب الجيرة من اليمين إلى اليسار.|Choose a shelf, add a photo, select a book and tap its position. Neighbors run right to left.")}</p>${!locations.length ? t("سجّل موقع كتاب أولًا|Set a book location first") : `<select id="shelfName">${locations.map((s) => `<option>${esc(s)}</option>`).join("")}</select><div id="shelfEditor"></div>`}`,
     );
     const pick = $("#shelfName");
     if (!pick) return;
@@ -720,13 +757,25 @@ export function studio({
           const bmp = await createImageBitmap(f);
           const photo = snapshot(bmp, 1800).toDataURL("image/jpeg", 0.82);
           bmp.close();
-          await db.desk.put({ id, photo, points: {} });
+          await write(id, { photo }, "shelfPhotos", "shelfPins");
           await draw();
         } catch {
           fail();
         }
       };
-      if (!model.photo) return;
+      if (!model.photo || model.base !== model.photoRev) {
+        const ordered = books
+          .filter((b) => model.points[b.syncId])
+          .sort((a, b) => model.points[a.syncId].x - model.points[b.syncId].x);
+        if (ordered.length) {
+          editor.querySelector("#neighbors").textContent = t(
+            "ترتيب المواضع من اليسار إلى اليمين. فعّل مزامنة الصورة المطابقة لعرض العلامات.|Left-to-right positions. Sync the matching photo to see pins.",
+          );
+          list(editor.querySelector("#ordered"), ordered);
+        }
+        if (!model.photo) return;
+        model.points = {};
+      }
       const img = new Image();
       img.src = model.photo;
       wall.append(img);
@@ -819,7 +868,12 @@ export function studio({
           y: ((e.clientY - rect.top) * 100) / rect.height,
         };
         try {
-          await db.desk.put(model);
+          const pin = books[index].syncId;
+          await write(
+            id,
+            { pin, base: model.photoRev, pos: model.points[pin] },
+            "shelfPins",
+          );
           await draw();
           if (pick.value === name) {
             editor.querySelector("select").value = index;
@@ -836,12 +890,13 @@ export function studio({
       remove.textContent = t("إزالة صورة الرف|Remove shelf photo");
       remove.onclick = async () => {
         if (confirm(remove.textContent + "؟")) {
-          await db.desk.delete(id);
+          await write(id, { photo: null }, "shelfPhotos", "shelfPins");
           await draw();
         }
       };
       editor.append(remove);
     }
+    watch(editor, draw);
     pick.onchange = () => draw().catch(fail);
     draw().catch(fail);
   }
@@ -850,17 +905,200 @@ export function studio({
       "اسأل أمين المكتبة|Ask the librarian",
       `<p>${t("بحث محلي في كل المكتبات. اجمع بين حالة القراءة والسنة وكلمات تصف الكتاب أو غلافه.|Search all libraries locally. Combine reading status, year and words describing the book or cover.")}</p>
     <input type="search" id="ask" placeholder="${t("مثال · كتب غير مقروءة عن عمان|Example · unread books about Oman")}">
-    <div id="prompts"></div><button id="saveQuery">${t("حفظ كرف ذكي|Save smart shelf")}</button><small>${local()}</small><div id="smart"></div><p id="answer"></p><div id="hits"></div>`,
+    <div id="prompts"></div>
+    <details class="deepOptions"><summary>${t("تحليل المعنى بالذكاء الاصطناعي|AI semantic analysis")}</summary>
+    <p>${t("يعمل النموذج على جهازك. عند التشغيل الأول تُنزّل ملفات نموذج متعدد اللغات من Hugging Face ومحرّك التشغيل (نحو ١٥٠ ميغابايت). لا نرسل بيانات مكتبتك إلى النموذج عبر الإنترنت. قد يستغرق التحليل عدة دقائق.|Runs locally. First use downloads a multilingual model from Hugging Face and its runtime (about 150 MB). No library data is sent to the model provider. Analysis may take several minutes.")}</p>
+    <button id="deep"></button><small id="thinking" role="status"></small></details><button id="saveQuery">${t("حفظ كرف ذكي|Save smart shelf")}</button><small>${local("smart")}</small><div id="smart"></div><p id="answer"></p><div id="hits"></div>`,
     );
     const q = $("#ask"),
       hits = $("#hits"),
       answer = $("#answer"),
       stored = $("#smart");
+    const deep = $("#deep"),
+      progress = $("#thinking");
+    let worker,
+      busy = false,
+      debounce;
+    function cancel() {
+      worker?.terminate();
+      worker = null;
+      busy = false;
+      progress.textContent = "";
+      deep.textContent = t("تحليل دلالي على الجهاز|Analyze meaning locally");
+    }
+    $("dialog").addEventListener(
+      "close",
+      () => {
+        clearTimeout(debounce);
+        cancel();
+      },
+      { once: true },
+    );
+    function pairs(pool, vectors) {
+      const result = compare(pool, vectors, q.value);
+      hits.replaceChildren();
+      answer.textContent =
+        t("المقتنيات بالعربية|Arabic titles") +
+        " " +
+        result.ar +
+        t(" · بالإنجليزية | · English titles ") +
+        result.en +
+        ". " +
+        (!result.en || !result.ar
+          ? t("تحقق من حقل اللغة في المقتنيات.|Check book language fields.")
+          : !result.pairs.length
+            ? t(
+                "لم أجد دليلًا كافيًا للربط. أضف تصنيفًا أو فهرسًا، أو جرّب التحليل الدلالي.|Insufficient evidence. Add classification or contents, or try semantic analysis.",
+              )
+            : t(
+                "أقترح مقارنة الأزواج التالية حسب الموضوع. التشابه لا يثبت أنها ترجمات. أعرض حتى نتيجتين لكل عنوان إنجليزي.|These pairs share subject matter. They may not be translations. Up to two matches per English title.",
+              ) +
+              " (" +
+              result.pairs.length +
+              ")");
+      if (result.leading.length) {
+        const summary = document.createElement("p");
+        summary.textContent =
+          t(
+            "أبرز الموضوعات المشتركة وعدد الأزواج · |Shared topics by pair count · ",
+          ) +
+          result.leading
+            .map(([topic, n]) => t(topic) + " (" + n + ")")
+            .join(" · ");
+        hits.append(summary);
+      }
+      let offset = 0;
+      function more() {
+        for (const pair of result.pairs.slice(offset, offset + 12)) {
+          const el = document.createElement("section");
+          el.className = "bookPair";
+          const reasons = [
+            pair.sameWork ? t("عنوان موحّد|Uniform title") : "",
+            pair.code,
+            ...pair.shared.slice(0, 4).map(t),
+            pair.sim >= 0.56
+              ? t(
+                  "تقارب دلالي في العنوان أو الفهرس|Semantic similarity in title or contents",
+                )
+              : "",
+          ].filter(Boolean);
+          const why = document.createElement("p");
+          why.textContent = t("سبب الربط · |Evidence · ") + reasons.join(" · ");
+          const group = document.createElement("div");
+          list(group, [pair.en, pair.ar]);
+          el.append(group, why);
+          hits.append(el);
+        }
+        offset += 12;
+        if (offset < result.pairs.length) {
+          const button = document.createElement("button");
+          button.textContent = t("مزيد من المقارنات|More pairs");
+          button.onclick = () => {
+            button.remove();
+            more();
+          };
+          hits.append(button);
+        }
+      }
+      more();
+    }
+    cancel();
+    deep.onclick = () => {
+      if (busy) {
+        cancel();
+        return;
+      }
+      if (!q.value.trim())
+        q.value = t(
+          "قارن الكتب العربية والإنجليزية حسب الموضوع|Compare Arabic and English books by topic",
+        );
+      const pool = rows().slice(),
+        question = q.value,
+        matching = compareIntent(question);
+      if (!pool.length) {
+        progress.textContent = t("أضف مقتنيات أولًا|Add items first");
+        return;
+      }
+      clearTimeout(debounce);
+      const failed = () => {
+        cancel();
+        run();
+        progress.textContent = t(
+          "تعذّر تحميل النموذج أو تشغيله. أعرض نتائج البحث الأساسي.|Model unavailable. Showing basic results.",
+        );
+      };
+      try {
+        worker ||= new Worker(new URL("./meaning.worker.js", import.meta.url), {
+          type: "module",
+        });
+        busy = true;
+        deep.textContent = t("إلغاء التحليل|Cancel analysis");
+        progress.textContent = t("تهيئة النموذج…|Preparing model…");
+        worker.onerror = failed;
+        worker.onmessage = ({ data }) => {
+          if (data.failed) return failed();
+          if (data.loading !== undefined) {
+            progress.textContent =
+              t("تنزيل ملفات النموذج · |Downloading model · ") +
+              data.loading +
+              "%";
+            return;
+          }
+          if (!data.vectors) {
+            progress.textContent =
+              t("تحليل الكتب · |Analyzing books · ") +
+              data.ready +
+              " / " +
+              data.total;
+            return;
+          }
+          busy = false;
+          deep.textContent = t(
+            "تحليل دلالي على الجهاز|Analyze meaning locally",
+          );
+          progress.textContent = t(
+            "اكتمل التحليل محليًا|Local analysis complete",
+          );
+          if (matching) pairs(pool, data.vectors);
+          else {
+            const query = data.vectors.pop();
+            const sorted = pool
+              .map((book, i) => ({
+                book,
+                score: similarity(data.vectors[i], query),
+              }))
+              .filter((x) => x.score >= 0.34)
+              .sort((a, b) => b.score - a.score);
+            answer.textContent =
+              t(
+                "الأقرب لمعنى السؤال وفق العناوين والفهارس · |Closest by title and contents · ",
+              ) + sorted.length;
+            list(
+              hits,
+              sorted.map((x) => x.book),
+            );
+          }
+        };
+        const texts = pool.map(description);
+        if (!matching) texts.push(question.slice(0, 420));
+        worker.postMessage({ texts });
+      } catch {
+        failed();
+      }
+    };
     function run() {
+      clearTimeout(debounce);
+      if (busy) cancel();
+      progress.textContent = "";
+
       let text = " " + key(q.value) + " ";
       hits.replaceChildren();
       answer.textContent = "";
       if (!text.trim()) return;
+      if (compareIntent(text)) {
+        pairs(rows());
+        return;
+      }
       const filters = [];
       const rules = [
         [
@@ -941,8 +1179,17 @@ export function studio({
       answer.textContent = t("عدد النتائج|Matches") + " · " + found.length;
       list(hits, found);
     }
-    q.oninput = run;
+    q.oninput = () => {
+      clearTimeout(debounce);
+      if (busy) cancel();
+      if (compareIntent(q.value)) debounce = setTimeout(run, 300);
+      else run();
+    };
+    q.onkeydown = (e) => {
+      if (e.key === "Enter") run();
+    };
     for (const example of [
+      "قارن الكتب العربية والإنجليزية حسب الموضوع|Compare Arabic and English books by topic",
       "كتب غير مقروءة|Unread books",
       "هدايا|Gifts",
       "بلا موقع|Unplaced",
@@ -961,6 +1208,7 @@ export function studio({
       const queries = await db.desk.where("id").startsWith("query:").toArray();
       stored.replaceChildren();
       for (const item of queries) {
+        if (item.deleted) continue;
         const div = document.createElement("div"),
           btn = document.createElement("button"),
           remove = document.createElement("button");
@@ -970,18 +1218,19 @@ export function studio({
           run();
         };
         remove.textContent = t("إزالة|Remove");
-        remove.onclick = () => db.desk.delete(item.id).then(draw).catch(fail);
+        remove.onclick = () =>
+          write(item.id, { deleted: true }, "smart").then(draw).catch(fail);
         div.append(btn, remove);
         stored.append(div);
       }
     }
     $("#saveQuery").onclick = () => {
       if (key(q.value))
-        db.desk
-          .put({ id: "query:" + key(q.value), text: q.value.trim() })
+        write("query:" + key(q.value), { text: q.value.trim() }, "smart")
           .then(draw)
           .catch(fail);
     };
+    watch(stored, draw);
     return draw();
   }
   function menu() {

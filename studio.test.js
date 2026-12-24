@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { preview } from "vite";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
@@ -118,6 +119,102 @@ try {
     () => /LIBRARY/i.test(document.querySelector("[name=contents]").value),
     null,
     { timeout: 30000 },
+  );
+  await p.click("#close");
+  await p.click("#settings");
+  const select = (page, k) => page.check('[data-sync-option="' + k + '"]');
+  async function snapshot(page) {
+    const d = page.waitForEvent("download");
+    await page.click("#shareCloud");
+    return JSON.parse(await readFile(await (await d).path(), "utf8"));
+  }
+  assert.equal((await snapshot(p)).desk, undefined);
+  await p.click("#syncNone");
+  await select(p, "shelfPins");
+  const pinOnly = await snapshot(p);
+  assert.deepEqual(Object.keys(pinOnly.desk), ["shelfPins"]);
+  assert.equal(pinOnly.rows.length, 0);
+  assert.equal(Object.keys(pinOnly.desk.shelfPins[0].points).length, 1);
+  assert(!JSON.stringify(pinOnly).includes("data:image"));
+  await p.click("#syncAll");
+  const full = await snapshot(p);
+  assert(full.desk.shelfPhotos[0].photo.startsWith("data:image/jpeg"));
+  assert.equal(full.desk.smart.length, 1);
+  assert.equal(full.desk.wishes.length, 1);
+  assert.equal(full.desk.journal.length, 3);
+  assert(full.desk.journal.every((v) => !v.before.id));
+  const b = await browser.newPage();
+  b.on("dialog", (d) => d.accept());
+  b.on("pageerror", (e) => errors.push(e.message));
+  b.setDefaultTimeout(6500);
+  await b.goto(server.resolvedUrls.local[0]);
+  await b.click("#settings");
+  await b.click("#syncNone");
+  await select(b, "wishes");
+  async function receive(data, n) {
+    await b.evaluate(
+      () => (document.querySelector("#cloudState").textContent = ""),
+    );
+    await b.setInputFiles("#cloudFile", {
+      name: "tools.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(data)),
+    });
+    await b.waitForFunction(
+      (n) =>
+        document.querySelector("#cloudState").textContent.endsWith("· " + n),
+      n,
+    );
+  }
+  await receive(full, 1);
+  await b.click("#syncAll");
+  const limited = await snapshot(b);
+  assert.equal(limited.desk.wishes.length, 1);
+  for (const name of ["shelfPhotos", "shelfPins", "smart", "journal"])
+    assert.equal(limited.desk[name].length, 0);
+  const toolsOnly = { format: "eLibrary-1", rows: [], desk: full.desk };
+  await receive(toolsOnly, 6);
+  await receive(toolsOnly, 0);
+  const copy = await snapshot(b);
+  assert.deepEqual(copy.desk.shelfPins, full.desk.shelfPins);
+  assert.deepEqual(copy.desk.shelfPhotos, full.desk.shelfPhotos);
+  await b.click("#done");
+  await b.click("#fair");
+  await b.click("#wishes button:last-child");
+  await b.waitForSelector("#wishes button", { state: "detached" });
+  await b.click("#close");
+  await b.click("#moreDesk");
+  await b.click("#journal");
+  await b.click("#clearHistory");
+  await b.waitForSelector("#versions details", { state: "detached" });
+  await b.click("#close");
+  await b.click("#settings");
+  await receive(toolsOnly, 0);
+  const cleared = await snapshot(b);
+  assert.equal(cleared.desk.journal.length, 0);
+  assert.equal(cleared.desk.cleared.length, 3);
+  assert(cleared.desk.wishes[0].deleted);
+  await b.click("#done");
+  await b.click("#transfer");
+  await b.setInputFiles("#import", {
+    name: "books.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from(
+      "Title,Language\nتاريخ الإمارات,العربية\nHistory of the United Arab Emirates,English\nرياضيات,العربية\nHistory of Japan,English",
+    ),
+  });
+  await b.click("#confirm");
+  await b.click("#moreDesk");
+  await b.click("#librarian");
+  await b.fill(
+    "#ask",
+    "حدد الكتب العربية المقابلة للكتب الإنجليزية الذي تعتقد أنها من نفس الموضوع",
+  );
+  await b.waitForSelector(".bookPair");
+  assert.match(await b.innerText("#hits"), /الإمارات/);
+  assert.doesNotMatch(await b.innerText("#hits"), /رياضيات|Japan/);
+  console.log(
+    "Selective tool sync, replay, journal clearing and bilingual comparison passed",
   );
   assert.deepEqual(errors, []);
   console.log(

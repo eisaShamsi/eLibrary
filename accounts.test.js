@@ -13,6 +13,15 @@ const url = server.resolvedUrls.local[0];
 const filename = "eLibrary-12345678-1234-1234-1234-123456789abc.sync.json";
 const remote = {
   format: "eLibrary-1",
+  desk: {
+    wishes: [
+      {
+        id: "wish:cloud",
+        text: "cloud",
+        rev: Date.now() + "-" + crypto.randomUUID(),
+      },
+    ],
+  },
   rows: [
     {
       title: "Account fixture",
@@ -93,6 +102,7 @@ async function scenario(provider, bad = false) {
     if (path.includes("/upload/") || path.endsWith("/content")) {
       const body = r.postDataBuffer().toString();
       assert(body.includes("Account fixture") && !body.includes("test-token"));
+      assert(body.includes("wish:cloud"));
       uploads++;
       return respond({});
     }
@@ -102,6 +112,7 @@ async function scenario(provider, bad = false) {
   try {
     await page.goto(url);
     await page.click("#settings");
+    await page.check('[data-sync-option="wishes"]');
     await page.selectOption("#accountProvider", provider);
     await page.selectOption("#accountMode", "manual");
     for (const input of await page.locator("[data-public]").all())
@@ -155,6 +166,7 @@ async function scenario(provider, bad = false) {
         ]);
       }
       assert.match(await page.evaluate(() => window.upload), /Account fixture/);
+      assert.match(await page.evaluate(() => window.upload), /wish:cloud/);
     } else assert.equal(uploads, 1);
     assert.equal(
       (await page.locator('.card:has-text("Account fixture")').count()) ||
