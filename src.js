@@ -1,3 +1,11 @@
+import {
+  remoteMaintenance,
+  remoteRunning,
+  remoteEnabled,
+  remoteStatus,
+  setRemote,
+  remoteKey,
+} from "./remote.js";
 import { background, allowed } from "./background.js";
 import {
   fingerprint,
@@ -316,7 +324,10 @@ function render() {
         show();
         searchStatus();
       },
-      sync.panel,
+      (el) => {
+        sync.panel(el);
+        remote.panel($("#remotePanel"));
+      },
     );
   };
 
@@ -895,7 +906,9 @@ function transfer() {
               ...new Set([...extraFields(), ...extraKeys(rows)]),
             ]);
             localStorage.removeItem(scopeKey());
-            localStorage.multiSourceBooks = enableSearch ? "on" : "off";
+            if (remoteEnabled(currentLibrary()))
+              setRemote(currentLibrary(), enableSearch ? "on" : "paused");
+            else localStorage.multiSourceBooks = enableSearch ? "on" : "off";
             window.dispatchEvent(new Event("settings-edited"));
             if (!enableSearch) activeSearch?.abort();
             await refresh();
@@ -938,9 +951,11 @@ const coverSignature = (b) => coverFingerprint(b, prefs, coverRound);
 const checkedFor = (b) => (coversOnly() ? b.coverChecked : b.checkedBook);
 
 const auto = () =>
-  coversOnly()
-    ? localStorage.getItem(scopeKey()) === "covers"
-    : localStorage.multiSourceBooks === "on";
+  remoteEnabled(currentLibrary())
+    ? remoteRunning(currentLibrary())
+    : coversOnly()
+      ? localStorage.getItem(scopeKey()) === "covers"
+      : localStorage.multiSourceBooks === "on";
 function pendingBook(b) {
   if (coversOnly())
     return (
@@ -1005,8 +1020,9 @@ function searchStatus() {
      : ""
  }
  ${webEnabled() ? `<small id="webBudget">${webStatus(t)}</small>` : ""}
- <label><input type="checkbox" id="backgroundMaintenance" ${allowed() ? "checked" : ""}> ${t("متابعة البحث بعد إغلاق التطبيق عندما يسمح النظام|Continue after closing when the system allows")}</label>
- <small>${t("يُحفظ التقدّم على هذا الجهاز. قد يوقف النظام العمل في الخلفية، خصوصًا على آيفون وآيباد. يُستأنف البحث النشط تلقائيًا عند العودة.|Progress is saved on this device. Background work may be suspended, especially on iPhone and iPad. Active searches resume automatically when you return.")}</small>
+ ${remoteEnabled(currentLibrary()) ? '<small id="remoteSummary">' + remoteStatus(currentLibrary(), t) + "</small>" : ""}
+ <label ${remoteEnabled(currentLibrary()) ? "hidden" : ""}><input type="checkbox" id="backgroundMaintenance" ${allowed() ? "checked" : ""}> ${t("متابعة البحث بعد إغلاق التطبيق عندما يسمح النظام|Continue after closing when the system allows")}</label>
+ <small ${remoteEnabled(currentLibrary()) ? 'style="display:none"' : ""}>${t("يُحفظ التقدّم على هذا الجهاز. قد يوقف النظام العمل في الخلفية، خصوصًا على آيفون وآيباد. يُستأنف البحث النشط تلقائيًا عند العودة.|Progress is saved on this device. Background work may be suspended, especially on iPhone and iPad. Active searches resume automatically when you return.")}</small>
  <small id="coverStats">${t("صور محفوظة على الجهاز|Stored images")} ${local} · ${t("روابط خارجية|External links")} ${remote} · ${t("بلا غلاف|Missing cover")} ${missing} · ${t("تعذّر التحميل|Failed downloads")} ${failed} · ${t("مقتنيات لها مقترحات|Items with suggestions")} ${proposed}</small>
  <small>${t("بانتظار البحث|Pending")} ${remaining} · ${t("تم فحصها|Checked")} ${checked} · ${t("حُدّثت تلقائيًا بأي حقل|Any field updated")} ${updated} · ${t("للمراجعة|Review")} ${reviewCount} · ${t("دون تغيير|Unchanged")} ${unchanged} · ${t("بلا مؤلف أو ISBN|Missing both author and ISBN")} ${needAuthor}</small>
  ${auto() && !remaining ? `<small>${t("اكتمل الفحص. استأنف لإعادة البحث عن النواقص. تُفحص الإضافات الجديدة تلقائيًا.|Finished. Resume to retry missing details. New items are checked automatically.")}</small>` : ""}
@@ -1131,7 +1147,9 @@ function searchStatus() {
       newRound(coversOnly());
       deferred.clear();
     }
-    if (coversOnly())
+    if (remoteEnabled(currentLibrary()))
+      setRemote(currentLibrary(), running ? "paused" : "on");
+    else if (coversOnly())
       localStorage.setItem(scopeKey(), running ? "paused" : "covers");
     else {
       localStorage.multiSourceBooks = running ? "off" : "on";
@@ -1153,6 +1171,26 @@ function scanJob() {
     prefs: { arabic, archive, google, shamela, appleBooks },
   };
 }
+const remote = remoteMaintenance({
+  db,
+  t,
+  scanJob,
+  rows: () => items,
+  pending: pendingBook,
+  refresh: async () => {
+    items = await loadLibrary();
+    show(true);
+    searchStatus();
+  },
+  publish: (b) => sync.publish(b),
+  notify: () => {
+    activeSearch?.abort();
+    if (remoteRunning(currentLibrary()) && !items.some(pendingBook))
+      newRound(coversOnly());
+    searchStatus();
+    startSearch();
+  },
+});
 const configure = background(
   db,
   () => activeSearch?.abort(),
@@ -1172,6 +1210,7 @@ window.addEventListener("storage", (e) => {
     [
       "multiSourceBooks",
       "backgroundMaintenance",
+      remoteKey(currentLibrary()),
       scopeKey(),
       roundKey(false),
       roundKey(true),
@@ -1185,6 +1224,11 @@ window.addEventListener("storage", (e) => {
   }
 });
 function startSearch() {
+  remote.run();
+  if (remoteEnabled(currentLibrary())) {
+    configure(scanJob(), false);
+    return;
+  }
   const pending = auto() && items.some(pendingBook);
   if (configure(scanJob(), pending)) return;
   if (dialog.open || activeSearch || !pending || !navigator.onLine) return;
@@ -1201,7 +1245,10 @@ function startSearch() {
     })
     .finally(() => {
       activeSearch = null;
-      configure(scanJob(), auto() && items.some(pendingBook));
+      configure(
+        scanJob(),
+        !remoteEnabled(currentLibrary()) && auto() && items.some(pendingBook),
+      );
       searchStatus();
       if (auto() && navigator.onLine && items.some(pendingBook))
         setTimeout(startSearch, searchError ? 60000 : 100);

@@ -1,3 +1,6 @@
 node_modules/
 dist/
 /public/scan/
+.wrangler/
+.dev.vars*
+.env*

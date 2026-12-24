@@ -401,3 +401,12 @@ footer button {
   color: inherit;
   text-decoration: underline;
 }
+#remotePanel {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+#remotePanel label {display: grid;gap: 4px; min-width: 0;}
+#remotePanel input {width: 100%; min-width: 0;}
+#remotePanel a { color: inherit; text-decoration: underline; }
+#remotePanel output:empty {display: none;}

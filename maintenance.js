@@ -44,6 +44,7 @@ export async function processBook(
   image,
   onFacts,
   background = false,
+  cloudResults,
 ) {
   async function commit(patch, finish) {
     return db.transaction("rw", db.copies, db.cloud, async () => {
@@ -97,16 +98,18 @@ export async function processBook(
 
   try {
     let unavailable = false;
-    const results = await lookup(
-      clean(book.isbn),
-      book.title,
-      book.author,
-      signal,
-      prefs,
-    ).catch(() => {
-      unavailable = true;
-      return [];
-    });
+    const results =
+      cloudResults ??
+      (await lookup(
+        clean(book.isbn),
+        book.title,
+        book.author,
+        signal,
+        prefs,
+      ).catch(() => {
+        unavailable = true;
+        return [];
+      }));
     signal.throwIfAborted();
     let match = choose(book, results);
     if (match?.key && !match.review && (!only || !match.cover)) {
