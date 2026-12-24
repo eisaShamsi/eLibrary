@@ -1,3 +1,4 @@
+import { studio, moreFields, copyCode, contentLine } from "./studio.js";
 import { webStatus, webEnabled, webImages, mergeImages } from "./web-covers.js";
 import {
   safeCover,
@@ -118,20 +119,24 @@ const db = new Dexie("eLibrary");
 db.version(1).stores({ copies: "++id" });
 schema(db);
 await initTitle(db);
-let loans = [];
+let loans = [],
+  collection = [],
+  across = false,
+  maintenance = false,
+  visibleRows = [];
 const libraryLabel = (id) =>
   Array.from($("#libraryPicker").options).find((o) => o.value === String(id))
     ?.text || "—";
 async function loadLibrary(initial = false) {
-  const all = await db.copies.reverse().toArray();
+  const all = (collection = (await db.copies.reverse().toArray()).map(
+    normalizeCopy,
+  ));
   rememberLibraries(all);
   if (initial) selectLibrary(localStorage.activeLibrary || 1);
   loans = all.filter(
     (b) => b.transfer?.mode === "loan" && b.transfer.home === currentLibrary(),
   );
-  return all
-    .filter((b) => bookLibrary(b) === currentLibrary())
-    .map(normalizeCopy);
+  return all.filter((b) => bookLibrary(b) === currentLibrary());
 }
 function inLibrary(row, destination = currentLibrary()) {
   const next = { ...row };
@@ -140,6 +145,7 @@ function inLibrary(row, destination = currentLibrary()) {
   return next;
 }
 function switchLibrary(id) {
+  across = false;
   activeSearch?.abort();
   deferred.clear();
   retry.clear();
@@ -256,6 +262,28 @@ window.addEventListener("settings-received", ({ detail: keys }) => {
     }
   }
 });
+async function openCopy(row) {
+  if (row.id && bookLibrary(row) !== currentLibrary()) {
+    await switchLibrary(bookLibrary(row));
+    const target = items.find((b) => b.id === row.id);
+    if (target) edit(target);
+  } else edit(row);
+}
+const desk = studio({
+  db,
+  t,
+  esc,
+  openPanel,
+  openCopy,
+  edit,
+  refresh,
+  sync,
+  libraryLabel,
+  rows: () => collection,
+  current: () => items,
+  visible: () => visibleRows,
+  stop: () => activeSearch?.abort(),
+});
 function render() {
   document.documentElement.lang = en ? "en" : "ar";
   document.documentElement.dir = en ? "ltr" : "rtl";
@@ -282,15 +310,11 @@ function render() {
       sync.panel,
     );
   };
-  const totals = [
-    books().length,
-    ...["2", "1", "0"].map(
-      (n) => books().filter((b) => (b.status || "0") === n).length,
-    ),
-  ];
+
   $("main").innerHTML =
     `<div class="libraryBar"><label>${icon("library-big")}<select id="libraryPicker" aria-label="${t("المكتبة الحالية|Current library")}"></select></label><button id="editLibrary">${t("تعديل|Edit")}</button><button id="newLibrary">${icon("plus")}${t("مكتبة جديدة|New library")}</button></div><section class="hero"><h1 class="libraryName"></h1>
- <div class="stats">${["إجمالي المقتنيات|Total items", "مقروء|Read", "قيد القراءة|Reading", "غير مقروء|Unread"].map((s, i) => `<button data-tab="${i}" aria-pressed="${i === tab}">${icon(["library-big", "book-check", "book-open", "book-marked"][i])}<b>${totals[i]}</b><small>${t(s)}</small></button>`).join("")}</div></section>
+ <div class="stats">${["إجمالي المقتنيات|Total items", "مقروء|Read", "قيد القراءة|Reading", "غير مقروء|Unread"].map((s, i) => `<button data-tab="${i}" aria-pressed="${i === tab}">${icon(["library-big", "book-check", "book-open", "book-marked"][i])}<b></b><small>${t(s)}</small></button>`).join("")}</div></section>
+ <div class="deskNav"><button id="everywhere" aria-pressed="${across}">${icon("library-big")}${t("كل مكتباتي|All libraries")}</button><button id="discover">${icon("book-open")}${t("اكتشف|Discover")}</button><button id="fair">${icon("book-marked")}${t("معرض الكتاب|Book fair")}</button><button id="moreDesk">${icon("list")}${t("المزيد|More")}</button></div>
  <aside id="enrichment"></aside>
  <div class="bar"><div class="search">${icon("search")}<input id="q" autocomplete="off" aria-controls="recent" aria-expanded="false" value="${esc(query)}" type="search" placeholder="${t("ابحث بالعنوان، المؤلف، الرقم الدولي أو المكان…|Search title, author, ISBN or location…")}"><div id="recent" hidden></div></div>
  <button id="imageSearch" aria-label="${t("بحث بالصورة|Search by image")}" title="${t("بحث بالصورة|Search by image")}">${icon("camera")}</button><button class="primary" id="add">${icon("plus")}${t("إضافة مقتنى|Add item")}</button></div>
@@ -300,6 +324,14 @@ function render() {
  <div class="views"><button id="shelves" aria-label="${t("أرفف|Shelves")}" title="${t("أرفف|Shelves")}">${icon("library-big")}</button><button id="grid" aria-label="${t("شبكة|Grid")}">${icon("layout-grid")}</button><button id="list" aria-label="${t("قائمة|List")}">${icon("list")}</button></div></div>
  <div id="info"></div><div id="results"></div><footer>${t("تُحفظ مكتبتك في هذا المتصفح. احتفظ بنسخة احتياطية دورية.|Stored in this browser. Back up regularly.")} · <a href="https://openlibrary.org/">Open Library</a> · <a href="https://www.safahat.org/books/">صفحات</a><button id="about">${t("حول التطبيق|About")}</button></footer>`;
   showTitle(t);
+  $("#everywhere").onclick = () => {
+    across = !across;
+    place = "";
+    show();
+  };
+  $("#discover").onclick = desk.discover;
+  $("#moreDesk").onclick = desk.menu;
+  $("#fair").onclick = desk.fair;
   $("#libraryPicker").onchange = (e) =>
     switchLibrary(e.target.value === "1" ? 1 : e.target.value);
   const manage = (create) => {
@@ -366,7 +398,7 @@ const detailOptions = [
 function filters() {
   const locations = [
     ...new Set(
-      books()
+      (across && !demo ? collection : books())
         .map((b) => b.location)
         .filter(Boolean),
     ),
@@ -455,7 +487,19 @@ function show(keepPage = false) {
     $("#" + mode).classList.toggle("active", selected);
     $("#" + mode).setAttribute("aria-pressed", String(selected));
   }
-  let rows = books().filter(
+  $("#everywhere").setAttribute("aria-pressed", String(across));
+  $("#enrichment").hidden = across;
+  $("#add").title =
+    t("إضافة إلى|Add to") + " " + libraryLabel(currentLibrary());
+  const pool = across && !demo ? collection : books();
+  const counts = [pool.length, 0, 0, 0];
+  for (const b of pool) counts[3 - Number(b.status || 0)]++;
+  document
+    .querySelectorAll("[data-tab]")
+    .forEach(
+      (btn) => (btn.querySelector("b").textContent = counts[btn.dataset.tab]),
+    );
+  let rows = pool.filter(
     (b) =>
       (!tab || (b.status || "0") === String(3 - tab)) &&
       matchesClass(b, subject) &&
@@ -491,10 +535,22 @@ function show(keepPage = false) {
               .filter(([k]) => k.startsWith("extra:"))
               .map(([, v]) => v),
             b.contributors,
+            b.work,
+            b.series,
+            b.part,
+            b.issue,
+            b.contents,
+            b.visual,
+            b.authority,
+            b.temporary,
+            b.notes,
+            copyCode(b),
+            across ? libraryLabel(bookLibrary(b)) : "",
           ].join(" "),
         ).includes(norm(query))),
   );
   sortBooks(rows, order, en, hasCover);
+  visibleRows = demo ? [] : rows;
   $("#info").innerHTML =
     (demo
       ? `<span>${t("مقتنيات تجريبية|Sample collection")}</span><button id="start">${t("بدء مكتبتي الفارغة|Start empty")}</button>`
@@ -502,7 +558,13 @@ function show(keepPage = false) {
     (place || tab || detailsFilter || subject
       ? `<button id="clear">${subject === "none" ? t("غير مصنّف|Unclassified") : esc(subject.toUpperCase())} ${detailsFilter ? t(detailOptions[detailsFilter]) : ""} ${esc(place)} ${tab ? t(choices.status[3 - tab]) : ""} ${icon("x")}</button>`
       : "");
-  if (loans.length) {
+  if (across)
+    $("#info").insertAdjacentHTML(
+      "afterbegin",
+      `<button id="localOnly">${t("جميع المكتبات|All libraries")} · ${rows.length} ×</button>`,
+    );
+  if ($("#localOnly")) $("#localOnly").onclick = () => $("#everywhere").click();
+  if (loans.length && !across) {
     $("#info").insertAdjacentHTML(
       "beforeend",
       `<details><summary>${t("كتب مُعارة لمكتبات أخرى|Books on loan elsewhere")} (${loans.length})</summary>${loans.map((b, i) => `<button data-loan="${i}">${esc(b.title)} · ${esc(b.transfer.shelf)} ← ${esc(libraryLabel(bookLibrary(b)))} · ${esc(b.location)}</button>`).join("")}</details>`,
@@ -544,7 +606,7 @@ function show(keepPage = false) {
       part
         .map(
           (b, i) =>
-            `<button class="card" data-book="${b.id || 0}" data-row="${first + i}"><div class="stage">${b.transfer?.mode === "loan" ? `<span class="loanBadge">${t("مُعار|On loan")}</span>` : ""}<div class="cover c${b.art ?? i % 8}"><b dir="auto">${esc(b.title)}</b><small dir="auto">${esc(b.author)}</small>${safeCover(b.cover) ? `<img loading="lazy" referrerpolicy="no-referrer" src="${esc(b.cover)}" alt="">` : ""}</div></div><div class="meta"><b dir="auto">${esc(b.title)}</b><span dir="auto">${esc(b.author) || "—"}</span>${b.callNumber || b.ddc || b.lcc ? `<small class="callNumber" dir="ltr">${esc(b.callNumber || b.ddc || b.lcc)}</small>` : ""}${ratingDisplay(b.rating)}<small class="reviewBook" ${b.needsReview ? "" : "hidden"}>${t("راجع المطابقات|Review matches")}</small></div><div class="bottom"><small class="s${b.status || 0}">${t(choices.status[b.status || 0])}</small><span>${icon("map-pin")}${esc(b.location) || "—"}</span></div></button>`,
+            `<button class="card" data-book="${b.id || 0}" data-row="${first + i}"><div class="stage">${b.transfer?.mode === "loan" ? `<span class="loanBadge">${t("مُعار|On loan")}</span>` : ""}<div class="cover c${b.art ?? i % 8}"><b dir="auto">${esc(b.title)}</b><small dir="auto">${esc(b.author)}</small>${safeCover(b.cover) ? `<img loading="lazy" referrerpolicy="no-referrer" src="${esc(b.cover)}" alt="">` : ""}</div></div><div class="meta"><b dir="auto">${esc(b.title)}</b><span dir="auto">${esc(b.author) || "—"}</span>${across ? `<small class="siteTag">${esc(libraryLabel(bookLibrary(b)))}</small>` : ""}${contentLine(b, query, esc)}${b.callNumber || b.ddc || b.lcc ? `<small class="callNumber" dir="ltr">${esc(b.callNumber || b.ddc || b.lcc)}</small>` : ""}${ratingDisplay(b.rating)}<small class="reviewBook" ${b.needsReview ? "" : "hidden"}>${t("راجع المطابقات|Review matches")}</small></div><div class="bottom"><small class="s${b.status || 0}">${t(choices.status[b.status || 0])}</small><span>${icon("map-pin")}${esc(b.temporary || b.location) || "—"}</span></div></button>`,
         )
         .join("") ||
       `<p class="empty">${books().length ? t("لا توجد نتائج مطابقة|No matches") : t("أضف أول مقتنى أو استورد قائمة كتبك|Add your first item or import your collection")}</p>`;
@@ -566,7 +628,7 @@ function show(keepPage = false) {
       };
     });
     el.querySelectorAll(".card").forEach(
-      (btn) => (btn.onclick = () => edit(rows[btn.dataset.row])),
+      (btn) => (btn.onclick = () => openCopy(rows[btn.dataset.row])),
     );
     if (shelves)
       layoutShelves(
@@ -892,7 +954,8 @@ function searchStatus() {
         localStorage.multiSourceBooks === "off"
       ? t("استئناف البحث|Resume search")
       : t("بدء البحث التلقائي|Start automatic search");
-  area.innerHTML = `<div><b>${t("الأغلفة والبيانات الناقصة|Covers and missing details")}</b>
+  area.classList.toggle("compact", !maintenance);
+  area.innerHTML = `<button id="maintenance" aria-expanded="${maintenance}">${maintenance ? "−" : "+"} ${t("صيانة المكتبة|Maintenance")} · ${running ? t("متبقٍ|Pending") + " " + remaining : t("بلا غلاف|Missing covers") + " " + missing}</button><div class="report"><b>${t("الأغلفة والبيانات الناقصة|Covers and missing details")}</b>
  <small>${t("يُرسل رقم ISBN أو العنوان واسم المؤلف إن توفر إلى المصادر المحددة في التضبيطات. تُراجع النتائج الملتبسة يدويًا.|Selected sources receive ISBN or title and available author. Review uncertain matches manually.")}</small>
  ${webEnabled() ? `<small id="webBudget">${webStatus(t)}</small>` : ""}
  <small id="coverStats">${t("صور محفوظة على الجهاز|Stored images")} ${local} · ${t("روابط خارجية|External links")} ${remote} · ${t("بلا غلاف|Missing cover")} ${missing} · ${t("تعذّر التحميل|Failed downloads")} ${failed} · ${t("مقتنيات لها مقترحات|Items with suggestions")} ${proposed}</small>
@@ -903,6 +966,10 @@ function searchStatus() {
  ${remote ? `<button id="cacheLinks">${t("حفظ الأغلفة المرتبطة|Save linked covers")}</button>` : ""}
  <button id="coverScope">${coversOnly() ? t("العودة للبحث الشامل|Return to full lookup") : t("بحث الأغلفة الناقصة فقط|Find missing covers only")}</button>
  <button id="automatic" aria-pressed="${running}">${label}</button></div>${coversOnly() ? `<small>${t("وضع الأغلفة فقط · لا تتغير بيانات الكتب|Covers only · metadata stays unchanged")}</small>` : ""}`;
+  $("#maintenance").onclick = () => {
+    maintenance = !maintenance;
+    searchStatus();
+  };
   if ($("#cacheLinks"))
     $("#cacheLinks").onclick = async () => {
       activeSearch?.abort();
@@ -1201,6 +1268,7 @@ function edit(b = {}) {
  <button id="lookup" type="button">${icon("search")}${t("استكمال البيانات والغلاف|Find details and cover")}</button><div id="matches"></div>${b.title ? `<p class="coverLinks">${catalogLinks(b, t)}</p>` : ""}
  <div class="upload"><img id="photo" hidden alt=""><label>${icon("camera")} ${t("رفع غلاف أو التقاط صورة|Upload or take a photo")}<input id="file" type="file" accept="image/*"></label><button type="button" id="remove">${icon("x")}</button></div>
  ${ratingControl(b.rating)}
+ ${moreFields(b, input, t, esc)}
  ${catalogPanel(input, t)}
  ${prior ? `<p id="originalShelf"><b>${t(loan ? "إعارة مؤقتة|Temporary loan" : prior.mode === "returned" ? "أُعيد إلى مكتبتِه|Returned" : "نقل دائم|Permanent transfer")}</b> · ${t("المكتبة والرف وحالة النسخة عند النقل|Original library, shelf and condition")}<br>${origin(prior.home, prior.shelf, prior.condition)}</p>` : ""}
  ${
@@ -1231,6 +1299,7 @@ function edit(b = {}) {
  ${input("notes")}
  <div class="actions"><button class="primary">${icon("check")}${t("حفظ في مكتبتي|Save to library")}</button>${b.id ? `<button type="button" id="delete">${icon("trash-2")}${t("حذف|Delete")}</button>` : ""}</div>${loan ? `<div class="actions"><button type="submit" id="returnLoan">${t("إرجاع إلى الرف الأصلي|Return to original shelf")}</button><button type="submit" id="keepLoan">${t("تثبيت في هذه المكتبة|Keep in this library")}</button></div>` : ""}</form>`,
   );
+  desk.bind(b);
   const form = $("form"),
     f = form.elements,
     photo = $("#photo"),

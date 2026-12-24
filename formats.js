@@ -38,6 +38,15 @@ export const fields = {
   copies: "عدد النسخ|Copies|Quantity|Qty|Number of copies",
   original: "نسخة أصلية|Original|أصلية",
   photocopy: "نسخة مصورة|Photocopy|مصورة|Copy",
+  work: "عنوان العمل الموحد|Uniform title",
+  authority: "أسماء أخرى للمؤلف|Author aliases",
+  series: "المجموعة أو الدورية|Series",
+  part: "رقم الجزء|Part number",
+  totalParts: "إجمالي الأجزاء|Total parts",
+  contents: "فهرس المحتويات|Contents",
+  visual: "علامات بصرية|Visual clues",
+  temporary: "الموقع المؤقت|Temporary location",
+  bequest: "وصية المقتنى|Bequest",
   cover: "رابط الغلاف|Cover URL",
 };
 export const choices = {
@@ -123,7 +132,13 @@ function word(rows, ar) {
     ),
   });
 }
-export async function save(items, format, t, extras = extraKeys(items)) {
+export async function save(
+  items,
+  format,
+  t,
+  extras = extraKeys(items),
+  filename = "eLibrary",
+) {
   const columns = [...keys, ...extras];
   const rows = [
     columns.map((k) => (k.startsWith("extra:") ? k.slice(6) : t(fields[k]))),
@@ -150,7 +165,7 @@ export async function save(items, format, t, extras = extraKeys(items)) {
   else data = JSON.stringify(items);
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([data]));
-  a.download = "eLibrary." + format;
+  a.download = filename + "." + format;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 30000);
 }

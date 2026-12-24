@@ -1,0 +1,266 @@
+.deskNav,
+.studio,
+#ideas,
+#shelfEditor {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  align-items: center;
+}
+.deskNav {
+  margin: 0 0 1rem;
+}
+.deskNav button {
+  flex: 1;
+  min-height: 44px;
+}
+.deskNav button[aria-pressed="true"] {
+  background: var(--green);
+  color: white;
+}
+.studio {
+  align-items: stretch;
+}
+.studio > :is(label, div, p, small, form, h3),
+#shelfEditor > *,
+.deskRow,
+.studio > button,
+.studio select,
+.studio input:not([type="checkbox"]),
+textarea {
+  width: 100%;
+  min-width: 0;
+}
+.studio button,
+.studio label,
+.siteTag {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.studio button {
+  justify-content: start;
+}
+.studio p {
+  margin: 0.45em 0;
+}
+.studio small,
+.siteTag {
+  color: var(--muted);
+}
+.studio select,
+textarea,
+.studio input:not([type="checkbox"]) {
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  padding: 0.55em;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+}
+.studio label {
+  display: block;
+}
+.studio summary {
+  cursor: pointer;
+  background: var(--soft);
+  padding: 0.75rem;
+  border-radius: 0.6rem;
+  margin-block: 0.45rem;
+}
+.studio .deskRow {
+  display: grid;
+  text-align: start;
+  margin-block: 0.4em;
+  gap: 0.2em;
+}
+.pickList {
+  max-height: 38vh;
+  overflow: auto;
+}
+.pickList label {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  border-bottom: 1px solid var(--border);
+}
+.studio input[type="checkbox"] {
+  flex: none;
+  width: 1.2rem;
+  height: 1.2rem;
+}
+#enrichment.compact:not(:empty) {
+  padding: 5px 10px;
+  background: transparent;
+  gap: 5px;
+}
+#enrichment.compact .report {
+  display: none;
+}
+#enrichment.compact button {
+  font-size: 0.84rem;
+  padding: 5px 10px;
+  min-height: 36px;
+}
+#enrichment #maintenance {
+  background: transparent;
+  color: inherit;
+  border: 0;
+}
+#enrichment.compact .coverNav {
+  flex: 0 1 auto;
+}
+.wall {
+  position: relative;
+  direction: ltr;
+}
+.wall img {
+  width: 100%;
+  display: block;
+  cursor: crosshair;
+  border-radius: 12px;
+}
+.wall button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  justify-content: center;
+}
+.wall button.chosen {
+  background: #ffc44c;
+  color: #222;
+}
+#labels {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(60mm, 1fr));
+  color: black;
+  background: white;
+}
+#labels > div {
+  text-align: center;
+  break-inside: avoid;
+  border: 1px dashed #999;
+  padding: 3mm;
+}
+#labels svg {
+  width: 100%;
+  height: auto;
+  stroke: none;
+}
+@media (max-width: 620px) {
+  .deskNav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+  }
+  .deskNav button {
+    font-size: 0.92rem;
+    padding: 5px;
+  }
+  #enrichment.compact .coverNav {
+    gap: 4px;
+  }
+}
+@media print {
+  body:has(#labels) > :not(dialog),
+  dialog:has(#labels) > :not(.studio),
+  .studio:has(#labels) > :not(#labels) {
+    display: none !important;
+  }
+  body:has(#labels),
+  dialog:has(#labels) {
+    position: static !important;
+    overflow: visible !important;
+    max-height: none !important;
+    height: auto !important;
+    max-width: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+  }
+  dialog:has(#labels)::backdrop {
+    background: none;
+  }
+}
+.wall video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.6;
+  pointer-events: none;
+}
+.wall button {
+  z-index: 1;
+}
+#prompts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+#prompts button {
+  padding: 0.35rem 0.65rem;
+  font-size: 0.9rem;
+  background: var(--soft);
+}
+#enrichment.compact :is(#cacheLinks, #coverScope) {
+  display: none;
+}
+#enrichment.compact .coverNav {
+  margin-inline-start: auto;
+}
+#enrichment.compact #maintenance {
+  padding-inline: 0;
+}
+#enrichment.compact #automatic[aria-pressed="false"] {
+  background: var(--surface);
+  color: inherit;
+}
+#enrichment.compact #maintenance,
+#enrichment.compact .coverNav button {
+  font-size: 0.8rem;
+}
+:root .deskNav #everywhere[aria-pressed="true"] {
+  background: var(--green);
+  color: var(--surface);
+}
+@media (max-width: 620px) {
+  main .deskNav {
+    display: flex;
+    gap: 4px;
+  }
+  main .deskNav button {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px 2px;
+    white-space: normal;
+    font-size: 0.8rem;
+  }
+  main .deskNav button svg {
+    height: 19px;
+  }
+  main .tools .sort {
+    flex: 1;
+    min-width: 6rem;
+    width: 0;
+    padding: 0 4px;
+  }
+  main .tools .sort select {
+    min-width: 0;
+    width: 100%;
+    padding: 9px 2px;
+    font-size: 0.8rem;
+  }
+  main .tools :is(.views button, #filters) {
+    padding: 8px;
+    font-size: 0.8rem;
+  }
+}
+#enrichment[hidden] {
+  display: none !important;
+}

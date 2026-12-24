@@ -35,6 +35,7 @@ export function schema(db) {
         .modify((row) => Object.assign(row, stamp(row))),
     );
   db.version(3).stores({ cards: "id" });
+  db.version(4).stores({ journal: "++id,copy", desk: "id" });
 }
 function sanitize(row) {
   const { syncId, rev } = row;
@@ -385,9 +386,13 @@ export function syncLibrary(db, refresh, t) {
       "rw",
       db.copies,
       db.deleted,
+      db.journal,
       async () => {
-        if (old?.id && (await db.copies.get(old.id))?.rev !== old.rev)
-          return false;
+        if (old?.id) {
+          const before = await db.copies.get(old.id);
+          if (before?.rev !== old.rev) return false;
+          await archiveVersion(db, before, record);
+        }
         if (record.deleted) {
           await db.copies.delete(old.id);
           await db.deleted.put(record);
@@ -447,4 +452,14 @@ export function syncLibrary(db, refresh, t) {
     }
   }
   return { publish, save, panel };
+}
+
+export async function archiveVersion(db, before, next) {
+  await db.journal.add({
+    copy: before.syncId,
+    before,
+    after: next.rev,
+    removed: !!next.deleted,
+    time: Date.now(),
+  });
 }

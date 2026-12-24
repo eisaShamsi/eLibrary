@@ -1,6 +1,6 @@
 import { clean } from "./metadata.js";
 const base = new URL("./scan/", document.baseURI).href;
-function snapshot(img, max = 1600) {
+export function snapshot(img, max = 1600) {
   const canvas = document.createElement("canvas");
   const w = img.videoWidth || img.width,
     h = img.videoHeight || img.height;
@@ -10,7 +10,7 @@ function snapshot(img, max = 1600) {
   canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
   return canvas;
 }
-async function decode(canvas) {
+export async function decode(canvas) {
   const { prepareZXingModule, readBarcodes } =
     await import("zxing-wasm/reader");
   prepareZXingModule({

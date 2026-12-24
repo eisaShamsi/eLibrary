@@ -87,6 +87,7 @@ try {
     ),
   });
   await p.click("#confirm");
+  await p.click("#maintenance");
   await p.click("#coverScope");
   await p.waitForSelector('.card img[src^="data:image/jpeg"]');
   await p.waitForSelector('#automatic[aria-pressed="false"]');

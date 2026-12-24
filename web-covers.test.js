@@ -114,6 +114,7 @@ try {
     )),
   );
   await enable(true);
+  await page.click("#maintenance");
   await page.click("#coverScope");
   await page.waitForSelector('#automatic[aria-pressed="false"]');
   assert.equal(calls.length, 8);
