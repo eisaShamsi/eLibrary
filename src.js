@@ -1,3 +1,4 @@
+import { webStatus, webEnabled, webImages, mergeImages } from "./web-covers.js";
 import {
   safeCover,
   hasCover,
@@ -893,6 +894,7 @@ function searchStatus() {
       : t("بدء البحث التلقائي|Start automatic search");
   area.innerHTML = `<div><b>${t("الأغلفة والبيانات الناقصة|Covers and missing details")}</b>
  <small>${t("يُرسل رقم ISBN أو العنوان واسم المؤلف إن توفر إلى المصادر المحددة في التضبيطات. تُراجع النتائج الملتبسة يدويًا.|Selected sources receive ISBN or title and available author. Review uncertain matches manually.")}</small>
+ ${webEnabled() ? `<small id="webBudget">${webStatus(t)}</small>` : ""}
  <small id="coverStats">${t("صور محفوظة على الجهاز|Stored images")} ${local} · ${t("روابط خارجية|External links")} ${remote} · ${t("بلا غلاف|Missing cover")} ${missing} · ${t("تعذّر التحميل|Failed downloads")} ${failed} · ${t("مقتنيات لها مقترحات|Items with suggestions")} ${proposed}</small>
  <small>${t("بانتظار البحث|Pending")} ${remaining} · ${t("تم فحصها|Checked")} ${checked} · ${t("حُدّثت تلقائيًا بأي حقل|Any field updated")} ${updated} · ${t("للمراجعة|Review")} ${reviewCount} · ${t("دون تغيير|Unchanged")} ${unchanged} · ${t("بلا مؤلف أو ISBN|Missing both author and ISBN")} ${needAuthor}</small>
  ${auto() && !remaining ? `<small>${t("اكتمل الفحص. استأنف لإعادة البحث عن النواقص. تُفحص الإضافات الجديدة تلقائيًا.|Finished. Resume to retry missing details. New items are checked automatically.")}</small>` : ""}
@@ -1056,13 +1058,15 @@ async function runSearch(stop) {
     const only = coversOnly();
     const missing = !hasCover(book);
     try {
-      const results = await lookup(
-        clean(book.isbn),
-        book.title,
-        book.author,
-        signal,
-        prefs,
-      );
+      const [extra, standard] = await Promise.all([
+        missing ? webImages(book, signal, { bulk: true }) : [],
+        lookup(clean(book.isbn), book.title, book.author, signal, prefs).catch(
+          (error) => ({ error }),
+        ),
+      ]);
+      signal.throwIfAborted();
+      if (standard.error && !extra.length) throw standard.error;
+      const results = standard.error ? [] : standard;
       let match = choose(book, results);
       if (match?.key && (!only || !match.cover)) {
         const full = await editionDetails(match, book, signal).catch(
@@ -1091,6 +1095,10 @@ async function runSearch(stop) {
             if (!review) options = [];
           } else failed = true;
         }
+        const previous = (book.coverOptions || []).filter(
+          (x) => x.site != null,
+        );
+        options = mergeImages(options, extra.length ? extra : previous);
         if (options.length || failed) review = true;
       }
       signal.throwIfAborted();

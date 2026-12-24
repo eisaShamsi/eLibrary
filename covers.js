@@ -1,3 +1,10 @@
+import {
+  webEnabled,
+  webStatus,
+  webLabel,
+  webImages,
+  mergeImages,
+} from "./web-covers.js";
 import { lookup, clean } from "./metadata.js";
 import { norm } from "./formats.js";
 
@@ -141,7 +148,7 @@ export function reviewPanel({ items, t, esc, openPanel, prefs, save, edit }) {
  <h3 dir="auto">${esc(b.title)}</h3><p>${esc([b.author, b.publisher, b.year, b.isbn].filter(Boolean).join(" · "))}</p>
  ${hasCover(b) ? `<figure><img width="76" src="${esc(b.cover)}" referrerpolicy="no-referrer" alt=""><figcaption>${t("الغلاف الحالي|Current cover")}</figcaption></figure>` : ""}
  <div class="coverNav"><button id="findCovers">${t("بحث جديد|Search again")}</button><button id="manualCover">${t("رفع صورة أو تعديل البيانات|Upload or edit")}</button></div>
- <p class="coverLinks">${catalogLinks(b, t)}</p><p role="status" id="coverMessage"></p><div class="proposals"></div>`;
+ <small id="webSummary" role="status"></small><p class="coverLinks">${catalogLinks(b, t)}</p><p role="status" id="coverMessage"></p><div class="proposals"></div>`;
     const $ = (s) => desk.querySelector(s),
       msg = $("#coverMessage"),
       grid = $(".proposals");
@@ -168,8 +175,19 @@ export function reviewPanel({ items, t, esc, openPanel, prefs, save, edit }) {
           );
       for (const d of rows) {
         const tile = document.createElement("div");
-        tile.innerHTML = `<img loading="lazy" referrerpolicy="no-referrer" src="${esc(d.cover)}" alt="${esc(d.title)}"><b dir="auto">${esc(d.title)}</b><small>${esc([d.author, d.publisher, d.year, d.provider].filter(Boolean).join(" · "))}</small>${/^https:\/\//.test(d.link) ? `<a href="${esc(d.link)}" target="_blank" rel="noopener noreferrer">${t("المصدر|Source")} ↗</a>` : ""}<button>${t("اعتماد الغلاف|Accept cover")}</button>`;
-        tile.querySelector("img").onerror = () => {
+        tile.innerHTML = `<img loading="lazy" referrerpolicy="no-referrer" src="${esc(d.cover)}" alt="${esc(d.title)}"><b dir="auto">${esc(d.title)}</b><small>${esc([d.author, d.publisher, d.year, webLabel(d, t)].filter(Boolean).join(" · "))}</small>${/^https:\/\//.test(d.link) ? `<a href="${esc(d.link)}" target="_blank" rel="noopener noreferrer">${t("المصدر|Source")} ↗</a>` : ""}<button>${t("اعتماد الغلاف|Accept cover")}</button>`;
+        const image = tile.querySelector("img");
+        image.onerror = () => {
+          if (
+            d.thumbnail &&
+            safeCover(d.thumbnail) &&
+            image.getAttribute("src") !== d.thumbnail
+          ) {
+            image.src = d.thumbnail;
+            tile.querySelector("small").textContent +=
+              " · " + t("صورة مصغرة|Thumbnail");
+            return;
+          }
           tile.querySelector("small").textContent +=
             " · " + t("تعذر التحميل|Image unavailable");
         };
@@ -183,7 +201,7 @@ export function reviewPanel({ items, t, esc, openPanel, prefs, save, edit }) {
             .querySelectorAll("button")
             .forEach((btn) => (btn.disabled = true));
           try {
-            const value = await obtainCover(d.cover, signal);
+            const value = await obtainCover(image.getAttribute("src"), signal);
             signal.throwIfAborted();
             if (!value || !(await save(b, value))) throw Error();
             queue.splice(index, 1);
@@ -204,24 +222,61 @@ export function reviewPanel({ items, t, esc, openPanel, prefs, save, edit }) {
         grid.append(tile);
       }
     }
-    present(b.coverOptions || []);
+    const summary = $("#webSummary");
+    const saved = b.coverOptions || [];
+    present(saved);
+    summary.textContent = webStatus(t);
+    const button = $("#findCovers");
+    let choosing = false;
+    grid.addEventListener(
+      "click",
+      (e) => {
+        if (e.target.closest("button")) choosing = true;
+      },
+      true,
+    );
+    if (webEnabled() && !saved.some((row) => row.site != null)) {
+      button.disabled = true;
+      summary.textContent = t(
+        "جارٍ البحث تلقائيًا في صور Google والمصادر المحددة…|Searching Google Images and selected sites…",
+      );
+      webImages(b, signal)
+        .then((images) => {
+          if (signal.aborted || choosing) return;
+          present(mergeImages(saved, images));
+          summary.textContent =
+            webStatus(t) +
+            (images.length
+              ? ""
+              : " · " + t("لا صور إضافية|No additional images"));
+        })
+        .catch(() => {
+          if (!signal.aborted) summary.textContent = webStatus(t);
+        })
+        .finally(() => {
+          if (!signal.aborted && !choosing) button.disabled = false;
+        });
+    }
     $("#findCovers").onclick = async (e) => {
+      choosing = false;
       const button = e.currentTarget;
       button.disabled = true;
       msg.textContent = t("جارٍ البحث…|Searching…");
       try {
-        const data = await lookup(
-          clean(b.isbn),
-          b.title,
-          b.author,
-          signal,
-          prefs,
-        );
-        if (!signal.aborted) present(suggestions(b, data));
+        const [images, data] = await Promise.all([
+          webImages(b, signal, { refresh: true }),
+          lookup(clean(b.isbn), b.title, b.author, signal, prefs).catch(
+            () => [],
+          ),
+        ]);
+        if (!signal.aborted && !choosing) {
+          summary.textContent = webStatus(t);
+          present(mergeImages([...suggestions(b, data), ...saved], images));
+        }
       } catch {
         msg.textContent = t("تعذر الاتصال بالمصادر|Sources unavailable");
       } finally {
-        button.disabled = false;
+        if (!choosing) button.disabled = false;
       }
     };
   }

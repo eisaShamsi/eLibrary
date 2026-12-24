@@ -1,3 +1,4 @@
+import { webSettings, forgetWeb } from "./web-covers.js";
 import { shelfOptions, shelfLabels } from "./shelves.js";
 import { editTitle } from "./title.js";
 import "@fontsource/amiri/arabic-400.css";
@@ -83,9 +84,10 @@ export function settings(open, t, changed, syncPanel) {
  ${toggle("archive", "أرشيف الإنترنت|Internet Archive")}
  ${toggle("google", "كتب Google|Google Books")}
  <small>${t("تتلقى المصادر الخارجية رقم ISBN أو العنوان واسم المؤلف المتاح. يُبحث في فهرسَي صفحات والشاملة على الجهاز.|External sources receive the ISBN or title and available author. Safahat and Shamela are searched locally.")}</small></fieldset>
- <fieldset class="ownership" id="syncOptions"></fieldset><fieldset class="ownership" id="accountPanel"></fieldset><fieldset class="ownership" id="cloudPanel"></fieldset><fieldset class="ownership" id="syncPanel"></fieldset> <button id="aboutPrefs">${t("حول التطبيق|About")}</button><div class="actions"><button id="done" class="primary">${t("تم|Done")}</button><button id="defaults">${t("استعادة الافتراضي|Reset defaults")}</button></div></div>`,
+ <fieldset class="ownership" id="webImages"></fieldset><fieldset class="ownership" id="syncOptions"></fieldset><fieldset class="ownership" id="accountPanel"></fieldset><fieldset class="ownership" id="cloudPanel"></fieldset><fieldset class="ownership" id="syncPanel"></fieldset> <button id="aboutPrefs">${t("حول التطبيق|About")}</button><div class="actions"><button id="done" class="primary">${t("تم|Done")}</button><button id="defaults">${t("استعادة الافتراضي|Reset defaults")}</button></div></div>`,
   );
   const panel = document.querySelector("#prefs");
+  webSettings(panel.querySelector("#webImages"), t, changed);
   panel.querySelector("#customTitle").onclick = () =>
     editTitle(open, t, () => settings(open, t, changed, syncPanel));
   syncPanel(panel.querySelector("#syncPanel"));
@@ -98,6 +100,7 @@ export function settings(open, t, changed, syncPanel) {
   };
   panel.querySelector("#done").onclick = () => panel.closest("dialog").close();
   panel.querySelector("#defaults").onclick = () => {
+    forgetWeb();
     Object.assign(prefs, defaults);
     apply();
     changed();
