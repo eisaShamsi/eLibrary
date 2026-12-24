@@ -1,11 +1,17 @@
+import { background, allowed } from "./background.js";
+import {
+  fingerprint,
+  coverFingerprint,
+  exclusive,
+  processBook,
+} from "./maintenance.js";
 import { studio, moreFields, copyCode, contentLine } from "./studio.js";
-import { webStatus, webEnabled, webImages, mergeImages } from "./web-covers.js";
+import { webStatus, webEnabled } from "./web-covers.js";
 import {
   safeCover,
   hasCover,
   failedLinks,
   obtainCover,
-  suggestions,
   reviewPanel,
   catalogLinks,
 } from "./covers.js";
@@ -150,9 +156,10 @@ function switchLibrary(id) {
   across = false;
   activeSearch?.abort();
   deferred.clear();
-  retry.clear();
+
   searchError = false;
   selectLibrary(id);
+  readRounds();
   detailsFilter = 0;
   return refresh();
 }
@@ -910,22 +917,24 @@ function transfer() {
 }
 let activeSearch,
   searchError = false;
-const deferred = new Set(),
-  retry = new Set();
-const signature = (b) =>
-  JSON.stringify([
-    2,
-    prefs.arabic,
-    prefs.archive,
-    prefs.google,
-    identity(b),
-    ...(prefs.appleBooks || !prefs.shamela
-      ? [prefs.appleBooks, prefs.shamela]
-      : []),
-  ]);
+const deferred = new Set();
+const roundKey = (only) =>
+  "eLibrary.scanRound." + currentLibrary() + (only ? ".covers" : ".all");
+let fullRound = "",
+  coverRound = "";
+function readRounds() {
+  fullRound = localStorage.getItem(roundKey(false)) || "";
+  coverRound = localStorage.getItem(roundKey(true)) || "";
+}
+function newRound(only) {
+  localStorage.setItem(roundKey(only), crypto.randomUUID());
+  readRounds();
+}
+readRounds();
+const signature = (b) => fingerprint(b, prefs, fullRound);
 const scopeKey = () => "eLibrary.coverScope." + currentLibrary();
 const coversOnly = () => !!localStorage.getItem(scopeKey());
-const coverSignature = (b) => JSON.stringify([signature(b), hasCover(b)]);
+const coverSignature = (b) => coverFingerprint(b, prefs, coverRound);
 const checkedFor = (b) => (coversOnly() ? b.coverChecked : b.checkedBook);
 
 const auto = () =>
@@ -935,9 +944,13 @@ const auto = () =>
 function pendingBook(b) {
   if (coversOnly())
     return (
-      !hasCover(b) && (retry.has(b.id) || b.coverChecked !== coverSignature(b))
+      !hasCover(b) &&
+      (b.retryCoverInPage || b.coverChecked !== coverSignature(b))
     );
-  return eligible(b) && (retry.has(b.id) || b.checkedBook !== signature(b));
+  return (
+    eligible(b) &&
+    ((b.retryCoverInPage && !hasCover(b)) || b.checkedBook !== signature(b))
+  );
 }
 function searchStatus() {
   const area = $("#enrichment");
@@ -992,6 +1005,8 @@ function searchStatus() {
      : ""
  }
  ${webEnabled() ? `<small id="webBudget">${webStatus(t)}</small>` : ""}
+ <label><input type="checkbox" id="backgroundMaintenance" ${allowed() ? "checked" : ""}> ${t("متابعة البحث بعد إغلاق التطبيق عندما يسمح النظام|Continue after closing when the system allows")}</label>
+ <small>${t("يُحفظ التقدّم على هذا الجهاز. قد يوقف النظام العمل في الخلفية، خصوصًا على آيفون وآيباد. يُستأنف البحث النشط تلقائيًا عند العودة.|Progress is saved on this device. Background work may be suspended, especially on iPhone and iPad. Active searches resume automatically when you return.")}</small>
  <small id="coverStats">${t("صور محفوظة على الجهاز|Stored images")} ${local} · ${t("روابط خارجية|External links")} ${remote} · ${t("بلا غلاف|Missing cover")} ${missing} · ${t("تعذّر التحميل|Failed downloads")} ${failed} · ${t("مقتنيات لها مقترحات|Items with suggestions")} ${proposed}</small>
  <small>${t("بانتظار البحث|Pending")} ${remaining} · ${t("تم فحصها|Checked")} ${checked} · ${t("حُدّثت تلقائيًا بأي حقل|Any field updated")} ${updated} · ${t("للمراجعة|Review")} ${reviewCount} · ${t("دون تغيير|Unchanged")} ${unchanged} · ${t("بلا مؤلف أو ISBN|Missing both author and ISBN")} ${needAuthor}</small>
  ${auto() && !remaining ? `<small>${t("اكتمل الفحص. استأنف لإعادة البحث عن النواقص. تُفحص الإضافات الجديدة تلقائيًا.|Finished. Resume to retry missing details. New items are checked automatically.")}</small>` : ""}
@@ -1000,6 +1015,10 @@ function searchStatus() {
  ${remote ? `<button id="cacheLinks">${t("حفظ الأغلفة المرتبطة|Save linked covers")}</button>` : ""}
  <button id="coverScope">${coversOnly() ? t("العودة للبحث الشامل|Return to full lookup") : t("بحث الأغلفة الناقصة فقط|Find missing covers only")}</button>
  <button id="automatic" aria-pressed="${running}">${label}</button></div>${coversOnly() ? `<small>${t("وضع الأغلفة فقط · لا تتغير بيانات الكتب|Covers only · metadata stays unchanged")}</small>` : ""}`;
+  $("#backgroundMaintenance").onchange = (e) => {
+    localStorage.backgroundMaintenance = e.target.checked ? "on" : "off";
+    startSearch();
+  };
   $("#maintenance").onclick = () => {
     maintenance = !maintenance;
     searchStatus();
@@ -1067,12 +1086,12 @@ function searchStatus() {
   $("#coverScope").onclick = () => {
     activeSearch?.abort();
     deferred.clear();
-    retry.clear();
+
     searchError = false;
     if (coversOnly()) localStorage.removeItem(scopeKey());
     else {
       localStorage.setItem(scopeKey(), "covers");
-      for (const b of items) if (!hasCover(b)) retry.add(b.id);
+      newRound(true);
     }
     searchStatus();
     startSearch();
@@ -1096,9 +1115,10 @@ function searchStatus() {
           needsReview: false,
         };
         if (b.checkedBook === signature(b)) row.checkedBook = signature(row);
+        delete row.retryCoverInPage;
         if (!(await sync.save(row, b))) return false;
         failedLinks.delete(cover);
-        retry.delete(b.id);
+
         items = await loadLibrary();
         show(true);
         searchStatus();
@@ -1108,8 +1128,7 @@ function searchStatus() {
   };
   $("#automatic").onclick = () => {
     if (!remaining) {
-      for (const b of items)
-        if (coversOnly() ? !hasCover(b) : eligible(b)) retry.add(b.id);
+      newRound(coversOnly());
       deferred.clear();
     }
     if (coversOnly())
@@ -1124,71 +1143,70 @@ function searchStatus() {
     startSearch();
   };
 }
-function startSearch() {
+function scanJob() {
+  const only = coversOnly();
+  const { arabic, archive, google, shamela, appleBooks } = prefs;
+  return {
+    library: currentLibrary(),
+    only,
+    round: only ? coverRound : fullRound,
+    prefs: { arabic, archive, google, shamela, appleBooks },
+  };
+}
+const configure = background(
+  db,
+  () => activeSearch?.abort(),
+  async () => {
+    const previous = new Map(items.map((b) => [b.id, b.rev]));
+    items = await loadLibrary();
+    for (const b of items)
+      if (previous.has(b.id) && previous.get(b.id) !== b.rev) sync.publish(b);
+    deferred.clear();
+    show(true);
+    searchStatus();
+    startSearch();
+  },
+);
+window.addEventListener("storage", (e) => {
   if (
-    dialog.open ||
-    activeSearch ||
-    !auto() ||
-    !navigator.onLine ||
-    !items.some(pendingBook)
-  )
-    return;
+    [
+      "multiSourceBooks",
+      "backgroundMaintenance",
+      scopeKey(),
+      roundKey(false),
+      roundKey(true),
+    ].includes(e.key)
+  ) {
+    activeSearch?.abort();
+    readRounds();
+    deferred.clear();
+    searchStatus();
+    startSearch();
+  }
+});
+function startSearch() {
+  const pending = auto() && items.some(pendingBook);
+  if (configure(scanJob(), pending)) return;
+  if (dialog.open || activeSearch || !pending || !navigator.onLine) return;
   const controller = new AbortController();
   activeSearch = controller;
-  runSearch(controller.signal)
+  exclusive(async () => {
+    const latest = await loadLibrary();
+    if (controller.signal.aborted) return;
+    items = latest;
+    return runSearch(controller.signal);
+  }, controller.signal)
     .catch(() => {
       if (!controller.signal.aborted) searchError = true;
     })
     .finally(() => {
       activeSearch = null;
+      configure(scanJob(), auto() && items.some(pendingBook));
       searchStatus();
       if (auto() && navigator.onLine && items.some(pendingBook))
         setTimeout(startSearch, searchError ? 60000 : 100);
     });
 }
-// Persist bibliographic facts before slow or blocked image requests. A new
-// ISBN leaves the item pending for one exact lookup, including after reload.
-async function saveFacts(book, patch, stop) {
-  if (!Object.keys(patch).length) return true;
-  const saved = await db.transaction("rw", db.copies, async () => {
-    const current = await db.copies.get(book.id);
-    if (
-      stop.aborted ||
-      !auto() ||
-      coversOnly() ||
-      !current ||
-      current.rev !== book.rev ||
-      bookLibrary(current) !== currentLibrary()
-    )
-      return;
-    const changes = additions(current, patch);
-    const next = stamp(
-      {
-        ...current,
-        ...changes,
-        autoUpdated: true,
-        enrichedFields: [
-          ...new Set([
-            ...(current.enrichedFields || []),
-            ...Object.keys(changes),
-          ]),
-        ],
-      },
-      current,
-    );
-    await db.copies.put(next);
-    return next;
-  });
-  if (!saved) return false;
-  sync.publish(saved);
-  Object.assign(book, saved);
-  if (!stop.aborted) {
-    show(true);
-    searchStatus();
-  }
-  return true;
-}
-
 async function runSearch(stop) {
   while (auto() && !stop.aborted && navigator.onLine) {
     const book = items.find((b) => !deferred.has(b.id) && pendingBook(b));
@@ -1201,146 +1219,39 @@ async function runSearch(stop) {
       if (items.some(pendingBook)) throw Error("Retry deferred lookups");
       return;
     }
-    const request = new AbortController();
-    const cancel = () => request.abort();
-    stop.addEventListener("abort", cancel, { once: true });
-    const timeout = setTimeout(cancel, 22000);
-    const signal = request.signal;
-    let patch,
-      review,
-      options = [],
-      failed = false;
-    const only = coversOnly();
-    const missing = !hasCover(book);
-    const hadNumber = !!clean(book.isbn);
-
     try {
-      let unavailable = false;
-      const results = await lookup(
-        clean(book.isbn),
-        book.title,
-        book.author,
-        signal,
-        prefs,
-      ).catch(() => {
-        unavailable = true;
-        return [];
-      });
-      signal.throwIfAborted();
-      let match = choose(book, results);
-      if (match?.key && !match.review && (!only || !match.cover)) {
-        const full = await editionDetails(match, book, signal).catch(
-          () => match,
-        );
-        match = choose(book, [full]);
-      }
-      review = results.length > 0 && (!match || match.review === true);
-      patch = only ? {} : additions(book, match);
-      delete patch.cover;
-      signal.throwIfAborted();
-      if (!only && !(await saveFacts(book, patch, stop))) {
-        if (stop.aborted) return;
-        items = await loadLibrary();
-        show(true);
-        continue;
-      }
+      const result = await processBook(
+        db,
+        book,
+        scanJob(),
+        stop,
+        obtainCover,
+        (saved) => {
+          sync.publish(saved);
+          if (!stop.aborted) {
+            show(true);
+            searchStatus();
+          }
+        },
+      );
+      if (result && result.rev !== book.rev) sync.publish(result);
       if (stop.aborted) return;
-      patch = {};
-      const extra = missing
-        ? await webImages(book, signal, { bulk: true }).catch(() => [])
-        : [];
-      if (unavailable && !extra.length) throw Error("Unavailable");
-      if (missing) {
-        options = suggestions(book, results);
-        if (only) review = false;
-        const urls = [...new Set([match?.cover, ...(match?.covers || [])])]
-          .filter(safeCover)
-          .slice(0, 3);
-        if (urls.length) {
-          const values = await Promise.all(
-            urls.map((url) => obtainCover(url, signal)),
-          );
-          const valid =
-            values.find((value) => value.startsWith("data:")) ||
-            values.find(Boolean);
-          if (valid) {
-            patch.cover = valid;
-            if (!review) options = [];
-          } else failed = true;
-        }
-        const previous = (book.coverOptions || []).filter(
-          (x) => x.site != null,
-        );
-        options = mergeImages(options, extra.length ? extra : previous);
-        if (options.length || failed) review = true;
-      }
-      signal.throwIfAborted();
-    } catch (err) {
+      if (result) Object.assign(book, result);
+      else items = await loadLibrary();
+      if (
+        !result ||
+        book.autoUpdated ||
+        book.needsReview ||
+        detailsFilter ||
+        book.coverOptions?.length
+      )
+        show(true);
+      searchError = false;
+      searchStatus();
+    } catch {
       if (stop.aborted) return;
       deferred.add(book.id);
-      continue;
-    } finally {
-      clearTimeout(timeout);
-      stop.removeEventListener("abort", cancel);
     }
-    if (stop.aborted || !auto()) return;
-    // Re-read inside the transaction so a pending request cannot undo user edits.
-    const saved = await db.transaction("rw", db.copies, async () => {
-      const current = await db.copies.get(book.id);
-      if (
-        !current ||
-        bookLibrary(current) !== currentLibrary() ||
-        identity(current) !== identity(book)
-      )
-        return current;
-      if (current.rev !== book.rev) return current;
-      const changes = additions(current, patch);
-      if (missing) {
-        current.coverFailed = failed;
-        current.coverOptions = options;
-        if (patch.cover) {
-          changes.cover = patch.cover;
-          current.coverUpdatedAt = Date.now();
-          failedLinks.delete(patch.cover);
-        }
-      }
-      if (Object.keys(changes).length)
-        Object.assign(current, stamp({ ...current, ...changes }, current));
-      if (only) current.coverChecked = coverSignature(current);
-      else if (!hadNumber && clean(current.isbn) && eligible(current))
-        delete current.checkedBook;
-      else current.checkedBook = signature(current);
-      current.autoUpdated ||= !!Object.keys(changes).length;
-      if (Object.keys(changes).length)
-        current.enrichedFields = [
-          ...new Set([
-            ...(current.enrichedFields || []),
-            ...Object.keys(changes),
-          ]),
-        ];
-      current.needsReview = review;
-      await db.copies.put(current);
-      return current;
-    });
-    retry.delete(book.id);
-    if (stop.aborted) {
-      if (saved && saved.rev !== book.rev) sync.publish(saved);
-      return;
-    }
-    const target = items.find((b) => b.id === book.id);
-    if (target && saved) {
-      if (target.rev !== saved.rev) sync.publish(saved);
-      Object.assign(target, saved);
-      if (
-        saved.autoUpdated ||
-        saved.needsReview ||
-        detailsFilter ||
-        options.length
-      )
-        show(true);
-    } else if (!saved) items = items.filter((b) => b.id !== book.id);
-    searchError = false;
-    searchStatus();
   }
 }
 dialog.addEventListener("close", startSearch);
@@ -1767,8 +1678,3 @@ if (location.pathname.endsWith("/import.html")) {
   transfer();
   history.replaceState(null, "", "./");
 }
-
-if (import.meta.env.PROD && "serviceWorker" in navigator)
-  navigator.serviceWorker
-    .register("./sw.js", { updateViaCache: "none" })
-    .catch(console.warn);

@@ -1,3 +1,4 @@
+import { build } from "vite";
 import { copyFileSync, readdirSync, writeFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 
@@ -15,6 +16,20 @@ const files = [
     .filter((file) => !file.endsWith(".wasm"))
     .map((file) => "assets/" + file),
 ];
+const bundle = await build({
+  configFile: false,
+  logLevel: "error",
+  build: {
+    write: false,
+    lib: {
+      entry: "maintenance-worker.js",
+      formats: ["iife"],
+      name: "ELibraryMaintenance",
+    },
+    minify: true,
+  },
+});
+const worker = [bundle].flat()[0].output.find((x) => x.isEntry).code;
 writeFileSync(
   "dist/sw.js",
   `
@@ -49,5 +64,6 @@ self.addEventListener("fetch",event=>{
     event.respondWith(load(event.request,url.pathname))
   }
 })
+;${worker}
 `,
 );

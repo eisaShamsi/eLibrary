@@ -18,14 +18,8 @@ import { cloudStorage } from "./cloud.js";
 import { fields, choices } from "./formats.js";
 const key = "elibrarySync",
   valid = /^[a-f0-9]{48}$/;
-const uuid = () => crypto.randomUUID();
-export function stamp(row, old) {
-  return {
-    ...row,
-    syncId: old?.syncId || uuid(),
-    rev: Math.max(Date.now(), (parseInt(old?.rev) || 0) + 1) + "-" + uuid(),
-  };
-}
+import { stamp } from "./revision.js";
+export { stamp };
 export function schema(db) {
   db.version(2)
     .stores({ copies: "++id,&syncId", deleted: "syncId", cloud: "id" })
