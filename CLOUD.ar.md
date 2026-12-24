@@ -61,8 +61,9 @@
 1. تحتاج إلى فريق في [Apple Developer](https://developer.apple.com/account/) يتيح CloudKit وصلاحيات إدارة الحاويات. أنشئ App ID صريحًا لتطبيق iOS أو macOS وفعّل iCloud وCloudKit واربط حاوية فريدة بالتطبيق، مثل `iCloud.com.yourdomain.eLibrary`. قد تحتاج إلى إعداد التطبيق في Xcode.
 2. في [CloudKit Console](https://icloud.developer.apple.com/) اختر الحاوية ثم بيئة Development. أنشئ نوع السجل `LibrarySnapshot` وحقلًا باسم `snapshot` من النوع Asset وفهرس QUERYABLE للاسم `recordName` المستعمل في الاستعلام. أبقِ البيانات في قاعدة المستخدم الخاصة.
 3. انشر المخطط إلى Production عبر Deploy Schema Changes. تستخدم النسخة المنشورة بيئة الإنتاج. لا تنتقل بيانات الاختبار تلقائيًا.
-4. من Tokens & Keys أنشئ **Web API Token** للاستخدام مع CloudKit JS، وقيّد Allowed Origins بنطاق التطبيق المذكور أعلاه. اختر آلية رد الاتصال الخاصة بـ CloudKit JS، أي إغلاق النافذة بعد المصادقة عند توفر الخيار. لا تستخدم مفتاح Server-to-Server أو ملف p8.
-5. أدخل **Container ID** و**رمز الويب المقيّد بالنطاق المصمم للمتصفح**. ابدأ الربط ثم اضغط زر Apple الذي يظهر. أعد الدخول بعد إعادة تحميل الصفحة إذا انتهت الجلسة. لا يلزم إعداد Sign in with Apple OAuth منفصل لهذا المسار.
+4. من Tokens & Keys أنشئ **Web API Token** للاستخدام مع CloudKit JS، وقيّد Allowed Origins بنطاق التطبيق المذكور أعلاه. اختر Post Message واترك Discoverability معطلًا. تأكد من إنشاء الرمز في بيئة Production. لا تستخدم مفتاح Server-to-Server أو ملف p8.
+5. تستخدم هذه النسخة الحاوية `iCloud.com.eisashamsi.eLibrary`. لإعداد النشر التلقائي، أضف رمز الويب المقيّد بأصل الموقع إلى أسرار GitHub Actions باسم `CLOUDKIT_API_TOKEN` واختر GitHub Actions مصدرًا لـ Pages. شغّل Publish eLibrary من الفرع main بعد تغيير الرمز. يبقى الرمز خارج ملفات المصدر لكنه يظهر في تطبيق المتصفح المنشور. لا تستخدم رمز دخول مستخدم أو مفتاح خادم.
+6. إذا لم يتضمن البناء الرمز، فأدخله في «إعداد المطوّر» على جهازك. ابدأ الربط ثم اضغط زر Apple الذي يظهر. أعد الدخول بعد إعادة تحميل الصفحة إذا انتهت الجلسة. لا يلزم إعداد Sign in with Apple OAuth منفصل لهذا المسار.
 
 [CloudKit JS](https://developer.apple.com/documentation/cloudkitjs) · [إنشاء رمز الويب](https://developer.apple.com/documentation/cloudkit/obtaining-an-api-token-for-an-icloud-container)
 

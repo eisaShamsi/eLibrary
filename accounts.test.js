@@ -44,7 +44,7 @@ async function scenario(provider, bad = false) {
       return route.fulfill({
         contentType: "application/javascript",
         body: `
- window.CloudKit={configure(){},getDefaultContainer:()=>({signOut(){},async setUpAuth(){return {userRecordName:"test-user"}},privateCloudDatabase:{
+ window.CloudKit={configure(cfg){const c=cfg.containers[0];window.appleConfig=[c.containerIdentifier,c.environment,c.apiTokenAuth.apiToken==="test-browser-token"]},getDefaultContainer:()=>({signOut(){},async setUpAuth(){return {userRecordName:"test-user"}},privateCloudDatabase:{
  async performQuery(){return {records:[{recordName:"${filename}",recordChangeTag:"v",fields:{snapshot:{value:{downloadURL:"https://fixture.example/test"}}}}]}},
  async saveRecords(records){window.upload=await records[0].fields.snapshot.value.text();return {records}}
  }})}`,
@@ -197,9 +197,18 @@ async function scenario(provider, bad = false) {
       () =>
         document.querySelector("#accountState")?.textContent === "تمت المزامنة",
     );
-    if (provider === "apple")
+    if (provider === "apple") {
+      assert.equal(await page.locator("[data-public=apple]").count(), 0);
+      if (process.env.VITE_CLOUDKIT_API_TOKEN === "test-browser-token") {
+        assert.equal(await page.locator("[data-public=appleToken]").count(), 0);
+        assert.deepEqual(await page.evaluate(() => window.appleConfig), [
+          "iCloud.com.eisashamsi.eLibrary",
+          "production",
+          true,
+        ]);
+      }
       assert.match(await page.evaluate(() => window.upload), /Account fixture/);
-    else assert.equal(uploads, 1);
+    } else assert.equal(uploads, 1);
     assert.equal(
       (await page.locator('.card:has-text("Account fixture")').count()) ||
         (await page
