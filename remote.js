@@ -1,7 +1,9 @@
 import { project, sources, filterResults } from "./service/protocol.js";
 import { processBook } from "./maintenance.js";
-import { obtainCover } from "./covers.js";
-import { identity } from "./metadata.js";
+import { monitor } from "./monitor.js";
+import { missingMask } from "./service/stats.js";
+import { hasCover, obtainCover } from "./covers.js";
+import { blank, catalogFields, identity } from "./metadata.js";
 const id = (lib) => "maintenance-api-" + lib;
 const mode = (lib) => localStorage.getItem(id(lib));
 export const remoteEnabled = (lib) => ["on", "paused"].includes(mode(lib));
@@ -51,9 +53,60 @@ export function remoteMaintenance({
       if (small) small.textContent = t(value);
     }
   };
-  async function cancel(config) {
+  function dashboard(host, lib = scanJob().library) {
+    monitor(
+      host,
+      t,
+      async () => {
+        const c = await db.cloud.get(id(lib));
+        if (!c) return null;
+        if (!c.batch) {
+          if (c.report?.shared) {
+            const info = await request(c, "/jobs/" + c.report.id + "/status");
+            return {
+              ...c.report,
+              ...info,
+              shared: !!info?.shared,
+              local: true,
+            };
+          }
+          return c.report;
+        }
+        const info = await request(c, "/jobs/" + c.batch.uuid + "/status");
+        return info && { ...info, id: c.batch.uuid, saved: c.batch.saved };
+      },
+      async (uuid, remove) => {
+        const c = await db.cloud.get(id(lib));
+        if (!uuid || uuid !== (c.batch?.uuid ?? c.report?.id)) throw Error();
+        const result = await request(
+          c,
+          "/jobs/" + uuid + "/share",
+          remove ? "DELETE" : "PUT",
+        );
+        if (remove) return;
+        if (!result.viewer) throw Error();
+        const link = new URL("./watch.html", location.href);
+        if (t("0|1") === "1") link.search = "?lang=en";
+        link.hash = new URL(c.url).host + "/" + uuid + "/" + result.viewer;
+        return link.href;
+      },
+    );
+  }
+  async function cancel(config, collected = false) {
     if (config?.batch) {
-      await request(config, "/jobs/" + config.batch.uuid, "DELETE");
+      const saved = config.batch.saved;
+      await request(
+        config,
+        "/jobs/" +
+          config.batch.uuid +
+          (collected
+            ? "?collected=1&fields=" +
+              (saved?.fields || 0) +
+              "&covers=" +
+              (saved?.covers || 0)
+            : ""),
+        "DELETE",
+      );
       delete config.batch;
       await db.cloud.put(config);
     }
@@ -68,6 +121,8 @@ export function remoteMaintenance({
     if (!remoteRunning(lib) || config.batch?.signature !== signature)
       await cancel(config);
     if (mode(lib) === "remove") {
+      if (config.report?.shared)
+        await request(config, "/jobs/" + config.report.id, "DELETE");
       await db.cloud.delete(id(lib));
       localStorage.removeItem(id(lib));
       status(lib, "حُذفت المهمة وبيانات الاتصال|Task and connection removed");
@@ -93,6 +148,10 @@ export function remoteMaintenance({
         cursor: 0,
         refs: books.map((b) => [b.id, b.syncId, b.rev, identity(b)]),
         books: books.map(project),
+        masks: books.map((b) =>
+          missingMask(hasCover(b) ? b : { ...b, cover: "" }, job.only),
+        ),
+        saved: { fields: 0, covers: 0 },
       };
       await db.cloud.put(config);
     }
@@ -102,11 +161,13 @@ export function remoteMaintenance({
     if (batch.books) {
       const response = await request(config, path, "PUT", {
         books: batch.books,
+        masks: batch.masks,
         prefs: sources(job.prefs),
       });
       if (response.total !== batch.refs.length)
         throw Error("Incomplete upload");
       delete batch.books;
+      delete batch.masks;
       await db.cloud.put(config);
     }
     if (!active()) return;
@@ -143,6 +204,8 @@ export function remoteMaintenance({
         active() &&
         pending(b)
       ) {
+        const missing = catalogFields.filter((k) => blank(b[k])),
+          noCover = !hasCover(b);
         const saved = await processBook(
           db,
           b,
@@ -153,6 +216,11 @@ export function remoteMaintenance({
           false,
           filterResults(result),
         );
+        if (saved) {
+          batch.saved ??= { fields: 0, covers: 0 };
+          batch.saved.fields += missing.filter((k) => !blank(saved[k])).length;
+          if (noCover && hasCover(saved)) batch.saved.covers++;
+        }
         if (saved && saved.rev !== b.rev) publish(saved);
       }
       batch.cursor++;
@@ -162,7 +230,14 @@ export function remoteMaintenance({
       if (lib === scanJob().library) await refresh();
     }
     if (batch.cursor === batch.refs.length) {
-      await cancel(config);
+      if (data.stats)
+        config.report = {
+          ...data.stats,
+          id: batch.uuid,
+          applied: batch.saved,
+          local: true,
+        };
+      await cancel(config, true);
       if (active() && rows().some(pending)) return 5000;
       status(lib, "اكتملت الصيانة السحابية|Cloud maintenance complete");
       return;
@@ -211,7 +286,7 @@ export function remoteMaintenance({
     const config = await db.cloud.get(id(lib));
     if (!el.isConnected) return;
     el.innerHTML = `<legend>${t("صيانة سحابية اختيارية|Optional cloud maintenance")}</legend>
- <small>${t("للمكتبة الحالية على هذا الجهاز. يستمر الخادم بعد إطفاء الجهاز. تُرسل العناوين والمؤلفون وأرقام ISBN والناشر والسنة والطبعة واللغة إلى خادمك للبحث في المصادر المختارة. تُحذف المهمة عند استلام النتائج أو بعد ٧ أيام. يُحفظ مفتاح الخدمة محليًا.|For this library on this device. Your server runs while the device is off. Titles, authors, ISBNs, publisher, year, edition and language are sent to your server for lookup using selected sources. Jobs expire after 7 days or are deleted on collection. The key stays on this device.")}</small>
+ <small>${t("للمكتبة الحالية على هذا الجهاز. يستمر الخادم بعد إطفاء الجهاز. تُرسل العناوين والمؤلفون وأرقام ISBN والناشر والسنة والطبعة واللغة إلى خادمك للبحث في المصادر المختارة. تُرسل أيضًا مؤشرات الحقول الناقصة. تُحذف بيانات الكتب عند استلام النتائج أو بعد ٧ أيام. عند مشاركة المتابعة تبقى الإحصاءات حتى نهاية المهلة. يُحفظ مفتاح الخدمة محليًا.|For this library on this device. Your server runs while the device is off. Titles, authors, ISBNs, publisher, year, edition and language are sent to your server for lookup using selected sources. Missing field flags are also sent. Book data is deleted on collection or after 7 days. Shared statistics remain until expiry. The key stays on this device.")}</small>
  <a href="https://github.com/eisaShamsi/eLibrary/blob/main/service/README.md" target="_blank" rel="noopener">${t("إعداد خادم Cloudflare الشخصي|Set up your Cloudflare server")}</a>
  ${
    config
@@ -220,7 +295,8 @@ export function remoteMaintenance({
  <label>${t("مفتاح الخدمة|Service key")}<input type="password" dir="ltr" autocomplete="off" id="remoteToken"></label>`
  }
  <button type="button" id="remoteToggle">${config ? t("تعطيل الخدمة وحذف المهمة|Disable and delete task") : t("تفعيل الصيانة السحابية|Enable cloud maintenance")}</button>
- <output role="status" id="remoteState"></output>`;
+ <output role="status" id="remoteState"></output><section id="remoteMonitor"></section>`;
+    if (config) dashboard(el.querySelector("#remoteMonitor"), lib);
     const output = el.querySelector("output");
     if (config) output.textContent = remoteStatus(lib, t);
     if (config && mode(lib) === "remove") {
@@ -281,5 +357,5 @@ export function remoteMaintenance({
       }
     };
   }
-  return { panel, run };
+  return { panel, run, dashboard };
 }

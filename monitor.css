@@ -1,0 +1,130 @@
+.cloudWatch {
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  margin: 12px 0;
+  color: inherit;
+}
+.cloudWatch [hidden] {
+  display: none !important;
+}
+.watchHead,
+.watchTools,
+.watchBar,
+.cloudWatch li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.cloudWatch button {
+  font-size: 0.88rem;
+  padding: 6px 12px;
+  min-height: 38px;
+}
+.watchLine {
+  color: var(--green);
+  font-weight: 700;
+  margin-block: 12px 4px;
+}
+.watchLine:before {
+  content: "";
+  background: currentColor;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+  margin-inline-end: 7px;
+}
+.watchLine[data-warn="yes"] {
+  color: #bf6d24;
+}
+.watchBar strong {
+  font-size: 1.6rem;
+  font-variant-numeric: tabular-nums;
+}
+.watchBar progress {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--green);
+  height: 18px;
+}
+.cloudWatch dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 8px 0;
+}
+.cloudWatch dl div {
+  background: var(--soft);
+  padding: 10px;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.cloudWatch dt,
+.cloudWatch small,
+.cloudWatch time {
+  color: var(--muted);
+  font-size: 0.84rem;
+  display: block;
+}
+.cloudWatch dd {
+  margin: 3px 0 0;
+  font-size: 1.28rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.cloudWatch summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding-block: 10px;
+}
+.cloudWatch ol {
+  margin: 0;
+  padding: 0;
+  max-height: 245px;
+  overflow: auto;
+}
+.cloudWatch li {
+  padding-block: 6px;
+  font-size: 0.92rem;
+  border-top: 1px solid var(--border);
+}
+.watchTools {
+  margin-top: 12px;
+}
+.watchCreate {
+  background: var(--green);
+  color: var(--surface);
+}
+.watchCode {
+  text-align: center;
+}
+.watchCode canvas {
+  max-width: 100%;
+  display: block;
+  margin: 10px auto;
+}
+.watchCode button {
+  margin: 8px auto;
+}
+@media (max-width: 500px) {
+  .cloudWatch {
+    padding: 10px;
+  }
+  .cloudWatch dl div {
+    padding: 7px;
+  }
+  .cloudWatch dt {
+    font-size: 0.78rem;
+  }
+  .cloudWatch dd {
+    font-size: 1.1rem;
+  }
+}

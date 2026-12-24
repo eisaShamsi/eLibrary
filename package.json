@@ -34,6 +34,7 @@
     "jsbarcode": "^3.12.1",
     "lucide": "^1.96.0",
     "papaparse": "^5.7.2",
+    "qrcode": "^1.5.4",
     "read-excel-file": "^9.3.32",
     "tesseract.js": "^7.0.0",
     "trystero": "^0.27.0",

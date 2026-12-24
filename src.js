@@ -980,14 +980,14 @@ function searchStatus() {
   const local = items.filter(
     (b) => hasCover(b) && b.cover.startsWith("data:"),
   ).length;
-  const remote = items.filter(
+  const linkedCovers = items.filter(
     (b) => hasCover(b) && b.cover.startsWith("https:"),
   ).length;
   const failed = items.filter(
     (b) => b.coverFailed || failedLinks.has(b.cover),
   ).length;
   const proposed = items.filter((b) => b.coverOptions?.length).length;
-  const missing = items.length - local - remote;
+  const missing = items.length - local - linkedCovers;
   const needAuthor = items.filter((b) => !b.isbn && !b.author).length;
   const counts = maintenance
     ? missingKeys.map((k, i) => {
@@ -1020,21 +1020,25 @@ function searchStatus() {
      : ""
  }
  ${webEnabled() ? `<small id="webBudget">${webStatus(t)}</small>` : ""}
- ${remoteEnabled(currentLibrary()) ? '<small id="remoteSummary">' + remoteStatus(currentLibrary(), t) + "</small>" : ""}
+ ${remoteEnabled(currentLibrary()) ? '<small id="remoteSummary">' + remoteStatus(currentLibrary(), t) + '</small><button id="monitorOpen">' + t("مراقبة الصيانة السحابية|Cloud dashboard") + "</button>" : ""}
  <label ${remoteEnabled(currentLibrary()) ? "hidden" : ""}><input type="checkbox" id="backgroundMaintenance" ${allowed() ? "checked" : ""}> ${t("متابعة البحث بعد إغلاق التطبيق عندما يسمح النظام|Continue after closing when the system allows")}</label>
  <small ${remoteEnabled(currentLibrary()) ? 'style="display:none"' : ""}>${t("يُحفظ التقدّم على هذا الجهاز. قد يوقف النظام العمل في الخلفية، خصوصًا على آيفون وآيباد. يُستأنف البحث النشط تلقائيًا عند العودة.|Progress is saved on this device. Background work may be suspended, especially on iPhone and iPad. Active searches resume automatically when you return.")}</small>
- <small id="coverStats">${t("صور محفوظة على الجهاز|Stored images")} ${local} · ${t("روابط خارجية|External links")} ${remote} · ${t("بلا غلاف|Missing cover")} ${missing} · ${t("تعذّر التحميل|Failed downloads")} ${failed} · ${t("مقتنيات لها مقترحات|Items with suggestions")} ${proposed}</small>
+ <small id="coverStats">${t("صور محفوظة على الجهاز|Stored images")} ${local} · ${t("روابط خارجية|External links")} ${linkedCovers} · ${t("بلا غلاف|Missing cover")} ${missing} · ${t("تعذّر التحميل|Failed downloads")} ${failed} · ${t("مقتنيات لها مقترحات|Items with suggestions")} ${proposed}</small>
  <small>${t("بانتظار البحث|Pending")} ${remaining} · ${t("تم فحصها|Checked")} ${checked} · ${t("حُدّثت تلقائيًا بأي حقل|Any field updated")} ${updated} · ${t("للمراجعة|Review")} ${reviewCount} · ${t("دون تغيير|Unchanged")} ${unchanged} · ${t("بلا مؤلف أو ISBN|Missing both author and ISBN")} ${needAuthor}</small>
  ${auto() && !remaining ? `<small>${t("اكتمل الفحص. استأنف لإعادة البحث عن النواقص. تُفحص الإضافات الجديدة تلقائيًا.|Finished. Resume to retry missing details. New items are checked automatically.")}</small>` : ""}
  ${paused ? `<small>${t("تعذر الاتصال. سيُستأنف البحث تلقائيًا.|Connection unavailable. Search will resume automatically.")}</small>` : ""}
  </div><div class="coverNav"><button id="reviewCovers" ${missing || proposed || reviewCount ? "" : "disabled"}>${t("مراجعة الأغلفة|Review covers")}</button>
- ${remote ? `<button id="cacheLinks">${t("حفظ الأغلفة المرتبطة|Save linked covers")}</button>` : ""}
+ ${linkedCovers ? `<button id="cacheLinks">${t("حفظ الأغلفة المرتبطة|Save linked covers")}</button>` : ""}
  <button id="coverScope">${coversOnly() ? t("العودة للبحث الشامل|Return to full lookup") : t("بحث الأغلفة الناقصة فقط|Find missing covers only")}</button>
  <button id="automatic" aria-pressed="${running}">${label}</button></div>${coversOnly() ? `<small>${t("وضع الأغلفة فقط · لا تتغير بيانات الكتب|Covers only · metadata stays unchanged")}</small>` : ""}`;
   $("#backgroundMaintenance").onchange = (e) => {
     localStorage.backgroundMaintenance = e.target.checked ? "on" : "off";
     startSearch();
   };
+  $("#monitorOpen")?.addEventListener("click", () => {
+    openPanel(t("الصيانة السحابية|Cloud maintenance"), '<section id="remoteMonitor"></section>');
+    remote.dashboard($("#remoteMonitor"));
+  });
   $("#maintenance").onclick = () => {
     maintenance = !maintenance;
     searchStatus();

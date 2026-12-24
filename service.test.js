@@ -105,26 +105,29 @@ try {
   const context = await browser.newContext({ serviceWorkers: "block" });
   const home = server.resolvedUrls.local[0];
   const sent = [];
-  await context.route(url + "/**", async (route) => {
-    const r = route.request();
-    if (r.method() === "PUT") sent.push(r.postDataJSON());
-    const response = await api.fetch(
-      new Request(r.url(), {
-        method: r.method(),
-        headers: { origin, Authorization: r.headers().authorization },
-        body: r.postData(),
-      }),
-      env,
-    );
-    await route.fulfill({
-      status: response.status,
-      headers: {
-        ...Object.fromEntries(response.headers),
-        "access-control-allow-origin": "*",
-      },
-      body: await response.text(),
+  const wire = (context) =>
+    context.route(url + "/**", async (route) => {
+      const r = route.request();
+      if (r.method() === "PUT" && r.postData()) sent.push(r.postDataJSON());
+      const response = await api.fetch(
+        new Request(r.url(), {
+          method: r.method(),
+          headers: { origin, Authorization: r.headers().authorization },
+          body: r.postData(),
+        }),
+        env,
+      );
+      await route.fulfill({
+        status: response.status,
+        headers: {
+          ...Object.fromEntries(response.headers),
+          "access-control-allow-origin": "*",
+        },
+        body: await response.text(),
+      });
     });
-  });
+  await wire(context);
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await context.route("https://archive.org/services/img/**", (r) =>
     r.fulfill({
       path: "public/logo.svg",
@@ -167,6 +170,37 @@ try {
   assert(
     !(await p.evaluate((k) => JSON.stringify(localStorage).includes(k), key)),
   );
+  await p.click(".watchRefresh");
+  await p.click(".watchCreate", { timeout: 5000 });
+  await p.waitForSelector(".watchCode canvas", { timeout: 5000 });
+  await p.click(".watchCode button");
+  await p.waitForFunction(() =>
+    document.querySelector(".watchCode button").textContent.includes("نُسخ"),
+  );
+  const link = await p.evaluate(() => navigator.clipboard.readText());
+  assert(!link.includes(key));
+  const [, uuid, viewer] = new URL(link).hash.split("/");
+  const check = (path, token = viewer, method = "GET") =>
+    api.fetch(
+      new Request(url + path, {
+        method,
+        headers: { origin, Authorization: "Bearer " + token },
+      }),
+      env,
+    );
+  const watch = "/watch/" + uuid;
+  assert.equal((await check("/jobs/" + uuid)).status, 401);
+  assert.equal((await check(watch, viewer, "DELETE")).status, 403);
+  assert.equal((await check(watch, crypto.randomUUID())).status, 404);
+  const phone = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    serviceWorkers: "block",
+  });
+  await wire(phone);
+  const page = await phone.newPage();
+  await page.clock.install();
+  await page.goto(link);
+  await page.waitForSelector('progress[value="0"]', { timeout: 5000 });
   await p.close();
   assert(state.has("alarm"));
   const original = globalThis.fetch;
@@ -191,6 +225,21 @@ try {
     globalThis.fetch = original;
   }
   assert.equal(state.get("state").cursor, 1);
+  await page.clock.fastForward(16000);
+  await page.waitForSelector('progress[value="1"]', { timeout: 5000 });
+  const stats = await (await check(watch)).json();
+  assert.equal(stats.covers, 1);
+  assert(stats.fields >= 1);
+  assert(
+    !/results|viewer|كتاب ألف|private-shelf|prefs/.test(JSON.stringify(stats)),
+  );
+  assert.equal(await page.innerText(".watchBar strong"), "100%");
+  assert(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  );
+  assert.equal(await page.locator("ol li").count(), 3);
   const next = await context.newPage();
   await next.goto(home);
   await next.waitForSelector('.card img[src^="data:image/jpeg"]', {
@@ -203,16 +252,32 @@ try {
     { timeout: 6000 },
   );
   assert.equal(sent.length, 1);
-  assert.equal(state.size, 0);
+  assert.deepEqual([...state.keys()].sort(), ["alarm", "state"]);
+  assert.equal(state.get("state").applied.covers, 1);
+  assert(state.get("state").applied.fields >= 1);
+  await page.click(".watchRefresh");
+  await page.waitForFunction(() =>
+    document.querySelector(".watchLine").textContent.includes("استُلمت"),
+  );
   await next.click("#settings");
+  await next.click(".watchRevoke", { timeout: 5000 });
+  await next.waitForSelector(".watchRevoke", {
+    state: "hidden",
+    timeout: 5000,
+  });
+  assert.equal((await check(watch)).status, 404);
+  await page.click(".watchRefresh");
+  await page.waitForSelector("progress", { state: "detached", timeout: 5000 });
+  await phone.close();
   await next.click("#remoteToggle");
   await next.waitForSelector("#remoteToken");
   assert.equal(
     await next.evaluate(() => localStorage.getItem("maintenance-api-1")),
     null,
   );
+  assert.equal(state.size, 0);
   console.log(
-    "Cloud opt-in, private projection, closed-tab lookup, result collection, and deletion passed",
+    "Read-only mobile dashboard, revocation, cloud opt-in, private projection, closed-tab lookup, result collection, and deletion passed",
   );
 } finally {
   await browser.close();
