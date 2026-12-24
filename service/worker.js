@@ -14,11 +14,14 @@ export default {
     const url = new URL(req.url);
     if (req.headers.get("Origin") !== origin) return reply({}, 403);
     if (req.method === "OPTIONS") return new Response(null, { headers });
-    const token = env.MAINTENANCE_KEY;
+    const secret = env.MAINTENANCE_KEY;
+    if (secret == null) return reply({ error: "MAINTENANCE_KEY_MISSING" }, 503);
+    // Match the settings form when a clipboard adds surrounding whitespace.
+    const token = typeof secret === "string" ? secret.trim() : "";
     // The dashboard can provision the runtime secret after first deployment.
     // Fail closed before any job access, including the connection check.
-    if (typeof token !== "string" || !/^[!-~]{32,256}$/.test(token))
-      return reply({ error: "MAINTENANCE_KEY_UNAVAILABLE" }, 503);
+    if (!/^[!-~]{32,256}$/.test(token))
+      return reply({ error: "MAINTENANCE_KEY_INVALID" }, 503);
     if (req.headers.get("Authorization") !== "Bearer " + token)
       return reply({}, 401);
     if (url.pathname === "/check") return reply({ version: 1 });

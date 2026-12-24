@@ -35,7 +35,20 @@ const env = {
   JOBS: { idFromName: (n) => n, get: fresh },
 };
 const url = "https://elibrary-maintenance.test.workers.dev";
-for (const secret of [undefined, "", "short", " ".repeat(48)]) {
+const pasted = await api.fetch(
+  new Request(url + "/check", {
+    headers: { origin, Authorization: "Bearer " + key },
+  }),
+  { MAINTENANCE_KEY: " " + key + "\r\n" },
+);
+assert.equal(pasted.status, 200);
+for (const secret of [
+  undefined,
+  "",
+  "short",
+  " ".repeat(48),
+  key + " " + key,
+]) {
   for (const path of ["/check", "/jobs/" + crypto.randomUUID()]) {
     const response = await api.fetch(
       new Request(url + path, {
@@ -45,15 +58,21 @@ for (const secret of [undefined, "", "short", " ".repeat(48)]) {
       { MAINTENANCE_KEY: secret },
     );
     assert.equal(response.status, 503);
+    assert.deepEqual(await response.json(), {
+      error:
+        secret == null ? "MAINTENANCE_KEY_MISSING" : "MAINTENANCE_KEY_INVALID",
+    });
   }
 }
 assert.equal(
-  (await api.fetch(
-    new Request(url + "/check", {
-      headers: { origin, Authorization: "Bearer " + crypto.randomUUID() },
-    }),
-    env,
-  )).status,
+  (
+    await api.fetch(
+      new Request(url + "/check", {
+        headers: { origin, Authorization: "Bearer " + crypto.randomUUID() },
+      }),
+      env,
+    )
+  ).status,
   401,
 );
 assert.equal(
