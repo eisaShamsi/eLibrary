@@ -1,4 +1,3 @@
-import "@fontsource/amiri/arabic-700.css";
 import "./brand.css";
 
 // Display identity only. The database, sync protocols and installation URL retain their original names.

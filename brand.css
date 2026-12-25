@@ -1,3 +1,12 @@
+/* Copyright © 2017 Dubai Executive Council. All rights reserved. Web fonts from https://dubaifont.com/ */
+@font-face {
+  font-family: Dubai;
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("./DubaiW23-Bold.woff2") format("woff2");
+}
+
 .riwaq {
   display: inline-flex;
   align-items: center;
@@ -20,7 +29,7 @@
   gap: .25em;
   white-space: nowrap;
 }
-.riwaqName [lang="ar"] { font: 700 1.9em/1.12 Amiri, serif; }
+.riwaqName [lang="ar"] { font: 700 1.9em/1.12 Dubai, sans-serif; }
 .riwaqName [lang="en"] { font: 700 .84em/1.1 Georgia, serif; letter-spacing: .045em; }
 .about .riwaq { font-size: 24px; }
 .about .riwaqLatin {
