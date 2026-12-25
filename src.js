@@ -1,3 +1,4 @@
+import { enrichDigital } from "./digital-enrich.js";
 import "./digital.css";
 import { bindCurrency, currencyField } from "./currency.js";
 import { dueState, dueText, validDue } from "./loans.js";
@@ -31,6 +32,8 @@ import {
 import { orders, sortBooks } from "./ordering.js";
 import {
   classOptions,
+  digitalSubject,
+  topicOptions,
   matchesClass,
   catalogPanel,
   bindCatalog,
@@ -182,6 +185,8 @@ let en = localStorage.lang === "en",
   tab = 0,
   kind = "",
   digitalFilter = "",
+  digitalTopic = "",
+  digitalSystem = localStorage.digitalSystem === "lcc" ? "lcc" : "ddc",
   place = "",
   query = "",
   order = prefs.order,
@@ -244,7 +249,7 @@ async function refresh(digital = false) {
   localStorage.started = "1";
   demo = false;
   items = await loadLibrary();
-  query = place = kind = subject = digitalFilter = "";
+  query = place = kind = subject = digitalFilter = digitalTopic = "";
   if (digital === true) kind = "digital";
   tab = 0;
   dialog.close();
@@ -354,7 +359,10 @@ function render() {
  <button id="filters" >${icon("sliders-horizontal")}${t("تصفية|Filter")}</button>
  <label class="sort">${icon("arrow-down-wide-narrow")}<select aria-label="${t("ترتيب|Sort")}" id="order">${orders.map((s, i) => `<option value="${i}" ${order == i ? "selected" : ""}>${t(s)}</option>`).join("")}</select></label>
  <div class="views"><button id="shelves" aria-label="${t("أرفف|Shelves")}" title="${t("أرفف|Shelves")}">${icon("library-big")}</button><button id="grid" aria-label="${t("شبكة|Grid")}">${icon("layout-grid")}</button><button id="list" aria-label="${t("قائمة|List")}">${icon("list")}</button></div></div>
- <section id="digitalTools" hidden><label>${t("المصدر|Source")}<select id="digitalFilter"></select></label><button id="digitalAdd" class="primary">${icon("plus")}${t("إضافة رقمية|Add digital")}</button></section>
+ <section id="digitalTools" hidden><label>${t("المصدر|Source")}<select id="digitalFilter"></select></label><label>${t("التصنيف|System")}<select id="digitalSystem"><option value="ddc">${t("ديوي|Dewey")}</option><option value="lcc">${t("مكتبة الكونغرس|Library of Congress")}</option></select></label>
+ <label>${t("الموضوع|Topic")}<select id="digitalTopic"></select></label>
+ <button id="digitalEnrich">${t("استكمال البيانات والأغلفة|Find metadata & covers")}</button>
+ <button id="digitalAdd" class="primary">${icon("plus")}${t("إضافة رقمية|Add digital")}</button></section>
  <div id="info"></div><div id="results"></div><footer>${t("تُحفظ مكتبتك في هذا المتصفح. احتفظ بنسخة احتياطية دورية.|Stored in this browser. Back up regularly.")} · <a href="https://openlibrary.org/">Open Library</a> · <a href="https://www.safahat.org/books/">صفحات</a><button id="about">${t("حول التطبيق|About")}</button></footer>`;
   showTitle(t);
   $("#everywhere").onclick = () => {
@@ -417,7 +425,34 @@ function render() {
       },
     });
   };
+  $("#digitalSystem").value = digitalSystem;
+  $("#digitalSystem").onchange = (e) => {
+    digitalSystem = localStorage.digitalSystem = e.target.value;
+    digitalTopic = "";
+    show();
+  };
+  $("#digitalTopic").onchange = (e) => {
+    digitalTopic = e.target.value;
+    show();
+  };
+  $("#digitalEnrich").onclick = () => {
+    activeSearch?.abort();
+    enrichDigital({
+      db,
+      rows: visibleRows,
+      t,
+      openPanel,
+      publish: sync.publish,
+      job: scanJob(),
+      reload: async () => {
+        items = await loadLibrary();
+        show(true);
+        searchStatus();
+      },
+    });
+  };
   $("#digitalFilter").onchange = (e) => {
+    digitalTopic = "";
     digitalFilter = e.target.value;
     show();
   };
@@ -449,7 +484,7 @@ function render() {
     (btn) =>
       (btn.onclick = () => {
         kind = btn.dataset.kind;
-        digitalFilter = "";
+        digitalTopic = digitalFilter = "";
         show();
       }),
   );
@@ -545,6 +580,10 @@ function photoSearch() {
     }, 0);
   };
 }
+const digitalSource = (b) =>
+  b.digital.url
+    ? b.source || new URL(b.digital.url).hostname
+    : b.digital.format;
 function show(keepPage = false) {
   document
     .querySelectorAll("[data-tab]")
@@ -583,11 +622,7 @@ function show(keepPage = false) {
   if (kind === "digital") {
     const pick = $("#digitalFilter");
     const sources = [
-      ...new Set(
-        pool
-          .filter((b) => b.digital?.url)
-          .map((b) => new URL(b.digital.url).hostname),
-      ),
+      ...new Set(pool.filter((b) => b.digital?.url).map(digitalSource)),
     ];
     pick.replaceChildren(
       new Option(t("جميع المصادر|All sources"), ""),
@@ -600,6 +635,16 @@ function show(keepPage = false) {
       digitalFilter = "";
       pick.value = "";
     }
+    digitalTopic = topicOptions(
+      $("#digitalTopic"),
+      pool.filter(
+        (b) =>
+          b.digital && (!digitalFilter || digitalSource(b) === digitalFilter),
+      ),
+      digitalSystem,
+      digitalTopic,
+      t,
+    );
   }
   const counts = [pool.length, 0, 0, 0];
   for (const b of pool) counts[3 - Number(b.status || 0)]++;
@@ -628,10 +673,9 @@ function show(keepPage = false) {
       (!kind ||
         (kind === "digital"
           ? b.digital &&
-            (!digitalFilter ||
-              b.digital.format === digitalFilter ||
-              (b.digital.url &&
-                new URL(b.digital.url).hostname === digitalFilter))
+            (!digitalFilter || digitalSource(b) === digitalFilter) &&
+            (!digitalTopic ||
+              (digitalSubject(b, digitalSystem) || "none") === digitalTopic)
           : (b.type || "0") === kind)) &&
       ((!!clean(query) &&
         [b.isbn, b.barcode].some((v) => clean(v) === clean(query))) ||
@@ -671,6 +715,7 @@ function show(keepPage = false) {
   );
   sortBooks(rows, order, en, hasCover);
   visibleRows = demo ? [] : rows;
+  $("#digitalEnrich").disabled = !visibleRows.length;
   $("#info").innerHTML =
     (demo
       ? `<span>${t("مقتنيات تجريبية|Sample collection")}</span><button id="start">${t("بدء مكتبتي الفارغة|Start empty")}</button>`

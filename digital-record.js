@@ -15,7 +15,11 @@ export function bookURL(value) {
 export function portableDigital(d) {
   if (!d) return;
   if (d.format === "Web" && bookURL(d.url))
-    return { format: "Web", url: bookURL(d.url) };
+    return {
+      format: "Web",
+      url: bookURL(d.url),
+      ...(d.search === true ? { search: true } : {}),
+    };
   if (
     ["PDF", "EPUB", "TXT"].includes(d.format) &&
     typeof d.hash === "string" &&

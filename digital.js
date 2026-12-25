@@ -2,7 +2,8 @@ import { ocrPanel } from "./digital-ocr.js";
 import Dexie from "dexie";
 import { bookURL } from "./digital-record.js";
 import { digest, extractDigital, readText } from "./digital-read.js";
-import shamela from "./shamela.json" with { type: "json" };
+import { details, platformKey } from "./platforms.js";
+import { platformPanel } from "./platform-panel.js";
 
 const local = new Dexie("riwaq-local-files");
 local.version(1).stores({ files: "hash" });
@@ -69,11 +70,12 @@ export function digitalImport({
  <b>${t("إضافة إلى|Add to")} · ${esc(label)}</b>
  <p>${t("اختر ملفات PDF أو EPUB أو TXT، أو افحص مجلدًا بمجلداته الفرعية، حتى 300 ميغابايت للملف. نتخطى الملفات المتطابقة ونحتفظ بالأصول دون تعديل.|Select PDF, EPUB or TXT files, or scan a folder and its subfolders, up to 300 MiB per file. Identical files are skipped. Originals stay unchanged.")}</p>
  <fieldset id="digitalChoices">
- <div class="digitalActions"><button id="pickFiles" class="primary">${t("إضافة ملفات|Add files")}</button><button id="pickFolder">${t("فحص مجلد|Scan folder")}</button><button id="pickLink">${t("رابط كتاب|Book link")}</button></div>
+ <div class="digitalActions"><button id="pickFiles" class="primary">${t("إضافة ملفات|Add files")}</button><button id="pickFolder">${t("فحص مجلد|Scan folder")}</button><button id="pickLink">${t("رابط كتاب|Book link")}</button><button id="pickPlatform">${t("مكتبات ومنصات|Libraries & platforms")}</button></div>
  <input type="file" id="digitalFiles" multiple accept="${accept}" hidden><input type="file" id="digitalFolder" multiple webkitdirectory hidden>
  <label class="digitalCheck"><input type="checkbox" id="digitalCopy">${t("حفظ نسخة للقراءة في هذا المتصفح|Keep a reading copy in this browser")}</label>
  <small>${t("تُزامَن البطاقات والأغلفة وفق تضبيطاتك. تبقى الملفات محلية وقد يلزم اختيارها مجددًا. تُستخدم بيانات الفهرسة في الصيانة المفعّلة.|Cards and covers follow sync settings. Files stay local and may need reselecting. Enabled maintenance uses catalog data.")}</small>
  </fieldset>
+ <fieldset id="platformBox" hidden></fieldset>
  <form id="digitalLink" hidden>
  <p>${t("ألصق رابط صفحة الكتاب العام فقط. تجنّب روابط الدخول الخاصة.|Paste only a public book page. Avoid private access links.")}</p>
  <label>${t("رابط الكتاب|Book URL")}<input required type="url" dir="ltr" id="digitalURL" placeholder="https://shamela.ws/book/2"></label>
@@ -137,6 +139,7 @@ export function digitalImport({
     };
     dialog.addEventListener("cancel", cancel);
     linkForm.hidden = true;
+    platforms.hidden = true;
     const copy = q("#digitalCopy").checked;
     progress.hidden = stop.hidden = false;
     let skipped = 0,
@@ -240,7 +243,32 @@ export function digitalImport({
       }
     };
   }
+  const platforms = q("#platformBox");
+  q("#pickPlatform").onclick = () => {
+    linkForm.hidden = true;
+    platforms.hidden = !platforms.hidden;
+    if (!platforms.childElementCount)
+      platformPanel(platforms, {
+        t,
+        esc,
+        existing,
+        signal: controller.signal,
+        save: async (row) => {
+          if (await save(row)) {
+            added++;
+            return true;
+          }
+          return false;
+        },
+        finish: () => {
+          q("#digitalChoices").disabled = true;
+          finish();
+        },
+      });
+    if (!platforms.hidden) platforms.scrollIntoView({ block: "nearest" });
+  };
   q("#pickLink").onclick = () => {
+    platforms.hidden = true;
     linkForm.hidden = !linkForm.hidden;
     if (!linkForm.hidden) q("#digitalURL").focus();
   };
@@ -250,24 +278,11 @@ export function digitalImport({
     source = q("#digitalSource");
   url.oninput = () => {
     const href = bookURL(url.value);
-    const host = href ? new URL(href).hostname.replace(/^www\./, "") : "";
-    const bookId =
-      host === "shamela.ws" &&
-      Number(new URL(href).pathname.match(/^\/book\/(\d+)(?:\/|$)/)?.[1]);
-    const row = bookId ? shamela.find(([id]) => id === bookId) : null;
+    const info = details(href, t);
     for (const [input, value] of [
-      [title, row?.[1]],
-      [author, row?.[2]],
-      [
-        source,
-        {
-          "shamela.ws": "المكتبة الشاملة",
-          "neelwafurat.com": "نيل وفرات",
-          "nwf.com": "نيل وفرات",
-          "books.apple.com": "Apple Books",
-          "read.amazon.com": "Kindle",
-        }[host] || host,
-      ],
+      [title, info.title],
+      [author, info.author],
+      [source, info.source],
     ]) {
       if (!input.value || input.value === input.dataset.auto)
         input.value = input.dataset.auto = value || "";
@@ -285,12 +300,17 @@ export function digitalImport({
     q("fieldset").disabled = q("form button").disabled = true;
     try {
       if (
-        await save({
+        !existing.some(
+          (b) =>
+            b.digital?.url && platformKey(b.digital.url) === platformKey(href),
+        ) &&
+        (await save({
+          ...details(href, t),
           title: title.value.trim(),
           author: author.value.trim(),
           source: source.value.trim(),
           digital: { format: "Web", url: href },
-        })
+        }))
       ) {
         added++;
         dialog.close();
@@ -313,7 +333,10 @@ export function digitalAccess(b, t, area) {
     a.target = "_blank";
     a.rel = "noopener noreferrer";
     a.textContent =
-      t("فتح لدى|Open at") + " " + new URL(a.href).hostname + " ↗";
+      t(d.search ? "البحث عن الكتاب عبر|Find book via" : "فتح لدى|Open at") +
+      " " +
+      new URL(a.href).hostname +
+      " ↗";
     area.append(a);
     return;
   }

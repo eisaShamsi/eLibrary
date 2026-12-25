@@ -149,3 +149,50 @@ dialog.digitalReader {
 #fileFilter {
   max-width: 100%;
 }
+#digitalTools select {
+  min-width: 0;
+  max-width: min(57vw, 19rem);
+  text-overflow: ellipsis;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: inherit;
+  background: var(--surface, white);
+}
+#platformBox {
+  margin-top: 12px !important;
+  padding: 12px !important;
+  border-radius: 12px;
+  background: var(--soft);
+  overflow-wrap: anywhere;
+}
+#platformBox textarea {
+  display: block;
+  resize: vertical;
+  width: 100%;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface, white);
+  font: inherit;
+  color: inherit;
+}
+#platformCandidates {
+  max-height: 40vh;
+  overflow: auto;
+}
+#platformCandidates > div {
+  border-top: 1px solid var(--border);
+  padding-block: 8px;
+}
+#platformCandidates input {
+  margin-block: 3px;
+}
+#platformQuery {
+  flex: 1;
+  min-width: 8rem;
+}
+#digitalRun progress {
+  width: 100%;
+  accent-color: var(--green);
+}

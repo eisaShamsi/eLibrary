@@ -116,3 +116,31 @@ export function sortCatalog(rows, key) {
       collator.compare(norm(a.callNumber), norm(b.callNumber)),
   );
 }
+
+// Group by main class without discarding the full shelf mark.
+export function digitalSubject(book, system) {
+  const code = norm(book[system]).toUpperCase();
+  if (!code) return "";
+  const group = system === "ddc" ? code[0] + "00" : code[0];
+  return Object.hasOwn(subjects[system], group) ? group : "";
+}
+export function topicOptions(pick, books, system, selected, t) {
+  const totals = new Map();
+  for (const book of books) {
+    const code = digitalSubject(book, system) || "none";
+    totals.set(code, (totals.get(code) || 0) + 1);
+  }
+  const options = [
+    new Option(t("كل المواضيع|All subjects") + " · " + books.length, ""),
+  ];
+  for (const code of [...totals.keys()].sort()) {
+    const label =
+      code === "none"
+        ? t("غير مصنّف|Unclassified")
+        : code + " · " + t(subjects[system][code]);
+    options.push(new Option(label + " (" + totals.get(code) + ")", code));
+  }
+  pick.replaceChildren(...options);
+  pick.value = totals.has(selected) ? selected : "";
+  return pick.value;
+}
