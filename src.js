@@ -1,3 +1,4 @@
+import { bindCurrency } from "./currency.js";
 import { dueState, dueText, validDue } from "./loans.js";
 import { brand } from "./brand.js";
 import { automatic, checkpoint } from "./vault.js";
@@ -1366,7 +1367,10 @@ function edit(b = {}) {
  <div class="pair">${["status", "location", "publisher", "year", "edition", "pages", "issue", "language"].map(input).join("")}</div>
  <fieldset class="ownership"><legend>${t("بيانات الاقتناء|Acquisition details")}</legend>
  <div class="pair">${input("acquisition")}<label><span id="dateLabel"></span><input name="purchase" type="${b.purchase && !/^\d{4}-\d{2}-\d{2}$/.test(b.purchase) ? "text" : "date"}" value="${esc(b.purchase)}"></label></div>
- <div id="price" class="pair"><label>${t(fields.cost)}<input name="cost" dir="ltr" inputmode="decimal" placeholder="0.00" value="${esc(b.cost)}"></label>${input("currency")}</div>
+ <div id="price" class="pair"><label>${t(fields.cost)}<input name="cost" dir="ltr" inputmode="decimal" placeholder="0.00" value="${esc(b.cost)}"></label><div class="currencyField"><span id="currencyLabel">${t(fields.currency)}</span>
+ <input type="hidden" name="currency">
+ <details><summary id="currencyChoice" aria-labelledby="currencyLabel currencyChoice"></summary>
+ <input type="search" aria-label="${t("بحث عن عملة|Search currencies")}" placeholder="${t("اسم العملة أو رمزها|Currency name or code")}"><div></div></details></div></div>
  <div class="pair"><label><span id="sourceLabel"></span><input name="source" dir="auto" value="${esc(b.source)}"></label>${input("condition")}</div></fieldset>
  ${
    extraFields().length
@@ -1389,6 +1393,7 @@ function edit(b = {}) {
     photo = $("#photo"),
     matches = $("#matches"),
     error = $(".error");
+  bindCurrency(form.querySelector(".currencyField"), b.currency, t);
   bindCatalog(form, items, t);
   if (loan || $("#moveBox")) {
     const label = document.createElement("label");

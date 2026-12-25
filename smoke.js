@@ -39,7 +39,11 @@ try {
   await page.selectOption("[name=acquisition]", "1");
   await page.fill("[name=purchase]", "2024-12-18");
   await page.fill("[name=cost]", "٣٥٫٥٠");
-  await page.fill("[name=currency]", "AED");
+  await page.click("#currencyChoice");
+  await page.fill(".currencyField input[type=search]", "aed");
+  await page.click('[data-currency="AED"]');
+  assert.equal(await page.inputValue("[name=currency]"), "AED");
+  assert.match(await page.innerText("#currencyChoice"), /- درهم إماراتي/);
   await page.fill("[name=source]", "معرض الكتاب");
   await page.click(".actions button");
   await page.waitForSelector("dialog", { state: "hidden" });

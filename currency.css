@@ -1,0 +1,56 @@
+.currencyField {
+  min-width: 0;
+  font-size: 0.9333rem;
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+.currencyField summary {
+  margin: 4px 0;
+  padding: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface, white);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.currencyField details > div {
+  max-height: 14rem;
+  overflow-y: auto;
+}
+.currencyField button {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  text-align: start;
+  padding: 6px;
+  font-weight: 400;
+  border-color: transparent;
+}
+.currencyField button[aria-pressed="true"] {
+  border-color: var(--green);
+}
+[data-sign="AED"] {
+  --mark: url("./currency/AED.svg");
+}
+[data-sign="SAR"] {
+  --mark: url("./currency/SAR.svg");
+}
+[data-sign="OMR"] {
+  --mark: url("./currency/OMR.svg");
+}
+.currencyField :is([data-sign="AED"], [data-sign="SAR"], [data-sign="OMR"]) {
+  display: inline-block;
+  width: 1.25em;
+  height: 1.1em;
+  vertical-align: -0.16em;
+  overflow: hidden;
+  text-indent: 150%;
+  white-space: nowrap;
+  background: currentColor;
+  -webkit-mask: var(--mark) center / contain no-repeat;
+  mask: var(--mark) center / contain no-repeat;
+}
+@media (max-width: 700px) {
+  #price {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
