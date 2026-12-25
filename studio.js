@@ -1,3 +1,4 @@
+import { copyLabel } from "./copy-medium.js";
 import { valuePanel } from "./value-panel.js";
 import { dueState, dueText, dueLabels, validDue, calendar } from "./loans.js";
 import { healthCenter } from "./health.js";
@@ -183,7 +184,7 @@ export function studio({
       worker?.terminate();
     }
   }
-  const format = (b) => b.digital?.format || t("ورقي|Print");
+  const format = (b) => copyLabel(b, t);
   function bind(book) {
     if (book.id) {
       const box = document.createElement("details");

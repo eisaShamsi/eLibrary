@@ -1,3 +1,4 @@
+import { audioFormats } from "./copy-medium.js";
 import { unzipSync, strFromU8 } from "fflate";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex } from "@noble/hashes/utils.js";
@@ -221,7 +222,8 @@ export async function readText(file, format) {
 export async function extractDigital(file, format) {
   if (!file.size || file.size > 300 * 1024 ** 2) throw Error("size");
   let m;
-  if (format === "PDF") m = await pdf(file);
+  if (audioFormats.includes(format)) m = {};
+  else if (format === "PDF") m = await pdf(file);
   else if (format === "TXT") {
     const text = decode(
       new Uint8Array(await file.slice(0, 65536).arrayBuffer()),

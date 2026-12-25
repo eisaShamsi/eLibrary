@@ -1,3 +1,10 @@
+import {
+  medium,
+  section,
+  copyLabel,
+  audioFormats,
+  textFormats,
+} from "./copy-medium.js";
 import { accountCaption, selectedProfile } from "./store-profiles.js";
 import { enrichDigital } from "./digital-enrich.js";
 import "./digital.css";
@@ -252,6 +259,7 @@ async function refresh(digital = false) {
   items = await loadLibrary();
   query = place = kind = subject = digitalFilter = digitalTopic = "";
   if (digital === true) kind = "digital";
+  if (digital === "audio") kind = "audio";
   tab = 0;
   dialog.close();
   render();
@@ -356,7 +364,7 @@ function render() {
  <aside id="enrichment"></aside>
  <div class="bar"><div class="search">${icon("search")}<input id="q" autocomplete="off" aria-controls="recent" aria-expanded="false" value="${esc(query)}" type="search" placeholder="${t("ابحث بالعنوان، المؤلف، الرقم الدولي أو المكان…|Search title, author, ISBN or location…")}"><div id="recent" hidden></div></div>
  <button id="imageSearch" aria-label="${t("بحث بالصورة|Search by image")}" title="${t("بحث بالصورة|Search by image")}">${icon("camera")}</button><button class="primary" id="add">${icon("plus")}${t("إضافة مقتنى|Add item")}</button></div>
- <div class="bar tools"><div class="tabs">${["الكل|All", "كتب|Books", "مجلات|Magazines", "مراجع|References"].map((s, i) => `<button data-kind="${i ? i - 1 : ""}">${t(s)}<small></small></button>`).join("")}<button data-kind="digital">${t("المكتبة الرقمية|Digital library")}<small></small></button></div>
+ <div class="bar tools"><div class="tabs">${["الكل|All", "كتب ورقية|Print books", "مجلات|Magazines", "مراجع|References"].map((s, i) => `<button data-kind="${i ? i - 1 : ""}">${t(s)}<small></small></button>`).join("")}<button data-kind="digital">${t("المكتبة الرقمية|Digital library")}<small></small></button><button data-kind="audio">${t("كتب مسموعة|Audiobooks")}<small></small></button></div>
  <button id="filters" >${icon("sliders-horizontal")}${t("تصفية|Filter")}</button>
  <label class="sort">${icon("arrow-down-wide-narrow")}<select aria-label="${t("ترتيب|Sort")}" id="order">${orders.map((s, i) => `<option value="${i}" ${order == i ? "selected" : ""}>${t(s)}</option>`).join("")}</select></label>
  <div class="views"><button id="shelves" aria-label="${t("أرفف|Shelves")}" title="${t("أرفف|Shelves")}">${icon("library-big")}</button><button id="grid" aria-label="${t("شبكة|Grid")}">${icon("layout-grid")}</button><button id="list" aria-label="${t("قائمة|List")}">${icon("list")}</button></div></div>
@@ -389,14 +397,20 @@ function render() {
   $("#editLibrary").onclick = () => manage(false);
   $("#about").onclick = () => about(openPanel, t);
   attachHistory($("#q"), t, esc);
-  $("#add").onclick = () => edit();
+  $("#add").onclick = () =>
+    edit({
+      medium: kind === "audio" ? "2" : kind === "digital" ? "1" : "0",
+      type: ["1", "2"].includes(kind) ? kind : "0",
+    });
   $("#digitalAdd").onclick = async () => {
     const id = currentLibrary();
     const { digitalImport } = await import("./digital.js");
     if (currentLibrary() !== id) return;
     activeSearch?.abort();
     let snapshot = false;
+    const addedSections = new Set();
     digitalImport({
+      audio: kind === "audio",
       t,
       esc,
       openPanel,
@@ -417,7 +431,9 @@ function render() {
           await checkpoint(db, id, "import");
           snapshot = true;
         }
+        if (kind === "audio" && row.digital.url) row.medium = "2";
         const record = stamp(inLibrary(row, id));
+        addedSections.add(section(record));
         await db.copies.add(record);
         sync.publish(record);
         return true;
@@ -425,7 +441,13 @@ function render() {
       done: () => {
         detailsFilter = 0;
         across = false;
-        return refresh(true);
+        return refresh(
+          addedSections.size > 1
+            ? false
+            : addedSections.has("audio")
+              ? "audio"
+              : true,
+        );
       },
     });
   };
@@ -585,11 +607,13 @@ function photoSearch() {
   };
 }
 const digitalSource = (b) =>
-  b.digital.url
-    ? [b.source || new URL(b.digital.url).hostname, accountCaption(b.digital)]
-        .filter(Boolean)
-        .join(" · ")
-    : b.digital.format;
+  !b.digital
+    ? t("دون ملف|No file")
+    : b.digital.url
+      ? [b.source || new URL(b.digital.url).hostname, accountCaption(b.digital)]
+          .filter(Boolean)
+          .join(" · ")
+      : b.digital.format;
 function show(keepPage = false) {
   document
     .querySelectorAll("[data-tab]")
@@ -624,15 +648,24 @@ function show(keepPage = false) {
   $("#add").title =
     t("إضافة إلى|Add to") + " " + libraryLabel(currentLibrary());
   const pool = across && !demo ? collection : books();
-  $("#digitalTools").hidden = kind !== "digital";
-  if (kind === "digital") {
+  const mediaTab = kind === "digital" || kind === "audio";
+  $("#digitalTools").hidden = !mediaTab;
+  if (mediaTab) {
+    const mediaPool = pool.filter((b) => section(b) === kind);
+    $("#digitalAdd").lastChild.textContent = t(
+      kind === "audio"
+        ? "إضافة مسموعة|Add audiobook"
+        : "إضافة رقمية|Add digital",
+    );
     const pick = $("#digitalFilter");
     const sources = [
-      ...new Set(pool.filter((b) => b.digital?.url).map(digitalSource)),
+      ...new Set(
+        mediaPool.filter((b) => !b.digital || b.digital.url).map(digitalSource),
+      ),
     ];
     pick.replaceChildren(
       new Option(t("جميع المصادر|All sources"), ""),
-      ...["PDF", "EPUB", "TXT", ...sources].map(
+      ...[...(kind === "audio" ? audioFormats : textFormats), ...sources].map(
         (name) => new Option(name, name),
       ),
     );
@@ -643,9 +676,8 @@ function show(keepPage = false) {
     }
     digitalTopic = topicOptions(
       $("#digitalTopic"),
-      pool.filter(
-        (b) =>
-          b.digital && (!digitalFilter || digitalSource(b) === digitalFilter),
+      mediaPool.filter(
+        (b) => !digitalFilter || digitalSource(b) === digitalFilter,
       ),
       digitalSystem,
       digitalTopic,
@@ -713,18 +745,20 @@ function show(keepPage = false) {
         ).includes(norm(query))),
   );
   let selectedRows = rows;
-  const isDigital = (b) =>
-    b.digital &&
+  const matchesMedia = (b) =>
     (!digitalFilter || digitalSource(b) === digitalFilter) &&
     (!digitalTopic ||
       (digitalSubject(b, digitalSystem) || "none") === digitalTopic);
+  const groups = new Map([["", rows]]);
+  for (const book of rows) {
+    const type = section(book);
+    if (mediaTab && type === kind && !matchesMedia(book)) continue;
+    if (!groups.has(type)) groups.set(type, []);
+    groups.get(type).push(book);
+  }
   for (const btn of document.querySelectorAll("[data-kind]")) {
     const type = btn.dataset.kind;
-    const matched = !type
-      ? rows
-      : rows.filter((b) =>
-          type === "digital" ? isDigital(b) : (b.type || "0") === type,
-        );
+    const matched = groups.get(type) || [];
     btn.querySelector("small").textContent = matched.length.toLocaleString(
       en ? "en" : "ar-AE",
     );
@@ -791,7 +825,7 @@ function show(keepPage = false) {
       part
         .map(
           (b, i) =>
-            `<button class="card" data-book="${b.id || 0}" data-row="${first + i}"><div class="stage">${b.digital ? `<small class="digitalTag">${esc(b.digital.format)}</small>` : ""}${b.transfer?.mode === "loan" ? `<span class="loanBadge">${t("مُعار|On loan")}</span>` : ""}<div class="cover c${b.art ?? i % 8}"><b dir="auto">${esc(b.title)}</b><small dir="auto">${esc(b.author)}</small>${safeCover(b.cover) ? `<img loading="lazy" referrerpolicy="no-referrer" src="${esc(b.cover)}" alt="">` : ""}</div></div><div class="meta"><b dir="auto">${esc(b.title)}</b><span dir="auto">${esc(b.author) || "—"}</span>${across ? `<small class="siteTag">${esc(libraryLabel(bookLibrary(b)))}</small>` : ""}${contentLine(b, query, esc)}${b.callNumber || b.ddc || b.lcc ? `<small class="callNumber" dir="ltr">${esc(b.callNumber || b.ddc || b.lcc)}</small>` : ""}${ratingDisplay(b.rating)}<small class="reviewBook" ${b.needsReview ? "" : "hidden"}>${t("راجع المطابقات|Review matches")}</small></div><div class="bottom"><small class="s${b.status || 0}">${t(choices.status[b.status || 0])}</small><span>${icon("map-pin")}${esc(b.temporary || b.location) || "—"}</span></div></button>`,
+            `<button class="card" data-book="${b.id || 0}" data-row="${first + i}"><div class="stage"><small class="digitalTag" data-medium="${medium(b)}">${esc(copyLabel(b, t))}</small>${b.transfer?.mode === "loan" ? `<span class="loanBadge">${t("مُعار|On loan")}</span>` : ""}<div class="cover c${b.art ?? i % 8}"><b dir="auto">${esc(b.title)}</b><small dir="auto">${esc(b.author)}</small>${safeCover(b.cover) ? `<img loading="lazy" referrerpolicy="no-referrer" src="${esc(b.cover)}" alt="">` : ""}</div></div><div class="meta"><b dir="auto">${esc(b.title)}</b><span dir="auto">${esc(b.author) || "—"}</span>${across ? `<small class="siteTag">${esc(libraryLabel(bookLibrary(b)))}</small>` : ""}${contentLine(b, query, esc)}${b.callNumber || b.ddc || b.lcc ? `<small class="callNumber" dir="ltr">${esc(b.callNumber || b.ddc || b.lcc)}</small>` : ""}${ratingDisplay(b.rating)}<small class="reviewBook" ${b.needsReview ? "" : "hidden"}>${t("راجع المطابقات|Review matches")}</small></div><div class="bottom"><small class="s${b.status || 0}">${t(choices.status[b.status || 0])}</small><span>${icon("map-pin")}${esc(b.temporary || b.location) || "—"}</span></div></button>`,
         )
         .join("") ||
       `<p class="empty">${books().length ? t("لا توجد نتائج مطابقة|No matches") : t("أضف أول مقتنى أو استورد قائمة كتبك|Add your first item or import your collection")}</p>`;
@@ -1499,6 +1533,7 @@ function edit(b = {}) {
     t(b.id ? "تعديل المقتنى|Edit item" : "إضافة مقتنى|Add item"),
     `${b.digital ? '<section id="digitalAccess"></section>' : ""}<form>
  <div class="pair">${["isbn", "type", "title", "author"].map(input).join("")}</div>
+ <label>${t(fields.medium)}<select name="medium">${choices.medium.map((label, i) => ((b.digital?.hash && String(i) !== medium(b)) || (b.digital?.url && i === 0) ? "" : `<option value="${i}" ${String(i) === medium(b) ? "selected" : ""}>${t(label)}</option>`)).join("")}</select></label>
  ${b.enrichedFields?.length ? `<small>${t("آخر حقول استُكملت تلقائيًا|Last fields filled automatically")} · ${b.enrichedFields.map((k) => t(fields[k])).join(" · ")}</small>` : ""}
  <div id="scanner"></div>
  <button id="lookup" type="button">${icon("search")}${t("استكمال البيانات والغلاف|Find details and cover")}</button><div id="matches"></div>${b.title ? `<p class="coverLinks">${catalogLinks(b, t)}</p>` : ""}
@@ -1913,7 +1948,14 @@ function edit(b = {}) {
         );
         return;
       }
-      await refresh(kind === "digital" && !!b.digital);
+      const next = section({ ...record, digital: b.digital });
+      await refresh(
+        kind === "audio" || kind === "digital"
+          ? next === "audio"
+            ? "audio"
+            : next === "digital"
+          : false,
+      );
       notify(
         record.transfer?.mode === "loan" && moving
           ? t("تمت الإعارة|Loan saved")

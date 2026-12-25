@@ -1,3 +1,4 @@
+import { audioFormats, textFormats } from "./copy-medium.js";
 // Portable catalog data only. Local paths, handles and file contents stay off sync.
 export function bookURL(value) {
   try {
@@ -28,7 +29,7 @@ export function portableDigital(d) {
       ...(d.search === true ? { search: true } : {}),
     };
   if (
-    ["PDF", "EPUB", "TXT"].includes(d.format) &&
+    [...textFormats, ...audioFormats].includes(d.format) &&
     typeof d.hash === "string" &&
     /^[a-f0-9]{64}$/.test(d.hash) &&
     Number.isSafeInteger(d.bytes) &&

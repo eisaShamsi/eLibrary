@@ -36,9 +36,17 @@ async function recognize(file, signal) {
     image.close();
   }
 }
-export function platformPanel(box, { t, esc, signal, existing, save, finish }) {
+export function platformPanel(
+  box,
+  { t, esc, signal, existing, save, finish, audio = false },
+) {
   box.innerHTML = `
  <label>${t("المنصة|Platform")}<select id="platform">${Object.entries(platforms)
+   .filter(([k]) =>
+     audio
+       ? ["audible", "apple", "archive", "abjjad", "jarir", "nwf"].includes(k)
+       : k !== "audible",
+   )
    .map(([k, v]) => `<option value="${k}">${t(v[0])}</option>`)
    .join("")}</select></label>
  <div id="storeControls"></div>
@@ -234,7 +242,7 @@ export function platformPanel(box, { t, esc, signal, existing, save, finish }) {
       if (!term) return reset();
       if (k === "apple")
         return preview(
-          (await appleBooks(term, "", signal, profile().market)).map(
+          (await appleBooks(term, "", signal, profile().market, audio)).map(
             ({ title, author, cover, link }) => ({
               title,
               author,

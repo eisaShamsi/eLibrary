@@ -150,7 +150,7 @@ export function shamela(title, author) {
     }));
 }
 let nextApple = 0;
-export async function appleBooks(title, author, signal, market) {
+export async function appleBooks(title, author, signal, market, audio = false) {
   const country = /^[a-z]{2}$/i.test(market || "")
     ? market.toLowerCase()
     : "us";
@@ -165,11 +165,16 @@ export async function appleBooks(title, author, signal, market) {
   url.search = new URLSearchParams({
     ...(id ? { id } : { term: [title, author].filter(Boolean).join(" ") }),
     country,
-    entity: "ebook",
+    entity: audio ? "audiobook" : "ebook",
     limit: "5",
   });
   const data = await json(url, signal);
   return data.results
+    .map((d) =>
+      audio
+        ? { ...d, trackName: d.collectionName, trackId: d.collectionId }
+        : d,
+    )
     .filter((d) => d.trackName && d.trackId)
     .map((d) => ({
       provider: "Apple Books",
@@ -180,7 +185,7 @@ export async function appleBooks(title, author, signal, market) {
       link:
         "https://books.apple.com/" +
         country +
-        "/book/id" +
+        (audio ? "/audiobook/id" : "/book/id") +
         encodeURIComponent(d.trackId),
     }));
 }

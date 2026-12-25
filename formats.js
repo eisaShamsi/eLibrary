@@ -1,3 +1,4 @@
+import { medium, mediumLabels } from "./copy-medium.js";
 import Papa from "papaparse";
 import { zipSync, unzipSync, strToU8, strFromU8 } from "fflate";
 
@@ -7,6 +8,7 @@ export const fields = {
   author:
     "المؤلف|Author|الكاتب|Authors|مؤلف الكتاب|اسم المؤلف|اسم الكاتب|المؤلفون|Writer|Author name|Book author",
   type: "النوع|Type",
+  medium: "نوع النسخة|Copy format|صيغة النسخة|Medium",
   isbn: "الرقم الدولي|ISBN|ISBN13|ISSN",
   barcode: "الباركود|Barcode|رمز شريطي",
   publisher: "الناشر|Publisher|دار النشر|Puplisher|Publishing house|اسم الناشر",
@@ -59,6 +61,7 @@ export const choices = {
     "تبرع|Donation",
     "أخرى|Other",
   ],
+  medium: mediumLabels,
   type: ["كتاب|Book", "مجلة|Magazine", "مرجع|Reference"],
   status: [
     "غير مقروء|Unread|لا|No",
@@ -145,7 +148,7 @@ export async function save(
     ...items.map((b) =>
       columns.map((k) =>
         choices[k]
-          ? t(choices[k][b[k] || 0])
+          ? t(choices[k][k === "medium" ? medium(b) : b[k] || 0])
           : k === "cover" && !b.cover?.startsWith("https:")
             ? ""
             : String(b[k] ?? ""),

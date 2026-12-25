@@ -1,3 +1,5 @@
+import { audioFormats, textFormats, medium } from "./copy-medium.js";
+import { listen } from "./listening.js";
 import { accountCaption } from "./store-profiles.js";
 import { ocrPanel } from "./digital-ocr.js";
 import Dexie from "dexie";
@@ -41,7 +43,6 @@ async function localFile(item) {
   return item?.file || (await item?.handle?.getFile());
 }
 
-const accept = ".pdf,.epub,.txt";
 async function link(file, handle, hash, copy) {
   const name = file.webkitRelativePath || file.name;
   const old = await local.files.get(hash);
@@ -66,6 +67,7 @@ async function* walk(dir) {
   }
 }
 export function digitalImport({
+  audio = false,
   t,
   esc,
   openPanel,
@@ -74,11 +76,13 @@ export function digitalImport({
   save,
   done,
 }) {
+  const formats = audio ? audioFormats : textFormats;
+  const accept = formats.map((x) => "." + x.toLowerCase()).join(",");
   openPanel(
-    t("المكتبة الرقمية|Digital library"),
+    t(audio ? "الكتب المسموعة|Audiobooks" : "المكتبة الرقمية|Digital library"),
     `<section id="digitalPanel">
  <b>${t("إضافة إلى|Add to")} · ${esc(label)}</b>
- <p>${t("اختر ملفات PDF أو EPUB أو TXT، أو افحص مجلدًا بمجلداته الفرعية، حتى 300 ميغابايت للملف. نتخطى الملفات المتطابقة ونحتفظ بالأصول دون تعديل.|Select PDF, EPUB or TXT files, or scan a folder and its subfolders, up to 300 MiB per file. Identical files are skipped. Originals stay unchanged.")}</p>
+ <p>${t(`اختر ملفات ${formats.join("، ")}، أو افحص مجلدًا بمجلداته الفرعية، حتى 300 ميغابايت للملف. نتخطى الملفات المتطابقة ونحتفظ بالأصول دون تعديل.|Select ${formats.join(", ")} files, or scan a folder and its subfolders, up to 300 MiB per file. Identical files are skipped. Originals stay unchanged.`)}</p>
  <fieldset id="digitalChoices">
  <div class="digitalActions"><button id="pickFiles" class="primary">${t("إضافة ملفات|Add files")}</button><button id="pickFolder">${t("فحص مجلد|Scan folder")}</button><button id="pickLink">${t("رابط كتاب|Book link")}</button><button id="pickPlatform">${t("مكتبات ومنصات|Libraries & platforms")}</button></div>
  <input type="file" id="digitalFiles" multiple accept="${accept}" hidden><input type="file" id="digitalFolder" multiple webkitdirectory hidden>
@@ -98,7 +102,7 @@ export function digitalImport({
  <p role="status" id="digitalStatus"></p><progress hidden id="digitalProgress"></progress>
  <details hidden id="digitalIssues"><summary>${t("ملفات للمراجعة|Files to review")}</summary><ul></ul></details>
  <button hidden id="digitalStop">${t("التوقف بعد هذا الملف|Stop after this file")}</button>
- <button hidden class="primary" id="digitalDone">${t("عرض المكتبة الرقمية|View digital library")}</button>
+ <button hidden class="primary" id="digitalDone">${t(audio ? "عرض الكتب المسموعة|View audiobooks" : "عرض المكتبة الرقمية|View digital library")}</button>
  </section>`,
   );
   const root = document.querySelector("#digitalPanel"),
@@ -159,7 +163,11 @@ export function digitalImport({
       status.textContent = t("جارٍ حصر الملفات…|Finding files…");
       for await (const entry of entries) {
         if (canceled || controller.signal.aborted) break;
-        if (/\.(pdf|epub|txt)$/i.test(entry.name)) files.push(entry);
+        if (
+          entry.name.includes(".") &&
+          formats.includes(entry.name.split(".").pop().toUpperCase())
+        )
+          files.push(entry);
       }
       progress.max = files.length || 1;
       for (const entry of files) {
@@ -237,12 +245,19 @@ export function digitalImport({
               multiple: true,
               types: [
                 {
-                  description: "PDF, EPUB, TXT",
-                  accept: {
-                    "application/pdf": [".pdf"],
-                    "application/epub+zip": [".epub"],
-                    "text/plain": [".txt"],
-                  },
+                  description: formats.join(", "),
+                  accept: audio
+                    ? {
+                        "audio/mpeg": [".mp3"],
+                        "audio/mp4": [".m4a", ".m4b"],
+                        "audio/wav": [".wav"],
+                        "audio/ogg": [".ogg"],
+                      }
+                    : {
+                        "application/pdf": [".pdf"],
+                        "application/epub+zip": [".epub"],
+                        "text/plain": [".txt"],
+                      },
                 },
               ],
             }),
@@ -259,6 +274,7 @@ export function digitalImport({
     platforms.hidden = !platforms.hidden;
     if (!platforms.childElementCount)
       platformPanel(platforms, {
+        audio,
         t,
         esc,
         existing,
@@ -352,7 +368,7 @@ export function digitalAccess(b, t, area, references) {
       area.append(document.createTextNode(" · " + accountCaption(d)));
     return;
   }
-  area.innerHTML = `<div class="digitalActions"><button type="button" class="primary" id="digitalOpen">${t("فتح الكتاب|Open book")} · ${d.format}</button><button type="button" id="digitalRelink">${t("إعادة الربط|Relink")}</button></div><input type="file" hidden accept=".${d.format.toLowerCase()}"><small role="status"></small>`;
+  area.innerHTML = `<div class="digitalActions"><button type="button" class="primary" id="digitalOpen">${t(medium(b) === "2" ? "استماع|Listen" : "فتح الكتاب|Open book")} · ${d.format}</button><button type="button" id="digitalRelink">${t("إعادة الربط|Relink")}</button></div><input type="file" hidden accept=".${d.format.toLowerCase()}"><small role="status"></small>`;
   const input = area.querySelector("input"),
     status = area.querySelector("small");
   let stored = local.files.get(d.hash).catch(() => null);
@@ -541,7 +557,8 @@ export function digitalAccess(b, t, area, references) {
       }
       if (!area.closest("dialog")?.open) return;
       status.textContent = "";
-      await readBook(file, b, t, area, client);
+      if (medium(b) === "2") listen(file, b, t, client);
+      else await readBook(file, b, t, area, client);
     } catch (e) {
       status.textContent = remote
         ? transferError(e, t)

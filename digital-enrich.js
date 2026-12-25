@@ -12,7 +12,7 @@ export function enrichDigital({
   job,
   reload,
 }) {
-  const queue = rows.filter((b) => b.digital && (eligible(b) || !hasCover(b)));
+  const queue = rows.filter((b) => eligible(b) || !hasCover(b));
   openPanel(
     t("استكمال المراجع الرقمية|Complete digital records"),
     `

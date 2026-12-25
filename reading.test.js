@@ -95,7 +95,7 @@ try {
   await a.waitForSelector(".card");
   assert.deepEqual(
     await a.locator(".tabs [data-kind] small").allTextContents(),
-    ["1", "1", "0", "0", "1"],
+    ["1", "0", "0", "0", "1", "0"],
   );
   assert.ok(
     await a.locator(".tabs [data-kind]").evaluateAll((buttons) =>

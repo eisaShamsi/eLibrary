@@ -4,6 +4,20 @@ import shamela from "./shamela.json" with { type: "json" };
 import hindawi from "./safahat.json" with { type: "json" };
 
 export const platforms = {
+  audible: [
+    "أوديبل|Audible",
+    "audible.com",
+    "audible.co.uk",
+    "audible.com.au",
+    "audible.ca",
+    "audible.fr",
+    "audible.de",
+    "audible.it",
+    "audible.es",
+    "audible.in",
+    "audible.co.jp",
+    "audible.com.br",
+  ],
   nwf: ["نيل وفرات|Neelwafurat", "neelwafurat.com", "nwf.com"],
   shamela: ["المكتبة الشاملة|Shamela", "shamela.ws"],
   hindawi: ["هنداوي · صفحات|Hindawi · Safahat", "hindawi.org", "safahat.org"],

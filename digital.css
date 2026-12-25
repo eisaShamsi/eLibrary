@@ -284,3 +284,32 @@ dialog.digitalReader {
     flex-grow: 1;
   }
 }
+.digitalTag[data-medium="0"] {
+  background: #654a2a;
+}
+.digitalTag[data-medium="2"] {
+  background: #5f4177;
+}
+.digitalTag {
+  pointer-events: none;
+  max-width: calc(100% - 10px);
+  text-align: center;
+  line-height: 1.35;
+}
+.listening audio {
+  width: 100%;
+  display: block;
+  margin-block: 16px;
+}
+@media (max-width: 650px) {
+  .tools .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+  }
+}
+@media (max-width: 480px) {
+  #digitalTools > button {
+    flex: 1 0 100%;
+  }
+}
