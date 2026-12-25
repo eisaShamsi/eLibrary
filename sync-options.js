@@ -1,3 +1,4 @@
+import { currencyCodes } from "./currency.js";
 import { deskScopes } from "./desk-sync.js";
 import { orders } from "./ordering.js";
 import { shelfOptions, shelfLabels } from "./shelves.js";
@@ -7,6 +8,7 @@ const scopeKey = "eLibrary.syncChoices",
   versionsKey = "eLibrary.settingVersions",
   historyKey = "eLibrary.recent";
 const labels = {
+  defaultCurrency: "العملة الافتراضية|Default currency",
   ...deskScopes,
   ...shelfLabels,
   books:
@@ -32,6 +34,7 @@ const labels = {
   automatic: "تشغيل البحث التلقائي وإيقافه|Automatic lookup on or off",
 };
 const choices = {
+  defaultCurrency: currencyCodes,
   lang: ["ar", "en"],
   font: ["noto", "cairo", "amiri", "system"],
   size: ["90", "100", "110", "120", "135"],

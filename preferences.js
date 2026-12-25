@@ -1,3 +1,4 @@
+import { bindCurrency, currencyField } from "./currency.js";
 import { brand } from "./brand.js";
 import uaeFlag from "./uae.png";
 import { webSettings, forgetWeb } from "./web-covers.js";
@@ -7,6 +8,7 @@ import "@fontsource/amiri/arabic-400.css";
 import "@fontsource/amiri/arabic-700.css";
 import "@fontsource-variable/cairo";
 export const defaults = {
+  defaultCurrency: "AED",
   history: true,
   theme: "light",
   font: "noto",
@@ -70,6 +72,8 @@ export function settings(open, t, changed, syncPanel) {
  ${select("view", "شكل العرض|Layout", { grid: "شبكة|Grid", list: "قائمة|List", shelves: "أرفف|Shelves" })}
  ${select("cover", "حجم الغلاف|Cover size", { small: "صغير|Small", normal: "متوسط|Medium", large: "كبير|Large" })}
  </div>
+ ${currencyField(t, "العملة الافتراضية|Default currency", "defaultCurrency")}
+ <small>${t("تُطبّق على المقتنيات الجديدة فقط. يمكنك اختيار عملة أخرى لكل مقتنى.|Applies only to new items. You can choose another currency per item.")}</small>
  <fieldset class="ownership" id="shelfPrefs"><legend>${t("تخصيص الأرفف|Customize shelves")}</legend><div class="pair">${Object.keys(
    shelfLabels,
  )
@@ -89,12 +93,14 @@ export function settings(open, t, changed, syncPanel) {
  <fieldset class="ownership" id="webImages"></fieldset><fieldset class="ownership" id="remotePanel"></fieldset><fieldset class="ownership" id="syncOptions"></fieldset><fieldset class="ownership" id="accountPanel"></fieldset><fieldset class="ownership" id="cloudPanel"></fieldset><fieldset class="ownership" id="syncPanel"></fieldset> <button id="aboutPrefs">${t("حول التطبيق|About")}</button><div class="actions"><button id="done" class="primary">${t("تم|Done")}</button><button id="defaults">${t("استعادة الافتراضي|Reset defaults")}</button></div></div>`,
   );
   const panel = document.querySelector("#prefs");
+  bindCurrency(panel.querySelector(".currencyField"), prefs.defaultCurrency, t);
   webSettings(panel.querySelector("#webImages"), t, changed);
   panel.querySelector("#customTitle").onclick = () =>
     editTitle(open, t, () => settings(open, t, changed, syncPanel));
   syncPanel(panel.querySelector("#syncPanel"));
   panel.querySelector("#aboutPrefs").onclick = () => about(open, t);
   panel.onchange = ({ target }) => {
+    if (!target.name) return;
     prefs[target.name] =
       target.type === "checkbox" ? target.checked : target.value;
     apply();

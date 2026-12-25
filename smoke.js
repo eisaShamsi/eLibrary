@@ -31,6 +31,15 @@ try {
   await page.click("#delete");
   await page.waitForSelector("dialog", { state: "hidden" });
   await page.click("#add");
+  assert.equal(await page.inputValue("[name=currency]"), "AED");
+  await page.click("#close");
+  await page.click("#settings");
+  await page.click("#defaultCurrencyChoice");
+  await page.click('[data-currency="EUR"]');
+  await page.click("#done");
+  await page.reload();
+  await page.click("#add");
+  assert.equal(await page.inputValue("[name=currency]"), "EUR");
   await page.fill(".extra input", "ورقي");
   await page.fill("[name=title]", "أطلس العالم");
   await page.fill("[name=location]", "رف ٢");

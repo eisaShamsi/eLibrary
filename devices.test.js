@@ -283,8 +283,12 @@ try {
   await a.selectOption("[name=cover]", "large");
   await a.check('[value="night"]');
   await a.selectOption("[name=view]", "list");
+  await a.click("#defaultCurrencyChoice");
+  await a.click('[data-currency="SAR"]');
   const full = await exportSettings(a);
-  assert.equal(Object.keys(full.preferences).length, 23);
+  assert.equal(Object.keys(full.preferences).length, 24);
+  assert.equal(full.preferences.defaultCurrency.value, "SAR");
+  assert.equal(await b.inputValue("[name=defaultCurrency]"), "AED");
   assert.equal(full.preferences.recent.value[0], "عبارة خاصة");
   assert(!JSON.stringify(full).includes(secret));
   assert.equal(
@@ -300,6 +304,8 @@ try {
   );
   assert.equal(await b.inputValue("[name=size]"), "120");
   assert.equal(await b.inputValue("[name=view]"), "list");
+  await b.waitForSelector('#defaultCurrencyChoice [data-sign="SAR"]');
+  assert.equal(await b.inputValue("[name=defaultCurrency]"), "SAR");
   await b.uncheck(opt("cover"));
   await a.selectOption("[name=cover]", "small");
   await a.selectOption("[name=font]", "amiri");
