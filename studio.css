@@ -317,7 +317,7 @@ textarea,
 #allValue small { color: #f6f0de; }
 #valuation details { border: 1px solid var(--border); border-radius: 12px; padding: .75rem; margin-block: .65rem; }
 #valuation summary { cursor: pointer; font-weight: 700; }
-#valuation summary span, #valuation summary small { display: block; }
+#valuation summary > span, #valuation summary small { display: block; }
 #valuation summary small { font-weight: 400; }
 #valuation button { margin-block-start: .5rem; }
 #valuation [aria-pressed=true] { background: #0e4945; color: white; }

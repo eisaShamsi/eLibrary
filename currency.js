@@ -27,7 +27,7 @@ const signs = {
   QAR: "ر.ق.",
 };
 const tables = new Map();
-function currencies(locale) {
+export function currencies(locale) {
   if (tables.has(locale)) return tables.get(locale);
   const names = new Intl.DisplayNames(locale, { type: "currency" });
   const codes = currencyCodes;

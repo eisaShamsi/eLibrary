@@ -86,21 +86,32 @@ try {
   }
   await open();
   await p.waitForSelector("#retryRates");
-  assert.match(await p.innerText("#allValue"), /10\.00 AED/);
+  assert.match(await p.innerText("#allValue"), /10\.00/);
   await p.click("#retryRates");
-  await p.waitForSelector('#allValue:has-text("450.70 AED")');
+  await p.waitForSelector('#allValue:has-text("450.70")');
   assert.equal(requests, 2);
   assert.match(await p.innerText("#allValue"), /جزئي/);
   const summaries = p.locator("#libraryValues summary");
   assert.equal(await summaries.count(), 2);
-  assert.match(await summaries.nth(0).innerText(), /83\.45 AED/);
-  assert.match(await summaries.nth(1).innerText(), /367\.25 AED/);
+  assert.match(await summaries.nth(0).innerText(), /83\.45/);
+  assert.match(await summaries.nth(1).innerText(), /367\.25/);
   await p.click("#close");
   await p.reload();
   await open();
-  await p.waitForSelector('#allValue:has-text("450.70 AED")');
+  await p.waitForSelector('#allValue:has-text("450.70")');
   assert.equal(requests, 2);
+  await p.waitForSelector('#allValue [data-sign="AED"]');
+  assert.equal(
+    await p.locator('#libraryValues summary [data-sign="AED"]').count(),
+    2,
+  );
   await summaries.nth(0).click();
+  const row = p.locator('#libraryValues .deskRow:has-text("الثاني")');
+  await row.waitFor();
+  assert.equal(await row.locator('[data-sign="USD"]').count(), 2);
+  assert.equal(await row.locator('[data-sign="AED"]').count(), 2);
+  assert.doesNotMatch(await p.innerText("#valuation"), /AED|USD|EUR/);
+  assert.match(await row.innerText(), /73\.45/);
   await p.click('#libraryValues .deskRow:has-text("الثاني")');
   assert.equal(await p.inputValue("[name=cost]"), "20");
   assert.equal(await p.inputValue("[name=currency]"), "USD");
@@ -110,7 +121,7 @@ try {
   await p.click('[data-currency="USD"]');
   await p.click("#done");
   await open();
-  await p.waitForSelector('#allValue:has-text("120.00 USD")');
+  await p.waitForSelector('#allValue:has-text("120.00 $")');
   assert.equal(requests, 2);
   console.log(
     "Historical rate validation, retry, grouping, totals, local cache and original prices passed",

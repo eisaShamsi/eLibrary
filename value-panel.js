@@ -1,4 +1,4 @@
-import { currencyCodes } from "./currency.js";
+import { currencies, currencyCodes } from "./currency.js";
 import { prefs } from "./preferences.js";
 import { bookLibrary, currentLibrary } from "./title.js";
 import { prepareValues, resolveValues } from "./valuation.js";
@@ -15,6 +15,16 @@ const reasons = {
 
 export function valuePanel({ panel, t, esc, rows, openCopy, menu, fail }) {
   const target = prefs.defaultCurrency;
+  const units = new Map(
+    currencies(t("ar|en")).map((unit) => [unit.code, unit]),
+  );
+  function sign(code, fallback = code) {
+    const unit = units.get(code);
+    if (!unit) return esc(fallback);
+    const label = esc(unit.name);
+    return `<span dir="auto" data-sign="${code}" role="img" aria-label="${label}" title="${label}">${esc(unit.symbol)}</span>`;
+  }
+  const targetSign = sign(target);
   const now = new Date();
   const today = new Date(now.getTime() - now.getTimezoneOffset() * 60000)
     .toISOString()
@@ -40,8 +50,8 @@ export function valuePanel({ panel, t, esc, rows, openCopy, menu, fail }) {
       (report.digits
         ? "." + String(value % scale).padStart(report.digits, "0")
         : "") +
-      " " +
-      target
+      "&nbsp;" +
+      targetSign
     );
   };
   const controller = new AbortController();
@@ -95,12 +105,12 @@ export function valuePanel({ panel, t, esc, rows, openCopy, menu, fail }) {
           const { book: b, reason, rate, value, day, base } = data[i];
           const btn = document.createElement("button");
           btn.className = "deskRow";
-          const original = [b.cost, b.currency]
+          const original = [esc(b.cost), sign(base, b.currency)]
             .filter((v) => v != null && v !== "")
-            .join(" ");
+            .join("&nbsp;");
           btn.innerHTML = `<b dir="auto">${esc(b.title)}</b>
-         <small><bdi dir="ltr">${esc(original)}</bdi>${original && (day || b.purchase) ? " · " : ""}<bdi>${esc(day || b.purchase)}</bdi></small>
-         ${rate ? `<small><bdi dir="ltr">1 ${base} = ${rate} ${target}</bdi></small>` : ""}
+         <small><bdi dir="ltr">${original}</bdi>${original && (day || b.purchase) ? " · " : ""}<bdi>${esc(day || b.purchase)}</bdi></small>
+         ${rate ? `<small><bdi dir="ltr">1&nbsp;${sign(base)} = ${rate}&nbsp;${targetSign}</bdi></small>` : ""}
          <strong>${reason ? t(reasons[reason]) : `<bdi dir="ltr">${amount(value)}</bdi>`}</strong>`;
           btn.onclick = () => {
             stop();

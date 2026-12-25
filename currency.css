@@ -37,7 +37,7 @@
 [data-sign="OMR"] {
   --mark: url("./currency/OMR.svg");
 }
-.currencyField :is([data-sign="AED"], [data-sign="SAR"], [data-sign="OMR"]) {
+:is(.currencyField, #valuation) :is([data-sign="AED"], [data-sign="SAR"], [data-sign="OMR"]) {
   display: inline-block;
   width: 1.25em;
   height: 1.1em;
