@@ -1105,3 +1105,11 @@ button:disabled {
 .tools {
   flex-wrap: wrap;
 }
+
+/* Empty auto-direction fields can default to LTR even with Arabic hints. */
+:is(input, textarea)[dir="auto"]:placeholder-shown {
+  direction: inherit;
+}
+html[dir="rtl"] :is(input:not([type]), input[type="text"], input[type="search"], textarea):not([dir="ltr"]) {
+  text-align: right;
+}

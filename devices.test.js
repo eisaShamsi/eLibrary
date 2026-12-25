@@ -350,8 +350,13 @@ try {
     await many.click("#newLibrary");
     assert.equal(await many.getAttribute("#libraryName", "placeholder"), "مكتبة بيت الشامسي");
     assert.equal(await many.inputValue("#libraryName"), "");
+    const alignment = () => many.locator("#libraryName, #librarySite").evaluateAll(
+      (fields) => fields.map((field) => getComputedStyle(field).textAlign),
+    );
+    assert.deepEqual(await alignment(), ["right", "right"]);
     await many.fill("#libraryName", "مكتبة " + city);
     await many.fill("#librarySite", city);
+    assert.deepEqual(await alignment(), ["right", "right"]);
     await many.click("#saveTitle");
     await many.waitForSelector("h1:text-is('مكتبة " + city + "')");
     assert.equal(await many.locator(".card").count(), 0);
