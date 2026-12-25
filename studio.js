@@ -1,3 +1,4 @@
+import { dueState, dueText, dueLabels, validDue, calendar } from "./loans.js";
 import { healthCenter } from "./health.js";
 import { changedKeys } from "./vault.js";
 import { compare, compareIntent, description, similarity } from "./analysis.js";
@@ -128,7 +129,7 @@ export function studio({
     ]
       .filter(Boolean)
       .join(" · ");
-  const list = (el, books, choose = openCopy) => {
+  const list = (el, books, choose = openCopy, detail) => {
     el.replaceChildren();
     let i = 0;
     function more() {
@@ -138,6 +139,11 @@ export function studio({
           btn = document.createElement("button");
         btn.className = "deskRow";
         btn.innerHTML = `<b dir="auto">${esc(b.title)}</b><small>${esc([b.author, b.translator, b.publisher, b.year, b.edition, b.part || b.issue, location(b), copyCode(b)].filter(Boolean).join(" · "))}</small>`;
+        if (detail) {
+          const line = document.createElement("strong");
+          line.textContent = detail(b);
+          btn.append(line);
+        }
         btn.onclick = () => choose(b);
         el.append(btn);
       }
@@ -1251,6 +1257,70 @@ export function studio({
     watch(stored, draw);
     return draw();
   }
+  function loanPanel() {
+    const active = rows()
+      .filter((b) => b.transfer?.mode === "loan")
+      .sort((a, b) =>
+        (a.transfer.due || "~").localeCompare(b.transfer.due || "~"),
+      );
+    panel(
+      "الإعارات بين المكتبات|Interlibrary loans",
+      `<p>${t("جميع المكتبات · اختر كتابًا لتعديل موعده أو إرجاعه.|All libraries · Select a book to change its due date or return it.")}</p>
+       <div id="dueFilters"></div><div id="dueBooks" aria-live="polite"></div>`,
+    );
+    const filters = $("#dueFilters");
+    for (const [state, label] of Object.entries({
+      all: "الكل|All",
+      ...dueLabels,
+    })) {
+      const group =
+        state === "all" ? active : active.filter((b) => dueState(b) === state);
+      if (!group.length && state !== "all") continue;
+      const btn = document.createElement("button");
+      btn.dataset.due = state;
+      btn.textContent = t(label) + " · " + group.length;
+      filters.append(btn);
+      btn.onclick = () => {
+        for (const child of filters.children)
+          child.setAttribute("aria-pressed", String(child === btn));
+        list(
+          $("#dueBooks"),
+          group,
+          openCopy,
+          (b) =>
+            dueText(b, t) +
+            " · " +
+            t("يُعاد إلى |Return to ") +
+            [libraryLabel(b.transfer.home), b.transfer.shelf]
+              .filter(Boolean)
+              .join(" · "),
+        );
+      };
+    }
+    filters.firstChild.click();
+    if (active.some((b) => validDue(b.transfer.due))) {
+      action(
+        "loanCalendar",
+        "تنزيل كل مواعيد الإرجاع للتقويم|Download all due dates for calendar",
+        () => {
+          const link = document.createElement("a");
+          link.href = URL.createObjectURL(
+            new Blob([calendar(active, t, libraryLabel)], {
+              type: "text/calendar;charset=utf-8",
+            }),
+          );
+          link.download = "RIWAQ-loans.ics";
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+        },
+      );
+      $(".studio").insertAdjacentHTML(
+        "beforeend",
+        `<small>${t("استورد الملف في تقويمك للتذكير قبل الموعد بيوم. المواعيد المستوردة لا تتحدّث تلقائيًا.|Import into your calendar for a reminder the day before. Imported dates do not update automatically.")}</small>`,
+      );
+    }
+    action("backToTools", "العودة للمزيد|Back to More", menu);
+  }
   function menu() {
     panel(
       "المزيد|More",
@@ -1261,6 +1331,7 @@ export function studio({
       "اسأل أمين المكتبة · رفوف ذكية|Ask the librarian · Smart shelves",
       librarian,
     );
+    action("loanPanel", "الإعارات بين المكتبات|Interlibrary loans", loanPanel);
     action("inventory", "جرد الرفوف|Shelf inventory", inventory);
     action("mapShelf", "ذاكرة الرف بالصور|Shelf memory", mapShelf);
     action("bulk", "تعديل جماعي لنتائج العرض|Bulk edit results", bulk);

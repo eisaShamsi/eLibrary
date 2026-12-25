@@ -1,3 +1,4 @@
+import { dueState, dueText, validDue } from "./loans.js";
 import { brand } from "./brand.js";
 import { automatic, checkpoint } from "./vault.js";
 import {
@@ -603,9 +604,10 @@ function show(keepPage = false) {
     );
   if ($("#localOnly")) $("#localOnly").onclick = () => $("#everywhere").click();
   if (loans.length && !across) {
+    const late = loans.filter((b) => dueState(b) === "late").length;
     $("#info").insertAdjacentHTML(
       "beforeend",
-      `<details><summary>${t("كتب مُعارة لمكتبات أخرى|Books on loan elsewhere")} (${loans.length})</summary>${loans.map((b, i) => `<button data-loan="${i}">${esc(b.title)} · ${esc(b.transfer.shelf)} ← ${esc(libraryLabel(bookLibrary(b)))} · ${esc(b.location)}</button>`).join("")}</details>`,
+      `<details><summary>${t("كتب مُعارة لمكتبات أخرى|Books on loan elsewhere")} (${loans.length})${late ? " · " + t("متأخرة|Overdue") + " " + late : ""}</summary>${loans.map((b, i) => `<button data-loan="${i}">${esc(b.title)} · ${esc(b.transfer.shelf)} ← ${esc(libraryLabel(bookLibrary(b)))} · ${esc(b.location)} · ${dueText(b, t)}</button>`).join("")}</details>`,
     );
     document.querySelectorAll("[data-loan]").forEach(
       (btn) =>
@@ -1388,6 +1390,23 @@ function edit(b = {}) {
     matches = $("#matches"),
     error = $(".error");
   bindCatalog(form, items, t);
+  if (loan || $("#moveBox")) {
+    const label = document.createElement("label");
+    label.innerHTML =
+      t("موعد الإرجاع (اختياري)|Return date (optional)") +
+      '<input type="date" id="loanDue" min="1000-01-01" max="9999-12-31">';
+    if (loan) {
+      $("#originalShelf").after(label);
+      if (validDue(prior.due)) $("#loanDue").value = prior.due;
+    } else {
+      $("#moveBox").append(label);
+      const mode = $("#moveMode");
+      mode.onchange = () => {
+        label.hidden = $("#loanDue").disabled = mode.value !== "loan";
+      };
+      mode.onchange();
+    }
+  }
   const destination = $("#bookLibrary");
   if (destination) {
     destination.replaceChildren(
@@ -1412,6 +1431,7 @@ function edit(b = {}) {
         }
       }
       $("#moveBox").hidden = !moving;
+      $("#loanDue").disabled = !moving || $("#moveMode").value !== "loan";
     };
     $("#moveCondition").onchange = (e) => (f.condition.value = e.target.value);
     f.condition.onchange = (e) => ($("#moveCondition").value = e.target.value);
@@ -1697,7 +1717,12 @@ function edit(b = {}) {
           condition: data.condition || "0",
           mode: $("#moveMode").value,
         };
-      else if (prior) record.transfer = prior;
+      else if (prior) record.transfer = { ...prior };
+      if (record.transfer) {
+        if (record.transfer.mode === "loan" && validDue($("#loanDue").value))
+          record.transfer.due = $("#loanDue").value;
+        else delete record.transfer.due;
+      }
       if (b.checkedBook && signature(record) === b.checkedBook) {
         record.checkedBook = b.checkedBook;
         record.autoUpdated = b.autoUpdated;

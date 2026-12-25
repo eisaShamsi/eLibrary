@@ -299,3 +299,9 @@ textarea,
 #missingFields {
   margin-block: 0.55rem;
 }
+
+#moveBox label[hidden] { display: none; }
+#dueFilters { display: flex; flex-wrap: wrap; gap: .45rem; }
+#dueFilters button { min-height: 44px; }
+#dueFilters [aria-pressed="true"] { background: var(--green); color: white; }
+#dueBooks strong { font-size: .9em; }

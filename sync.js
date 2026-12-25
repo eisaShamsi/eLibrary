@@ -1,3 +1,4 @@
+import { validDue } from "./loans.js";
 import { changedKeys } from "./vault.js";
 import { migrateDesk, receiveDesk } from "./desk-sync.js";
 import {
@@ -101,6 +102,7 @@ function sanitize(row) {
       shelf: move.shelf,
       condition: move.condition,
       mode: move.mode,
+      ...(move.mode === "loan" && validDue(move.due) ? { due: move.due } : {}),
     };
   }
   if (!copy.title) throw Error("Missing title");
