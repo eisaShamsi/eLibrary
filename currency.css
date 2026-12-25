@@ -41,7 +41,7 @@
   display: inline-block;
   width: 1.25em;
   height: 1.1em;
-  vertical-align: -0.16em;
+  vertical-align: middle;
   overflow: hidden;
   text-indent: 150%;
   white-space: nowrap;
@@ -53,4 +53,9 @@
   #price {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+:is(.currencyField, #valuation) [data-sign] {
+  font-size: 50%;
+  vertical-align: middle;
 }

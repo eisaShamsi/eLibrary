@@ -1,3 +1,6 @@
+import { readFile } from "node:fs/promises";
+import { PDFDocument } from "pdf-lib";
+import readExcel from "read-excel-file/node";
 import assert from "node:assert/strict";
 import { preview } from "vite";
 import { chromium } from "playwright";
@@ -95,6 +98,38 @@ try {
   assert.equal(await summaries.count(), 2);
   assert.match(await summaries.nth(0).innerText(), /83\.45/);
   assert.match(await summaries.nth(1).innerText(), /367\.25/);
+  assert.equal(
+    await p
+      .locator('#allValue [data-sign="AED"]')
+      .first()
+      .evaluate(
+        (el) =>
+          parseFloat(getComputedStyle(el).fontSize) /
+          parseFloat(getComputedStyle(el.parentElement).fontSize),
+      ),
+    0.5,
+  );
+  async function download(format) {
+    const file = p.waitForEvent("download");
+    await p.click(`[data-output="${format}"]`);
+    return (await file).path();
+  }
+  for (const [index, total, count] of [
+    [0, 450.7, 4],
+    [1, 83.45, 3],
+  ]) {
+    await p.selectOption("#valueScope", { index });
+    const [summary, items] = await readExcel(await download("xlsx"));
+    assert.equal(summary.data.at(-2)[4], total);
+    assert.equal(items.data.length, count + 1);
+    assert.equal(
+      items.data.some((row) => row[0] === "مكتبة دبي"),
+      index === 0,
+    );
+    assert.equal(items.data.find((row) => row[1] === "الثاني")[7], 73.45);
+    const pdf = await PDFDocument.load(await readFile(await download("pdf")));
+    assert.equal(pdf.getPageCount(), 1);
+  }
   await p.click("#close");
   await p.reload();
   await open();

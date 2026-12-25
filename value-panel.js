@@ -62,6 +62,11 @@ export function valuePanel({ panel, t, esc, rows, openCopy, menu, fail }) {
  <p>${t("تُحوَّل الأسعار بسعر الصرف يوم الشراء. تُنسب الإعارات إلى المكتبة الأصلية. افتح المكتبة لمراجعة التفاصيل وتصحيح البيانات الناقصة.|Purchase costs at historical rates. Loans count in the home library. Open a library to review costs and missing data.")}</p>
  <small>${t("يُرسل التاريخ ورمزا العملتين فقط إلى Frankfurter.|Only dates and currency codes are sent to Frankfurter.")}</small>
  <p id="fxStatus" role="status"></p>
+ <fieldset id="valueTools" disabled>
+ <label>${t("نطاق الطباعة والتصدير|Print and export scope")}
+ <select id="valueScope"><option value="">${t("جميع المكتبات|All libraries")}</option></select></label>
+ <div><button data-output="print">${t("طباعة|Print")}</button><button data-output="pdf">PDF</button><button data-output="xlsx">Excel</button></div>
+ <small role="status"></small></fieldset>
  <div id="libraryValues"></div>
  <button id="retryRates" hidden>${t("إعادة محاولة التحويل|Retry conversions")}</button>
  <button id="valuesBack">${t("العودة للمزيد|Back to More")}</button></div>`,
@@ -76,7 +81,41 @@ export function valuePanel({ panel, t, esc, rows, openCopy, menu, fail }) {
     stop();
     menu();
   };
-  function summary(lines) {
+  const tools = get("#valueTools");
+  const scope = get("#valueScope");
+  for (const [id, group] of groups) scope.add(new Option(group.name, id));
+  for (const button of tools.querySelectorAll("button")) {
+    button.onclick = async () => {
+      const status = tools.querySelector("small");
+      tools.disabled = get("#retryRates").disabled = true;
+      status.textContent = t("جارٍ تجهيز التقرير…|Preparing report…");
+      try {
+        const { outputReport } = await import("./value-output.js");
+        await outputReport(button.dataset.output, {
+          groups: scope.value
+            ? [groups.get(scope.value)]
+            : [...groups.values()],
+          scope: scope.selectedOptions[0].text,
+          target,
+          units,
+          digits: report.digits,
+          today,
+          t,
+          reasons,
+          totals,
+          signal: controller.signal,
+        });
+        status.textContent = "";
+      } catch {
+        status.textContent = t(
+          "تعذّر تجهيز التقرير. حاول مرة أخرى.|Could not prepare the report. Try again.",
+        );
+      } finally {
+        tools.disabled = get("#retryRates").disabled = false;
+      }
+    };
+  }
+  function totals(lines) {
     let sum = 0n,
       count = 0;
     for (const line of lines)
@@ -84,6 +123,10 @@ export function valuePanel({ panel, t, esc, rows, openCopy, menu, fail }) {
         sum += line.value;
         count++;
       }
+    return { sum, count };
+  }
+  function summary(lines) {
+    const { sum, count } = totals(lines);
     return `<bdi dir="ltr">${count || !lines.length ? amount(sum) : "—"}</bdi>
    <small>${t("احتُسب|Valued")} ${count} ${t("من|of")} ${lines.length}${count < lines.length ? " · " + t("إجمالي جزئي|Partial total") : ""}</small>`;
   }
@@ -155,6 +198,7 @@ export function valuePanel({ panel, t, esc, rows, openCopy, menu, fail }) {
     }
   }
   async function calculate() {
+    tools.disabled = true;
     get("#retryRates").hidden = true;
     const pending = report.requests.filter((j) => j.entries[0].line.reason);
     for (const job of pending)
@@ -182,6 +226,7 @@ export function valuePanel({ panel, t, esc, rows, openCopy, menu, fail }) {
     status.textContent = failed
       ? t("تعذّر تحويل|Could not convert") + " · " + failed
       : "";
+    tools.disabled = false;
     get("#retryRates").hidden = !failed;
     refresh();
   }
