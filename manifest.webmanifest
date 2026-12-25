@@ -1,1 +1,26 @@
-{"name":"eLibrary","short_name":"eLibrary","start_url":"./","scope":"./","display":"standalone","theme_color":"#144d44","background_color":"#faf9f5","icons":[{"src":"./logo.svg","sizes":"any","type":"image/svg+xml"}]}
+{
+  "name": "رِواق — RIWAQ",
+  "short_name": "رِواق",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#0E4945",
+  "background_color": "#F6F0DE",
+  "icons": [
+    {
+      "src": "./riwaq-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./riwaq-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "./logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
