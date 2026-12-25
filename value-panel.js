@@ -1,0 +1,180 @@
+import { currencyCodes } from "./currency.js";
+import { prefs } from "./preferences.js";
+import { bookLibrary, currentLibrary } from "./title.js";
+import { prepareValues, resolveValues } from "./valuation.js";
+
+const reasons = {
+  price: "بلا سعر|No price",
+  invalid: "تحقّق من السعر|Check price",
+  currency: "تحقّق من العملة|Check currency",
+  date: "يلزم تاريخ شراء صحيح|Check purchase date",
+  pending: "جارٍ التحويل|Converting",
+  unavailable:
+    "تعذّر الحصول على سعر الصرف لهذا التاريخ|Rate unavailable for this date",
+};
+
+export function valuePanel({ panel, t, esc, rows, openCopy, menu, fail }) {
+  const target = prefs.defaultCurrency;
+  const now = new Date();
+  const today = new Date(now.getTime() - now.getTimezoneOffset() * 60000)
+    .toISOString()
+    .slice(0, 10);
+  const report = prepareValues(rows(), target, currencyCodes, today);
+  const groups = new Map(
+    Array.from(document.querySelector("#libraryPicker").options, (o) => [
+      o.value,
+      { name: o.text, lines: [] },
+    ]),
+  );
+  for (const line of report.lines) {
+    const b = line.book;
+    const owner = String(
+      b.transfer?.mode === "loan" ? b.transfer.home : bookLibrary(b),
+    );
+    groups.get(owner)?.lines.push(line);
+  }
+  const amount = (value) => {
+    const scale = 10n ** BigInt(report.digits);
+    return (
+      (value / scale).toLocaleString("en-US") +
+      (report.digits
+        ? "." + String(value % scale).padStart(report.digits, "0")
+        : "") +
+      " " +
+      target
+    );
+  };
+  const controller = new AbortController();
+  panel(
+    "قيمة المقتنيات|Collection value",
+    `<div id="valuation">
+ <div id="allValue"></div>
+ <p>${t("تُحوَّل الأسعار بسعر الصرف يوم الشراء. تُنسب الإعارات إلى المكتبة الأصلية. افتح المكتبة لمراجعة التفاصيل وتصحيح البيانات الناقصة.|Purchase costs at historical rates. Loans count in the home library. Open a library to review costs and missing data.")}</p>
+ <small>${t("يُرسل التاريخ ورمزا العملتين فقط إلى Frankfurter.|Only dates and currency codes are sent to Frankfurter.")}</small>
+ <p id="fxStatus" role="status"></p>
+ <div id="libraryValues"></div>
+ <button id="retryRates" hidden>${t("إعادة محاولة التحويل|Retry conversions")}</button>
+ <button id="valuesBack">${t("العودة للمزيد|Back to More")}</button></div>`,
+  );
+  const root = document.querySelector("#valuation");
+  const get = (sel) => root.querySelector(sel);
+  const stop = () => controller.abort();
+  root
+    .closest("dialog")
+    .addEventListener("close", stop, { once: true, signal: controller.signal });
+  get("#valuesBack").onclick = () => {
+    stop();
+    menu();
+  };
+  function summary(lines) {
+    let sum = 0n,
+      count = 0;
+    for (const line of lines)
+      if (line.value !== undefined) {
+        sum += line.value;
+        count++;
+      }
+    return `<bdi dir="ltr">${count || !lines.length ? amount(sum) : "—"}</bdi>
+   <small>${t("احتُسب|Valued")} ${count} ${t("من|of")} ${lines.length}${count < lines.length ? " · " + t("إجمالي جزئي|Partial total") : ""}</small>`;
+  }
+  function entries(box, lines) {
+    const missing = lines.filter((l) => l.reason);
+    const filter = document.createElement("button");
+    filter.textContent =
+      t("عرض المستبعد فقط|Unvalued only") + " · " + missing.length;
+    filter.hidden = !missing.length;
+    filter.setAttribute("aria-pressed", "false");
+    const list = document.createElement("div");
+    box.replaceChildren(filter, list);
+    function show(data) {
+      list.replaceChildren();
+      let i = 0;
+      function more() {
+        const end = Math.min(i + 40, data.length);
+        for (; i < end; i++) {
+          const { book: b, reason, rate, value, day, base } = data[i];
+          const btn = document.createElement("button");
+          btn.className = "deskRow";
+          const original = [b.cost, b.currency]
+            .filter((v) => v != null && v !== "")
+            .join(" ");
+          btn.innerHTML = `<b dir="auto">${esc(b.title)}</b>
+         <small><bdi dir="ltr">${esc(original)}</bdi>${original && (day || b.purchase) ? " · " : ""}<bdi>${esc(day || b.purchase)}</bdi></small>
+         ${rate ? `<small><bdi dir="ltr">1 ${base} = ${rate} ${target}</bdi></small>` : ""}
+         <strong>${reason ? t(reasons[reason]) : `<bdi dir="ltr">${amount(value)}</bdi>`}</strong>`;
+          btn.onclick = () => {
+            stop();
+            openCopy(b);
+          };
+          list.append(btn);
+        }
+        if (i < data.length) {
+          const next = document.createElement("button");
+          next.textContent = t("المزيد|More");
+          next.onclick = () => {
+            next.remove();
+            more();
+          };
+          list.append(next);
+        }
+      }
+      more();
+    }
+    filter.onclick = () => {
+      const only = filter.getAttribute("aria-pressed") !== "true";
+      filter.setAttribute("aria-pressed", String(only));
+      show(only ? missing : lines);
+    };
+    show(lines);
+  }
+  for (const [id, group] of groups) {
+    const el = document.createElement("details");
+    el.innerHTML = `<summary>${esc(group.name)} ${id === String(currentLibrary()) ? "· " + t("الحالية|Current") : ""}<span></span></summary><div></div>`;
+    get("#libraryValues").append(el);
+    group.el = el;
+    el.ontoggle = () => {
+      if (el.open) entries(el.lastChild, group.lines);
+    };
+  }
+  function refresh() {
+    get("#allValue").innerHTML =
+      t("جميع المكتبات|All libraries") + summary(report.lines);
+    for (const { el, lines } of groups.values()) {
+      el.querySelector("summary span").innerHTML = summary(lines);
+      if (el.open) entries(el.lastChild, lines);
+    }
+  }
+  async function calculate() {
+    get("#retryRates").hidden = true;
+    const pending = report.requests.filter((j) => j.entries[0].line.reason);
+    for (const job of pending)
+      for (const { line } of job.entries) line.reason = "pending";
+    const status = get("#fxStatus");
+    function progress(n) {
+      status.textContent =
+        t("أسعار الصرف التاريخية|Historical rates") +
+        " · " +
+        n +
+        " / " +
+        pending.length;
+    }
+    if (pending.length) progress(0);
+    refresh();
+    await resolveValues(
+      { ...report, requests: pending },
+      controller.signal,
+      progress,
+    );
+    if (controller.signal.aborted) return;
+    const failed = report.lines.filter(
+      (l) => l.reason === "unavailable",
+    ).length;
+    status.textContent = failed
+      ? t("تعذّر تحويل|Could not convert") + " · " + failed
+      : "";
+    get("#retryRates").hidden = !failed;
+    refresh();
+  }
+  get("#retryRates").onclick = () => calculate().catch(fail);
+  calculate().catch(fail);
+}

@@ -1,3 +1,4 @@
+import { valuePanel } from "./value-panel.js";
 import { dueState, dueText, dueLabels, validDue, calendar } from "./loans.js";
 import { healthCenter } from "./health.js";
 import { changedKeys } from "./vault.js";
@@ -1330,6 +1331,9 @@ export function studio({
       "librarian",
       "اسأل أمين المكتبة · رفوف ذكية|Ask the librarian · Smart shelves",
       librarian,
+    );
+    action("collectionValue", "قيمة المقتنيات|Collection value", () =>
+      valuePanel({ panel, t, esc, rows, openCopy, menu, fail }),
     );
     action("loanPanel", "الإعارات بين المكتبات|Interlibrary loans", loanPanel);
     action("inventory", "جرد الرفوف|Shelf inventory", inventory);

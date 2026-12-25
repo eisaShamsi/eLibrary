@@ -305,3 +305,21 @@ textarea,
 #dueFilters button { min-height: 44px; }
 #dueFilters [aria-pressed="true"] { background: var(--green); color: white; }
 #dueBooks strong { font-size: .9em; }
+
+#valuation { overflow-wrap: anywhere; }
+#allValue {
+  border-radius: 15px;
+  padding: 1rem;
+  background: #0e4945;
+  color: #fff;
+}
+#allValue bdi { display: block; font-size: 1.65rem; font-weight: 700; }
+#allValue small { color: #f6f0de; }
+#valuation details { border: 1px solid var(--border); border-radius: 12px; padding: .75rem; margin-block: .65rem; }
+#valuation summary { cursor: pointer; font-weight: 700; }
+#valuation summary span, #valuation summary small { display: block; }
+#valuation summary small { font-weight: 400; }
+#valuation button { margin-block-start: .5rem; }
+#valuation [aria-pressed=true] { background: #0e4945; color: white; }
+html[dir="rtl"] #allValue bdi { text-align: right; }
+#valuation .deskRow strong { font: inherit; font-weight: 700; }
