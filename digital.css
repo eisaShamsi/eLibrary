@@ -117,3 +117,35 @@ dialog.digitalReader {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+#relatedResults,
+#ocrResults {
+  display: grid;
+  gap: 6px;
+  max-height: 42vh;
+  overflow: auto;
+  grid-template-columns: minmax(0, 1fr);
+}
+#relatedResults button,
+#ocrResults button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+#relatedResults small {
+  display: block;
+}
+#ocrResults textarea {
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  background: var(--surface, white);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px;
+}
+#pageOCR input {
+  max-width: 6rem;
+}
+#fileFilter {
+  max-width: 100%;
+}

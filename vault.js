@@ -6,7 +6,7 @@ export const changedKeys = (a, b) =>
     (k) =>
       (Object.hasOwn(fields, k) ||
         k.startsWith("extra:") ||
-        ["transfer", "libraryId", "deleted"].includes(k)) &&
+        ["transfer", "libraryId", "deleted", "workRef"].includes(k)) &&
       JSON.stringify(a[k] ?? "") !== JSON.stringify(b[k] ?? ""),
   );
 export const shelfKey = (id) => "shelf:" + id + ":";

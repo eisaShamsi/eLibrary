@@ -1,3 +1,4 @@
+import { ocrPanel } from "./digital-ocr.js";
 import Dexie from "dexie";
 import { bookURL } from "./digital-record.js";
 import { digest, extractDigital, readText } from "./digital-read.js";
@@ -385,13 +386,20 @@ export function digitalAccess(b, t, area) {
       status.textContent = t("تعذرت القراءة|Read failed");
     }
   }
+  async function verified() {
+    const item = await stored;
+    if (item?.handle && !session.has(d.hash))
+      await item.handle.requestPermission({ mode: "read" });
+    const file = session.get(d.hash) || (await localFile(item));
+    if (!file || (await digest(file)) !== d.hash) throw Error();
+    return file;
+  }
+  if (d.format === "PDF") {
+    if (area.isConnected) ocrPanel(area, verified, t);
+  }
   area.querySelector("#digitalOpen").onclick = async () => {
     try {
-      const item = await stored;
-      if (item?.handle && !session.has(d.hash))
-        await item.handle.requestPermission({ mode: "read" });
-      const file = session.get(d.hash) || (await localFile(item));
-      if (!file || (await digest(file)) !== d.hash) throw Error();
+      const file = await verified();
       if (!area.isConnected || !area.closest("dialog").open) return;
       const reader = document.createElement("dialog");
       reader.className = "digitalReader";
@@ -429,4 +437,25 @@ export function digitalAccess(b, t, area) {
       );
     }
   };
+}
+
+export async function checkFile(d, signal) {
+  try {
+    const stored = await local.files.get(d.hash);
+    let file = session.get(d.hash);
+    if (
+      !file &&
+      stored?.handle &&
+      (await stored.handle.queryPermission({ mode: "read" })) !== "granted"
+    )
+      return "permission";
+    file ||= await localFile(stored);
+    if (!file) return "absent";
+    if (file.size !== d.bytes || (await digest(file, signal)) !== d.hash)
+      return "changed";
+    return "ok";
+  } catch (e) {
+    if (e.name === "NotAllowedError") return "permission";
+    return "unavailable";
+  }
 }

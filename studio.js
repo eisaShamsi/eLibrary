@@ -138,6 +138,7 @@ export function studio({
       for (; i < end; i++) {
         const b = books[i],
           btn = document.createElement("button");
+        btn.type = "button";
         btn.className = "deskRow";
         btn.innerHTML = `<b dir="auto">${esc(b.title)}</b><small>${esc([b.author, b.translator, b.publisher, b.year, b.edition, b.part || b.issue, location(b), copyCode(b)].filter(Boolean).join(" · "))}</small>`;
         if (detail) {
@@ -150,6 +151,7 @@ export function studio({
       }
       if (i < books.length) {
         const btn = document.createElement("button");
+        btn.type = "button";
         btn.textContent = t("المزيد|More");
         btn.onclick = () => {
           btn.remove();
@@ -181,7 +183,82 @@ export function studio({
       worker?.terminate();
     }
   }
-  function bind() {
+  const format = (b) => b.digital?.format || t("ورقي|Print");
+  function bind(book) {
+    if (book.id) {
+      const box = document.createElement("details");
+      box.className = "more";
+      box.id = "relatedCopies";
+      box.innerHTML = `<summary>${t("ربط النسخ والطبعات|Link copies and editions")}</summary>
+      <small>${t("اختر بطاقة للعمل نفسه من أي مكتبة، ثم احفظ. تبقى الأسعار والمواقع مستقلة.|Choose another copy in any library, then save. Prices and locations remain separate.")}</small>
+      <input type="hidden" name="workRef">
+      <p id="relatedCurrent"></p>
+      <button type="button" id="unlinkCopy">${t("فك الربط|Unlink")}</button>
+      <label>${t("البحث بالعنوان أو المؤلف أو الرقم الدولي|Search by title, author or ISBN")}<input id="relatedQuery" type="search"></label>
+      <div id="relatedResults"></div>`;
+      document.querySelector("#scanner").before(box);
+      const all = rows(),
+        ref = box.querySelector("[name=workRef]"),
+        search = $("#relatedQuery");
+      ref.value = book.workRef || "";
+      const describe = (b) =>
+        [
+          b.title,
+          b.author,
+          format(b),
+          b.edition,
+          b.part,
+          location(b),
+          copyCode(b),
+        ]
+          .filter(Boolean)
+          .join(" · ");
+      const incoming = all.filter((b) => b.workRef === book.syncId);
+      function update() {
+        const target = all.find((x) => x.syncId === ref.value);
+        $("#relatedCurrent").textContent = [
+          target
+            ? describe(target)
+            : ref.value
+              ? t("البطاقة المرتبطة غير متاحة|Linked record unavailable")
+              : "",
+          ...incoming.map((b) => t("مرتبطة من |Linked from ") + describe(b)),
+        ]
+          .filter(Boolean)
+          .join(" • ");
+        $("#unlinkCopy").hidden = !ref.value;
+        const q = norm(search.value);
+        const matches = all.filter(
+          (b) =>
+            b.syncId !== book.syncId &&
+            b.syncId !== ref.value &&
+            b.workRef !== book.syncId &&
+            (q
+              ? norm(
+                  [b.title, b.author, b.isbn, b.work, b.series].join(" "),
+                ).includes(q)
+              : (book.isbn && book.isbn === b.isbn) ||
+                key(book.title) === key(b.title)),
+        );
+        list(
+          $("#relatedResults"),
+          matches,
+          (b) => {
+            ref.value = b.syncId;
+            update();
+          },
+          format,
+        );
+      }
+      $("#unlinkCopy").onclick = () => {
+        ref.value = "";
+        update();
+      };
+      search.oninput = update;
+      box.ontoggle = () => {
+        if (box.open) update();
+      };
+    }
     const file = $("#tocPhoto"),
       state = $("#tocState"),
       area = $('[name="contents"]');
@@ -207,13 +284,55 @@ export function studio({
   }
   function discover() {
     const all = rows();
+    // Stable links survive edits, translations and moves between libraries.
+    const neighbors = new Map();
+    function edge(a, b) {
+      if (!neighbors.has(a)) neighbors.set(a, []);
+      neighbors.get(a).push(b);
+    }
+    for (const b of all)
+      if (b.workRef) {
+        edge(b.syncId, b.workRef);
+        edge(b.workRef, b.syncId);
+      }
+    const connected = new Map();
+    for (const id of neighbors.keys()) {
+      if (connected.has(id)) continue;
+      const pending = [id];
+      while (pending.length) {
+        const node = pending.pop();
+        if (connected.has(node)) continue;
+        connected.set(node, id);
+        for (const next of neighbors.get(node)) pending.push(next);
+      }
+    }
+    const ordered = (g) =>
+      g.slice().sort(
+        (a, b) =>
+          norm(a.edition).localeCompare(norm(b.edition), undefined, {
+            numeric: true,
+          }) ||
+          norm(a.part || a.issue).localeCompare(
+            norm(b.part || b.issue),
+            undefined,
+            { numeric: true },
+          ),
+      );
+    const linked = groups(all, (b) => connected.get(b.syncId)).filter(
+      (g) => g.length > 1,
+    );
     const works = groups(all, workKey).filter((g) => g.length > 1);
     const similar = groups(all, (b) => workKey(b) + editionKey(b)).filter(
       (g) => g.length > 1,
     );
-    const sets = groups(all, (b) =>
-      key(b.series || (b.type === "1" ? b.title : "")),
-    )
+    const series = groups(all, (b) => {
+      const title = key(
+        b.series ||
+          (b.type === "1" ? b.title : b.part ? b.work || b.title : ""),
+      );
+      return title && JSON.stringify([title, key(b.edition), key(b.publisher)]);
+    }).map(ordered);
+    const sets = series
       .map((g) => [g, gaps(g)])
       .filter(([, missing]) => missing.length);
     const unread = all
@@ -238,7 +357,7 @@ export function studio({
       for (const g of data) {
         const d = document.createElement("details");
         d.innerHTML = `<summary>${esc(g[0].work || g[0].title)} · ${g.length}</summary>`;
-        for (const ed of groups(g, editionKey)) {
+        for (const ed of groups(ordered(g), editionKey)) {
           const div = document.createElement("div");
           const p = document.createElement("p");
           p.textContent =
@@ -248,7 +367,7 @@ export function studio({
             " " +
             ed.length;
           d.append(p, div);
-          list(div, ed);
+          list(div, ed, openCopy, format);
         }
         out.append(d);
       }
@@ -267,7 +386,7 @@ export function studio({
       );
       for (const [g, gap] of sets) {
         const d = document.createElement("details");
-        d.innerHTML = `<summary>${esc(g[0].series || g[0].title)} · ${t("ينقص|Missing")} ${gap.join("، ")}</summary><div></div>`;
+        d.innerHTML = `<summary>${esc([g[0].series || g[0].work || g[0].title, g[0].edition, g[0].publisher].filter(Boolean).join(" · "))} · ${t("ينقص|Missing")} ${gap.join("، ")}</summary><div></div>`;
         out.append(d);
         list(d.lastChild, g);
       }
@@ -283,6 +402,26 @@ export function studio({
         all.filter((b) => !b.location),
       ),
     );
+    option("النسخ المرتبطة|Linked copies", linked.length, () =>
+      grouped(linked),
+    );
+    option("المجموعات حسب الطبعة|Series by edition", series.length, () => {
+      out.replaceChildren();
+      if (!series.length)
+        out.textContent = t(
+          "أدخل المجموعة والجزء في بطاقة المقتنى|Set the series and part in an item record",
+        );
+      for (const g of series) {
+        const first = g[0],
+          missing = gaps(g),
+          d = document.createElement("details");
+        d.innerHTML = `<summary>${esc([first.series || first.work || first.title, first.edition, first.publisher, missing.length ? t("ينقص |Missing ") + missing.join(", ") : ""].filter(Boolean).join(" · "))}</summary><div></div>`;
+        out.append(d);
+        list(d.lastChild, g, openCopy, (b) =>
+          [format(b), b.part || b.issue].filter(Boolean).join(" · "),
+        );
+      }
+    });
     if (unread.length) {
       out.textContent = t(
         "الأقدم اقتناءً من غير المقروء بتاريخ مسجّل|Earliest dated unread items",
@@ -508,6 +647,7 @@ export function studio({
       for (const version of versions) {
         const prev = version.before,
           btn = document.createElement("button");
+        btn.type = "button";
         btn.className = "deskRow";
         btn.textContent =
           t("استرجاع|Restore") +

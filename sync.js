@@ -89,6 +89,12 @@ function sanitize(row) {
     row.coverUpdatedAt > 0
   )
     copy.coverUpdatedAt = row.coverUpdatedAt;
+  if (
+    typeof row.workRef === "string" &&
+    /^[a-f0-9-]{36}$/.test(row.workRef) &&
+    row.workRef !== syncId
+  )
+    copy.workRef = row.workRef;
   const digital = portableDigital(row.digital);
   if (digital) copy.digital = digital;
   if (validLibrary(row.libraryId)) copy.libraryId = row.libraryId;

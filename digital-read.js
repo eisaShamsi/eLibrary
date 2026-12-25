@@ -19,7 +19,7 @@ function decode(bytes) {
     ).decode(bytes);
   }
 }
-function metadata(text) {
+export function metadata(text) {
   const field = (keys) =>
     text
       .match(
@@ -59,18 +59,42 @@ function canvas(w, h) {
   c.height = Math.max(1, Math.round(h * scale));
   return c;
 }
-async function pdf(file) {
+async function pdfTask(file) {
   const lib = await import("pdfjs-dist/legacy/build/pdf.mjs");
   lib.GlobalWorkerOptions.workerSrc = (
     await import("pdfjs-dist/legacy/build/pdf.worker.min.mjs?url")
   ).default;
-  const task = lib.getDocument({
+  return lib.getDocument({
     data: new Uint8Array(await file.arrayBuffer()),
     isEvalSupported: false,
     useWasm: false,
     maxImageSize: 24000000,
     enableXfa: false,
   });
+}
+export async function renderPage(file, number) {
+  const task = await pdfTask(file);
+  try {
+    const doc = await task.promise;
+    if (!Number.isInteger(number) || number < 1 || number > doc.numPages)
+      throw RangeError();
+    const page = await doc.getPage(number);
+    const { width, height } = page.getViewport({ scale: 1 });
+    const viewport = page.getViewport({
+      scale: 2200 / Math.max(width, height),
+    });
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.ceil(viewport.width);
+    canvas.height = Math.ceil(viewport.height);
+    await page.render({ canvasContext: canvas.getContext("2d"), viewport })
+      .promise;
+    return canvas;
+  } finally {
+    await task.destroy();
+  }
+}
+async function pdf(file) {
+  const task = await pdfTask(file);
   try {
     const doc = await task.promise;
     const { info, metadata: xmp } = await doc

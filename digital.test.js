@@ -70,6 +70,27 @@ async function device() {
 }
 try {
   const p = await device();
+  const raster = await p.evaluate(async () => {
+    await document.fonts.ready;
+    const canvas = document.createElement("canvas");
+    canvas.width = 1300;
+    canvas.height = 380;
+    const c = canvas.getContext("2d");
+    c.fillStyle = "white";
+    c.fillRect(0, 0, 1300, 380);
+    c.fillStyle = "black";
+    c.textAlign = "center";
+    c.font = '68px "Noto Sans Arabic Variable",sans-serif';
+    c.fillText("تاريخ المكتبات العربية", 650, 150);
+    c.font = "74px sans-serif";
+    c.fillText("LIBRARY TEST", 650, 295);
+    return canvas.toDataURL().split(",")[1];
+  });
+  const image = await pdf.embedPng(Buffer.from(raster, "base64"));
+  pdf
+    .addPage([1300, 380])
+    .drawImage(image, { x: 0, y: 0, width: 1300, height: 380 });
+  pdfFile.buffer = Buffer.from(await pdf.save());
   await p.click("#add");
   await p.fill("[name=title]", "Paper");
   await p.click("form .actions button");
@@ -117,6 +138,21 @@ try {
     await p.click("#close");
   }
   await p.click(".card");
+  await p.click("#pageOCR summary");
+  await p.fill("#scanPage", "2");
+  await p.click("#runOCR");
+  await p.waitForSelector("#pageText", { timeout: 45000 });
+  const text = await p.inputValue("#pageText");
+  assert.match(text, /[ء-ي]{3}/);
+  assert.match(text, /LIBRARY/i);
+  assert.equal(await p.inputValue("[name=title]"), "Sample PDF");
+  await p.selectOption("#ocrResults select", "contents");
+  await p.locator("#ocrResults button").first().click();
+  assert.equal(await p.inputValue("[name=contents]"), text);
+  await p.click("#relatedCopies summary");
+  await p.fill("#relatedQuery", "Paper");
+  await p.click("#relatedResults button");
+  await p.waitForSelector("#relatedCurrent:has-text('Paper')");
   await p.fill("[name=title]", "Revised PDF");
   await p.click("form .actions button");
   await p.waitForSelector(".card:has-text('Revised PDF')");
@@ -126,6 +162,17 @@ try {
   assert.equal(await p.inputValue("#digitalTitle"), "النوازل في الرضاع");
   await p.click("#digitalLink button");
   await p.waitForSelector(".card:has-text('النوازل')");
+  async function verify(page, state) {
+    await page.click("#moreDesk");
+    await page.click("#health");
+    await page.click("#digitalHealth");
+    await page.click("#verifyFiles");
+    await page.waitForSelector("#fileProgress:has-text('اكتمل')");
+    await page.selectOption("#fileFilter", state);
+    assert.equal(await page.locator("#hList button").count(), 3);
+    await page.click("#close");
+  }
+  await verify(p, "ok");
   await p.click("#settings");
   await p.selectOption("#cloudService", "0");
   const download = p.waitForEvent("download");
@@ -141,6 +188,13 @@ try {
     state: "attached",
   });
   await peer.click("#done");
+  await verify(peer, "absent");
+  await peer.click("#discover");
+  await peer.click("#ideas button:has-text('النسخ المرتبطة')");
+  await peer.click("#suggestions summary");
+  assert.match(await peer.innerText("#suggestions"), /Paper/);
+  assert.match(await peer.innerText("#suggestions"), /Revised PDF/);
+  await peer.click("#close");
   await peer.click("[data-kind=digital]");
   assert.equal(await peer.locator(".card").count(), 4);
   await peer.click(".card:has-text('Revised PDF')");

@@ -46,15 +46,17 @@ export async function healthCenter({
     bad = new Set();
   const when = (n) => (n ? new Date(+n).toLocaleString(t("ar-AE|en")) : "—");
   const label = (k) =>
-    Object.hasOwn(fields, k)
-      ? t(fields[k])
-      : k === "libraryId"
-        ? t("المكتبة|Library")
-        : k === "transfer"
-          ? t("النقل|Transfer")
-          : k === "deleted"
-            ? t("الحذف|Deletion")
-            : k.replace(/^extra:/, "");
+    k === "workRef"
+      ? t("ربط النسخ|Linked copy")
+      : Object.hasOwn(fields, k)
+        ? t(fields[k])
+        : k === "libraryId"
+          ? t("المكتبة|Library")
+          : k === "transfer"
+            ? t("النقل|Transfer")
+            : k === "deleted"
+              ? t("الحذف|Deletion")
+              : k.replace(/^extra:/, "");
   const pct = (n) => (n == null ? "—" : n + "%");
   const value = (b, k) =>
     k === "cover" && safeCover(b[k])
@@ -162,6 +164,7 @@ export async function healthCenter({
  <div class="hCards"><button id="quality"><strong>${pct(books.length ? Math.round(books.reduce((sum, b) => sum + score(b), 0) / books.length) : null)}</strong>${t("جودة الفهرسة|Catalog quality")}</button><button id="backups"><strong>${points.length}</strong>${t("نسخ محلية|Local backups")}</button></div>
  <small>${localStorage.vaultError ? t("تعذّر النسخ التلقائي. تحقق من المساحة وصدّر نسخة خارجية.|Automatic backup failed. Check storage and export a copy.") : points.length ? t("آخر نسخة محلية · |Last local backup · ") + when(points[0].time) : t("تُنشأ نسخة تلقائيًا عند وجود بيانات.|Automatic backups start when data is available.")}</small>
  ${link("origins", "مراجعة الحقول الآلية|Review automatic fields", pending)}
+ ${link("digitalHealth", "سلامة الملفات الرقمية|Digital file health", books.filter((b) => b.digital).length)}
  ${link("integrity", "فحص السجلات والصور|Check records & images", books.length)}
  ${link("syncHealth", "الأجهزة وتعارضات المزامنة|Devices & sync conflicts", t("كل المكتبات · |All libraries · ") + conflicts)}
  ${link("audit", "سجل التعديلات|Change log")}
@@ -172,6 +175,7 @@ export async function healthCenter({
       quality,
       backups,
       origins: () => quality(6),
+      digitalHealth,
       integrity,
       syncHealth,
       audit,
@@ -392,6 +396,109 @@ export async function healthCenter({
         });
       },
     );
+  }
+  async function digitalHealth() {
+    const digital = books.filter((b) => b.digital);
+    const files = digital.filter((b) => b.digital.hash);
+    const distinct = new Map(
+      files.map((b) => [b.digital.hash, b.digital.bytes]),
+    );
+    const size = [...distinct.values()].reduce((a, v) => a + v, 0);
+    draw(
+      "سلامة الملفات الرقمية|Digital file health",
+      `
+    <div class="hCards"><div class="hItem">${t("ملفات فريدة|Unique files")} · ${distinct.size}</div><div class="hItem" dir="ltr">${(size / 1048576).toFixed(2)} MiB</div></div>
+    <small>${t("الحجم المفهرس دون التكرار. تُفحص بصمة الملف على هذا الجهاز. لا تُفتح روابط المنصات.|Catalog size excludes duplicates. File contents are checked against their fingerprint on this device. Web links are not visited.")}</small>
+    <button id="verifyFiles">${t("فحص الملفات|Verify files")}</button>
+    <button id="stopVerify" hidden>${t("إيقاف|Stop")}</button>
+    <small id="fileProgress" role="status"></small>
+    <select id="fileFilter" aria-label="${t("حالة الملف|File status")}"></select><div id="hList"></div>`,
+    );
+    const names = {
+      all: "الكل|All",
+      ok: "مطابق|Verified",
+      absent: "غير مرتبط بهذا الجهاز|Not linked here",
+      permission: "يتطلب إذنًا|Permission needed",
+      unavailable: "تعذّر الوصول|Unavailable",
+      changed: "تغيّر المحتوى|Changed content",
+      duplicate: "بصمة مكررة|Duplicate fingerprint",
+      web: "رابط منصة|Web link",
+      pending: "لم يُفحص|Unchecked",
+    };
+    const counts = new Map();
+    for (const { digital: d } of files)
+      counts.set(d.hash, (counts.get(d.hash) || 0) + 1);
+    const results = new Map();
+    const state = (b) =>
+      b.digital.url ? "web" : results.get(b.digital.hash) || "pending";
+    const pick = $("#fileFilter"),
+      progress = $("#fileProgress"),
+      stop = $("#stopVerify"),
+      start = $("#verifyFiles");
+    function display() {
+      const chosen = pick.value || "all";
+      const subset = (k) =>
+        digital.filter(
+          (b) =>
+            k === "all" ||
+            (k === "duplicate"
+              ? counts.get(b.digital.hash) > 1
+              : state(b) === k),
+        );
+      pick.replaceChildren(
+        ...Object.entries(names).map(
+          ([k, v]) => new Option(t(v) + " · " + subset(k).length, k),
+        ),
+      );
+      pick.value = chosen;
+      listing(
+        subset(chosen),
+        (b) =>
+          `<b>${esc(b.title)}</b><small>${esc(b.digital.format)} · ${t(names[state(b)])}</small>`,
+        openCopy,
+      );
+    }
+    pick.onchange = display;
+    display();
+    start.disabled = !files.length;
+    bind("#verifyFiles", async () => {
+      const controller = new AbortController();
+      const cancel = () => controller.abort();
+      const dialog = pick.closest("dialog");
+      dialog.addEventListener("close", cancel, { once: true });
+      stop.hidden = false;
+      stop.onclick = cancel;
+      results.clear();
+      display();
+      progress.textContent = "0 / " + distinct.size;
+      try {
+        const { checkFile } = await import("./digital.js");
+        for (const { digital: d } of files) {
+          if (!pick.isConnected || controller.signal.aborted) break;
+          if (results.has(d.hash)) continue;
+          const result = await checkFile(d, controller.signal);
+          if (controller.signal.aborted) break;
+          results.set(d.hash, result);
+          progress.textContent = results.size + " / " + distinct.size;
+        }
+        if (pick.isConnected) {
+          display();
+          progress.textContent =
+            t(
+              controller.signal.aborted
+                ? "توقف الفحص|Stopped"
+                : "اكتمل الفحص|Check complete",
+            ) +
+            " · " +
+            results.size +
+            "/" +
+            distinct.size;
+        }
+      } finally {
+        dialog.removeEventListener("close", cancel);
+        stop.hidden = true;
+      }
+    });
   }
   async function integrity() {
     draw(
