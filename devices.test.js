@@ -348,6 +348,8 @@ try {
   await many.click("#saveTitle");
   for (const city of ["أبوظبي", "دبي"]) {
     await many.click("#newLibrary");
+    assert.equal(await many.getAttribute("#libraryName", "placeholder"), "مكتبة بيت الشامسي");
+    assert.equal(await many.inputValue("#libraryName"), "");
     await many.fill("#libraryName", "مكتبة " + city);
     await many.fill("#librarySite", city);
     await many.click("#saveTitle");

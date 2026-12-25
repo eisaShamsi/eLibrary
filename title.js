@@ -161,7 +161,7 @@ export function editTitle(open, t, back, created) {
     `
  <form id="titleEditor">
  <div class="hero" id="titlePreview"><b class="libraryName"></b></div>
- <label>${t("اسم المكتبة|Library name")}<input id="libraryName" dir="auto" maxlength="120" placeholder="${t("مكتبة بيت الرميثي|The family library")}"></label>
+ <label>${t("اسم المكتبة|Library name")}<input id="libraryName" dir="auto" maxlength="120" placeholder="${t("مكتبة بيت الشامسي|The family library")}"></label>
  <label>${t("موقع المكتبة|Library location")}<input id="librarySite" dir="auto" maxlength="200" placeholder="${t("أبوظبي، المنزل|Abu Dhabi, home")}"></label>
  <fieldset><legend>${t("لوحة الألوان|Color palette")}</legend>
  <div class="palette">${palettes.map(([label, dark, light, accent], i) => `<button type="button" data-palette="${i}"><span style="background:linear-gradient(115deg,${dark} 44%,${light} 44% 78%,${accent} 78%)"></span>${t(label)}</button>`).join("")}</div></fieldset>
