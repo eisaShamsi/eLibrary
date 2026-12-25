@@ -89,6 +89,10 @@ export function catalogLinks(book, t) {
   );
   return [
     [
+      t("نيل وفرات|Neelwafurat"),
+      "https://www.google.com/search?q=site%3Aneelwafurat.com+" + q,
+    ],
+    [
       t("الشاملة|Shamela"),
       "https://shamela.ws/search?q=" + encodeURIComponent(book.title || ""),
     ],

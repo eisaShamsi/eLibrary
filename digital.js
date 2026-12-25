@@ -1,0 +1,432 @@
+import Dexie from "dexie";
+import { bookURL } from "./digital-record.js";
+import { digest, extractDigital, readText } from "./digital-read.js";
+import shamela from "./shamela.json" with { type: "json" };
+
+const local = new Dexie("riwaq-local-files");
+local.version(1).stores({ files: "hash" });
+local.version(2).stores({ parts: "[hash+index],hash" });
+const session = new Map();
+// Some WebKit profiles cannot persist File objects. Keep binary chunks in
+// the same transaction as their manifest so partial copies never appear.
+async function saveChunks(file, hash, name) {
+  const size = 4 * 1024 * 1024;
+  await local.transaction("rw", local.files, local.parts, async () => {
+    for (let i = 0; i < file.size; i += size) {
+      const bytes = await Dexie.waitFor(file.slice(i, i + size).arrayBuffer());
+      await local.parts.put({ hash, index: i / size, bytes });
+    }
+    await local.files.put({ hash, name, chunked: true });
+  });
+}
+async function localFile(item) {
+  if (item?.chunked) {
+    const chunks = await local.parts.where("hash").equals(item.hash).toArray();
+    return new Blob(
+      chunks.sort((a, b) => a.index - b.index).map((c) => c.bytes),
+    );
+  }
+  return item?.file || (await item?.handle?.getFile());
+}
+
+const accept = ".pdf,.epub,.txt";
+async function link(file, handle, hash, copy) {
+  const name = file.webkitRelativePath || file.name;
+  const old = await local.files.get(hash);
+  if (old?.file || old?.chunked) return;
+  if (copy || handle) {
+    try {
+      await local.files.put(
+        copy ? { hash, name, file } : { hash, name, handle },
+      );
+    } catch (error) {
+      if (!copy || !["UnknownError", "DataCloneError"].includes(error.name))
+        throw error;
+      await saveChunks(file, hash, name);
+    }
+    session.delete(hash);
+  } else session.set(hash, file);
+}
+async function* walk(dir) {
+  for await (const entry of dir.values()) {
+    if (entry.kind === "directory") yield* walk(entry);
+    else yield entry;
+  }
+}
+export function digitalImport({
+  t,
+  esc,
+  openPanel,
+  label,
+  existing,
+  save,
+  done,
+}) {
+  openPanel(
+    t("المكتبة الرقمية|Digital library"),
+    `<section id="digitalPanel">
+ <b>${t("إضافة إلى|Add to")} · ${esc(label)}</b>
+ <p>${t("اختر ملفات PDF أو EPUB أو TXT، أو افحص مجلدًا بمجلداته الفرعية، حتى 300 ميغابايت للملف. نتخطى الملفات المتطابقة ونحتفظ بالأصول دون تعديل.|Select PDF, EPUB or TXT files, or scan a folder and its subfolders, up to 300 MiB per file. Identical files are skipped. Originals stay unchanged.")}</p>
+ <fieldset id="digitalChoices">
+ <div class="digitalActions"><button id="pickFiles" class="primary">${t("إضافة ملفات|Add files")}</button><button id="pickFolder">${t("فحص مجلد|Scan folder")}</button><button id="pickLink">${t("رابط كتاب|Book link")}</button></div>
+ <input type="file" id="digitalFiles" multiple accept="${accept}" hidden><input type="file" id="digitalFolder" multiple webkitdirectory hidden>
+ <label class="digitalCheck"><input type="checkbox" id="digitalCopy">${t("حفظ نسخة للقراءة في هذا المتصفح|Keep a reading copy in this browser")}</label>
+ <small>${t("تُزامَن البطاقات والأغلفة وفق تضبيطاتك. تبقى الملفات محلية وقد يلزم اختيارها مجددًا. تُستخدم بيانات الفهرسة في الصيانة المفعّلة.|Cards and covers follow sync settings. Files stay local and may need reselecting. Enabled maintenance uses catalog data.")}</small>
+ </fieldset>
+ <form id="digitalLink" hidden>
+ <p>${t("ألصق رابط صفحة الكتاب العام فقط. تجنّب روابط الدخول الخاصة.|Paste only a public book page. Avoid private access links.")}</p>
+ <label>${t("رابط الكتاب|Book URL")}<input required type="url" dir="ltr" id="digitalURL" placeholder="https://shamela.ws/book/2"></label>
+ <label>${t("العنوان|Title")}<input required id="digitalTitle"></label>
+ <label>${t("المؤلف|Author")}<input id="digitalAuthor"></label>
+ <label>${t("المصدر|Source")}<input id="digitalSource" list="platforms"></label>
+ <datalist id="platforms">${["نيل وفرات", "المكتبة الشاملة", "Apple Books", "Kindle", "Kobo", "Google Play Books"].map((s) => "<option>" + s + "</option>").join("")}</datalist>
+ <button class="primary">${t("حفظ الرابط|Save link")}</button>
+ </form>
+ <p role="status" id="digitalStatus"></p><progress hidden id="digitalProgress"></progress>
+ <details hidden id="digitalIssues"><summary>${t("ملفات للمراجعة|Files to review")}</summary><ul></ul></details>
+ <button hidden id="digitalStop">${t("التوقف بعد هذا الملف|Stop after this file")}</button>
+ <button hidden class="primary" id="digitalDone">${t("عرض المكتبة الرقمية|View digital library")}</button>
+ </section>`,
+  );
+  const root = document.querySelector("#digitalPanel"),
+    q = (s) => root.querySelector(s),
+    dialog = root.closest("dialog");
+  const status = q("#digitalStatus"),
+    progress = q("progress"),
+    stop = q("#digitalStop"),
+    linkForm = q("form"),
+    issues = q("details");
+  const controller = new AbortController();
+  let canceled = false,
+    added = 0;
+  const known = new Set(
+    existing
+      .filter((b) => b.digital)
+      .map((b) => b.digital.hash || b.digital.url),
+  );
+  dialog.addEventListener(
+    "close",
+    () => {
+      controller.abort();
+      if (added) done();
+    },
+    { once: true },
+  );
+  q("#digitalDone").onclick = () => dialog.close();
+  stop.onclick = () => {
+    canceled = true;
+    stop.disabled = true;
+  };
+  function failure() {
+    status.textContent = t(
+      "تعذّر الوصول أو الحفظ. تحقّق من الإذن ومساحة التخزين.|Access or save failed. Check permissions and storage.",
+    );
+  }
+  function finish() {
+    q("#digitalDone").hidden = false;
+    progress.hidden = stop.hidden = true;
+  }
+  async function scan(entries) {
+    q("fieldset").disabled = true;
+    const close = dialog.querySelector("#close");
+    close.disabled = true;
+    const cancel = (e) => {
+      e.preventDefault();
+      stop.click();
+    };
+    dialog.addEventListener("cancel", cancel);
+    linkForm.hidden = true;
+    const copy = q("#digitalCopy").checked;
+    progress.hidden = stop.hidden = false;
+    let skipped = 0,
+      errors = 0;
+    const files = [];
+    try {
+      status.textContent = t("جارٍ حصر الملفات…|Finding files…");
+      for await (const entry of entries) {
+        if (canceled || controller.signal.aborted) break;
+        if (/\.(pdf|epub|txt)$/i.test(entry.name)) files.push(entry);
+      }
+      progress.max = files.length || 1;
+      for (const entry of files) {
+        if (canceled || controller.signal.aborted) break;
+        status.textContent = `${progress.value + 1} / ${files.length} · ${entry.name}`;
+        try {
+          const handle = entry.kind === "file" ? entry : null;
+          const file = handle ? await handle.getFile() : entry;
+          const format = file.name.split(".").pop().toUpperCase();
+          if (!file.size || file.size > 300 * 1024 ** 2) throw Error("size");
+          const hash = await digest(file, controller.signal);
+          const duplicate = known.has(hash);
+          const book = duplicate ? null : await extractDigital(file, format);
+          if (controller.signal.aborted) return;
+          await link(file, handle, hash, copy);
+          if (duplicate) skipped++;
+          else {
+            if (
+              await save({
+                ...book,
+                digital: { format, hash, bytes: file.size },
+              })
+            )
+              added++;
+            else skipped++;
+            known.add(hash);
+          }
+        } catch (e) {
+          if (controller.signal.aborted) return;
+          errors++;
+          issues.hidden = false;
+          const li = document.createElement("li");
+          li.textContent =
+            entry.name +
+            " · " +
+            t(
+              e.name === "PasswordException"
+                ? "محمي بكلمة مرور|Password protected"
+                : e.message === "size"
+                  ? "حجم غير مدعوم أو ملف فارغ|Unsupported size or empty file"
+                  : e.name === "QuotaExceededError"
+                    ? "مساحة غير كافية|Storage full"
+                    : "تعذّرت القراءة أو الإضافة|Unable to read or add",
+            );
+          q("ul").append(li);
+        }
+        progress.value++;
+      }
+      status.textContent = [
+        canceled ? t("توقف الفحص|Stopped") : t("اكتمل الفحص|Scan complete"),
+        t("أضيف|Added") + " " + added,
+        t("مكرر|Duplicates") + " " + skipped,
+        t("تعذّر|Failed") + " " + errors,
+      ].join(" · ");
+    } catch {
+      failure();
+    } finally {
+      close.disabled = false;
+      dialog.removeEventListener("cancel", cancel);
+      finish();
+    }
+  }
+  for (const folder of [true, false]) {
+    const input = q(folder ? "#digitalFolder" : "#digitalFiles");
+    input.onchange = () => scan(input.files);
+    q(folder ? "#pickFolder" : "#pickFiles").onclick = async () => {
+      try {
+        if (folder && window.showDirectoryPicker)
+          return await scan(
+            walk(await window.showDirectoryPicker({ mode: "read" })),
+          );
+        if (!folder && window.showOpenFilePicker)
+          return await scan(
+            await window.showOpenFilePicker({
+              multiple: true,
+              types: [
+                {
+                  description: "PDF, EPUB, TXT",
+                  accept: {
+                    "application/pdf": [".pdf"],
+                    "application/epub+zip": [".epub"],
+                    "text/plain": [".txt"],
+                  },
+                },
+              ],
+            }),
+          );
+        input.click();
+      } catch (e) {
+        if (e.name !== "AbortError") input.click();
+      }
+    };
+  }
+  q("#pickLink").onclick = () => {
+    linkForm.hidden = !linkForm.hidden;
+    if (!linkForm.hidden) q("#digitalURL").focus();
+  };
+  const url = q("#digitalURL"),
+    title = q("#digitalTitle"),
+    author = q("#digitalAuthor"),
+    source = q("#digitalSource");
+  url.oninput = () => {
+    const href = bookURL(url.value);
+    const host = href ? new URL(href).hostname.replace(/^www\./, "") : "";
+    const bookId =
+      host === "shamela.ws" &&
+      Number(new URL(href).pathname.match(/^\/book\/(\d+)(?:\/|$)/)?.[1]);
+    const row = bookId ? shamela.find(([id]) => id === bookId) : null;
+    for (const [input, value] of [
+      [title, row?.[1]],
+      [author, row?.[2]],
+      [
+        source,
+        {
+          "shamela.ws": "المكتبة الشاملة",
+          "neelwafurat.com": "نيل وفرات",
+          "nwf.com": "نيل وفرات",
+          "books.apple.com": "Apple Books",
+          "read.amazon.com": "Kindle",
+        }[host] || host,
+      ],
+    ]) {
+      if (!input.value || input.value === input.dataset.auto)
+        input.value = input.dataset.auto = value || "";
+    }
+  };
+  linkForm.onsubmit = async (e) => {
+    e.preventDefault();
+    const href = bookURL(url.value);
+    if (!href || !title.value.trim()) {
+      status.textContent = t(
+        "أدخل عنوانًا ورابط HTTPS صالحًا|Enter a title and valid HTTPS URL",
+      );
+      return;
+    }
+    q("fieldset").disabled = q("form button").disabled = true;
+    try {
+      if (
+        await save({
+          title: title.value.trim(),
+          author: author.value.trim(),
+          source: source.value.trim(),
+          digital: { format: "Web", url: href },
+        })
+      ) {
+        added++;
+        dialog.close();
+      } else
+        status.textContent = t("الرابط موجود في المكتبة|Already catalogued");
+    } catch {
+      failure();
+    } finally {
+      q("fieldset").disabled = q("form button").disabled = false;
+    }
+  };
+}
+
+export function digitalAccess(b, t, area) {
+  const d = b.digital;
+  if (!area || !d) return;
+  if (d.url) {
+    const a = document.createElement("a");
+    a.href = bookURL(d.url);
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.textContent =
+      t("فتح لدى|Open at") + " " + new URL(a.href).hostname + " ↗";
+    area.append(a);
+    return;
+  }
+  area.innerHTML = `<div class="digitalActions"><button type="button" class="primary" id="digitalOpen">${t("فتح الكتاب|Open book")} · ${d.format}</button><button type="button" id="digitalRelink">${t("إعادة الربط|Relink")}</button></div><input type="file" hidden accept=".${d.format.toLowerCase()}"><small role="status"></small>`;
+  const input = area.querySelector("input"),
+    status = area.querySelector("small");
+  let stored = local.files.get(d.hash).catch(() => null);
+  const forget = document.createElement("button");
+  forget.type = "button";
+  forget.textContent = t("فصل الملف المحلي|Forget local file");
+  forget.hidden = true;
+  area.append(forget);
+  forget.onclick = async () => {
+    if (
+      !confirm(
+        t(
+          "إزالة الربط ونسخة المتصفح لهذا الملف من جميع مكتبات هذا الجهاز؟ تبقى البطاقات والملف الأصلي.|Remove this file’s local access and browser copy for all libraries here? Catalog entries and original remain.",
+        ),
+      )
+    )
+      return;
+    try {
+      await local.transaction("rw", local.files, local.parts, async () => {
+        await local.parts.where("hash").equals(d.hash).delete();
+        await local.files.delete(d.hash);
+      });
+      session.delete(d.hash);
+      stored = Promise.resolve(null);
+      forget.hidden = true;
+      status.textContent = t("تم فصل الملف|File disconnected");
+    } catch {
+      status.textContent = t("تعذّر الفصل|Could not disconnect");
+    }
+  };
+  stored.then((item) => {
+    forget.hidden = !item && !session.has(d.hash);
+    if (!status.textContent)
+      status.textContent =
+        session.get(d.hash)?.name ||
+        item?.name ||
+        t(
+          "اختر الملف الأصلي على هذا الجهاز|Select the original file on this device",
+        );
+  });
+  area.querySelector("#digitalRelink").onclick = async () => {
+    if (!window.showOpenFilePicker) return input.click();
+    try {
+      const [handle] = await window.showOpenFilePicker();
+      await relink(await handle.getFile(), handle);
+    } catch (e) {
+      if (e.name !== "AbortError") input.click();
+    }
+  };
+  input.onchange = () => {
+    relink(input.files[0]);
+    input.value = "";
+  };
+  async function relink(file, handle) {
+    if (!file) return;
+    try {
+      if ((await digest(file)) !== d.hash) {
+        status.textContent = t("محتوى الملف مختلف|File contents differ");
+        return;
+      }
+      await link(file, handle, d.hash, false);
+      stored = local.files.get(d.hash).catch(() => null);
+      forget.hidden = false;
+      status.textContent = file.name;
+    } catch {
+      status.textContent = t("تعذرت القراءة|Read failed");
+    }
+  }
+  area.querySelector("#digitalOpen").onclick = async () => {
+    try {
+      const item = await stored;
+      if (item?.handle && !session.has(d.hash))
+        await item.handle.requestPermission({ mode: "read" });
+      const file = session.get(d.hash) || (await localFile(item));
+      if (!file || (await digest(file)) !== d.hash) throw Error();
+      if (!area.isConnected || !area.closest("dialog").open) return;
+      const reader = document.createElement("dialog");
+      reader.className = "digitalReader";
+      reader.innerHTML = `<button>${t("إغلاق|Close")}</button><b></b>`;
+      reader.querySelector("b").textContent = b.title;
+      reader.querySelector("button").onclick = () => reader.close();
+      let url;
+      if (d.format === "PDF") {
+        url = URL.createObjectURL(file.slice(0, file.size, "application/pdf"));
+        const frame = document.createElement("iframe");
+        frame.title = b.title;
+        frame.src = url;
+        const a = document.createElement("a");
+        a.href = url;
+        a.target = "_blank";
+        a.rel = "noopener";
+        a.textContent = t("فتح في نافذة مستقلة ↗|Open separately ↗");
+        reader.append(a, frame);
+      } else {
+        const content = document.createElement("article");
+        content.dir = "auto";
+        content.textContent = await readText(file, d.format);
+        if (!content.textContent) throw Error();
+        reader.append(content);
+      }
+      reader.onclose = () => {
+        if (url) URL.revokeObjectURL(url);
+        reader.remove();
+      };
+      document.body.append(reader);
+      reader.showModal();
+    } catch {
+      status.textContent = t(
+        "تعذّر الفتح. وصّل القرص أو أعد ربط الملف الأصلي.|Unable to open. Connect the drive or relink the original.",
+      );
+    }
+  };
+}

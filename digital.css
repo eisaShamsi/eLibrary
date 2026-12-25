@@ -1,0 +1,119 @@
+.tabs {
+  flex-wrap: wrap;
+}
+#digitalTools:not([hidden]),
+.digitalActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+#digitalTools,
+#digitalAccess {
+  background: var(--surface, #f0f6f3);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px;
+  margin-block: 10px;
+  justify-content: space-between;
+}
+#digitalTools label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+#digitalFilter {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px;
+  background: transparent;
+  color: inherit;
+  max-width: 55vw;
+}
+#digitalFilter option {
+  background: var(--surface, white);
+}
+#digitalTools button,
+.digitalActions button {
+  padding: 10px 15px;
+}
+#digitalPanel fieldset {
+  min-width: 0;
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+#digitalPanel [hidden],
+#digitalAccess [hidden] {
+  display: none;
+}
+#digitalPanel .digitalCheck {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-block: 16px 6px;
+}
+#digitalPanel small,
+#digitalAccess small {
+  display: block;
+  line-height: 1.7;
+  margin-top: 6px;
+}
+#digitalPanel,
+#digitalAccess {
+  overflow-wrap: anywhere;
+}
+#digitalPanel progress {
+  width: 100%;
+  accent-color: var(--green);
+}
+#digitalIssues ul {
+  max-height: 160px;
+  overflow: auto;
+}
+#digitalPanel button {
+  margin-block: 5px;
+}
+#digitalPanel input:not([type="checkbox"]) {
+  text-align: start;
+}
+.stage {
+  position: relative;
+}
+.digitalTag {
+  position: absolute;
+  inset-inline-end: 5px;
+  top: 5px;
+  color: white;
+  background: #0e4945;
+  padding: 2px 7px;
+  font: 600 11px/1.6 sans-serif;
+  border-radius: 5px;
+  z-index: 1;
+}
+dialog.digitalReader {
+  width: min(1100px, 98vw);
+  max-width: 98vw;
+  max-height: 96dvh;
+  padding: 12px;
+}
+.digitalReader b,
+.digitalReader a {
+  margin-inline: 10px;
+  overflow-wrap: anywhere;
+}
+.digitalReader iframe {
+  display: block;
+  width: 100%;
+  height: 76dvh;
+  border: none;
+  margin-top: 12px;
+}
+.digitalReader article {
+  max-width: 70ch;
+  margin: 20px auto;
+  line-height: 2;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

@@ -1,3 +1,4 @@
+import "./digital.css";
 import { bindCurrency, currencyField } from "./currency.js";
 import { dueState, dueText, validDue } from "./loans.js";
 import { brand } from "./brand.js";
@@ -180,6 +181,7 @@ let en = localStorage.lang === "en",
   items = await loadLibrary(true),
   tab = 0,
   kind = "",
+  digitalFilter = "",
   place = "",
   query = "",
   order = prefs.order,
@@ -238,11 +240,12 @@ function openPanel(title, html) {
   dialog.showModal();
   dialog.scrollTop = 0;
 }
-async function refresh() {
+async function refresh(digital = false) {
   localStorage.started = "1";
   demo = false;
   items = await loadLibrary();
-  query = place = kind = subject = "";
+  query = place = kind = subject = digitalFilter = "";
+  if (digital === true) kind = "digital";
   tab = 0;
   dialog.close();
   render();
@@ -347,10 +350,11 @@ function render() {
  <aside id="enrichment"></aside>
  <div class="bar"><div class="search">${icon("search")}<input id="q" autocomplete="off" aria-controls="recent" aria-expanded="false" value="${esc(query)}" type="search" placeholder="${t("ابحث بالعنوان، المؤلف، الرقم الدولي أو المكان…|Search title, author, ISBN or location…")}"><div id="recent" hidden></div></div>
  <button id="imageSearch" aria-label="${t("بحث بالصورة|Search by image")}" title="${t("بحث بالصورة|Search by image")}">${icon("camera")}</button><button class="primary" id="add">${icon("plus")}${t("إضافة مقتنى|Add item")}</button></div>
- <div class="bar tools"><div class="tabs">${["الكل|All", "كتب|Books", "مجلات|Magazines", "مراجع|References"].map((s, i) => `<button data-kind="${i ? i - 1 : ""}">${t(s)}</button>`).join("")}</div>
- <button id="filters">${icon("sliders-horizontal")}${t("تصفية|Filter")}</button>
+ <div class="bar tools"><div class="tabs">${["الكل|All", "كتب|Books", "مجلات|Magazines", "مراجع|References"].map((s, i) => `<button data-kind="${i ? i - 1 : ""}">${t(s)}</button>`).join("")}<button data-kind="digital">${t("المكتبة الرقمية|Digital library")}</button></div>
+ <button id="filters" >${icon("sliders-horizontal")}${t("تصفية|Filter")}</button>
  <label class="sort">${icon("arrow-down-wide-narrow")}<select aria-label="${t("ترتيب|Sort")}" id="order">${orders.map((s, i) => `<option value="${i}" ${order == i ? "selected" : ""}>${t(s)}</option>`).join("")}</select></label>
  <div class="views"><button id="shelves" aria-label="${t("أرفف|Shelves")}" title="${t("أرفف|Shelves")}">${icon("library-big")}</button><button id="grid" aria-label="${t("شبكة|Grid")}">${icon("layout-grid")}</button><button id="list" aria-label="${t("قائمة|List")}">${icon("list")}</button></div></div>
+ <section id="digitalTools" hidden><label>${t("المصدر|Source")}<select id="digitalFilter"></select></label><button id="digitalAdd" class="primary">${icon("plus")}${t("إضافة رقمية|Add digital")}</button></section>
  <div id="info"></div><div id="results"></div><footer>${t("تُحفظ مكتبتك في هذا المتصفح. احتفظ بنسخة احتياطية دورية.|Stored in this browser. Back up regularly.")} · <a href="https://openlibrary.org/">Open Library</a> · <a href="https://www.safahat.org/books/">صفحات</a><button id="about">${t("حول التطبيق|About")}</button></footer>`;
   showTitle(t);
   $("#everywhere").onclick = () => {
@@ -377,6 +381,46 @@ function render() {
   $("#about").onclick = () => about(openPanel, t);
   attachHistory($("#q"), t, esc);
   $("#add").onclick = () => edit();
+  $("#digitalAdd").onclick = async () => {
+    const id = currentLibrary();
+    const { digitalImport } = await import("./digital.js");
+    if (currentLibrary() !== id) return;
+    activeSearch?.abort();
+    let snapshot = false;
+    digitalImport({
+      t,
+      esc,
+      openPanel,
+      label: libraryLabel(id),
+      existing: items,
+      async save(row) {
+        const key = row.digital.hash || row.digital.url;
+        if (
+          items.some(
+            (b) => b.digital && (b.digital.hash || b.digital.url) === key,
+          )
+        )
+          return false;
+        if (!snapshot && items.length) {
+          await checkpoint(db, id, "import");
+          snapshot = true;
+        }
+        const record = stamp(inLibrary(row, id));
+        await db.copies.add(record);
+        sync.publish(record);
+        return true;
+      },
+      done: () => {
+        detailsFilter = 0;
+        across = false;
+        return refresh(true);
+      },
+    });
+  };
+  $("#digitalFilter").onchange = (e) => {
+    digitalFilter = e.target.value;
+    show();
+  };
   $("#imageSearch").onclick = photoSearch;
   $("#q").oninput = (e) => {
     query = e.target.value;
@@ -405,6 +449,7 @@ function render() {
     (btn) =>
       (btn.onclick = () => {
         kind = btn.dataset.kind;
+        digitalFilter = "";
         show();
       }),
   );
@@ -534,6 +579,28 @@ function show(keepPage = false) {
   $("#add").title =
     t("إضافة إلى|Add to") + " " + libraryLabel(currentLibrary());
   const pool = across && !demo ? collection : books();
+  $("#digitalTools").hidden = kind !== "digital";
+  if (kind === "digital") {
+    const pick = $("#digitalFilter");
+    const sources = [
+      ...new Set(
+        pool
+          .filter((b) => b.digital?.url)
+          .map((b) => new URL(b.digital.url).hostname),
+      ),
+    ];
+    pick.replaceChildren(
+      new Option(t("جميع المصادر|All sources"), ""),
+      ...["PDF", "EPUB", "TXT", ...sources].map(
+        (name) => new Option(name, name),
+      ),
+    );
+    pick.value = digitalFilter;
+    if (pick.selectedIndex < 0) {
+      digitalFilter = "";
+      pick.value = "";
+    }
+  }
   const counts = [pool.length, 0, 0, 0];
   for (const b of pool) counts[3 - Number(b.status || 0)]++;
   document
@@ -558,7 +625,14 @@ function show(keepPage = false) {
             b.coverFailed || failedLinks.has(b.cover),
             b.coverOptions?.length,
           ][detailsFilter]) &&
-      (!kind || (b.type || "0") === kind) &&
+      (!kind ||
+        (kind === "digital"
+          ? b.digital &&
+            (!digitalFilter ||
+              b.digital.format === digitalFilter ||
+              (b.digital.url &&
+                new URL(b.digital.url).hostname === digitalFilter))
+          : (b.type || "0") === kind)) &&
       ((!!clean(query) &&
         [b.isbn, b.barcode].some((v) => clean(v) === clean(query))) ||
         norm(
@@ -575,6 +649,8 @@ function show(keepPage = false) {
             b.callNumber,
             b.serial,
             b.translator,
+            b.digital?.format,
+            b.digital && b.source,
             ...Object.entries(b)
               .filter(([k]) => k.startsWith("extra:"))
               .map(([, v]) => v),
@@ -651,7 +727,7 @@ function show(keepPage = false) {
       part
         .map(
           (b, i) =>
-            `<button class="card" data-book="${b.id || 0}" data-row="${first + i}"><div class="stage">${b.transfer?.mode === "loan" ? `<span class="loanBadge">${t("مُعار|On loan")}</span>` : ""}<div class="cover c${b.art ?? i % 8}"><b dir="auto">${esc(b.title)}</b><small dir="auto">${esc(b.author)}</small>${safeCover(b.cover) ? `<img loading="lazy" referrerpolicy="no-referrer" src="${esc(b.cover)}" alt="">` : ""}</div></div><div class="meta"><b dir="auto">${esc(b.title)}</b><span dir="auto">${esc(b.author) || "—"}</span>${across ? `<small class="siteTag">${esc(libraryLabel(bookLibrary(b)))}</small>` : ""}${contentLine(b, query, esc)}${b.callNumber || b.ddc || b.lcc ? `<small class="callNumber" dir="ltr">${esc(b.callNumber || b.ddc || b.lcc)}</small>` : ""}${ratingDisplay(b.rating)}<small class="reviewBook" ${b.needsReview ? "" : "hidden"}>${t("راجع المطابقات|Review matches")}</small></div><div class="bottom"><small class="s${b.status || 0}">${t(choices.status[b.status || 0])}</small><span>${icon("map-pin")}${esc(b.temporary || b.location) || "—"}</span></div></button>`,
+            `<button class="card" data-book="${b.id || 0}" data-row="${first + i}"><div class="stage">${b.digital ? `<small class="digitalTag">${esc(b.digital.format)}</small>` : ""}${b.transfer?.mode === "loan" ? `<span class="loanBadge">${t("مُعار|On loan")}</span>` : ""}<div class="cover c${b.art ?? i % 8}"><b dir="auto">${esc(b.title)}</b><small dir="auto">${esc(b.author)}</small>${safeCover(b.cover) ? `<img loading="lazy" referrerpolicy="no-referrer" src="${esc(b.cover)}" alt="">` : ""}</div></div><div class="meta"><b dir="auto">${esc(b.title)}</b><span dir="auto">${esc(b.author) || "—"}</span>${across ? `<small class="siteTag">${esc(libraryLabel(bookLibrary(b)))}</small>` : ""}${contentLine(b, query, esc)}${b.callNumber || b.ddc || b.lcc ? `<small class="callNumber" dir="ltr">${esc(b.callNumber || b.ddc || b.lcc)}</small>` : ""}${ratingDisplay(b.rating)}<small class="reviewBook" ${b.needsReview ? "" : "hidden"}>${t("راجع المطابقات|Review matches")}</small></div><div class="bottom"><small class="s${b.status || 0}">${t(choices.status[b.status || 0])}</small><span>${icon("map-pin")}${esc(b.temporary || b.location) || "—"}</span></div></button>`,
         )
         .join("") ||
       `<p class="empty">${books().length ? t("لا توجد نتائج مطابقة|No matches") : t("أضف أول مقتنى أو استورد قائمة كتبك|Add your first item or import your collection")}</p>`;
@@ -1350,7 +1426,7 @@ function edit(b = {}) {
     `<label>${k === "location" ? t("مكان الكتاب داخل المكتبة (مثال: رف تاريخ 15)|Shelf or location within library") : t(fields[k])}${choices[k] ? `<select name="${k}">${choices[k].map((s, i) => `<option value="${i}" ${b[k] == i ? "selected" : ""}>${t(s)}</option>`).join("")}</select>` : `<input name="${k}" dir="auto" ${k === "title" ? "required" : ""} value="${esc(b[k])}">`}</label>`;
   openPanel(
     t(b.id ? "تعديل المقتنى|Edit item" : "إضافة مقتنى|Add item"),
-    `<form>
+    `${b.digital ? '<section id="digitalAccess"></section>' : ""}<form>
  <div class="pair">${["isbn", "type", "title", "author"].map(input).join("")}</div>
  ${b.enrichedFields?.length ? `<small>${t("آخر حقول استُكملت تلقائيًا|Last fields filled automatically")} · ${b.enrichedFields.map((k) => t(fields[k])).join(" · ")}</small>` : ""}
  <div id="scanner"></div>
@@ -1388,6 +1464,11 @@ function edit(b = {}) {
  ${input("notes")}
  <div class="actions"><button class="primary">${icon("check")}${t("حفظ في مكتبتي|Save to library")}</button>${b.id ? `<button type="button" id="delete">${icon("trash-2")}${t("حذف|Delete")}</button>` : ""}</div>${loan ? `<div class="actions"><button type="submit" id="returnLoan">${t("إرجاع إلى الرف الأصلي|Return to original shelf")}</button><button type="submit" id="keepLoan">${t("تثبيت في هذه المكتبة|Keep in this library")}</button></div>` : ""}</form>`,
   );
+  const access = $("#digitalAccess");
+  if (access)
+    import("./digital.js").then(({ digitalAccess }) =>
+      digitalAccess(b, t, access),
+    );
   desk.bind(b);
   const form = $("form"),
     f = form.elements,
@@ -1751,7 +1832,7 @@ function edit(b = {}) {
         );
         return;
       }
-      await refresh();
+      await refresh(kind === "digital" && !!b.digital);
       notify(
         record.transfer?.mode === "loan" && moving
           ? t("تمت الإعارة|Loan saved")

@@ -1,3 +1,4 @@
+import { portableDigital } from "./digital-record.js";
 import { validDue } from "./loans.js";
 import { changedKeys } from "./vault.js";
 import { migrateDesk, receiveDesk } from "./desk-sync.js";
@@ -88,6 +89,8 @@ function sanitize(row) {
     row.coverUpdatedAt > 0
   )
     copy.coverUpdatedAt = row.coverUpdatedAt;
+  const digital = portableDigital(row.digital);
+  if (digital) copy.digital = digital;
   if (validLibrary(row.libraryId)) copy.libraryId = row.libraryId;
   const move = row.transfer;
   if (
@@ -499,6 +502,7 @@ export function syncLibrary(db, refresh, t) {
   }
   async function save(row, old, kind = "edit") {
     if (old && !row.deleted) {
+      if (old.digital && !row.digital) row.digital = old.digital;
       if (!row.origins && old.origins)
         row.origins = Object.fromEntries(
           Object.entries(old.origins).filter(([k]) => row[k] === old[k]),
