@@ -1,0 +1,37 @@
+.riwaq {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: .55em;
+  color: #0e4945;
+  font-size: 16px;
+}
+[data-theme="night"] .riwaq { color: #f6f0de; }
+.riwaq img {
+  width: 3em;
+  height: 3em;
+  color-scheme: only light;
+  forced-color-adjust: none;
+  filter: none !important;
+}
+.riwaqName {
+  display: grid;
+  justify-items: center;
+  gap: .25em;
+  white-space: nowrap;
+}
+.riwaqName [lang="ar"] { font: 700 1.9em/1.12 Amiri, serif; }
+.riwaqName [lang="en"] { font: 700 .84em/1.1 Georgia, serif; letter-spacing: .045em; }
+.about .riwaq { font-size: 24px; }
+.about .riwaqLatin {
+  display: block;
+  font: 700 14px/1.5 Arial, sans-serif;
+  letter-spacing: .32em;
+  margin: 12px 0 24px;
+}
+@media (max-width: 710px) {
+  .riwaq { font-size: 14px; }
+}
+@media (max-width: 360px) {
+  nav .riwaq { font-size: 12px; }
+}

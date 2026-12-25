@@ -1,3 +1,4 @@
+import { brand } from "./brand.js";
 import { automatic, checkpoint } from "./vault.js";
 import {
   remoteMaintenance,
@@ -307,7 +308,7 @@ function render() {
   document.documentElement.lang = en ? "en" : "ar";
   document.documentElement.dir = en ? "ltr" : "rtl";
   $("header").innerHTML =
-    `<nav><strong dir="ltr"><img src="./logo.svg" width="39">eLibrary</strong><button id="transfer">${icon("arrow-left-right")}${t("استيراد وتصدير|Import & export")}</button><button id="settings" aria-label="${t("التضبيطات|Settings")}">${icon("settings")}<span>${t("التضبيطات|Settings")}</span></button><button id="lang">${icon("languages")}${en ? "العربية" : "English"}</button></nav>`;
+    `<nav>${brand}<button id="transfer">${icon("arrow-left-right")}${t("استيراد وتصدير|Import & export")}</button><button id="settings" aria-label="${t("التضبيطات|Settings")}">${icon("settings")}<span>${t("التضبيطات|Settings")}</span></button><button id="lang">${icon("languages")}${en ? "العربية" : "English"}</button></nav>`;
   $("#lang").onclick = () => {
     en = !en;
     localStorage.lang = en ? "en" : "ar";

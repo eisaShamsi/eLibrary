@@ -9,6 +9,9 @@ copyFileSync("dist/index.html", "dist/covers.html");
 copyFileSync("dist/index.html", "dist/library.html");
 const files = [
   "logo.svg",
+  "riwaq-180.png",
+  "riwaq-192.png",
+  "riwaq-512.png",
   ...readdirSync("dist/scan").map((file) => "scan/" + file),
   "shelf.svg",
   "manifest.webmanifest",

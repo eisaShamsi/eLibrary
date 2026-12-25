@@ -1,3 +1,4 @@
+import { brandName } from "./brand.js";
 import Dexie from "dexie";
 import "./title.css";
 
@@ -147,7 +148,7 @@ export function showTitle(t) {
     );
     select.value = String(saved.id);
   }
-  document.title = saved.name ? saved.name + " · eLibrary" : "eLibrary";
+  document.title = saved.name ? saved.name + " · " + brandName : brandName;
 }
 export function editTitle(open, t, back, created) {
   const base = created ? undefined : saved.rev;

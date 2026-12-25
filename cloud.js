@@ -1,3 +1,4 @@
+import { brandName } from "./brand.js";
 import { deskSnapshot } from "./desk-sync.js";
 import { accountSync } from "./accounts.js";
 import { enabled, snapshotSettings } from "./sync-options.js";
@@ -241,7 +242,7 @@ export function cloudStorage(db, merge, t) {
       try {
         const file = await snapshot();
         if (navigator.canShare?.({ files: [file] }))
-          await navigator.share({ files: [file], title: "eLibrary" });
+          await navigator.share({ files: [file], title: brandName });
         else {
           const url = URL.createObjectURL(file);
           const a = document.createElement("a");

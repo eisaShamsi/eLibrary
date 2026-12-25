@@ -1,3 +1,4 @@
+import { brand } from "./brand.js";
 import uaeFlag from "./uae.png";
 import { webSettings, forgetWeb } from "./web-covers.js";
 import { shelfOptions, shelfLabels } from "./shelves.js";
@@ -76,7 +77,7 @@ export function settings(open, t, changed, syncPanel) {
    .join(
      "",
    )}</div><small>${t("إذا ضاق العرض، مرّر الرف أفقيًا لرؤية بقية الكتب.|On narrow screens, swipe across the shelf to see more books.")}</small></fieldset>
- <div class="specimen"><img src="./logo.svg" alt=""><div><b>${t("معاينة عنوان الكتاب|Sample book title")}</b><br>${t("اسم المؤلف|Author")}</div></div>
+ <div class="specimen"><img src="./riwaq-192.png" alt=""><div><b>${t("معاينة عنوان الكتاب|Sample book title")}</b><br>${t("اسم المؤلف|Author")}</div></div>
  <div class="toggles">${toggle("history", "حفظ سجل البحث|Save search history")}${toggle("rating", "عرض التقييم|Show ratings")}${toggle("location", "عرض الموقع|Show location")}${toggle("wide", "العناوين الكاملة|Full titles")}</div>
  <fieldset class="ownership"><legend>${t("مصادر البحث مع Open Library|Search alongside Open Library")}</legend>
  ${toggle("arabic", "صفحات · أغلفة هنداوي|Safahat · Hindawi covers")}
@@ -113,7 +114,7 @@ export function about(open, t) {
   open(
     t("حول التطبيق|About"),
     `<section class="about">
- <img src="./logo.svg" alt="" width="62"><h3 dir="ltr">eLibrary</h3>
+ ${brand}<span class="riwaqLatin" dir="ltr">RIWAQ</span>
  <img class="uae" src="${uaeFlag}" width="108" height="54" alt="${t("علم دولة الإمارات العربية المتحدة|Flag of the United Arab Emirates")}">
  <p>${t("طُوِّر في دولة الإمارات العربية المتحدة بواسطة|Developed in the United Arab Emirates by")} <b>${t("عيسى بن راشد الحصان الشامسي|Eisa Rashid ALSHAMSI")}</b></p>
  </section>`,
