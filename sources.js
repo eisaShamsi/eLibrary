@@ -150,23 +150,27 @@ export function shamela(title, author) {
     }));
 }
 let nextApple = 0;
-export async function appleBooks(title, author, signal) {
+export async function appleBooks(title, author, signal, market) {
+  const country = /^[a-z]{2}$/i.test(market || "")
+    ? market.toLowerCase()
+    : "us";
   if (!title) return [];
   const start = Math.max(Date.now(), nextApple);
   nextApple = start + 3200;
   if (start > Date.now())
     await new Promise((resolve) => setTimeout(resolve, start - Date.now()));
   signal.throwIfAborted();
-  const url = new URL("https://itunes.apple.com/search");
+  const id = title.match(/^id(\d+)$/i)?.[1];
+  const url = new URL("https://itunes.apple.com/" + (id ? "lookup" : "search"));
   url.search = new URLSearchParams({
-    term: [title, author].filter(Boolean).join(" "),
-    country: "ae",
+    ...(id ? { id } : { term: [title, author].filter(Boolean).join(" ") }),
+    country,
     entity: "ebook",
     limit: "5",
   });
   const data = await json(url, signal);
   return data.results
-    .filter((d) => d.trackName && d.artworkUrl100)
+    .filter((d) => d.trackName && d.trackId)
     .map((d) => ({
       provider: "Apple Books",
       title: d.trackName,
@@ -174,6 +178,9 @@ export async function appleBooks(title, author, signal) {
       manual: true,
       cover: d.artworkUrl100,
       link:
-        "https://books.apple.com/ae/book/id" + encodeURIComponent(d.trackId),
+        "https://books.apple.com/" +
+        country +
+        "/book/id" +
+        encodeURIComponent(d.trackId),
     }));
 }

@@ -48,7 +48,8 @@ try {
     viewport: { width: 390, height: 844 },
   });
   p.setDefaultTimeout(20000);
-  const errors = [];
+  const errors = [],
+    markets = [];
   p.on("pageerror", (e) => errors.push(e.message));
   await p.addInitScript(() => (localStorage.multiSourceBooks = "off"));
   await p.route("https://**/*", (r) => {
@@ -68,6 +69,23 @@ try {
           number_of_pages: 240,
         },
       });
+    if (
+      u.hostname === "www.googleapis.com" &&
+      u.pathname.includes("/mylibrary/bookshelves")
+    ) {
+      assert.equal(r.request().headers().authorization, "Bearer mock-books");
+      return r.fulfill({
+        json: u.pathname.endsWith("/volumes")
+          ? {
+              items: [
+                { id: "ExampleId", volumeInfo: { title: "Cloud shelf" } },
+              ],
+            }
+          : { items: [{ id: 1, title: "Test shelf", volumeCount: 1 }] },
+      });
+    }
+    if (u.hostname === "itunes.apple.com")
+      markets.push(u.searchParams.get("country"));
     if (u.hostname === "itunes.apple.com")
       return r.fulfill({
         json: {
@@ -135,14 +153,65 @@ try {
   });
   await save("دليل الباحث");
   await open("apple");
+  p.once("dialog", (dlg) => dlg.accept("US profile"));
+  await p.click("#newAccount");
+  await p.selectOption("#storeMarket", "US");
+  const us = await p.inputValue("#storeAccount");
   await p.fill("#platformQuery", "Sample");
   await p.click("#platformFind");
   await p.locator("#platformCandidates input[type=checkbox]").first().check();
+  assert.match(
+    await p.getAttribute("#platformCandidates a", "href"),
+    /\/us\/book\/id123/,
+  );
   await save("Sample Apple");
+  await open("apple");
+  p.once("dialog", (dlg) => dlg.accept("AE profile"));
+  await p.click("#newAccount");
+  await p.selectOption("#storeMarket", "AE");
+  await p.fill("#platformQuery", "Sample");
+  await p.click("#platformFind");
+  await p.locator("#platformCandidates input[type=checkbox]").first().check();
+  assert.match(
+    await p.getAttribute("#platformCandidates a", "href"),
+    /\/ae\/book\/id123/,
+  );
+  await save("Sample Apple");
+  assert.deepEqual(markets, ["us", "ae"]);
+  await open("apple");
+  await p.selectOption("#storeAccount", us);
+  assert.equal(await p.inputValue("#storeMarket"), "US");
+  await p.selectOption("#platform", "google");
+  await p.evaluate(
+    () =>
+      (window.google = {
+        accounts: {
+          oauth2: {
+            initTokenClient: (cfg) => ({
+              requestAccessToken: () => {
+                if (cfg.scope !== "https://www.googleapis.com/auth/books")
+                  throw Error("scope");
+                cfg.callback({ access_token: "mock-books" });
+              },
+            }),
+          },
+        },
+      }),
+  );
+  await p.click("#authorizeBooks");
+  await p.click("#googleShelves div button");
+  await p.locator("#platformCandidates input[type=checkbox]").first().check();
+  await save("Cloud shelf");
+  assert.equal(
+    await p.evaluate(() =>
+      JSON.stringify([localStorage, sessionStorage]).includes("mock-books"),
+    ),
+    false,
+  );
   await p.reload();
   await p.click("[data-kind=digital]");
   assert.equal(await p.inputValue("#digitalSystem"), "lcc");
-  assert.equal(await p.locator(".card").count(), 5);
+  assert.equal(await p.locator(".card").count(), 7);
   assert.deepEqual(errors, []);
   console.log(
     "Platform catalogs, Arabic reports, duplicates, scoped completion, covers and subject filters passed",

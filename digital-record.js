@@ -18,6 +18,13 @@ export function portableDigital(d) {
     return {
       format: "Web",
       url: bookURL(d.url),
+      ...(/^[a-z]{2,16}$/.test(d.platform || "") &&
+      /^[A-Z]{2}$/.test(d.market || "")
+        ? { platform: d.platform, market: d.market }
+        : {}),
+      ...(/^[a-f0-9-]{36}$/.test(d.profile || "")
+        ? { profile: d.profile }
+        : {}),
       ...(d.search === true ? { search: true } : {}),
     };
   if (

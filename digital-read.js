@@ -59,7 +59,7 @@ function canvas(w, h) {
   c.height = Math.max(1, Math.round(h * scale));
   return c;
 }
-async function pdfTask(file) {
+export async function pdfTask(file) {
   const lib = await import("pdfjs-dist/legacy/build/pdf.mjs");
   lib.GlobalWorkerOptions.workerSrc = (
     await import("pdfjs-dist/legacy/build/pdf.worker.min.mjs?url")

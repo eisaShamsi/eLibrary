@@ -1,3 +1,4 @@
+import { accountCaption, selectedProfile } from "./store-profiles.js";
 import { enrichDigital } from "./digital-enrich.js";
 import "./digital.css";
 import { bindCurrency, currencyField } from "./currency.js";
@@ -355,7 +356,7 @@ function render() {
  <aside id="enrichment"></aside>
  <div class="bar"><div class="search">${icon("search")}<input id="q" autocomplete="off" aria-controls="recent" aria-expanded="false" value="${esc(query)}" type="search" placeholder="${t("ابحث بالعنوان، المؤلف، الرقم الدولي أو المكان…|Search title, author, ISBN or location…")}"><div id="recent" hidden></div></div>
  <button id="imageSearch" aria-label="${t("بحث بالصورة|Search by image")}" title="${t("بحث بالصورة|Search by image")}">${icon("camera")}</button><button class="primary" id="add">${icon("plus")}${t("إضافة مقتنى|Add item")}</button></div>
- <div class="bar tools"><div class="tabs">${["الكل|All", "كتب|Books", "مجلات|Magazines", "مراجع|References"].map((s, i) => `<button data-kind="${i ? i - 1 : ""}">${t(s)}</button>`).join("")}<button data-kind="digital">${t("المكتبة الرقمية|Digital library")}</button></div>
+ <div class="bar tools"><div class="tabs">${["الكل|All", "كتب|Books", "مجلات|Magazines", "مراجع|References"].map((s, i) => `<button data-kind="${i ? i - 1 : ""}">${t(s)}<small></small></button>`).join("")}<button data-kind="digital">${t("المكتبة الرقمية|Digital library")}<small></small></button></div>
  <button id="filters" >${icon("sliders-horizontal")}${t("تصفية|Filter")}</button>
  <label class="sort">${icon("arrow-down-wide-narrow")}<select aria-label="${t("ترتيب|Sort")}" id="order">${orders.map((s, i) => `<option value="${i}" ${order == i ? "selected" : ""}>${t(s)}</option>`).join("")}</select></label>
  <div class="views"><button id="shelves" aria-label="${t("أرفف|Shelves")}" title="${t("أرفف|Shelves")}">${icon("library-big")}</button><button id="grid" aria-label="${t("شبكة|Grid")}">${icon("layout-grid")}</button><button id="list" aria-label="${t("قائمة|List")}">${icon("list")}</button></div></div>
@@ -405,7 +406,10 @@ function render() {
         const key = row.digital.hash || row.digital.url;
         if (
           items.some(
-            (b) => b.digital && (b.digital.hash || b.digital.url) === key,
+            (b) =>
+              b.digital &&
+              (b.digital.hash || b.digital.url) === key &&
+              b.digital.profile === row.digital.profile,
           )
         )
           return false;
@@ -582,7 +586,9 @@ function photoSearch() {
 }
 const digitalSource = (b) =>
   b.digital.url
-    ? b.source || new URL(b.digital.url).hostname
+    ? [b.source || new URL(b.digital.url).hostname, accountCaption(b.digital)]
+        .filter(Boolean)
+        .join(" · ")
     : b.digital.format;
 function show(keepPage = false) {
   document
@@ -670,13 +676,6 @@ function show(keepPage = false) {
             b.coverFailed || failedLinks.has(b.cover),
             b.coverOptions?.length,
           ][detailsFilter]) &&
-      (!kind ||
-        (kind === "digital"
-          ? b.digital &&
-            (!digitalFilter || digitalSource(b) === digitalFilter) &&
-            (!digitalTopic ||
-              (digitalSubject(b, digitalSystem) || "none") === digitalTopic)
-          : (b.type || "0") === kind)) &&
       ((!!clean(query) &&
         [b.isbn, b.barcode].some((v) => clean(v) === clean(query))) ||
         norm(
@@ -713,6 +712,26 @@ function show(keepPage = false) {
           ].join(" "),
         ).includes(norm(query))),
   );
+  let selectedRows = rows;
+  const isDigital = (b) =>
+    b.digital &&
+    (!digitalFilter || digitalSource(b) === digitalFilter) &&
+    (!digitalTopic ||
+      (digitalSubject(b, digitalSystem) || "none") === digitalTopic);
+  for (const btn of document.querySelectorAll("[data-kind]")) {
+    const type = btn.dataset.kind;
+    const matched = !type
+      ? rows
+      : rows.filter((b) =>
+          type === "digital" ? isDigital(b) : (b.type || "0") === type,
+        );
+    btn.querySelector("small").textContent = matched.length.toLocaleString(
+      en ? "en" : "ar-AE",
+    );
+    btn.setAttribute("aria-pressed", type === kind);
+    if (type === kind) selectedRows = matched;
+  }
+  rows = selectedRows;
   sortBooks(rows, order, en, hasCover);
   visibleRows = demo ? [] : rows;
   $("#digitalEnrich").disabled = !visibleRows.length;
@@ -1307,7 +1326,14 @@ function scanJob() {
     library: currentLibrary(),
     only,
     round: only ? coverRound : fullRound,
-    prefs: { arabic, archive, google, shamela, appleBooks },
+    prefs: {
+      arabic,
+      archive,
+      google,
+      shamela,
+      appleBooks,
+      appleMarket: selectedProfile("apple").market,
+    },
   };
 }
 const remote = remoteMaintenance({
@@ -1512,7 +1538,11 @@ function edit(b = {}) {
   const access = $("#digitalAccess");
   if (access)
     import("./digital.js").then(({ digitalAccess }) =>
-      digitalAccess(b, t, access),
+      digitalAccess(b, t, access, async (hash) =>
+        (await db.copies.toArray())
+          .filter((row) => row.digital?.hash === hash)
+          .map((row) => libraryLabel(bookLibrary(row)) + " · " + row.title),
+      ),
     );
   desk.bind(b);
   const form = $("form"),
@@ -1669,7 +1699,13 @@ function edit(b = {}) {
         t("راجع بيانات الطبعة قبل الحفظ.|Check edition details before saving.");
     }
     try {
-      const results = await lookup(isbn, title, author, signal, prefs);
+      const results = await lookup(isbn, title, author, signal, {
+        ...prefs,
+        appleMarket:
+          b?.digital?.platform === "apple"
+            ? b.digital.market
+            : selectedProfile("apple").market,
+      });
       if (signal.aborted) return;
       if (!results.length) throw Error();
       const exact = choose(Object.fromEntries(new FormData(form)), results);

@@ -6,7 +6,7 @@
     "dev": "vite",
     "build": "vite build && node offline.js",
     "preview": "vite preview",
-    "test": "node import.test.js && npm run build && node smoke.js && node covers.test.js && node web-covers.test.js && node devices.test.js && node accounts.test.js && node studio.test.js && node background.test.js && node service.test.js && node health.test.js && node valuation.test.js && node digital.test.js && node platforms.test.js",
+    "test": "node import.test.js && npm run build && node smoke.js && node covers.test.js && node web-covers.test.js && node devices.test.js && node accounts.test.js && node studio.test.js && node background.test.js && node service.test.js && node health.test.js && node valuation.test.js && node digital.test.js && node platforms.test.js && node reading.test.js && node reading-providers.test.js",
     "predev": "node scan-assets.js",
     "prebuild": "node scan-assets.js"
   },

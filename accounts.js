@@ -1,3 +1,4 @@
+import { retryMarks } from "./reading-cloud.js";
 import { registrations } from "./provider-config.js";
 import {
   saveSession,
@@ -201,7 +202,9 @@ export function accountSync({ snapshot, read, t, folderLinked, redraw }) {
         return;
       }
       if (provider !== "apple") saveSession(session);
+      account.scope = provider + ":" + account.identity;
       store = account;
+      retryMarks();
       dirty = true;
       seen.clear();
       notice = paused
@@ -341,6 +344,7 @@ export function accountSync({ snapshot, read, t, folderLinked, redraw }) {
       $("#syncAccountNow").disabled = paused;
       $("#accountEnabled").onchange = (e) => {
         paused = !e.target.checked;
+        redraw();
         localStorage.pauseCloud = paused ? "yes" : "no";
         notice = paused
           ? t("المزامنة متوقفة مؤقتًا|Sync paused")
@@ -398,6 +402,7 @@ export function accountSync({ snapshot, read, t, folderLinked, redraw }) {
     panel,
     changed,
     linked,
+    reading: () => (!paused && store?.identity ? store : null),
     reconfigure() {
       runId++;
       busy = false;

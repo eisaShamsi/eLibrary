@@ -1,3 +1,4 @@
+import { selectedProfile } from "./store-profiles.js";
 import {
   webEnabled,
   webStatus,
@@ -269,9 +270,13 @@ export function reviewPanel({ items, t, esc, openPanel, prefs, save, edit }) {
       try {
         const [images, data] = await Promise.all([
           webImages(b, signal, { refresh: true }),
-          lookup(clean(b.isbn), b.title, b.author, signal, prefs).catch(
-            () => [],
-          ),
+          lookup(clean(b.isbn), b.title, b.author, signal, {
+            ...prefs,
+            appleMarket:
+              b.digital?.platform === "apple"
+                ? b.digital.market
+                : selectedProfile("apple").market,
+          }).catch(() => []),
         ]);
         if (!signal.aborted && !choosing) {
           summary.textContent = webStatus(t);

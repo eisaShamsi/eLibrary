@@ -8,15 +8,26 @@ export const keys = [
   "publisher",
   "language",
 ];
-export const project = (b) =>
-  Object.fromEntries(keys.map((k) => [k, String(b[k] ?? "").trim()]));
-export const sources = (p) =>
-  Object.fromEntries(
+export const project = (b) => ({
+  ...Object.fromEntries(keys.map((k) => [k, String(b[k] ?? "").trim()])),
+  ...marketField(
+    b.digital?.platform === "apple" ? b.digital.market : b.appleMarket,
+  ),
+});
+function marketField(country) {
+  return typeof country === "string" && /^[A-Z]{2}$/.test(country)
+    ? { appleMarket: country }
+    : {};
+}
+export const sources = (p) => ({
+  ...(p.appleBooks === true ? marketField(p.appleMarket) : {}),
+  ...Object.fromEntries(
     ["arabic", "archive", "google", "shamela", "appleBooks"].map((k) => [
       k,
       p[k] === true,
     ]),
-  );
+  ),
+});
 export const safeImage = (url) =>
   typeof url === "string" &&
   /^https:\/\/(?:covers\.openlibrary\.org|archive\.org|books\.google\.com|books\.googleusercontent\.com|downloads\.hindawi\.org|is\d+[a-z0-9-]*\.mzstatic\.com)\//i.test(

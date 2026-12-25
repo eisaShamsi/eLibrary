@@ -1,7 +1,17 @@
+import { accountCaption } from "./store-profiles.js";
 import { ocrPanel } from "./digital-ocr.js";
 import Dexie from "dexie";
 import { bookURL } from "./digital-record.js";
-import { digest, extractDigital, readText } from "./digital-read.js";
+import { readBook } from "./reading-view.js";
+import {
+  activeReading,
+  uploadReading,
+  cancelUpload,
+  remoteBook,
+  mb,
+  transferError,
+} from "./reading-cloud.js";
+import { digest, extractDigital } from "./digital-read.js";
 import { details, platformKey } from "./platforms.js";
 import { platformPanel } from "./platform-panel.js";
 
@@ -324,7 +334,7 @@ export function digitalImport({
   };
 }
 
-export function digitalAccess(b, t, area) {
+export function digitalAccess(b, t, area, references) {
   const d = b.digital;
   if (!area || !d) return;
   if (d.url) {
@@ -338,6 +348,8 @@ export function digitalAccess(b, t, area) {
       new URL(a.href).hostname +
       " ↗";
     area.append(a);
+    if (accountCaption(d))
+      area.append(document.createTextNode(" · " + accountCaption(d)));
     return;
   }
   area.innerHTML = `<div class="digitalActions"><button type="button" class="primary" id="digitalOpen">${t("فتح الكتاب|Open book")} · ${d.format}</button><button type="button" id="digitalRelink">${t("إعادة الربط|Relink")}</button></div><input type="file" hidden accept=".${d.format.toLowerCase()}"><small role="status"></small>`;
@@ -420,48 +432,135 @@ export function digitalAccess(b, t, area) {
   if (d.format === "PDF") {
     if (area.isConnected) ocrPanel(area, verified, t);
   }
-  area.querySelector("#digitalOpen").onclick = async () => {
-    try {
-      const file = await verified();
-      if (!area.isConnected || !area.closest("dialog").open) return;
-      const reader = document.createElement("dialog");
-      reader.className = "digitalReader";
-      reader.innerHTML = `<button>${t("إغلاق|Close")}</button><b></b>`;
-      reader.querySelector("b").textContent = b.title;
-      reader.querySelector("button").onclick = () => reader.close();
-      let url;
-      if (d.format === "PDF") {
-        url = URL.createObjectURL(file.slice(0, file.size, "application/pdf"));
-        const frame = document.createElement("iframe");
-        frame.title = b.title;
-        frame.src = url;
-        const a = document.createElement("a");
-        a.href = url;
-        a.target = "_blank";
-        a.rel = "noopener";
-        a.textContent = t("فتح في نافذة مستقلة ↗|Open separately ↗");
-        reader.append(a, frame);
-      } else {
-        const content = document.createElement("article");
-        content.dir = "auto";
-        content.textContent = await readText(file, d.format);
-        if (!content.textContent) throw Error();
-        reader.append(content);
-      }
-      reader.onclose = () => {
-        if (url) URL.revokeObjectURL(url);
-        reader.remove();
+  const client = activeReading();
+  const open = area.querySelector("#digitalOpen");
+  const controller = new AbortController();
+  area
+    .closest("dialog")
+    ?.addEventListener("close", () => controller.abort(), { once: true });
+  let remote;
+  const progress = (i, n) =>
+    (status.textContent = t("نقل|Transfer") + " " + i + " / " + n);
+  if (client) {
+    remote = remoteBook(client, d, controller.signal);
+    const group = document.createElement("div");
+    group.className = "digitalActions";
+    const action = (text, id, run) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.id = id;
+      button.textContent = t(text);
+      button.onclick = async () => {
+        if (client !== activeReading()) return;
+        group.inert = open.disabled = true;
+        try {
+          await run();
+        } catch (e) {
+          status.textContent = transferError(e, t);
+        } finally {
+          group.inert = open.disabled = false;
+        }
       };
-      document.body.append(reader);
-      reader.showModal();
-    } catch {
-      status.textContent = t(
-        "تعذّر الفتح. وصّل القرص أو أعد ربط الملف الأصلي.|Unable to open. Connect the drive or relink the original.",
+      group.append(button);
+      return button;
+    };
+    const info = document.createElement("small");
+    area.append(info, group);
+    const ready = () =>
+      (info.textContent =
+        t("متاح سحابيًا|Available in cloud") + " · " + mb(d.bytes));
+    remote
+      .manifest()
+      .then((m) => {
+        if (m) ready();
+        else if (!info.textContent)
+          info.textContent = t("لم يُرفع|Not uploaded");
+      })
+      .catch((e) => (info.textContent = transferError(e, t)));
+    action("رفع أو استئناف|Upload or resume", "uploadReading", async () => {
+      if (
+        !confirm(
+          t(
+            "أملك حق نسخ الملف إلى حسابي. متابعة؟|I have permission to upload this file. Continue?",
+          ) +
+            " " +
+            client.user +
+            " · " +
+            mb(d.bytes),
+        )
+      )
+        return;
+      await uploadReading(
+        client,
+        d,
+        await verified(),
+        progress,
+        controller.signal,
       );
+      ready();
+      status.textContent = t("اكتمل الرفع والتحقق|Upload verified");
+    });
+    action("حفظ دون اتصال|Keep offline", "keepReading", async () => {
+      const file = await remote.download(progress);
+      await link(file, null, d.hash, true);
+      stored = local.files.get(d.hash);
+      forget.hidden = false;
+      status.textContent = t("متاح دون اتصال|Available offline");
+    });
+    action(
+      "حذف النسخة السحابية|Delete cloud copy",
+      "removeReading",
+      async () => {
+        const titles = await references(d.hash);
+        if (
+          !confirm(
+            t(
+              "حذف الملف السحابي المشترك بين هذه البطاقات؟ تبقى النسخ المحلية والموضع والبطاقات.|Delete cloud file shared by these entries? Local files, position and cards remain.",
+            ) +
+              "\n" +
+              titles.join("\n"),
+          )
+        )
+          return;
+        cancelUpload(client, d.hash);
+        await remote.remove();
+        info.textContent = t("لم يُرفع|Not uploaded");
+        status.textContent = t("حُذفت النسخة السحابية|Cloud copy deleted");
+      },
+    );
+  }
+  open.onclick = async () => {
+    open.disabled = true;
+    try {
+      let file;
+      try {
+        file = await verified();
+      } catch (e) {
+        if (!remote) throw e;
+        file = await remote.download(progress);
+      }
+      if (!area.closest("dialog")?.open) return;
+      status.textContent = "";
+      await readBook(file, b, t, area, client);
+    } catch (e) {
+      status.textContent = remote
+        ? transferError(e, t)
+        : t(
+            "تعذّر الفتح. وصّل القرص أو أعد ربط الملف الأصلي.|Unable to open. Connect the drive or relink the original.",
+          );
+    } finally {
+      open.disabled = false;
     }
   };
 }
-
+export async function readingFile(d, interactive = true) {
+  const item = await local.files.get(d.hash);
+  if (interactive && item?.handle && !session.has(d.hash))
+    await item.handle.requestPermission({ mode: "read" });
+  const file = session.get(d.hash) || (await localFile(item));
+  if (!file) throw Error("absent");
+  return file;
+}
 export async function checkFile(d, signal) {
   try {
     const stored = await local.files.get(d.hash);

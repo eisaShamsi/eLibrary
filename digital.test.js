@@ -128,11 +128,16 @@ try {
         (await p.innerText(".digitalReader article")).includes(expected),
       );
     else {
-      assert.equal(await p.inputValue("[name=isbn]"), "9780306406157");
-      assert.match(
-        await p.getAttribute(".digitalReader iframe", "src"),
-        /^blob:/,
+      await p.click("#nextPage");
+      await p.waitForFunction(
+        () => document.querySelector(".digitalReader input").value === "2",
       );
+      await p.click(".digitalReader button");
+      await p.click("#digitalOpen");
+      await p.waitForSelector(".digitalReader canvas");
+      assert.equal(await p.inputValue(".digitalReader input"), "2");
+      assert.equal(await p.inputValue("[name=isbn]"), "9780306406157");
+      assert.match(await p.getAttribute(".digitalReader a", "href"), /^blob:/);
     }
     await p.click(".digitalReader button");
     await p.click("#close");
@@ -203,7 +208,7 @@ try {
   await peer.setInputFiles("#digitalAccess input", pdfFile);
   await peer.waitForSelector("#digitalAccess small:has-text('private-name')");
   await peer.click("#digitalOpen");
-  await peer.waitForSelector(".digitalReader iframe");
+  await peer.waitForSelector(".digitalReader canvas");
   await peer.click(".digitalReader button");
   await peer.click("#close");
   await peer.click("#digitalAdd");

@@ -1,3 +1,9 @@
+import {
+  configureReading,
+  folderStore,
+  readingPanel,
+  retryMarks,
+} from "./reading-cloud.js";
 import { brandName } from "./brand.js";
 import { deskSnapshot } from "./desk-sync.js";
 import { accountSync } from "./accounts.js";
@@ -27,6 +33,16 @@ export function cloudStorage(db, merge, t) {
     folderLinked: () => !!folder,
     redraw,
   });
+  let directory;
+  configureReading(
+    () =>
+      enabled("books")
+        ? folder
+          ? active && directory
+          : accounts.reading()
+        : null,
+    () => db.copies.toArray(),
+  );
   const display = () => {
     const area = document.querySelector("#cloudState");
     if (area) area.textContent = notice;
@@ -168,9 +184,15 @@ export function cloudStorage(db, merge, t) {
   async function link(handle) {
     if ((await handle.requestPermission(permission)) !== "granted")
       throw Error("Permission");
-    await db.cloud.put({ id: 1, handle, provider });
+    const scope =
+      handle === folder && directory
+        ? directory.scope
+        : "folder:" + crypto.randomUUID();
+    await db.cloud.put({ id: 1, handle, provider, scope });
+    directory = folderStore(handle, scope);
     folder = handle;
     active = true;
+    retryMarks();
     dirty = true;
     seen.clear();
     redraw();
@@ -186,7 +208,13 @@ export function cloudStorage(db, merge, t) {
       }
       provider = saved.provider;
       folder = saved.handle;
+      if (!saved.scope) {
+        saved.scope = "folder:" + crypto.randomUUID();
+        await db.cloud.put(saved);
+      }
+      directory = folderStore(folder, saved.scope);
       active = (await folder.queryPermission(permission)) === "granted";
+      retryMarks();
       if (!active) report("يلزم تجديد إذن المجلد.|Renew folder permission.");
       redraw();
       run();
@@ -195,6 +223,7 @@ export function cloudStorage(db, merge, t) {
     .finally(() => accounts.start());
   function panel(box) {
     accounts.panel(document.querySelector("#accountPanel"));
+    readingPanel(document.querySelector("#readingCloud"), db, t);
     box.onchange = (e) => e.stopPropagation();
     box.innerHTML = `<legend>${t("مجلد متزامن أو نقل يدوي|Synced folder or manual transfer")}</legend>
  <label>${t("وجهة ملفات المزامنة|Sync file destination")}<select id="cloudService" ${folder ? "disabled" : ""}>${providers.map((p, i) => `<option value="${i}" ${i === provider ? "selected" : ""}>${p}</option>`).join("")}</select></label>
@@ -284,6 +313,7 @@ export function cloudStorage(db, merge, t) {
     changed,
     reconfigure() {
       accounts.reconfigure();
+      readingPanel(document.querySelector("#readingCloud"), db, t);
       scopeVersion++;
       seen.clear();
       changed();

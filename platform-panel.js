@@ -1,3 +1,5 @@
+import { selectedProfile, storeControls } from "./store-profiles.js";
+import { googleShelves } from "./google-shelves.js";
 import {
   platforms,
   platformURL,
@@ -39,6 +41,9 @@ export function platformPanel(box, { t, esc, signal, existing, save, finish }) {
  <label>${t("المنصة|Platform")}<select id="platform">${Object.entries(platforms)
    .map(([k, v]) => `<option value="${k}">${t(v[0])}</option>`)
    .join("")}</select></label>
+ <div id="storeControls"></div>
+ <a target="_blank" rel="noopener noreferrer" id="applePurchases" href="https://reportaproblem.apple.com/">${t("سجل مشتريات Apple ↗|Apple purchase history ↗")}</a>
+ <div id="googleShelves"><small>${t("يتطلب إذن إدارة كتب Google. يقرأ رِواق الرف المختار فقط. اختر الحساب المطابق للاسم المستعار.|Google requests Books management access. RIWAQ only reads your selected shelf. Choose the account matching your alias.")}</small><button type="button" id="authorizeBooks">${t("اختيار حساب Google Books|Choose Google Books account")}</button><div></div></div>
  <small id="platformHelp"></small>
  <div class="digitalActions"><input id="platformQuery" type="search" placeholder="${t("عنوان أو مؤلف أو معرّف|Title, author or ID")}"><button id="platformFind">${t("بحث|Search")}</button></div>
  <a target="_blank" rel="noopener noreferrer" id="externalCatalog"></a>
@@ -51,17 +56,17 @@ export function platformPanel(box, { t, esc, signal, existing, save, finish }) {
   const q = (s) => box.querySelector(s),
     selector = q("#platform"),
     query = q("#platformQuery"),
-    external = q("a"),
+    external = q("#externalCatalog"),
     out = q("#platformCandidates"),
     status = q("p"),
     paste = q("textarea"),
     confirm = q("#savePlatform");
+  const identity = (d) => platformKey(d.url) + "#" + (d.profile || "");
   const known = new Set(
-    existing
-      .filter((b) => b.digital?.url)
-      .map((b) => platformKey(b.digital.url)),
+    existing.filter((b) => b.digital?.url).map((b) => identity(b.digital)),
   );
   const options = () => selector.value;
+  const profile = () => selectedProfile(options());
   function reset() {
     out.replaceChildren();
     confirm.hidden = true;
@@ -77,7 +82,7 @@ export function platformPanel(box, { t, esc, signal, existing, save, finish }) {
           : k === "nwf"
             ? "ابحث في نيل وفرات، ثم الصق رابط الكتاب مع عنوانه أو استورد صفحة الكتاب المحفوظة بصيغة HTML.|Search Neelwafurat, then paste title and URL or import the saved HTML product page."
             : k === "apple"
-              ? "البحث يرسل العبارة إلى فهرس Apple Books الإماراتي.|Search sends your query to the UAE Apple Books catalog."
+              ? "البحث في فهرس البلد المحدد. لاستيراد مشتريات حسابك استخدم قائمة أو لقطة شاشة من السجل. لا يستطيع رِواق قراءة مشتريات Apple مباشرة.|Search the selected storefront. Import a list or screenshot from your history. RIWAQ cannot access Apple purchases directly."
               : k === "kindle"
                 ? "استورد قائمة تتضمن العنوان ورقم ASIN أو الصق رابط الكتاب مع عنوانه.|Import titles with ASINs or paste titles with book URLs."
                 : "استورد قائمة أو أدخل عنوانًا ورابطًا.|Import a list or enter a title and URL.",
@@ -87,19 +92,54 @@ export function platformPanel(box, { t, esc, signal, existing, save, finish }) {
         k,
         k === "google" ? "" : query.value.trim(),
         query.value.trim(),
+        "",
+        profile().market,
       ) || "https://" + platforms[k][1] + "/";
     external.textContent = t("فتح البحث الخارجي|Open external search") + " ↗";
   }
-  selector.onchange = () => {
+  const shelves = q("#googleShelves div");
+  function changed() {
     reset();
+    shelves.replaceChildren();
     hint();
+  }
+  selector.onchange = () => {
+    q("#applePurchases").hidden = options() !== "apple";
+    q("#googleShelves").hidden = options() !== "google";
+    storeControls(q("#storeControls"), options(), t, changed, existing);
+    changed();
   };
+  q("#authorizeBooks").onclick = () =>
+    busy(async () => {
+      reset();
+      shelves.replaceChildren();
+      const entries = await googleShelves(signal);
+      const pick = document.createElement("select"),
+        button = document.createElement("button");
+      for (const entry of entries) pick.add(new Option(entry.name));
+      if (!entries.length) {
+        status.textContent = t("لا توجد رفوف|No shelves");
+        return;
+      }
+      button.type = "button";
+      button.textContent = t("معاينة الرف|Preview shelf");
+      button.onclick = () =>
+        busy(async () => {
+          reset();
+          preview(await entries[pick.selectedIndex].read(), false);
+        });
+      pick.onchange = reset;
+      shelves.append(pick, button);
+    });
+  signal.addEventListener("abort", () => shelves.replaceChildren(), {
+    once: true,
+  });
   query.oninput = () => {
     reset();
     hint();
   };
   paste.oninput = reset;
-  hint();
+  selector.onchange();
   let candidates = [];
   function preview(rows, checked = true) {
     reset();
@@ -109,12 +149,12 @@ export function platformPanel(box, { t, esc, signal, existing, save, finish }) {
     let duplicate = 0,
       invalid = 0;
     for (const row of rows) {
-      const b = normalizeEntry(row, k, t);
+      const b = normalizeEntry(row, k, t, profile());
       if (!b) {
         invalid++;
         continue;
       }
-      const key = platformKey(b.digital.url);
+      const key = identity(b.digital);
       if (seen.has(key)) {
         duplicate++;
         continue;
@@ -194,7 +234,7 @@ export function platformPanel(box, { t, esc, signal, existing, save, finish }) {
       if (!term) return reset();
       if (k === "apple")
         return preview(
-          (await appleBooks(term, "", signal)).map(
+          (await appleBooks(term, "", signal, profile().market)).map(
             ({ title, author, cover, link }) => ({
               title,
               author,
@@ -206,7 +246,8 @@ export function platformPanel(box, { t, esc, signal, existing, save, finish }) {
         );
       if (["shamela", "hindawi"].includes(k))
         return preview(searchCatalog(k, term), false);
-      const url = k === "google" ? "" : platformURL(k, term);
+      const url =
+        k === "google" ? "" : platformURL(k, term, "", "", profile().market);
       if (url) return preview([{ url }], false);
       preview([{ title: term }], false);
     });
@@ -256,7 +297,11 @@ export function platformPanel(box, { t, esc, signal, existing, save, finish }) {
         status.textContent = t("اختر كتابًا أولًا|Choose a book first");
         return;
       }
-      if (chosen.some(({ row }) => !normalizeEntry(row, options(), t)?.title)) {
+      if (
+        chosen.some(
+          ({ row }) => !normalizeEntry(row, options(), t, profile())?.title,
+        )
+      ) {
         status.textContent = t(
           "أكمل عناوين الكتب المحددة قبل الحفظ.|Enter titles for selected books before saving.",
         );
@@ -264,8 +309,8 @@ export function platformPanel(box, { t, esc, signal, existing, save, finish }) {
       }
       for (const { row } of chosen) {
         signal.throwIfAborted();
-        const b = normalizeEntry(row, options(), t);
-        if (!b?.title || known.has(platformKey(b.digital.url))) {
+        const b = normalizeEntry(row, options(), t, profile());
+        if (!b?.title || known.has(identity(b.digital))) {
           skipped++;
           continue;
         }
@@ -274,7 +319,7 @@ export function platformPanel(box, { t, esc, signal, existing, save, finish }) {
         signal.throwIfAborted();
         if (await save(b)) {
           added++;
-          known.add(platformKey(b.digital.url));
+          known.add(identity(b.digital));
         } else skipped++;
         status.textContent = added + skipped + " / " + chosen.length;
       }

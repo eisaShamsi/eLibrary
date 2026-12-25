@@ -22,6 +22,12 @@ export const platforms = {
     "amazon.in",
     "amazon.ca",
     "amazon.com.au",
+    "amazon.it",
+    "amazon.fr",
+    "amazon.es",
+    "amazon.co.jp",
+    "amazon.com.br",
+    "amazon.com.mx",
   ],
   google: [
     "Google Play Books|Google Play Books",
@@ -70,29 +76,59 @@ export function details(value, t) {
         : null;
   return { source, ...info };
 }
-export function platformURL(platform, id, title, author) {
+export function platformURL(platform, id, title, author, market = "") {
   const s = norm(id).trim();
+  const region = /^[A-Z]{2}$/.test(market) ? market.toLowerCase() : "";
+  const amazon =
+    {
+      GB: "co.uk",
+      DE: "de",
+      CA: "ca",
+      IN: "in",
+      AU: "com.au",
+      IT: "it",
+      FR: "fr",
+      ES: "es",
+      JP: "co.jp",
+      BR: "com.br",
+      MX: "com.mx",
+    }[market] || "com";
   if (platform === "shamela" && /^\d+$/.test(s))
     return "https://shamela.ws/book/" + s;
   if (platform === "hindawi" && /^\d+$/.test(s))
     return "https://www.hindawi.org/books/" + s + "/";
   if (platform === "kindle" && /^[a-z0-9]{10}$/.test(s))
-    return "https://read.amazon.com/?asin=" + s.toUpperCase();
+    return "https://read.amazon." + amazon + "/?asin=" + s.toUpperCase();
   if (platform === "apple" && /^(id)?\d+$/.test(s))
-    return "https://books.apple.com/book/id" + s.replace(/^id/, "");
+    return (
+      "https://books.apple.com/" +
+      (region ? region + "/" : "") +
+      "book/id" +
+      s.replace(/^id/, "")
+    );
   if (platform === "nwf" && /^[a-z]{1,6}\d+(?:-\d+)?$/.test(s))
     return (
       "https://www.neelwafurat.com/itempage.aspx?id=" + s + "&search=books"
     );
   if (platform === "google" && id && /^[\w-]+$/.test(id))
-    return "https://play.google.com/store/books/details?id=" + id;
+    return (
+      "https://play.google.com/store/books/details?id=" +
+      id +
+      (region ? "&gl=" + market : "")
+    );
   if (!title) return "";
   const term = encodeURIComponent([title, author].filter(Boolean).join(" "));
+  if (platform === "apple" && region)
+    return "https://books.apple.com/" + region + "/search?term=" + term;
   if (platform === "shamela") return "https://shamela.ws/search?q=" + term;
   if (platform === "kindle")
-    return "https://www.amazon.com/s?i=digital-text&k=" + term;
+    return "https://www.amazon." + amazon + "/s?i=digital-text&k=" + term;
   if (platform === "google")
-    return "https://play.google.com/store/search?c=books&q=" + term;
+    return (
+      "https://play.google.com/store/search?c=books&q=" +
+      term +
+      (region ? "&gl=" + market : "")
+    );
   return (
     "https://www.google.com/search?q=site%3A" +
     platforms[platform][1] +
@@ -261,15 +297,17 @@ export async function listFile(file) {
   }
   return (await read(file)).flatMap((table) => parseList(table.data));
 }
-export function normalizeEntry(row, platform, t) {
+export function normalizeEntry(row, platform, t, profile = {}) {
   const b = {};
   for (const [k, v] of Object.entries(row))
     if ((typeof v === "string" || typeof v === "number") && String(v).trim())
       b[k] = String(v).trim().slice(0, 2048);
   const { url, id, cover, ...metadata } = b;
-  const direct = bookURL(url) || platformURL(platform, id || "");
+  const direct =
+    bookURL(url) || platformURL(platform, id || "", "", "", profile.market);
   if (url && !bookURL(url)) return null;
-  const href = direct || platformURL(platform, "", b.title, b.author);
+  const href =
+    direct || platformURL(platform, "", b.title, b.author, profile.market);
   if (!href) return null;
   const info = details(href, t);
   const record = {
@@ -277,6 +315,16 @@ export function normalizeEntry(row, platform, t) {
     ...metadata,
     digital: { format: "Web", url: href },
   };
+  if (profile.market) {
+    record.digital.platform = platform;
+    record.digital.market = profile.market;
+    if (profile.id) record.digital.profile = profile.id;
+    const u = new URL(href);
+    if (platform === "apple" && provider(u.hostname) === "apple") {
+      const region = u.pathname.match(/^\/([a-z]{2})\//i)?.[1];
+      if (region) record.digital.market = region.toUpperCase();
+    }
+  }
   if (!direct) {
     record.source = t(platforms[platform][0]);
     record.digital.search = true;

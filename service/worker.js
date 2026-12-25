@@ -47,13 +47,10 @@ export default {
 };
 async function search(book, prefs) {
   const signal = AbortSignal.timeout(25000);
-  const rows = await lookup(
-    clean(book.isbn),
-    book.title,
-    book.author,
-    signal,
-    prefs,
-  );
+  const rows = await lookup(clean(book.isbn), book.title, book.author, signal, {
+    ...prefs,
+    appleMarket: book.appleMarket || prefs.appleMarket,
+  });
   const best = choose(book, rows);
   if (best?.key && !best.review) {
     const i = rows.findIndex((r) => r.key === best.key);

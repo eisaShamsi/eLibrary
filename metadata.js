@@ -342,7 +342,8 @@ export async function lookup(isbn, title, author, signal, options = {}) {
   const calls = [openLibrary(isbn, title, author, signal)];
   if (options.archive) calls.push(archive(isbn, title, author, signal));
   if (options.google) calls.push(google(isbn, title, author, signal));
-  if (options.appleBooks) calls.push(appleBooks(title, author, signal));
+  if (options.appleBooks)
+    calls.push(appleBooks(title, author, signal, options.appleMarket));
   const local = [
     ...(options.arabic ? safahat(title) : []),
     ...(options.shamela ? shamela(title, author) : []),

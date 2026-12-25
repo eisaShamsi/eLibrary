@@ -10,6 +10,9 @@ import {
 import { hasCover, suggestions, safeCover, failedLinks } from "./covers.js";
 import { mergeImages, webImages } from "./web-covers.js";
 import { stamp } from "./revision.js";
+const marketFor = (book, prefs) =>
+  (book.digital?.platform === "apple" && book.digital.market) ||
+  prefs.appleMarket;
 export const fingerprint = (b, prefs, round = "") =>
   JSON.stringify([
     2,
@@ -18,6 +21,7 @@ export const fingerprint = (b, prefs, round = "") =>
     prefs.archive,
     prefs.google,
     identity(b),
+    ...(prefs.appleBooks ? [marketFor(b, prefs)] : []),
     ...(prefs.appleBooks || !prefs.shamela
       ? [prefs.appleBooks, prefs.shamela]
       : []),
@@ -140,13 +144,10 @@ export async function processBook(
     let unavailable = false;
     results =
       cloudResults ??
-      (await lookup(
-        clean(book.isbn),
-        book.title,
-        book.author,
-        signal,
-        prefs,
-      ).catch(() => {
+      (await lookup(clean(book.isbn), book.title, book.author, signal, {
+        ...prefs,
+        appleMarket: marketFor(book, prefs),
+      }).catch(() => {
         unavailable = true;
         return [];
       }));

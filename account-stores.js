@@ -33,7 +33,7 @@ async function google(access, signal) {
   const about = await json(
     request(
       drive +
-        "about?fields=user(displayName,emailAddress),storageQuota(limit,usage)",
+        "about?fields=user(displayName,emailAddress,permissionId),storageQuota(limit,usage)",
     ),
   );
   async function list(q) {
@@ -51,7 +51,14 @@ async function google(access, signal) {
     }
   }
   let folder;
-  async function root() {
+  let creatingRoot;
+  function root() {
+    return (creatingRoot ||= ensureRoot().catch((e) => {
+      creatingRoot = null;
+      throw e;
+    }));
+  }
+  async function ensureRoot() {
     if (!folder) {
       const mimeType = "application/vnd.google-apps.folder";
       const existing = await list(
@@ -72,7 +79,69 @@ async function google(access, signal) {
     }
     return folder.id;
   }
+  let sub;
+  let creatingBooks;
+  function books() {
+    return (creatingBooks ||= ensureBooks().catch((e) => {
+      creatingBooks = null;
+      throw e;
+    }));
+  }
+  async function ensureBooks() {
+    if (sub) return sub;
+    const parent = await root(),
+      mimeType = "application/vnd.google-apps.folder";
+    const matches = await list(
+      "name = 'Books' and mimeType = '" +
+        mimeType +
+        "' and '" +
+        parent +
+        "' in parents",
+    );
+    if (matches.length > 1) throw Error("duplicates");
+    sub =
+      matches[0]?.id ||
+      (
+        await json(
+          request(drive + "files", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              name: "Books",
+              mimeType,
+              parents: [parent],
+            }),
+          }),
+        )
+      ).id;
+    return sub;
+  }
   return {
+    identity: about.user.permissionId || about.user.emailAddress,
+    async asset(name) {
+      const matches = await list(
+        "name = '" + name + "' and '" + (await books()) + "' in parents",
+      );
+      if (matches.length > 1) throw Error("duplicates");
+      if (!matches.length) return;
+      const { id, size } = matches[0],
+        url = drive + "files/" + encodeURIComponent(id);
+      return {
+        id,
+        size: Number(size),
+        read: async () =>
+          (await check(await request(url + "?alt=media"))).blob(),
+        remove: () =>
+          request(url, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ trashed: true }),
+          }).then(check),
+      };
+    },
+    async putAsset(file, old) {
+      await this.write(file, old, await books());
+    },
     user: about.user.emailAddress || about.user.displayName,
     free: about.storageQuota?.limit
       ? about.storageQuota.limit - about.storageQuota.usage
@@ -93,7 +162,7 @@ async function google(access, signal) {
             ).blob(),
         }));
     },
-    async write(file, old) {
+    async write(file, old, parent) {
       const url = base + "/upload/drive/v3/files";
       if (file.size > 5 * 1024 * 1024) {
         const start = await check(
@@ -127,7 +196,7 @@ async function google(access, signal) {
           ),
         );
       const boundary = "elibrary" + crypto.randomUUID();
-      const metadata = { name: file.name, parents: [await root()] };
+      const metadata = { name: file.name, parents: [parent || (await root())] };
       const body = new Blob([
         "--" +
           boundary +
@@ -135,7 +204,9 @@ async function google(access, signal) {
           JSON.stringify(metadata) +
           "\r\n--" +
           boundary +
-          "\r\nContent-Type: application/json\r\n\r\n",
+          "\r\nContent-Type: " +
+          (parent ? "application/octet-stream" : "application/json") +
+          "\r\n\r\n",
         file,
         "\r\n--" + boundary + "--\r\n",
       ]);
@@ -157,12 +228,51 @@ async function microsoft(access, signal) {
     folder = me + "/drive/special/approot";
   const request = api(access, signal, [base]);
   const user = await json(
-    request(me + "?$select=displayName,userPrincipalName"),
+    request(me + "?$select=displayName,userPrincipalName,id"),
   );
   const quota = await json(request(me + "/drive?$select=quota")).catch(
     () => null,
   );
   return {
+    identity: user.id || user.userPrincipalName,
+    async asset(name) {
+      const response = await request(folder + ":/Books/" + name);
+      if (response.status === 404) return;
+      const item = await json(response);
+      const url = me + "/drive/items/" + encodeURIComponent(item.id);
+      return {
+        version: item.eTag,
+        size: item.size,
+        read: () => download(item["@microsoft.graph.downloadUrl"], signal),
+        remove: () =>
+          request(url, {
+            method: "DELETE",
+            headers: { "If-Match": item.eTag },
+          }).then(check),
+      };
+    },
+    async putAsset(file, old) {
+      const put = () =>
+        request(folder + ":/Books/" + file.name + ":/content", {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/octet-stream",
+            ...(old ? { "If-Match": old.version } : {}),
+          },
+          body: file,
+        });
+      let response = await put();
+      if (response.status === 404) {
+        const created = await request(folder + "/children", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: "Books", folder: {} }),
+        });
+        if (created.status !== 409) await check(created);
+        response = await put();
+      }
+      await check(response);
+    },
     user: user.userPrincipalName || user.displayName,
     path: "OneDrive / Apps / eLibrary",
     free: quota?.quota?.remaining,
@@ -221,6 +331,35 @@ export function appleStore({ container, user }, signal) {
     return response.records;
   }
   return {
+    identity: user.userRecordName,
+    async asset(name) {
+      const result = await db.fetchRecords([name]);
+      if (
+        result.errors?.[0]?.serverErrorCode === "NOT_FOUND" ||
+        result.errors?.[0]?.serverErrorCode === "UNKNOWN_ITEM"
+      )
+        return;
+      const row = records(result)?.[0];
+      if (!row) return;
+      if (row.recordType !== "DigitalAsset") throw Error("type");
+      const asset = row.fields.content.value;
+      return {
+        version: row.recordChangeTag,
+        size: asset.size,
+        read: () => download(asset.downloadURL, signal),
+        remove: async () => records(await db.deleteRecords([name])),
+      };
+    },
+    async putAsset(file, old) {
+      const data = {
+        recordType: "DigitalAsset",
+        recordName: file.name,
+        fields: { content: { value: file } },
+      };
+      if (old) data.recordChangeTag = old.version;
+      if (!records(await db.saveRecords([data])).length)
+        throw Error("cloudkit");
+    },
     user: user.userRecordName || user.nameComponents?.givenName || "iCloud",
     path: "iCloud / CloudKit / LibrarySnapshot",
     disconnect: () => container.signOut(),
