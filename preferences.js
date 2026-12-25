@@ -1,3 +1,4 @@
+import uaeFlag from "./uae.png";
 import { webSettings, forgetWeb } from "./web-covers.js";
 import { shelfOptions, shelfLabels } from "./shelves.js";
 import { editTitle } from "./title.js";
@@ -113,7 +114,7 @@ export function about(open, t) {
     t("حول التطبيق|About"),
     `<section class="about">
  <img src="./logo.svg" alt="" width="62"><h3 dir="ltr">eLibrary</h3>
- <svg class="uae" role="img" aria-label="${t("علم دولة الإمارات العربية المتحدة|Flag of the United Arab Emirates")}" viewBox="0 0 12 6"><path fill="#009639" d="M0 0h12v2H0z"/><path fill="#fff" d="M0 2h12v2H0z"/><path fill="#000" d="M0 4h12v2H0z"/><path fill="#EF3340" d="M0 0h3v6H0z"/></svg>
+ <img class="uae" src="${uaeFlag}" width="108" height="54" alt="${t("علم دولة الإمارات العربية المتحدة|Flag of the United Arab Emirates")}">
  <p>${t("طُوِّر في دولة الإمارات العربية المتحدة بواسطة|Developed in the United Arab Emirates by")} <b>${t("عيسى بن راشد الحصان الشامسي|Eisa Rashid ALSHAMSI")}</b></p>
  </section>`,
   );

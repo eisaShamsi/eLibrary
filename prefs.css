@@ -292,6 +292,11 @@
   margin: 5px 0 24px;
 }
 .about .uae {
+  color-scheme: only light;
+  forced-color-adjust: none;
+  filter: none !important;
+  mix-blend-mode: normal;
+  opacity: 1;
   display: block;
   margin: auto;
   width: 108px;

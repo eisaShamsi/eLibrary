@@ -16,6 +16,9 @@ try {
   await page.waitForSelector("dialog #import");
   assert.match(await page.innerText("dialog h2"), /متعدد الأوراق/);
   await page.click("#close");
+  await page.click("#about");
+  await checkFlag(page);
+  await page.click("#close");
   await page.click("#transfer");
   await page.setInputFiles("#import", {
     name: "fields.csv",
@@ -156,7 +159,7 @@ try {
   await page.selectOption("[name=size]", "120");
   await page.check('[value="night"]');
   await page.click("#aboutPrefs");
-  assert(await page.isVisible(".uae"));
+  await checkFlag(page);
   assert.match(await page.innerText(".about"), /Eisa Rashid ALSHAMSI/);
   await page.reload();
   await page.waitForSelector("#settings");
@@ -363,4 +366,35 @@ try {
 } finally {
   await browser.close();
   await server.close();
+}
+
+// Check rendered pixels so that theme filters and RTL mirroring are caught too.
+async function checkFlag(page) {
+  const flag = page.locator(".about img.uae");
+  await flag.evaluate((img) => img.decode());
+  const png = await flag.screenshot({ animations: "disabled" });
+  const colors = await page.evaluate(async (data) => {
+    const img = new Image();
+    img.src = "data:image/png;base64," + data;
+    await img.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = img.width;
+    canvas.height = img.height;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(img, 0, 0);
+    return [1, 3, 5].map((y) =>
+      [1, 5].map((x) =>
+        Array.from(
+          ctx.getImageData((img.width * x) / 8, (img.height * y) / 6, 1, 1)
+            .data,
+        ).slice(0, 3),
+      ),
+    );
+  }, png.toString("base64"));
+  const red = [239, 51, 64];
+  assert.deepEqual(colors, [
+    [red, [0, 150, 57]],
+    [red, [255, 255, 255]],
+    [red, [0, 0, 0]],
+  ]);
 }
