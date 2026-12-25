@@ -1,3 +1,4 @@
+import { fields } from "./formats.js";
 // Local Dexie row ids never cross devices. Photo revisions identify the
 // coordinate system, while individual pins are merged independently.
 export const deskScopes = {
@@ -82,8 +83,18 @@ export async function deskSnapshot(db, enabled) {
   }
   if (enabled("journal")) {
     out.journal = (await db.journal.toArray()).map(
-      ({ copy, time, after, removed, before: { id, ...before } }) => ({
+      ({
         copy,
+        time,
+        after,
+        removed,
+        kind,
+        keys,
+        before: { id, ...before },
+      }) => ({
+        copy,
+        kind,
+        keys,
         time,
         after,
         removed,
@@ -176,7 +187,15 @@ export async function receiveDesk(db, data, enabled, sanitize, alive) {
     }
     const known = new Set(await db.journal.orderBy("after").keys());
     const add = [];
-    for (const { copy, after, time, removed, before } of data.journal || []) {
+    for (const {
+      copy,
+      after,
+      time,
+      removed,
+      before,
+      kind,
+      keys,
+    } of data.journal || []) {
       valid(
         revision.test(after) &&
           uuid.test(copy) &&
@@ -190,6 +209,29 @@ export async function receiveDesk(db, data, enabled, sanitize, alive) {
         after,
         time,
         removed: !!removed,
+        kind: [
+          "auto",
+          "edit",
+          "sync",
+          "restore",
+          "bulk",
+          "approve",
+          "undo",
+          "resolve",
+        ].includes(kind)
+          ? kind
+          : "edit",
+        keys: Array.isArray(keys)
+          ? keys
+              .filter(
+                (k) =>
+                  typeof k === "string" &&
+                  (Object.hasOwn(fields, k) ||
+                    k.startsWith("extra:") ||
+                    ["transfer", "libraryId", "deleted"].includes(k)),
+              )
+              .slice(0, 100)
+          : undefined,
         before: sanitize(before),
       });
       known.add(after);

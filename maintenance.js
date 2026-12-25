@@ -47,48 +47,88 @@ export async function processBook(
   cloudResults,
 ) {
   async function commit(patch, finish) {
-    return db.transaction("rw", db.copies, db.cloud, async () => {
-      const current = await db.copies.get(book.id);
-      if (
-        stop.aborted ||
-        !current ||
-        current.rev !== book.rev ||
-        current.syncId !== book.syncId ||
-        (current.libraryId || 1) !== job.library ||
-        identity(current) !== identity(book)
-      )
-        return;
-      if (
-        background &&
-        (await db.cloud.get("maintenance"))?.token !== job.token
-      )
-        return;
-      const changes = additions(current, patch);
-      if (patch.cover && !hasCover(current)) {
-        changes.cover = patch.cover;
-        current.coverUpdatedAt = Date.now();
-        failedLinks.delete(patch.cover);
-      }
-      const fields = Object.keys(changes);
-      if (fields.length) {
-        Object.assign(current, stamp({ ...current, ...changes }, current));
-        current.autoUpdated = true;
-        current.enrichedFields = [
-          ...new Set([...(current.enrichedFields || []), ...fields]),
-        ];
-      }
-      finish?.(current);
-      if (stop.aborted) return;
-      await db.copies.put(current);
-      return current;
-    });
+    return db.transaction(
+      "rw",
+      db.copies,
+      db.cloud,
+      db.table("journal"),
+      async () => {
+        const current = await db.copies.get(book.id);
+        if (
+          stop.aborted ||
+          !current ||
+          current.rev !== book.rev ||
+          current.syncId !== book.syncId ||
+          (current.libraryId || 1) !== job.library ||
+          identity(current) !== identity(book)
+        )
+          return;
+        if (
+          background &&
+          (await db.cloud.get("maintenance"))?.token !== job.token
+        )
+          return;
+        const previous = { ...current };
+        const changes = additions(current, patch);
+        if (
+          patch.cover &&
+          !hasCover(current) &&
+          !current.protectedFields?.includes("cover")
+        ) {
+          changes.cover = patch.cover;
+          current.coverUpdatedAt = Date.now();
+          failedLinks.delete(patch.cover);
+        }
+        for (const k of current.protectedFields || []) delete changes[k];
+        const fields = Object.keys(changes);
+        if (fields.length) {
+          Object.assign(current, stamp({ ...current, ...changes }, current));
+          const time = Date.now();
+          current.origins = { ...current.origins };
+          for (const k of fields) {
+            const provider =
+              k === "cover"
+                ? coverProvider
+                : results.find(
+                    (d) => d[k] && String(d[k]).trim() === changes[k],
+                  )?.provider ||
+                  match?.provider ||
+                  "Open Library";
+            current.origins[k] = {
+              time,
+              provider,
+              level: match?.review ? "review" : hadNumber ? "high" : "medium",
+            };
+          }
+          await db.table("journal").add({
+            copy: current.syncId,
+            before: previous,
+            after: current.rev,
+            time,
+            kind: "auto",
+            keys: fields,
+          });
+          current.autoUpdated = true;
+          current.enrichedFields = [
+            ...new Set([...(current.enrichedFields || []), ...fields]),
+          ];
+        }
+        finish?.(current);
+        if (stop.aborted) return;
+        await db.copies.put(current);
+        return current;
+      },
+    );
   }
   const request = new AbortController();
   const cancel = () => request.abort();
   stop.addEventListener("abort", cancel, { once: true });
   const timeout = setTimeout(cancel, 22000);
   const signal = request.signal;
-  let patch,
+  let results,
+    match,
+    coverProvider,
+    patch,
     review,
     options = [],
     failed = false;
@@ -98,7 +138,7 @@ export async function processBook(
 
   try {
     let unavailable = false;
-    const results =
+    results =
       cloudResults ??
       (await lookup(
         clean(book.isbn),
@@ -111,7 +151,7 @@ export async function processBook(
         return [];
       }));
     signal.throwIfAborted();
-    let match = choose(book, results);
+    match = choose(book, results);
     if (match?.key && !match.review && (!only || !match.cover)) {
       const full = await editionDetails(match, book, signal).catch(() => match);
       match = choose(book, [full]);
@@ -144,6 +184,11 @@ export async function processBook(
           values.find((value) => value.startsWith("data:")) ||
           values.find(Boolean);
         if (valid) {
+          const used = urls[values.indexOf(valid)];
+          coverProvider =
+            results.find((d) => d.cover === used)?.provider ||
+            match?.provider ||
+            "Open Library";
           patch.cover = valid;
           if (!review) options = [];
         } else failed = true;

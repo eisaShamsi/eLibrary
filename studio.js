@@ -1,3 +1,5 @@
+import { healthCenter } from "./health.js";
+import { changedKeys } from "./vault.js";
 import { compare, compareIntent, description, similarity } from "./analysis.js";
 import { enabled } from "./sync-options.js";
 import { editDesk, clearJournal } from "./desk-sync.js";
@@ -389,13 +391,22 @@ export function studio({
         const next = changes.map(([b, patch], i) => {
           if (!old[i] || old[i].rev !== b.rev || old[i].syncId !== b.syncId)
             throw Error();
-          return stamp({ ...old[i], ...patch }, old[i]);
+          const record = stamp(
+            { ...old[i], ...patch, origins: { ...old[i].origins } },
+            old[i],
+          );
+          if (record.origins)
+            for (const k of changedKeys(old[i], record))
+              delete record.origins[k];
+          return record;
         });
         await db.journal.bulkAdd(
           old.map((before, i) => ({
             copy: before.syncId,
             before,
             after: next[i].rev,
+            kind: "bulk",
+            keys: changedKeys(before, next[i]),
             time: Date.now(),
           })),
         );
@@ -465,13 +476,13 @@ export function studio({
       }
     };
   }
-  async function history() {
+  async function history(trashOnly = false) {
     panel(
       "السجل والمحذوفات|History and trash",
-      `<small>${local("journal")} · ${t("التعديلات اليدوية والحذف. الاسترجاع يُزامَن عند تفعيل مزامنة الكتب.|Manual edits and deletions. Restores sync when book sync is enabled.")}</small><div id="versions"></div>`,
+      `<small>${local("journal")} · ${t("التعديلات اليدوية والآلية والحذف. الاسترجاع يُزامَن عند تفعيل مزامنة الكتب.|Manual and automatic edits and deletions. Restores sync when book sync is enabled.")}</small><div id="versions"></div>`,
     );
     const el = $("#versions");
-    watch(el, history);
+    watch(el, () => history(trashOnly));
     const entries = (await db.journal.toArray()).sort(
       (a, b) => b.time - a.time,
     );
@@ -483,6 +494,7 @@ export function studio({
         live = active.get(copy),
         last = live || deleted.get(copy);
 
+      if (trashOnly && (live || !last)) continue;
       const d = document.createElement("details");
       d.innerHTML = `<summary>${live ? t("تعديل|Edit") : last ? t("محذوف|Deleted") : t("نسخة سابقة|Previous copy")} · ${esc(b.title)} · ${new Date(time).toLocaleString()}</summary>`;
       el.append(d);
@@ -551,6 +563,12 @@ export function studio({
       }
     }
     if (!el.children.length) el.textContent = t("السجل فارغ|No history");
+    if (trashOnly) {
+      action("showHistory", "عرض السجل كاملًا|Show full history", () =>
+        history(),
+      );
+      return;
+    }
     action(
       "clearHistory",
       "مسح السجل والمحذوفات نهائيًا|Permanently clear history and trash",
@@ -558,7 +576,7 @@ export function studio({
         if (
           confirm(
             t(
-              "المسح نهائي وينتقل للأجهزة الأخرى عند مزامنة السجل. متابعة؟|Clearing is permanent and propagates when history sync is enabled. Continue?",
+              "تبقى النسخ الاحتياطية المحلية. مسح السجل نهائي وينتقل للأجهزة الأخرى عند مزامنة السجل. متابعة؟|Local backups remain. Clearing is permanent and propagates when history sync is enabled. Continue?",
             ),
           )
         ) {
@@ -1247,6 +1265,24 @@ export function studio({
     action("mapShelf", "ذاكرة الرف بالصور|Shelf memory", mapShelf);
     action("bulk", "تعديل جماعي لنتائج العرض|Bulk edit results", bulk);
     action("codes", "طباعة باركود النتائج|Print copy labels", labels);
+    action(
+      "health",
+      "سلامة البيانات وجودة الفهرسة|Data safety & catalog quality",
+      () =>
+        healthCenter({
+          db,
+          t,
+          esc,
+          panel,
+          openCopy,
+          refresh,
+          sync,
+          history,
+          libraryLabel,
+          fail,
+          menu,
+        }),
+    );
     action("journal", "السجل والمحذوفات|History and trash", history);
     action(
       "backup",

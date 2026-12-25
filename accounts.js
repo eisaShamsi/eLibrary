@@ -146,6 +146,7 @@ export function accountSync({ snapshot, read, t, folderLinked, redraw }) {
         if (!old) files.push({ name: file.name });
       }
       devices = files.map((f) => f.name.slice(9, 17));
+      localStorage.lastLibrarySync = Date.now();
       last = new Date().toLocaleString();
       notice = t("تمت المزامنة|Synced");
     } catch (e) {

@@ -1,3 +1,4 @@
+import { automatic, checkpoint } from "./vault.js";
 import {
   remoteMaintenance,
   remoteRunning,
@@ -135,6 +136,7 @@ const db = new Dexie("eLibrary");
 db.version(1).stores({ copies: "++id" });
 schema(db);
 await initTitle(db);
+automatic(db);
 let loans = [],
   collection = [],
   across = false,
@@ -894,6 +896,7 @@ function transfer() {
           const enableSearch = $("#covers").checked;
           event.target.disabled = true;
           try {
+            if (items.length) await checkpoint(db, currentLibrary(), "import");
             const records = rows
               .slice()
               .reverse()
@@ -1036,7 +1039,10 @@ function searchStatus() {
     startSearch();
   };
   $("#monitorOpen")?.addEventListener("click", () => {
-    openPanel(t("الصيانة السحابية|Cloud maintenance"), '<section id="remoteMonitor"></section>');
+    openPanel(
+      t("الصيانة السحابية|Cloud maintenance"),
+      '<section id="remoteMonitor"></section>',
+    );
     remote.dashboard($("#remoteMonitor"));
   });
   $("#maintenance").onclick = () => {

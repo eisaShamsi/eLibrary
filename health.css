@@ -1,0 +1,71 @@
+.health,
+.health #hList,
+.health #devices,
+.hBars {
+  display: grid;
+  gap: 0.65rem;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+.health button {
+  white-space: normal;
+  min-height: 44px;
+  text-align: start;
+}
+.health .hLink,
+.health .hNav {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.health .hLink span,
+.health .hNav span {
+  min-width: 0;
+  flex: 1;
+}
+.health small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.health details,
+.health .hItem {
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.health summary {
+  cursor: pointer;
+}
+.hCards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.55rem;
+}
+.health .hCards button {
+  display: grid;
+  justify-items: start;
+  background: var(--soft);
+  color: var(--green);
+  padding: 1rem;
+}
+.hCards strong {
+  font-size: 2rem;
+  font-variant-numeric: tabular-nums;
+}
+.health progress {
+  width: 100%;
+  accent-color: var(--green);
+}
+.health .hBars button {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 3rem;
+  gap: 0.5rem;
+  align-items: center;
+}
+.health .hBars button[aria-pressed="true"] {
+  border-color: var(--green);
+}

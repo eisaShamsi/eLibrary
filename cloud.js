@@ -56,6 +56,9 @@ export function cloudStorage(db, merge, t) {
           [
             JSON.stringify({
               format: "eLibrary-1",
+              device: enabled("books")
+                ? (localStorage.libraryDevice ||= crypto.randomUUID())
+                : undefined,
               card: enabled("card") ? await db.cards.get(1) : undefined,
               libraries: enabled("card")
                 ? (await db.cards.toArray()).filter((c) => c.id !== 1)
@@ -84,6 +87,7 @@ export function cloudStorage(db, merge, t) {
       data.preferences,
       data.libraries,
       data.desk,
+      data.device,
     );
   }
   function changed() {
@@ -138,6 +142,7 @@ export function cloudStorage(db, merge, t) {
         }
       }
       if (alive()) {
+        localStorage.lastLibrarySync = Date.now();
         notice =
           t("آخر مزامنة مع المجلد|Last folder sync") +
           " · " +

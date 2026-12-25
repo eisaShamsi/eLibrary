@@ -1,3 +1,4 @@
+import { changedKeys } from "./vault.js";
 import { migrateDesk, receiveDesk } from "./desk-sync.js";
 import {
   syncKeys,
@@ -32,13 +33,44 @@ export function schema(db) {
   db.version(3).stores({ cards: "id" });
   db.version(4).stores({ journal: "++id,copy", desk: "id" });
   db.version(5).stores({ journal: "++id,copy,&after" }).upgrade(migrateDesk);
+  db.version(6).stores({
+    points: "++id,library",
+    vault: "vaultKey",
+    clashes: "id",
+    devices: "id",
+  });
 }
 function sanitize(row) {
   const { syncId, rev } = row;
   if (!/^[a-f0-9-]{36}$/.test(syncId) || !/^\d{13}-[a-f0-9-]{36}$/.test(rev))
     throw Error("Invalid version");
-  if (row.deleted === true) return { syncId, rev, deleted: true };
   const copy = { syncId, rev };
+  if (Array.isArray(row.ancestors))
+    copy.ancestors = row.ancestors
+      .slice(0, 24)
+      .filter((r) => typeof r === "string" && /^\d{13}-[a-f0-9-]{36}$/.test(r));
+  if (row.deleted === true) return { ...copy, deleted: true };
+  if (Array.isArray(row.protectedFields))
+    copy.protectedFields = row.protectedFields
+      .filter((k) => Object.hasOwn(fields, k))
+      .slice(0, 20);
+  if (row.origins && typeof row.origins === "object") {
+    copy.origins = {};
+    for (const [k, v] of Object.entries(row.origins)) {
+      if (
+        Object.hasOwn(fields, k) &&
+        typeof v?.provider === "string" &&
+        Number.isSafeInteger(v.time) &&
+        ["high", "medium", "review"].includes(v.level)
+      )
+        copy.origins[k] = {
+          provider: v.provider.slice(0, 120),
+          time: v.time,
+          level: v.level,
+          approved: v.approved === true,
+        };
+    }
+  }
   for (const [k, v] of Object.entries(row)) {
     if (
       (Object.hasOwn(fields, k) || k.startsWith("extra:")) &&
@@ -83,6 +115,31 @@ export function syncLibrary(db, refresh, t) {
     status = "off",
     count = 0;
   const interests = new Map();
+  const device = () => (localStorage.libraryDevice ||= crypto.randomUUID());
+  async function observe(id, versions, kind) {
+    if (
+      !id ||
+      id === device() ||
+      typeof id !== "string" ||
+      id.length > 100 ||
+      !enabled("books")
+    )
+      return;
+    await db.devices.put({
+      id,
+      kind,
+      time: Date.now(),
+      versions: versions
+        .filter(
+          (v) =>
+            Array.isArray(v) &&
+            typeof v[0] === "string" &&
+            typeof v[1] === "string",
+        )
+        .map(([k, r]) => [k, r]),
+    });
+  }
+  const live = new Map();
   let announceOptions;
   function canSend(id, k) {
     const scope = interests.get(id);
@@ -135,6 +192,7 @@ export function syncLibrary(db, refresh, t) {
       db.cards,
       db.desk,
       db.journal,
+      db.clashes,
       async () => {
         for (const input of enabled("card")
           ? [...(incomingCard ? [incomingCard] : []), ...libraries]
@@ -148,12 +206,39 @@ export function syncLibrary(db, refresh, t) {
           }
         }
 
+        const journalIds = new Set(
+          enabled("journal") && Array.isArray(desk?.journal)
+            ? desk.journal.map((e) => e.after)
+            : [],
+        );
         for (const incoming of enabled("books") ? rows : []) {
           if (!alive()) throw Error("Disconnected");
           const row = sanitize(incoming);
           const old = await db.copies.where({ syncId: row.syncId }).first();
           const previous = old || (await db.deleted.get(row.syncId));
+          if (previous && previous.rev !== row.rev) {
+            const newer = row.rev > previous.rev ? row : previous,
+              older = newer === row ? previous : row;
+            if (
+              newer.ancestors?.length &&
+              (newer.ancestors.length < 24 ||
+                older.rev > newer.ancestors.at(-1)) &&
+              !newer.ancestors.includes(older.rev) &&
+              changedKeys(older, newer).length
+            ) {
+              const id = [older.rev, newer.rev].join("/");
+              if (!(await db.clashes.get(id)))
+                await db.clashes.put({ id, older, newer, time: Date.now() });
+            }
+          }
           if (previous && previous.rev >= row.rev) continue;
+          if (
+            old &&
+            !journalIds.has(row.rev) &&
+            !(await db.journal.where("after").equals(row.rev).count()) &&
+            !(await db.desk.get("removed:" + row.rev))
+          )
+            await archiveVersion(db, old, row, "sync");
           if (row.deleted) {
             if (old) await db.copies.delete(old.id);
             await db.deleted.put(row);
@@ -176,7 +261,7 @@ export function syncLibrary(db, refresh, t) {
   }
   const cloud = cloudStorage(
     db,
-    async (rows, alive, incomingCard, data, libraries, desk) => {
+    async (rows, alive, incomingCard, data, libraries, desk, source) => {
       const { accepted, cards, deskCount } = await merge(
         rows,
         alive,
@@ -184,6 +269,12 @@ export function syncLibrary(db, refresh, t) {
         libraries,
         desk,
       );
+      if (source)
+        await observe(
+          source,
+          rows.map((r) => [r.syncId, r.rev]),
+          "cloud",
+        );
       if (deskCount) {
         cloud.changed();
         window.dispatchEvent(new Event("desk-received"));
@@ -242,6 +333,7 @@ export function syncLibrary(db, refresh, t) {
     const old = room;
     room = action = announceOptions = null;
     interests.clear();
+    live.clear();
     count = 0;
     update(secret ? "waiting" : "off");
     await old?.leave();
@@ -283,6 +375,7 @@ export function syncLibrary(db, refresh, t) {
       if (alive())
         await channel.send(
           {
+            device: enabled("books") ? device() : undefined,
             summary: enabled("books") ? summary : [],
             ...(cardRev === undefined ? {} : { cardRev }),
             libraryRevs,
@@ -300,6 +393,7 @@ export function syncLibrary(db, refresh, t) {
     });
     current.onPeerLeave(({ peerId }) => {
       interests.delete(peerId);
+      live.delete(peerId);
       peers();
     });
     timer = setInterval(() => announce().catch(fail), 60000);
@@ -344,6 +438,9 @@ export function syncLibrary(db, refresh, t) {
                 );
           }
           if (!canSend(peerId, "books")) return;
+          const who = typeof msg.device === "string" ? msg.device : peerId;
+          live.set(peerId, who);
+          await observe(who, msg.summary, "peer");
           const known = new Map(msg.summary);
           let batch = [],
             size = 0;
@@ -398,7 +495,15 @@ export function syncLibrary(db, refresh, t) {
     cloud.changed();
     broadcast("books", [row]);
   }
-  async function save(row, old) {
+  async function save(row, old, kind = "edit") {
+    if (old && !row.deleted) {
+      if (!row.origins && old.origins)
+        row.origins = Object.fromEntries(
+          Object.entries(old.origins).filter(([k]) => row[k] === old[k]),
+        );
+      if (!row.protectedFields && old.protectedFields)
+        row.protectedFields = old.protectedFields.filter((k) => !row[k]);
+    }
     const record = stamp(row, old);
     const success = await db.transaction(
       "rw",
@@ -406,10 +511,18 @@ export function syncLibrary(db, refresh, t) {
       db.deleted,
       db.journal,
       async () => {
-        if (old?.id) {
+        if (old?.deleted) {
+          if (
+            (await db.deleted.get(old.syncId))?.rev !== old.rev ||
+            record.deleted
+          )
+            return false;
+          await db.deleted.delete(old.syncId);
+        }
+        if (old?.id && !old.deleted) {
           const before = await db.copies.get(old.id);
           if (before?.rev !== old.rev) return false;
-          await archiveVersion(db, before, record);
+          await archiveVersion(db, before, record, kind);
         }
         if (record.deleted) {
           await db.copies.delete(old.id);
@@ -471,6 +584,9 @@ export function syncLibrary(db, refresh, t) {
   }
   return {
     publish,
+    publishCard,
+    connected: () => new Set(live.values()),
+    device,
     save,
     panel,
     deskChanged(...keys) {
@@ -479,9 +595,11 @@ export function syncLibrary(db, refresh, t) {
   };
 }
 
-export async function archiveVersion(db, before, next) {
+export async function archiveVersion(db, before, next, kind = "edit") {
   await db.journal.add({
     copy: before.syncId,
+    kind,
+    keys: changedKeys(before, next),
     before,
     after: next.rev,
     removed: !!next.deleted,
