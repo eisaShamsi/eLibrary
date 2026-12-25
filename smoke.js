@@ -371,6 +371,9 @@ try {
 // Check rendered pixels so that theme filters and RTL mirroring are caught too.
 async function checkFlag(page) {
   const flag = page.locator(".about img.uae");
+  const email = page.locator(".about b + a");
+  assert.equal(await email.innerText(), "eisa.alshamsi@gmail.com");
+  assert.equal(await email.getAttribute("href"), "mailto:eisa.alshamsi@gmail.com");
   await flag.evaluate((img) => img.decode());
   const png = await flag.screenshot({ animations: "disabled" });
   const colors = await page.evaluate(async (data) => {
