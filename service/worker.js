@@ -1,10 +1,10 @@
 import { record, count, summary } from "./stats.js";
 import { lookup, clean, choose, editionDetails } from "../metadata.js";
 import { project, sources, filterResults } from "./protocol.js";
-const origin = "https://eisashamsi.github.io";
+const origins = new Set(["https://riwaqelibrary.ae", "https://eisashamsi.github.io"]);
 const headers = {
   "X-eLibrary-Monitor": "1",
-  "Access-Control-Allow-Origin": origin,
+  Vary: "Origin",
   "Access-Control-Allow-Methods": "GET, PUT, DELETE, OPTIONS",
   "Access-Control-Allow-Headers": "Authorization, Content-Type",
   "Cache-Control": "no-store",
@@ -13,38 +13,46 @@ const reply = (body, status = 200) => Response.json(body, { status, headers });
 const ttl = 7 * 86400000;
 export default {
   async fetch(req, env) {
-    const url = new URL(req.url);
-    if (req.headers.get("Origin") !== origin) return reply({}, 403);
-    if (req.method === "OPTIONS") return new Response(null, { headers });
-    const secret = env.MAINTENANCE_KEY;
-    if (secret == null) return reply({ error: "MAINTENANCE_KEY_MISSING" }, 503);
-    // Match the settings form when a clipboard adds surrounding whitespace.
-    const token = typeof secret === "string" ? secret.trim() : "";
-    // The dashboard can provision the runtime secret after first deployment.
-    // Fail closed before any job access, including the connection check.
-    if (!/^[!-~]{32,256}$/.test(token))
-      return reply({ error: "MAINTENANCE_KEY_INVALID" }, 503);
-    // Dedicated read-only route. Never forward a viewer to a job results endpoint.
-    if (url.pathname.startsWith("/watch/")) {
-      if (
-        req.method !== "GET" ||
-        !/^\/watch\/[a-f0-9-]{36}$/.test(url.pathname) ||
-        !req.headers.has("Authorization")
-      )
-        return reply({}, 403);
-      const name = "/jobs/" + url.pathname.slice(7);
-      return env.JOBS.get(env.JOBS.idFromName(name)).fetch(req);
-    }
-    if (req.headers.get("Authorization") !== "Bearer " + token)
-      return reply({}, 401);
-    if (url.pathname === "/check") return reply({ version: 1 });
-    const route = url.pathname.match(
-      /^(\/jobs\/[a-f0-9-]{36})(?:\/(status|share))?$/,
-    );
-    if (!route) return reply({}, 404);
-    return env.JOBS.get(env.JOBS.idFromName(route[1])).fetch(req);
+    const origin = req.headers.get("Origin");
+    if (!origins.has(origin)) return reply({}, 403);
+    const result = await dispatch(req, env);
+    const response = new Response(result.body, result);
+    response.headers.set("Access-Control-Allow-Origin", origin);
+    response.headers.set("Vary", "Origin");
+    return response;
   },
 };
+async function dispatch(req, env) {
+  const url = new URL(req.url);
+  if (req.method === "OPTIONS") return new Response(null, { headers });
+  const secret = env.MAINTENANCE_KEY;
+  if (secret == null) return reply({ error: "MAINTENANCE_KEY_MISSING" }, 503);
+  // Match the settings form when a clipboard adds surrounding whitespace.
+  const token = typeof secret === "string" ? secret.trim() : "";
+  // The dashboard can provision the runtime secret after first deployment.
+  // Fail closed before any job access, including the connection check.
+  if (!/^[!-~]{32,256}$/.test(token))
+    return reply({ error: "MAINTENANCE_KEY_INVALID" }, 503);
+  // Dedicated read-only route. Never forward a viewer to a job results endpoint.
+  if (url.pathname.startsWith("/watch/")) {
+    if (
+      req.method !== "GET" ||
+      !/^\/watch\/[a-f0-9-]{36}$/.test(url.pathname) ||
+      !req.headers.has("Authorization")
+    )
+      return reply({}, 403);
+    const name = "/jobs/" + url.pathname.slice(7);
+    return env.JOBS.get(env.JOBS.idFromName(name)).fetch(req);
+  }
+  if (req.headers.get("Authorization") !== "Bearer " + token)
+    return reply({}, 401);
+  if (url.pathname === "/check") return reply({ version: 1 });
+  const route = url.pathname.match(
+    /^(\/jobs\/[a-f0-9-]{36})(?:\/(status|share))?$/,
+  );
+  if (!route) return reply({}, 404);
+  return env.JOBS.get(env.JOBS.idFromName(route[1])).fetch(req);
+}
 async function search(book, prefs) {
   const signal = AbortSignal.timeout(25000);
   const rows = await lookup(clean(book.isbn), book.title, book.author, signal, {

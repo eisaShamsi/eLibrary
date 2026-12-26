@@ -1,5 +1,5 @@
 import { bindCurrency, currencyField } from "./currency.js";
-import { brand } from "./brand.js";
+import { brand, brandName, officialSite } from "./brand.js";
 import uaeFlag from "./uae.png";
 import { webSettings, forgetWeb } from "./web-covers.js";
 import { shelfOptions, shelfLabels } from "./shelves.js";
@@ -124,6 +124,29 @@ export function about(open, t) {
  <img class="uae" src="${uaeFlag}" width="108" height="54" alt="${t("علم دولة الإمارات العربية المتحدة|Flag of the United Arab Emirates")}">
  <p>${t("طُوِّر في دولة الإمارات العربية المتحدة بواسطة|Developed in the United Arab Emirates by")} <b>${t("عيسى بن راشد الحصان الشامسي|Eisa Rashid ALSHAMSI")}</b>
  <a dir="ltr" href="mailto:eisa.alshamsi@gmail.com">eisa.alshamsi@gmail.com</a></p>
+ <a href="${officialSite}" dir="ltr" target="_blank" rel="noopener">riwaqelibrary.ae</a>
+ <button type="button" id="shareSite">${t("مشاركة رابط رِواق|Share RIWAQ link")}</button>
+ <div class="guideLinks">
+ <strong>${t("دليل المستخدم|User guide in Arabic")}</strong>
+ ${["PDF", "Word", "Markdown"].map((label, index) => `<a href="./guide/Riwaq-User-Guide.${["pdf", "docx", "md"][index]}" ${index ? "download" : 'target="_blank" rel="noopener"'}>${label}</a>`).join(" ")}
+ </div>
  </section>`,
   );
+  const share = document.querySelector("#shareSite");
+  share.onclick = async () => {
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: brandName, url: officialSite });
+        return;
+      } catch (error) {
+        if (error.name === "AbortError") return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(officialSite);
+      share.textContent = t("نُسخ رابط رِواق|RIWAQ link copied");
+    } catch {
+      window.prompt(t("انسخ رابط رِواق|Copy RIWAQ link"), officialSite);
+    }
+  };
 }

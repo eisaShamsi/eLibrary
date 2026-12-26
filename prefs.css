@@ -287,6 +287,16 @@
   text-align: center;
   padding: 18px 0;
 }
+.about #shareSite {
+  margin: 6px auto 14px;
+  display: block;
+}
+.guideLinks strong {
+  display: block;
+}
+.guideLinks a {
+  padding: 10px;
+}
 .about .uae {
   color-scheme: only light;
   forced-color-adjust: none;

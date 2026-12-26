@@ -372,7 +372,7 @@ function render() {
  <label>${t("الموضوع|Topic")}<select id="digitalTopic"></select></label>
  <button id="digitalEnrich">${t("استكمال البيانات والأغلفة|Find metadata & covers")}</button>
  <button id="digitalAdd" class="primary">${icon("plus")}${t("إضافة رقمية|Add digital")}</button></section>
- <div id="info"></div><div id="results"></div><footer>${t("تُحفظ مكتبتك في هذا المتصفح. احتفظ بنسخة احتياطية دورية.|Stored in this browser. Back up regularly.")} · <a href="https://openlibrary.org/">Open Library</a> · <a href="https://www.safahat.org/books/">صفحات</a><button id="about">${t("حول التطبيق|About")}</button></footer>`;
+ <div id="info"></div><div id="results"></div><footer>${t("تُحفظ مكتبتك في هذا المتصفح. احتفظ بنسخة احتياطية دورية.|Stored in this browser. Back up regularly.")} · <a href="https://openlibrary.org/">Open Library</a> · <a href="https://www.safahat.org/books/">صفحات</a> · <a href="./guide/Riwaq-User-Guide.pdf" target="_blank" rel="noopener">${t("دليل المستخدم|User guide (Arabic)")}</a><button id="about">${t("حول التطبيق|About")}</button></footer>`;
   showTitle(t);
   $("#everywhere").onclick = () => {
     across = !across;

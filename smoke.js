@@ -17,6 +17,23 @@ try {
   assert.match(await page.innerText("dialog h2"), /متعدد الأوراق/);
   await page.click("#close");
   await page.click("#about");
+  const official = "https://riwaqelibrary.ae/";
+  assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), official);
+  assert.equal(await page.locator(".about a[dir=ltr]").last().getAttribute("href"), official);
+  await page.evaluate(() => Object.defineProperty(navigator, "share", {
+    configurable: true,
+    value: async (data) => { window.sharedSite = data; },
+  }));
+  await page.click("#shareSite");
+  assert.equal(await page.evaluate(() => window.sharedSite.url), official);
+  await page.evaluate(() => delete navigator.share);
+  const guides = await page.locator(".guideLinks a").evaluateAll(links => links.map(a => a.href));
+  assert.equal(guides.length, 3);
+  for (const guide of guides) {
+    const response = await page.request.get(guide);
+    assert.equal(response.status(), 200);
+    assert.doesNotMatch(response.headers()["content-type"], /text\/html/);
+  }
   await checkFlag(page);
   await page.click("#close");
   await page.click("#transfer");

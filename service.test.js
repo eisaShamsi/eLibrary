@@ -28,13 +28,23 @@ const storage = {
   },
 };
 const fresh = () => new LibraryJob({ storage });
-const origin = "https://eisashamsi.github.io";
+const origin = "https://riwaqelibrary.ae";
 const key = crypto.randomUUID();
 const env = {
   MAINTENANCE_KEY: key,
   JOBS: { idFromName: (n) => n, get: fresh },
 };
 const url = "https://elibrary-maintenance.test.workers.dev";
+for (const site of [origin, "https://eisashamsi.github.io", origin + ".invalid"]) {
+  const response = await api.fetch(
+    new Request(url + "/check", { method: "OPTIONS", headers: { origin: site } }),
+    env,
+  );
+  const allowed = !site.endsWith(".invalid");
+  assert.equal(response.status, allowed ? 200 : 403);
+  assert.equal(response.headers.get("Access-Control-Allow-Origin"), allowed ? site : null);
+  assert.equal(response.headers.get("Vary"), "Origin");
+}
 const pasted = await api.fetch(
   new Request(url + "/check", {
     headers: { origin, Authorization: "Bearer " + key },
@@ -42,6 +52,7 @@ const pasted = await api.fetch(
   { MAINTENANCE_KEY: " " + key + "\r\n" },
 );
 assert.equal(pasted.status, 200);
+assert.equal(pasted.headers.get("Access-Control-Allow-Origin"), origin);
 for (const secret of [
   undefined,
   "",

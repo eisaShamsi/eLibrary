@@ -2,6 +2,7 @@ import { project, sources, filterResults } from "./service/protocol.js";
 import { processBook } from "./maintenance.js";
 import { monitor } from "./monitor.js";
 import { missingMask } from "./service/stats.js";
+import { officialSite } from "./brand.js";
 import { hasCover, obtainCover } from "./covers.js";
 import { blank, catalogFields, identity } from "./metadata.js";
 const id = (lib) => "maintenance-api-" + lib;
@@ -85,7 +86,7 @@ export function remoteMaintenance({
         );
         if (remove) return;
         if (!result.viewer) throw Error();
-        const link = new URL("./watch.html", location.href);
+        const link = new URL("./watch.html", location.origin === "https://eisashamsi.github.io" ? officialSite : location.href);
         if (t("0|1") === "1") link.search = "?lang=en";
         link.hash = new URL(c.url).host + "/" + uuid + "/" + result.viewer;
         return link.href;
