@@ -28,7 +28,9 @@ try {
   assert.equal(await page.evaluate(() => window.sharedSite.url), official);
   await page.evaluate(() => delete navigator.share);
   const guides = await page.locator(".guideLinks a").evaluateAll(links => links.map(a => a.href));
-  assert.equal(guides.length, 3);
+  assert.equal(new Set(guides).size, 6);
+  assert.equal(guides.filter(url => url.includes("/guide/en/")).length, 3);
+  assert.equal(await page.locator('footer a[href$=".pdf"]').getAttribute("href"), "./guide/Riwaq-User-Guide.pdf");
   for (const guide of guides) {
     const response = await page.request.get(guide);
     assert.equal(response.status(), 200);
@@ -122,6 +124,7 @@ try {
   }
   await page.click("#close");
   await page.click("#lang");
+  assert.equal(await page.locator('footer a[href$=".pdf"]').getAttribute("href"), "./guide/en/Riwaq-User-Guide.pdf");
   await page.click("#list");
   assert.equal(await page.innerText(".bottom small"), "Read");
   assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth));

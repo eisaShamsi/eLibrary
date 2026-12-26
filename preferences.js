@@ -126,10 +126,11 @@ export function about(open, t) {
  <a dir="ltr" href="mailto:eisa.alshamsi@gmail.com">eisa.alshamsi@gmail.com</a></p>
  <a href="${officialSite}" dir="ltr" target="_blank" rel="noopener">riwaqelibrary.ae</a>
  <button type="button" id="shareSite">${t("مشاركة رابط رِواق|Share RIWAQ link")}</button>
- <div class="guideLinks">
- <strong>${t("دليل المستخدم|User guide in Arabic")}</strong>
- ${["PDF", "Word", "Markdown"].map((label, index) => `<a href="./guide/Riwaq-User-Guide.${["pdf", "docx", "md"][index]}" ${index ? "download" : 'target="_blank" rel="noopener"'}>${label}</a>`).join(" ")}
- </div>
+ ${(t("ar|en") === "ar" ? ["ar", "en"] : ["en", "ar"]).map(lang => `
+ <div class="guideLinks" lang="${lang}" dir="${lang === "ar" ? "rtl" : "ltr"}">
+ <strong>${lang === "ar" ? "دليل المستخدم بالعربية" : "English user guide"}</strong>
+ ${["PDF", "Word", "Markdown"].map((label, index) => `<a href="./guide/${lang === "ar" ? "" : "en/"}Riwaq-User-Guide.${["pdf", "docx", "md"][index]}" hreflang="${lang}" ${index ? "download" : 'target="_blank" rel="noopener"'}>${label}</a>`).join(" ")}
+ </div>`).join("")}
  </section>`,
   );
   const share = document.querySelector("#shareSite");
