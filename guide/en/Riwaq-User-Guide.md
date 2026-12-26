@@ -1,0 +1,771 @@
+# RIWAQ Illustrated User Guide
+
+Catalog print books, ebooks and audiobooks, organize your shelves and continue reading across devices.
+
+[Open RIWAQ](https://riwaqelibrary.ae/)
+
+Gold outlines mark the controls used in each step. Screenshots show the English interface with sample data and simulated cloud accounts.
+
+![Library selector and reading totals](https://riwaqelibrary.ae/guide/en/images/2.png)
+
+## Contents
+
+- [Getting started](#ch1)
+
+- [Finding your way around](#ch2)
+
+- [Libraries and shelf locations](#ch3)
+
+- [Books magazines and references](#ch4)
+
+- [Camera scans and page text](#ch5)
+
+- [Classification and related copies](#ch6)
+
+- [Search and discovery](#ch7)
+
+- [Importing digital files](#ch8)
+
+- [Arabic catalogs and book links](#ch9)
+
+- [Store profiles and purchase lists](#ch10)
+
+- [Reading and listening](#ch11)
+
+- [Metadata and cover maintenance](#ch12)
+
+- [Acquisition and collection value](#ch13)
+
+- [Loans and shelf inventory](#ch14)
+
+- [Importing spreadsheets and tables](#ch15)
+
+- [Backup and recovery](#ch16)
+
+- [Connecting a cloud account](#ch17)
+
+- [Restoring on a new device](#ch18)
+
+- [Testing two way sync](#ch19)
+
+- [Transferring books and progress](#ch20)
+
+- [Troubleshooting and privacy](#ch21)
+
+<a id="ch1"></a>
+
+## Getting started
+
+### Your first visit
+
+RIWAQ keeps a record of each copy you own. Start with a print book you can check against its catalog entry. You can add a digital edition later and link the two.
+
+1. Open https://riwaqelibrary.ae/ in a regular window. Bookmark this address. If the page opens in Arabic, select English at the top.
+
+![Open https://riwaqelibrary.ae/ in a regular window](https://riwaqelibrary.ae/guide/en/images/4.png)
+
+2. Explore a sample card. Choose Start empty when you are ready to build your collection. Saving your first real item also removes the examples.
+
+![Explore a sample card](https://riwaqelibrary.ae/guide/en/images/5.png)
+
+3. Select Edit beside the library name. Enter Home Library and a location such as Living room. Save the library, then choose Add item.
+
+![Select Edit beside the library name](https://riwaqelibrary.ae/guide/en/images/6.png)
+
+4. Enter the title, author and shelf location. Select Save to library.
+
+![Enter the title, author and shelf location](https://riwaqelibrary.ae/guide/en/images/601.png)
+
+### Find your first book
+
+5. Type a distinctive word from the title. Open the result, check the location and clear the search box to see the rest of your books.
+
+![Type a distinctive word from the title](https://riwaqelibrary.ae/guide/en/images/7.png)
+
+### Already have a library
+
+If you synced your previous device, start with chapter 18. Use the same cloud account and categories. Check what arrives before importing a backup to avoid duplicate entries.
+
+6. If you only have a catalog export, open Import & export and follow chapter 16. Choose the file for the library you want to restore.
+
+![If you only have a catalog export, open Import & export and follow chapter 16](https://riwaqelibrary.ae/guide/en/images/9.png)
+
+> **Tip**  Local data belongs to one browser profile on one device and one site address. If a new browser shows sample books, check the original browser before clearing any data.
+
+<a id="ch2"></a>
+
+## Finding your way around
+
+### Choose where to work
+
+1. The language button shows the language you can switch to. When it reads العربية, the current interface is English. Use the gear for Settings.
+
+![The language button shows the language you can switch to](https://riwaqelibrary.ae/guide/en/images/12.png)
+
+2. Use the library selector to change collections. Edit changes the current library’s identity. New library creates a separate collection.
+
+![Use the library selector to change collections](https://riwaqelibrary.ae/guide/en/images/14.png)
+
+3. Select Read, Reading or Unread on the statistics card to narrow the display. Select Total items to include all reading states again.
+
+![Select Read, Reading or Unread on the statistics card to narrow the display](https://riwaqelibrary.ae/guide/en/images/15.png)
+
+### Tools and results
+
+4. Choose Discover to compare editions and series. Book fair lets you check a possible purchase. More opens inventory, maintenance and reporting tools.
+
+![Choose Discover to compare editions and series](https://riwaqelibrary.ae/guide/en/images/16.png)
+
+5. Choose a format below the search box, then use Filter, the sort menu and the display buttons to refine the results.
+
+![Choose a format below the search box, then use Filter, the sort menu and the display buttons to refine the results](https://riwaqelibrary.ae/guide/en/images/17.png)
+
+6. Each card counts in one tab. Print books, Magazines and References cover physical items. Digital library and Audiobooks group the other formats. Counts reflect the active library, query and filters.
+
+![Each card counts in one tab](https://riwaqelibrary.ae/guide/en/images/19.png)
+
+> **Tip**  Seventeen print copies, two ebooks and one recording give you twenty cards. You may have fewer distinct titles if you own multiple editions.
+
+<a id="ch3"></a>
+
+## Libraries and shelf locations
+
+### Set up two collections
+
+1. Choose Edit for your first library. Give it a name and location. Select a color or background for its title card, then save. Existing items stay in this library.
+
+![Choose Edit for your first library](https://riwaqelibrary.ae/guide/en/images/24.png)
+
+2. Choose New library and enter Office Library. Save it, then switch between the two names and check the title card.
+
+![Choose New library and enter Office Library](https://riwaqelibrary.ae/guide/en/images/25.png)
+
+3. Give each physical shelf a consistent name. Use the same spelling of Study, Cabinet B, Shelf 3 on every card for that row. This makes shelf inventory more reliable.
+
+![Give each physical shelf a consistent name](https://riwaqelibrary.ae/guide/en/images/26.png)
+
+### View one library or several
+
+4. Select All libraries to search across collections. Check the library on each result. Select the same control again to return to the current collection.
+
+![Select All libraries to search across collections](https://riwaqelibrary.ae/guide/en/images/27.png)
+
+5. Choose the grid for covers, the list for longer titles or the shelf icon for a bookcase. On a narrow screen, scroll a shelf sideways.
+
+![Choose the grid for covers, the list for longer titles or the shelf icon for a bookcase](https://riwaqelibrary.ae/guide/en/images/29.png)
+
+6. In the shelf settings choose one to six shelves per page and one to sixteen books per shelf. Adjust the finish, color and thickness. In Settings you can also change fonts, theme, cover size, ratings and location display.
+
+![In the shelf settings choose one to six shelves per page and one to sixteen books per shelf](https://riwaqelibrary.ae/guide/en/images/30.png)
+
+> **Tip**  Changing the look of a shelf has no effect on the physical location recorded on a card. Update the location field when you move a copy.
+
+<a id="ch4"></a>
+
+## Books magazines and references
+
+### Describe the edition in hand
+
+1. Select the destination library and choose Add item. Copy the title and author from the title page. Check the publication details on the copyright page.
+
+![Select the destination library and choose Add item](https://riwaqelibrary.ae/guide/en/images/33.png)
+
+2. Choose the item type and check Copy format. Select Print for a physical book. Check older entries without a file or link if their format looks wrong.
+
+![Choose the item type and check Copy format](https://riwaqelibrary.ae/guide/en/images/35.png)
+
+3. Enter the ISBN and leave the field to start a lookup. Without an ISBN, enter a title and author, then choose Find details and cover.
+
+![Enter the ISBN and leave the field to start a lookup](https://riwaqelibrary.ae/guide/en/images/36.png)
+
+### Review and save
+
+4. Compare the suggested publisher, language, year and edition with your copy. Accept the matching cover and fill any remaining details yourself.
+
+![Compare the suggested publisher, language, year and edition with your copy](https://riwaqelibrary.ae/guide/en/images/37.png)
+
+5. Set the reading status, shelf and condition. Rate from one to five stars if you wish. Clear the rating to remove it. Save and reopen the card to check the result.
+
+![Set the reading status, shelf and condition](https://riwaqelibrary.ae/guide/en/images/38.png)
+
+6. For a magazine, keep the title consistent across issues and enter each issue number and date. For a series, record the part number and a shared series name.
+
+![For a magazine, keep the title consistent across issues and enter each issue number and date](https://riwaqelibrary.ae/guide/en/images/40.png)
+
+7. If you keep two copies in different places, create a card for each one. The Copies field alone does not create separate records for loans or ratings.
+
+![If you keep two copies in different places, create a card for each one](https://riwaqelibrary.ae/guide/en/images/41.png)
+
+<a id="ch5"></a>
+
+## Camera scans and page text
+
+### Identify a book from an image
+
+1. Select the camera beside the search box to look for a book you already own. Choose a clear image or take a photo if your device supports it.
+
+![Select the camera beside the search box to look for a book you already own](https://riwaqelibrary.ae/guide/en/images/46.png)
+
+2. To enter a barcode, choose Add item and expand Scan barcode or recognize cover. Select Scan with camera. Allow camera access and frame the whole barcode without glare.
+
+![To enter a barcode, choose Add item and expand Scan barcode or recognize cover](https://riwaqelibrary.ae/guide/en/images/47.png)
+
+3. Compare the match with the actual edition. If the scan fails, enter the printed digits or use Find details and cover. Check All libraries before adding another copy.
+
+![Compare the match with the actual edition](https://riwaqelibrary.ae/guide/en/images/48.png)
+
+### Read a scanned PDF page
+
+4. Open a PDF card and expand its page recognition tool. Enter the page’s position in the file. The cover and front matter can shift printed page numbers.
+
+![Open a PDF card and expand its page recognition tool](https://riwaqelibrary.ae/guide/en/images/50.png)
+
+5. Select Read page. RIWAQ processes Arabic and English text locally. The first use may require an internet connection. Check names, dates and digits against the page.
+
+![Select Read page](https://riwaqelibrary.ae/guide/en/images/51.png)
+
+6. Correct the text. Select the relevant words, choose a field and apply the selection or an extracted suggestion. Repeat for the copyright page, then save the card.
+
+![Correct the text](https://riwaqelibrary.ae/guide/en/images/52.png)
+
+> **Tip**  If the author and translator appear together, separate them before saving. Accurate names make translations easier to find later.
+
+<a id="ch6"></a>
+
+## Classification and related copies
+
+### Assign a local call number
+
+A class describes the subject. A call number identifies a copy in your system. The location tells you where to pick it up.
+
+1. Expand the classification section and choose a main class in Dewey or Library of Congress. Use the specific edition’s catalog record for more detailed subdivisions.
+
+![Expand the classification section and choose a main class in Dewey or Library of Congress](https://riwaqelibrary.ae/guide/en/images/57.png)
+
+2. You can keep both codes. The example uses Dewey 900 for history and geography. To keep leading zeros in a spreadsheet, format these columns as text.
+
+![You can keep both codes](https://riwaqelibrary.ae/guide/en/images/58.png)
+
+3. Select Suggest local call number. Check the proposed class and sequence, such as 900 / 001, before printing labels. Try searching by that number.
+
+![Select Suggest local call number](https://riwaqelibrary.ae/guide/en/images/59.png)
+
+### Connect editions of a work
+
+4. Enter a uniform title, alternative names, series and contents in the copy and series section. Use the same series name and number the parts from 1. In Discover, review groups by edition for gaps.
+
+![Enter a uniform title, alternative names, series and contents in the copy and series section](https://riwaqelibrary.ae/guide/en/images/61.png)
+
+5. On a saved card, expand Link copies and editions. Select a match or search across libraries. Save the card. To connect several copies, use the same reference card for each.
+
+![On a saved card, expand Link copies and editions](https://riwaqelibrary.ae/guide/en/images/62.png)
+
+### Check the relationship
+
+In Discover, inspect linked copies. To undo a link, reopen the card where you created it, unlink and save. Each copy retains its own catalog entry.
+
+> **Tip**  For a print edition and a translated ebook, keep the translator, publication year and cover specific to each edition. Link the cards so that you can find both from the same work.
+
+<a id="ch7"></a>
+
+## Search and discovery
+
+### Start broad and narrow the results
+
+1. Select All libraries and All. Search for a distinctive title word, author, ISBN or local call number. Remove one condition at a time if no results appear.
+
+![Select All libraries and All](https://riwaqelibrary.ae/guide/en/images/67.png)
+
+2. Use Filter to narrow the list. Sort by publisher, shelf, highest rating or last edit. Missing covers first is useful when checking your catalog.
+
+![Use Filter to narrow the list](https://riwaqelibrary.ae/guide/en/images/68.png)
+
+3. In More, choose Ask the librarian. Try “Unread books about history”. Simplify the question if needed, then save a useful search as a smart shelf when available.
+
+![In More, choose Ask the librarian](https://riwaqelibrary.ae/guide/en/images/69.png)
+
+### Compare works before buying
+
+4. Open Discover to review similar works. Ask the librarian to identify Arabic counterparts to English books. Check author and uniform title before linking. Where supported, use the on-device semantic analysis option for a closer comparison.
+
+![Open Discover to review similar works](https://riwaqelibrary.ae/guide/en/images/71.png)
+
+5. At a book fair, open Book fair and scan the barcode or enter a title. Check every library for a matching copy. Add the book to your wish list if you plan to decide later.
+
+![At a book fair, open Book fair and scan the barcode or enter a title](https://riwaqelibrary.ae/guide/en/images/72.png)
+
+> **Tip**  Two identical titles may be different books. Compare the author, language, translation, publication year and edition before deciding to skip a purchase or combine records.
+
+<a id="ch8"></a>
+
+## Importing digital files
+
+### Try a small batch
+
+Test a text document, a scanned book and a file without metadata before adding a large archive. Verify that each opens on your device.
+
+1. Choose the receiving library, then Digital library and Add digital. Check the destination in the dialog, particularly when All libraries is active.
+
+![Choose the receiving library, then Digital library and Add digital](https://riwaqelibrary.ae/guide/en/images/77.png)
+
+2. Choose Add files for individual PDF, EPUB or TXT files. Scan folder checks nested folders in supported browsers. The limit is 300 MiB per file.
+
+![Choose Add files for individual PDF, EPUB or TXT files](https://riwaqelibrary.ae/guide/en/images/78.png)
+
+3. To read after disconnecting the drive, check Keep a reading copy in this browser before importing. Check available device storage first.
+
+![To read after disconnecting the drive, check Keep a reading copy in this browser before importing](https://riwaqelibrary.ae/guide/en/images/79.png)
+
+### Review the import
+
+4. Leave the window open. Check the counts for added, duplicate and failed files. If you stop the scan, the current file finishes first. Select the folder again to continue. RIWAQ skips identical files in the same library even when renamed.
+
+![Leave the window open](https://riwaqelibrary.ae/guide/en/images/80.png)
+
+5. Open a new card. RIWAQ checks the first few PDF pages for text and uses the first page as a cover. If the filename appears as the title or the cover is blank, correct it before running maintenance.
+
+![Open a new card](https://riwaqelibrary.ae/guide/en/images/82.png)
+
+> **Tip**  Keep the original files. Browser permission can expire, and clearing site data can erase local copies. Chapter 20 explains how to transfer selected files to another device.
+
+<a id="ch9"></a>
+
+## Arabic catalogs and book links
+
+### Find a book in Shamela or Hindawi
+
+Under Digital library, select Add digital and Libraries & platforms. Use a link when you read on the provider’s site and want to find the title in your catalog.
+
+1. Choose Shamela and enter a title, author or book number. For Hindawi, search by title. Only the first 50 results appear, so add a distinctive word if necessary. Arabic catalog titles retain their original spelling.
+
+![Choose Shamela and enter a title, author or book number](https://riwaqelibrary.ae/guide/en/images/87.png)
+
+2. Check the title and author, then select the matching results.
+
+![Check the title and author, then select the matching results](https://riwaqelibrary.ae/guide/en/images/88.png)
+
+3. Choose Save selected. Open the saved card and check that its link leads to the intended book.
+
+![Choose Save selected](https://riwaqelibrary.ae/guide/en/images/881.png)
+
+### Add a product page
+
+4. If you have a link, choose Book link and paste the public HTTPS address. RIWAQ can fill known Shamela links from its local index.
+
+![If you have a link, choose Book link and paste the public HTTPS address](https://riwaqelibrary.ae/guide/en/images/89.png)
+
+5. For Neelwafurat, select the store and import a saved HTML product page. RIWAQ reads its metadata when available. For a longer list, put the product code in the ID column.
+
+![For Neelwafurat, select the store and import a saved HTML product page](https://riwaqelibrary.ae/guide/en/images/91.png)
+
+6. Alternatively, paste one entry per line. Separate the title and public link with a tab, or use “Title — Author — URL”. Review the preview. A title alone may create a search link instead of a product page.
+
+![Alternatively, paste one entry per line](https://riwaqelibrary.ae/guide/en/images/92.png)
+
+> **Tip**  Use public links only. Avoid order receipts and temporary sign-in URLs. A platform may still require a purchase or sign-in to read the book.
+
+<a id="ch10"></a>
+
+## Store profiles and purchase lists
+
+### Apple Books and Kindle
+
+A store profile distinguishes purchases by account and country. Give it a nickname. Do not put passwords in profile names or import files.
+
+1. Choose the store under Libraries & platforms, select Add profile and set Store country. Repeat for other accounts. Apple Books searches use that country. An explicit storefront link retains its own region.
+
+![Choose the store under Libraries & platforms, select Add profile and set Store country](https://riwaqelibrary.ae/guide/en/images/97.png)
+
+2. Prepare a list from your purchase history or exported data. Unzip archives locally and select only the books table. Keep title, author, link and identifier. Use ASIN for Kindle.
+
+![Prepare a list from your purchase history or exported data](https://riwaqelibrary.ae/guide/en/images/98.png)
+
+### Preview and organize your list
+
+3. Use one platform per list. Import CSV, TSV, XLSX or a JSON array of records. You can also read text from a screenshot and correct it. Review a few entries before saving the whole batch.
+
+![Use one platform per list](https://riwaqelibrary.ae/guide/en/images/99.png)
+
+4. Use Source to filter by account. On another device you may need to rename the profile code. You can catalog the same title under two accounts.
+
+![Use Source to filter by account](https://riwaqelibrary.ae/guide/en/images/100.png)
+
+5. For Google Play Books, select Choose Google Books account. Authorize the account, choose a shelf, preview the entries and select the books to keep. This temporary authorization is separate from Google Drive sync.
+
+![For Google Play Books, select Choose Google Books account](https://riwaqelibrary.ae/guide/en/images/102.png)
+
+> **Tip**  Apple Books and Kindle profiles organize records. They do not automatically retrieve your purchases. Protected titles and reading positions stay with the provider.
+
+<a id="ch11"></a>
+
+## Reading and listening
+
+### Use the built-in reader
+
+1. Select Digital library, open a card and choose Open book. For a PDF, use Previous and Next or enter the page’s position in the file.
+
+![Select Digital library, open a card and choose Open book](https://riwaqelibrary.ae/guide/en/images/107.png)
+
+2. EPUB text follows the chapter order without the original layout or inline pictures. RIWAQ divides EPUB and TXT text into fixed pages so changing screen size does not change the page number.
+
+![EPUB text follows the chapter order without the original layout or inline pictures](https://riwaqelibrary.ae/guide/en/images/108.png)
+
+3. Choose Close and reopen the book to check the saved page. RIWAQ records the page number, not the scroll offset. An external viewer does not report progress to RIWAQ.
+
+![Choose Close and reopen the book to check the saved page](https://riwaqelibrary.ae/guide/en/images/109.png)
+
+### Listen to a recording
+
+4. Select Audiobooks and Add audiobook. Choose an unprotected MP3, M4A, M4B, WAV or OGG file that your device can play. Open the card and choose Listen. The player saves elapsed seconds and resets to the beginning when the recording finishes.
+
+![Select Audiobooks and Add audiobook](https://riwaqelibrary.ae/guide/en/images/111.png)
+
+### Browse by subject
+
+5. In Digital library, choose a Source, then a System and Topic. Each book’s main section comes from its saved classification code. Review unclassified entries, correct the card and check the topic again.
+
+![In Digital library, choose a Source, then a System and Topic](https://riwaqelibrary.ae/guide/en/images/113.png)
+
+> **Tip**  Switching the display between Dewey and Library of Congress does not translate codes. If a title appears under only one system, check the other classification field.
+
+<a id="ch12"></a>
+
+## Metadata and cover maintenance
+
+### Understand the maintenance panel
+
+Export a backup first. Test a small group of editions you know well and review the matches before expanding your search.
+
+1. Expand Maintenance and select a field such as Publisher. The results show cards missing that field. One item can lack several fields, so adding the missing counts will overstate the number of affected books.
+
+![Expand Maintenance and select a field such as Publisher](https://riwaqelibrary.ae/guide/en/images/118.png)
+
+2. Check the enabled sources in Settings. Lookups may send ISBNs, titles and author names to these services. Enter personal details such as shelf, price and acquisition date yourself.
+
+![Check the enabled sources in Settings](https://riwaqelibrary.ae/guide/en/images/119.png)
+
+### Fill gaps and check the match
+
+3. For digital titles, filter your results and select Find metadata & covers. The check includes every page of matching results.
+
+![For digital titles, filter your results and select Find metadata & covers](https://riwaqelibrary.ae/guide/en/images/120.png)
+
+4. Choose Start check. Keep the window open until the check finishes.
+
+![Choose Start check](https://riwaqelibrary.ae/guide/en/images/1201.png)
+
+5. For images only, use Find missing covers only. Open Review covers and compare language, publisher and edition. For uncertain matches, filter for items needing review and choose Find details and cover on the card.
+
+![For images only, use Find missing covers only](https://riwaqelibrary.ae/guide/en/images/122.png)
+
+6. Check the separate counts for saved images, links and missing covers. If an external image stops loading, upload a suitable image you own.
+
+![Check the separate counts for saved images, links and missing covers](https://riwaqelibrary.ae/guide/en/images/123.png)
+
+> **Tip**  Pending work counts maintenance tasks. Check sync status separately. Pause and resume as needed. Continuing after closure depends on device and browser support.
+
+<a id="ch13"></a>
+
+## Acquisition and collection value
+
+### Record the cost of a copy
+
+1. Select an acquisition method, such as purchase, gift, exchange, inheritance or donation. Record the source and date even when no money changed hands.
+
+![Select an acquisition method, such as purchase, gift, exchange, inheritance or donation](https://riwaqelibrary.ae/guide/en/images/128.png)
+
+2. Enter the price without thousands separators and select a currency. For a purchase of 125 dirhams, enter 125. A price may select Purchase automatically when the method is blank.
+
+![Enter the price without thousands separators and select a currency](https://riwaqelibrary.ae/guide/en/images/129.png)
+
+3. Save and reopen the card to check the currency and date. Changing the method from purchase to gift or another non-purchase method clears the price and currency on save.
+
+![Save and reopen the card to check the currency and date](https://riwaqelibrary.ae/guide/en/images/130.png)
+
+### Prepare a report
+
+4. Choose More and Collection value. Check the default currency in Settings. The report uses exchange rates for the purchase date and attributes loans to the original library. If conversion fails, check dates and currency codes before retrying.
+
+![Choose More and Collection value](https://riwaqelibrary.ae/guide/en/images/132.png)
+
+5. Select a single library or All libraries under Print and export scope. Print or save a PDF for review. Choose Excel for calculations. Check for private financial information before sharing.
+
+![Select a single library or All libraries under Print and export scope](https://riwaqelibrary.ae/guide/en/images/133.png)
+
+### Interpret the total
+
+The total reflects recorded acquisition prices. Missing prices or unsuccessful conversions can leave it incomplete. A book’s star rating records your opinion of the content independently of cost.
+
+> **Tip**  A purchase report does not estimate current resale or insurance value. Keep invoices separately if you need evidence of a purchase.
+
+<a id="ch14"></a>
+
+## Loans and shelf inventory
+
+### Transfer a copy between libraries
+
+1. Open the exact copy and verify the call number and current location. Change its library and choose Temporary loan if you expect it back. Use a permanent transfer for a lasting move.
+
+![Open the exact copy and verify the call number and current location](https://riwaqelibrary.ae/guide/en/images/138.png)
+
+2. Choose Condition at transfer, enter the new shelf and add a return date if needed. Save and locate the copy in the receiving library before creating any new record.
+
+![Choose Condition at transfer, enter the new shelf and add a return date if needed](https://riwaqelibrary.ae/guide/en/images/139.png)
+
+3. In the original library, expand Books on loan elsewhere. Choose the copy and return it to its previous shelf, or make the transfer permanent if it will stay with the borrower.
+
+![In the original library, expand Books on loan elsewhere](https://riwaqelibrary.ae/guide/en/images/140.png)
+
+### Check a physical shelf
+
+4. In More, select Shelf inventory and choose the scope. Scan individual copy labels or search by title. Confirm any proposed matches from photos. Record discrepancies before switching scope or closing the dialog because either action ends the inventory session.
+
+![In More, select Shelf inventory and choose the scope](https://riwaqelibrary.ae/guide/en/images/142.png)
+
+5. Open Shelf memory and associate one clear photograph with a named shelf. Select a copy and mark its position on the image. Reconnect the photo if the location name changes. Replacing the image resets its positions.
+
+![Open Shelf memory and associate one clear photograph with a named shelf](https://riwaqelibrary.ae/guide/en/images/143.png)
+
+> **Tip**  Inventory does not move records. Before using Bulk edit results or Print copy labels, check the filters and the total count. These actions cover results on all pages.
+
+<a id="ch15"></a>
+
+## Importing spreadsheets and tables
+
+### Prepare and map the fields
+
+Before moving an entire spreadsheet, try a few rows. Export Excel from RIWAQ to obtain sample column headings.
+
+1. Use one row per copy and one column per field. Start with Title, Author, Publisher, Issue and ISBN. Format ISBN, DDC, LCC and Call number as text to preserve leading zeros.
+
+![Use one row per copy and one column per field](https://riwaqelibrary.ae/guide/en/images/148.png)
+
+2. Choose the destination library, open Import & export and select an XLSX workbook, a DOCX document with tables or a UTF-8 CSV file.
+
+![Choose the destination library, open Import & export and select an XLSX workbook, a DOCX document with tables or a UTF-8 CSV file](https://riwaqelibrary.ae/guide/en/images/149.png)
+
+3. Expand Review field mapping for each sheet or table. Set the direction and number of the header row or column. Enter 0 if the table has no headers and map the title manually.
+
+![Expand Review field mapping for each sheet or table](https://riwaqelibrary.ae/guide/en/images/150.png)
+
+### Check for duplicate records
+
+4. Examine the preview. Confirm that author and publisher are in the right fields and that issue numbers have not been lost. Check the valid, missing-title and possible-duplicate counts before confirming the import.
+
+![Examine the preview](https://riwaqelibrary.ae/guide/en/images/151.png)
+
+5. RIWAQ compares ISBN and issue number. If ISBN is missing, it compares title, author and issue number. Leave Skip possible duplicates checked to avoid importing existing entries and repeats within the file.
+
+![RIWAQ compares ISBN and issue number](https://riwaqelibrary.ae/guide/en/images/153.png)
+
+### When to keep another copy
+
+Clear the option only if you want separate copies. After saving, compare the new count against your sample. Record different shelf locations for copies you plan to track independently.
+
+> **Tip**  An import adds records. To correct existing records, edit individual cards or use a tightly filtered bulk edit. Keep your original file until you have checked the result.
+
+<a id="ch16"></a>
+
+## Backup and recovery
+
+### Export each library separately
+
+Make an independent backup before a large import, transfer or bulk deletion. Sync can propagate a deletion across devices while a dated backup preserves an earlier state.
+
+1. Turn off All libraries, choose one collection and clear search and filters. Open Import & export. Check that the count beside Export my library matches your collection.
+
+![Turn off All libraries, choose one collection and clear search and filters](https://riwaqelibrary.ae/guide/en/images/158.png)
+
+2. Choose JSON to include item details and embedded uploaded images. Confirm that the download finished and the file is not empty. Add the library name and date to the filename, keeping the extension.
+
+![Choose JSON to include item details and embedded uploaded images](https://riwaqelibrary.ae/guide/en/images/159.png)
+
+3. Switch libraries and repeat. Keep a second copy elsewhere and save the original ebook and audio files separately.
+
+![Switch libraries and repeat](https://riwaqelibrary.ae/guide/en/images/160.png)
+
+### Restore a saved catalog
+
+4. Choose the correct destination library. Open Import & export and select its JSON file. Review the counts and possible duplicates before importing. Inspect a sample of titles, covers and shelf locations afterward.
+
+![Choose the correct destination library](https://riwaqelibrary.ae/guide/en/images/162.png)
+
+### Choose one recovery path
+
+If you already have a synced catalog, try restoring from the same cloud account first. This helps preserve links across libraries. Keep the exported files in reserve and identify any missing records before adding more.
+
+Do not repeat an import simply because a large result set is slow to appear. Clear search filters and verify which library is selected.
+
+> **Tip**  To test a backup, use another browser profile without cloud sync. Import the file there and inspect a few entries. Keep that test profile disconnected from your live account.
+
+<a id="ch17"></a>
+
+## Connecting a cloud account
+
+### Choose what to sync
+
+Start with the provider that holds your existing catalog. Selecting another provider does not transfer a previous cloud library to that service.
+
+1. In Settings, select All libraries’ items, covers and deletions and Library names, locations, cards and backgrounds. Match the choices on every device.
+
+![In Settings, select All libraries’ items, covers and deletions and Library names, locations, cards and backgrounds](https://riwaqelibrary.ae/guide/en/images/168.png)
+
+2. Under Cloud account sync choose Storage location. Set Sync schedule to Manual for the first connection.
+
+![Under Cloud account sync choose Storage location](https://riwaqelibrary.ae/guide/en/images/169.png)
+
+3. Select Sign in and check the account on the provider’s page. Approve only the permissions you understand.
+
+![Select Sign in and check the account on the provider’s page](https://riwaqelibrary.ae/guide/en/images/1691.png)
+
+### Check the destination
+
+4. Before accepting the merge, confirm the account and storage path. Look for Connected. In Manual mode, Sync now starts the merge, including deletions. The screens here use a simulated account.
+
+![Before accepting the merge, confirm the account and storage path](https://riwaqelibrary.ae/guide/en/images/170.png)
+
+5. Google Drive uses eLibrary. Microsoft OneDrive uses an app folder inside Apps. An organization may require administrator approval.
+
+![Google Drive uses eLibrary](https://riwaqelibrary.ae/guide/en/images/172.png)
+
+6. Apple iCloud uses the private CloudKit database. If a session expires, sign in again from Settings.
+
+![Apple iCloud uses the private CloudKit database](https://riwaqelibrary.ae/guide/en/images/1721.png)
+
+7. For folder sync, choose the same dedicated synced folder on each device and grant browser access. Wait for the provider to upload changes too. Direct account sync is often easier on phones.
+
+![For folder sync, choose the same dedicated synced folder on each device and grant browser access](https://riwaqelibrary.ae/guide/en/images/173.png)
+
+> **Tip**  Review optional shelf photos, positions, wish lists, smart shelves and recovery history on each device. History can include deleted notes, covers and prices.
+
+<a id="ch18"></a>
+
+## Restoring on a new device
+
+### Prepare the device with the complete catalog
+
+Use this process when changing devices, browsers or site addresses. A browser can show an empty collection on a new domain even when the original catalog is intact.
+
+1. Export a dated JSON file for each library. Note library names, item counts by format and a few titles whose cover and shelf you can verify.
+
+![Export a dated JSON file for each library](https://riwaqelibrary.ae/guide/en/images/178.png)
+
+2. Check the provider, account and sync categories. Choose Sync now and wait for Synced. Pause editing during the transfer and retain the original browser data.
+
+![Check the provider, account and sync categories](https://riwaqelibrary.ae/guide/en/images/179.png)
+
+> **Tip**  Keep your original device and backup files available until you have verified the second device.
+
+### Restore on the receiving device
+
+3. Open https://riwaqelibrary.ae/ and select Settings. Back up any real items already on the receiving device. A sync merges both ways and can carry deletions.
+
+![Open https://riwaqelibrary.ae/ and select Settings](https://riwaqelibrary.ae/guide/en/images/181.png)
+
+4. Choose the same provider, account and categories. Select Manual before signing in. Once connected, select Sync now once. Leave the page open until it finishes.
+
+![Choose the same provider, account and categories](https://riwaqelibrary.ae/guide/en/images/182.png)
+
+5. Check each library separately and then All libraries. Clear filters and compare counts and sample cards. If a name is missing, check the library card category before creating a replacement library.
+
+![Check each library separately and then All libraries](https://riwaqelibrary.ae/guide/en/images/183.png)
+
+> **Tip**  A title and cover confirm that the catalog card arrived. Test the actual book and its reading position separately using chapter 20.
+
+<a id="ch19"></a>
+
+## Testing two way sync
+
+### Choose the schedule
+
+1. Open Settings and Cloud account sync on both devices. Change the Manual setting shown here to On change for this test.
+
+![Open Settings and Cloud account sync on both devices](https://riwaqelibrary.ae/guide/en/images/186.png)
+
+2. Manual runs when you choose Sync now. On launch runs when you open the app with an active session. On change queues saves after about one second and checks for updates every 30 seconds while the app is visible. Network transfer can take longer.
+
+![Manual runs when you choose Sync now](https://riwaqelibrary.ae/guide/en/images/188.png)
+
+3. On device one, create a print item titled Sync test with author RIWAQ. Save it. Leave both apps visible for a minute without selecting Sync now.
+
+![On device one, create a print item titled Sync test with author RIWAQ](https://riwaqelibrary.ae/guide/en/images/190.png)
+
+### Verify the return trip
+
+4. On device two, search for Sync test. When it appears, change the author to RIWAQ Library and save. Wait, then reopen the card on device one. The edited name confirms the return trip.
+
+![On device two, search for Sync test](https://riwaqelibrary.ae/guide/en/images/191.png)
+
+5. Delete only the test card on device one. Confirm it disappears from device two and both counts return to their starting values.
+
+![Delete only the test card on device one](https://riwaqelibrary.ae/guide/en/images/192.png)
+
+6. If nothing arrives, check the network, account, library and session. Sign in again if necessary. Try Sync now and note the result or error.
+
+![If nothing arrives, check the network, account, library and session](https://riwaqelibrary.ae/guide/en/images/194.png)
+
+> **Tip**  A successful manual sync confirms the connection. Repeat a small change without pressing Sync now to verify automatic sync.
+
+<a id="ch20"></a>
+
+## Transferring books and progress
+
+### Send a file from the first device
+
+Use a small book you have permission to copy. Its catalog card, reading file and saved position must all reach the receiving device.
+
+1. Connect the same cloud account and enable item sync on both devices. Under Reading files check Sync selected files and reading position on each device.
+
+![Connect the same cloud account and enable item sync on both devices](https://riwaqelibrary.ae/guide/en/images/199.png)
+
+2. Open the upload selection, choose a library and mark the books you want. Check size and free space. Select Upload or resume. Keep the window open through verification, which can use additional bandwidth.
+
+![Open the upload selection, choose a library and mark the books you want](https://riwaqelibrary.ae/guide/en/images/200.png)
+
+### Continue on the second device
+
+3. On the first device, read to page 12 or pause a recording at a known time. Wait for Position synced. If you see Position saved on device, check connectivity and the reading file setting before switching devices.
+
+![On the first device, read to page 12 or pause a recording at a known time](https://riwaqelibrary.ae/guide/en/images/201.png)
+
+4. On the second device sync the catalog, open the card and select Open book or Listen. Reopen a book already on screen to refresh progress. Select Keep offline for local access. Use automatic clocks on both devices so timestamps agree.
+
+![On the second device sync the catalog, open the card and select Open book or Listen](https://riwaqelibrary.ae/guide/en/images/203.png)
+
+5. After an interruption, reconnect. Use Relink if permission expired, then Upload or resume. Leave the names of stored file parts intact.
+
+![After an interruption, reconnect](https://riwaqelibrary.ae/guide/en/images/204.png)
+
+> **Tip**  Identical copies may share a file and position. Forget local file removes local access or the browser copy. Check all affected cards before Delete cloud copy, which can be permanent.
+
+<a id="ch21"></a>
+
+## Troubleshooting and privacy
+
+### Resolve a difference between devices
+
+Find the last device with the correct records and back it up. Avoid repeating imports or deleting similar entries until you know why the results differ.
+
+1. Clear the query and filters. Check All, the library, account and sync categories. Open More, Data safety & catalog quality, then Devices & sync conflicts.
+
+![Clear the query and filters](https://riwaqelibrary.ae/guide/en/images/209.png)
+
+2. Select Refresh. An empty list means there are no listed conflicts. If one appears, choose Review conflict. Compare the fields before selecting Keep current or Apply alternative. Write down any details needed from both versions, then edit and verify on both devices.
+
+![Select Refresh](https://riwaqelibrary.ae/guide/en/images/210.png)
+
+### Recover an edit or a missing file
+
+3. For an accidental change, open More and History and trash. Inspect the previous entry before restoring. A restore creates a new change that sync can send to other devices. If no version is available, inspect a backup in a separate browser. Keep history until the problem is resolved.
+
+![For an accidental change, open More and History and trash](https://riwaqelibrary.ae/guide/en/images/212.png)
+
+4. For a card that will not open, choose Data safety & catalog quality, Digital file health and Verify files. Connect the drive, check access and relink the original or confirm its upload. For store links, check the purchase account and storefront.
+
+![For a card that will not open, choose Data safety & catalog quality, Digital file health and Verify files](https://riwaqelibrary.ae/guide/en/images/214.png)
+
+### Keep support requests private
+
+Share the browser name, step and exact error. Hide email addresses, private titles, access tokens and codes from screenshots.
+
+> **Tip**  Keep sync files in private storage. RIWAQ relies on the provider’s protection and does not add a separate layer of file encryption.
