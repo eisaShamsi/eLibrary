@@ -143,6 +143,8 @@ export async function save(
   extras = extraKeys(items),
   filename = "eLibrary",
 ) {
+  // Preserve the bilingual import contract regardless of the display pack.
+  if(t("ar|en")==="en") t=label=>label.split("|")[1];
   const columns = [...keys, ...extras];
   const rows = [
     columns.map((k) => (k.startsWith("extra:") ? k.slice(6) : t(fields[k]))),

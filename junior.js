@@ -1,3 +1,4 @@
+import { countText } from "./regional.js";
 import "./junior.css";
 
 // A single shelf with four large targets, independent of the grown-up layout.
@@ -85,7 +86,10 @@ export function youngShelf(el, rows, t, open, safeCover) {
     const pos = document.createElement("bdi");
     pos.dir = "ltr";
     pos.setAttribute("aria-live", "polite");
-    pos.textContent = 1 + start / size + " / " + Math.ceil(rows.length / size);
+    pos.textContent =
+      countText(1 + start / size) +
+      " / " +
+      countText(Math.ceil(rows.length / size));
     pager.firstChild.after(pos);
     el.append(pager);
   }

@@ -65,7 +65,7 @@ export function bindCurrency(field, current, t) {
   const summary = menu.querySelector("summary");
   const search = menu.querySelector("input");
   const list = menu.querySelector("div");
-  const options = currencies(t("ar|en"));
+  const options = currencies(document.documentElement.lang);
   const empty = { code: "", name: t("اختر العملة|Choose currency") };
   const selected = options.find((o) => o.code === current);
   const legacy = current && !selected ? { code: current, name: current } : null;

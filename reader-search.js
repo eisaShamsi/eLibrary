@@ -1,3 +1,4 @@
+import { countText } from "./regional.js";
 import { norm } from "./formats.js";
 
 // Keep the original offsets even when Arabic marks or extra whitespace disappear.
@@ -163,7 +164,8 @@ export function findInBook(dialog, t, count, doc, sections, current, go) {
       }
       if (page % 10 === 0) {
         update();
-        status.textContent += " · " + page + "/" + count + "…";
+        status.textContent +=
+          " · " + countText(page) + "/" + countText(count) + "…";
         await new Promise((resolve) => setTimeout(resolve, 0));
       }
     }

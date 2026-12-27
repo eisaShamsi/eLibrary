@@ -1,3 +1,4 @@
+import { countText, dateLocale } from "./regional.js";
 import { currentLibrary, bookLibrary } from "./title.js";
 import { fields, save, norm } from "./formats.js";
 import { safeCover } from "./covers.js";
@@ -47,7 +48,7 @@ export async function healthCenter({
 }) {
   const id = currentLibrary(),
     bad = new Set();
-  const when = (n) => (n ? new Date(+n).toLocaleString(t("ar-AE|en")) : "—");
+  const when = (n) => (n ? new Date(+n).toLocaleString(dateLocale()) : "—");
   const label = (k) =>
     k === "workRef"
       ? t("ربط النسخ|Linked copy")
@@ -392,7 +393,7 @@ export async function healthCenter({
     listing(
       points,
       (p) =>
-        `<span>${p.pinned ? t("مثبّتة · |Pinned · ") : ""}${when(p.time)}<small>${t({ auto: "تلقائية|Automatic", manual: "يدوية|Manual", guard: "قبل الاسترجاع|Before restore", import: "قبل الاستيراد|Before import" }[p.reason])}</small></span><b>${p.refs.length}</b>`,
+        `<span>${p.pinned ? t("مثبّتة · |Pinned · ") : ""}${when(p.time)}<small>${t({ auto: "تلقائية|Automatic", manual: "يدوية|Manual", guard: "قبل الاسترجاع|Before restore", import: "قبل الاستيراد|Before import" }[p.reason])}</small></span><b>${countText(p.refs.length)}</b>`,
       async (p) => {
         const plan = await previewPoint(db, p);
         draw(
@@ -406,10 +407,10 @@ export async function healthCenter({
  ]
    .map(
      ([rs, k]) =>
-       `<details><summary>${t(k)} · ${rs.length}</summary>${rs.map((r) => esc(r.title)).join(" • ")}</details>`,
+       `<details><summary>${t(k)} · ${countText(rs.length)}</summary>${rs.map((r) => esc(r.title)).join(" • ")}</details>`,
    )
    .join("")}
- <small>${t("مقتنيات انتقلت إلى مكتبات أخرى وستبقى هناك|Moved items kept in other libraries")} · ${plan.moved.size}</small>
+ <small>${t("مقتنيات انتقلت إلى مكتبات أخرى وستبقى هناك|Moved items kept in other libraries")} · ${countText(plan.moved.size)}</small>
  <p>${t("ستعود البطاقة والرفوف والمقتنيات إلى هذه النقطة. ستُحفظ نسخة أمان أولًا. تنتقل التغييرات للأجهزة الأخرى وفق خيارات المزامنة.|Restore this card, shelves and books. A safety point is saved first. Changes propagate according to sync settings.")}</p><button id="restorePoint">${t("استرجاع هذه النسخة|Restore this version")}</button>`,
         );
         bind("#hBack", backups);
@@ -421,7 +422,7 @@ export async function healthCenter({
         const candidates = [...plan.add, ...plan.update];
         if (candidates.length) {
           $("#selectRecovery").innerHTML =
-            `<details><summary>${t("استرجاع مقتنيات محددة|Restore selected items")} · ${candidates.length}</summary>
+            `<details><summary>${t("استرجاع مقتنيات محددة|Restore selected items")} · ${countText(candidates.length)}</summary>
           <p>${t("تُعاد المقتنيات المحذوفة أو تُستبدل بيانات المحددة بنسختها القديمة. ستبقى بقية المقتنيات والبطاقة والرفوف كما هي. تُحفظ نقطة أمان وقد تتزامن التغييرات.|Recover missing items or replace selected records with older versions. Other items, card and shelves stay unchanged. A safety point is saved and changes may sync.")}</p>
           <label>${t("العنوان أو المؤلف أو الرقم الدولي|Title, author or ISBN")}<input id="pointQuery" type="search"></label>
           <div id="pointRows"></div><button id="morePoints">${t("عرض المزيد|Show more")}</button>
@@ -430,7 +431,9 @@ export async function healthCenter({
           const count = () => {
             $("#recoverItems").disabled = !chosen.size;
             $("#recoverItems").textContent =
-              t("استرجاع المحدد|Restore selected") + " · " + chosen.size;
+              t("استرجاع المحدد|Restore selected") +
+              " · " +
+              countText(chosen.size);
             $("#restorePoint").disabled = !!chosen.size;
           };
           let rows, index;

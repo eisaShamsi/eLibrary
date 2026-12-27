@@ -1,3 +1,4 @@
+import { countText } from "./regional.js";
 import {
   medium,
   section,
@@ -192,7 +193,6 @@ import {
   language,
   translator,
   applyLocale,
-  numberLocale,
   localePanel,
   setLanguage,
 } from "./locale.js";
@@ -851,7 +851,10 @@ function show(keepPage = false, typing = false) {
   document
     .querySelectorAll("[data-tab]")
     .forEach(
-      (btn) => (btn.querySelector("b").textContent = counts[btn.dataset.tab]),
+      (btn) =>
+        (btn.querySelector("b").textContent = countText(
+          counts[btn.dataset.tab],
+        )),
     );
   const term = norm(query.normalize("NFC")),
     code = clean(query);
@@ -895,8 +898,7 @@ function show(keepPage = false, typing = false) {
   for (const btn of document.querySelectorAll("[data-kind]")) {
     const type = btn.dataset.kind;
     const matched = groups.get(type) || [];
-    btn.querySelector("small").textContent =
-      matched.length.toLocaleString(numberLocale());
+    btn.querySelector("small").textContent = countText(matched.length);
     btn.setAttribute("aria-pressed", type === kind);
     if (type === kind) selectedRows = matched;
   }
@@ -914,14 +916,14 @@ function show(keepPage = false, typing = false) {
   if (across)
     $("#info").insertAdjacentHTML(
       "afterbegin",
-      `<button id="localOnly">${t("جميع المكتبات|All libraries")} · ${rows.length} ×</button>`,
+      `<button id="localOnly">${t("جميع المكتبات|All libraries")} · ${countText(rows.length)} ×</button>`,
     );
   if ($("#localOnly")) $("#localOnly").onclick = () => $("#everywhere").click();
   if (loans.length && !across) {
     const late = loans.filter((b) => dueState(b) === "late").length;
     $("#info").insertAdjacentHTML(
       "beforeend",
-      `<details><summary>${t("كتب مُعارة لمكتبات أخرى|Books on loan elsewhere")} (${loans.length})${late ? " · " + t("متأخرة|Overdue") + " " + late : ""}</summary>${loans.map((b, i) => `<button data-loan="${i}">${esc(b.title)} · ${esc(b.transfer.shelf)} ← ${esc(libraryLabel(bookLibrary(b)))} · ${esc(b.location)} · ${dueText(b, t)}</button>`).join("")}</details>`,
+      `<details><summary>${t("كتب مُعارة لمكتبات أخرى|Books on loan elsewhere")} (${countText(loans.length)})${late ? " · " + t("متأخرة|Overdue") + " " + countText(late) : ""}</summary>${loans.map((b, i) => `<button data-loan="${i}">${esc(b.title)} · ${esc(b.transfer.shelf)} ← ${esc(libraryLabel(bookLibrary(b)))} · ${esc(b.location)} · ${dueText(b, t)}</button>`).join("")}</details>`,
     );
     document.querySelectorAll("[data-loan]").forEach(
       (btn) =>
@@ -1133,7 +1135,7 @@ function transfer() {
     t("استيراد متعدد الأوراق|Multi-sheet import"),
     `<p>${t("اختر ملفًا لاكتشاف الحقول في كل جدول، ثم راجع الربط قبل الإضافة.|Choose a file to detect fields in each table, then review the mapping.")}</p>
  <input type="file" id="import" accept=".csv,.xlsx,.docx,.json"><div id="preview"></div><hr>
- <p>${t("تصدير مكتبتي|Export my library")} (${items.length})</p>
+ <p>${t("تصدير مكتبتي|Export my library")} (${countText(items.length)})</p>
  <div class="formats">${["xlsx", "docx", "csv", "json"].map((f, i) => `<button data-format="${f}">${icon("download")}${["Excel", "Word", "CSV", "JSON"][i]}</button>`).join("")}</div><p>${t("يتضمن JSON صورك المرفوعة. صدّر ملف Excel فارغًا للحصول على نموذج الأعمدة.|JSON includes uploaded images. Export an empty Excel file for a template.")}</p>`,
   );
   const error = $(".error");
@@ -1191,7 +1193,7 @@ function transfer() {
         const review = duplicates.length
           ? `<details class="duplicates"><summary>${t("مراجعة التكرار المحتمل|Review possible duplicates")}</summary><ol>${duplicates.map((b) => `<li>${esc([b.serial, b.title, b.author, b.edition, b.year].filter(Boolean).join(" · "))}</li>`).join("")}</ol></details>`
           : "";
-        preview.innerHTML = `<p>${t("صالحة|Valid")} ${valid.length} · ${t("بلا عنوان|Missing title")} ${missing} · ${t("تكرار محتمل|Possible duplicates")} ${valid.length - unique.length}</p>${valid
+        preview.innerHTML = `<p>${t("صالحة|Valid")} ${countText(valid.length)} · ${t("بلا عنوان|Missing title")} ${countText(missing)} · ${t("تكرار محتمل|Possible duplicates")} ${countText(valid.length - unique.length)}</p>${valid
           .slice(0, 3)
           .map((b) => esc(b.title))
           .join(
@@ -1320,7 +1322,7 @@ function searchStatus() {
     ? missingKeys.map((k, i) => {
         const n = items.filter((b) => blank(b[k])).length;
         return n
-          ? `<button data-gap="${i}" aria-pressed="${detailsFilter === i + gapOffset}">${t(fields[k])} · ${n}</button>`
+          ? `<button data-gap="${i}" aria-pressed="${detailsFilter === i + gapOffset}">${t(fields[k])} · ${countText(n)}</button>`
           : "";
       })
     : [];
@@ -1335,7 +1337,7 @@ function searchStatus() {
       ? t("استئناف البحث|Resume search")
       : t("بدء البحث التلقائي|Start automatic search");
   area.classList.toggle("compact", !maintenance);
-  area.innerHTML = `<button id="maintenance" aria-expanded="${maintenance}">${maintenance ? "−" : "+"} ${t("صيانة المكتبة|Maintenance")} · ${running ? t("متبقٍ|Pending") + " " + remaining : t("بلا غلاف|Missing covers") + " " + missing}</button><div class="report"><b>${t("الأغلفة والبيانات الناقصة|Covers and missing details")}</b>
+  area.innerHTML = `<button id="maintenance" aria-expanded="${maintenance}">${maintenance ? "−" : "+"} ${t("صيانة المكتبة|Maintenance")} · ${running ? t("متبقٍ|Pending") + " " + countText(remaining) : t("بلا غلاف|Missing covers") + " " + countText(missing)}</button><div class="report"><b>${t("الأغلفة والبيانات الناقصة|Covers and missing details")}</b>
  <small>${t("يُرسل رقم ISBN أو العنوان واسم المؤلف إن توفر إلى المصادر المحددة في التضبيطات. تُراجع النتائج الملتبسة يدويًا.|Selected sources receive ISBN or title and available author. Review uncertain matches manually.")}</small>
  ${
    maintenance
@@ -1350,8 +1352,8 @@ function searchStatus() {
  ${remoteEnabled(currentLibrary()) ? '<small id="remoteSummary">' + remoteStatus(currentLibrary(), t) + '</small><button id="monitorOpen">' + t("مراقبة الصيانة السحابية|Cloud dashboard") + "</button>" : ""}
  <label ${remoteEnabled(currentLibrary()) ? "hidden" : ""}><input type="checkbox" id="backgroundMaintenance" ${allowed() ? "checked" : ""}> ${t("متابعة البحث بعد إغلاق التطبيق عندما يسمح النظام|Continue after closing when the system allows")}</label>
  <small ${remoteEnabled(currentLibrary()) ? 'style="display:none"' : ""}>${t("يُحفظ التقدّم على هذا الجهاز. قد يوقف النظام العمل في الخلفية، خصوصًا على آيفون وآيباد. يُستأنف البحث النشط تلقائيًا عند العودة.|Progress is saved on this device. Background work may be suspended, especially on iPhone and iPad. Active searches resume automatically when you return.")}</small>
- <small id="coverStats">${t("صور محفوظة على الجهاز|Stored images")} ${local} · ${t("روابط خارجية|External links")} ${linkedCovers} · ${t("بلا غلاف|Missing cover")} ${missing} · ${t("تعذّر التحميل|Failed downloads")} ${failed} · ${t("مقتنيات لها مقترحات|Items with suggestions")} ${proposed}</small>
- <small>${t("بانتظار البحث|Pending")} ${remaining} · ${t("تم فحصها|Checked")} ${checked} · ${t("حُدّثت تلقائيًا بأي حقل|Any field updated")} ${updated} · ${t("للمراجعة|Review")} ${reviewCount} · ${t("دون تغيير|Unchanged")} ${unchanged} · ${t("بلا مؤلف أو ISBN|Missing both author and ISBN")} ${needAuthor}</small>
+ <small id="coverStats">${t("صور محفوظة على الجهاز|Stored images")} ${countText(local)} · ${t("روابط خارجية|External links")} ${countText(linkedCovers)} · ${t("بلا غلاف|Missing cover")} ${countText(missing)} · ${t("تعذّر التحميل|Failed downloads")} ${failed} · ${t("مقتنيات لها مقترحات|Items with suggestions")} ${proposed}</small>
+ <small>${t("بانتظار البحث|Pending")} ${countText(remaining)} · ${t("تم فحصها|Checked")} ${countText(checked)} · ${t("حُدّثت تلقائيًا بأي حقل|Any field updated")} ${countText(updated)} · ${t("للمراجعة|Review")} ${countText(reviewCount)} · ${t("دون تغيير|Unchanged")} ${unchanged} · ${t("بلا مؤلف أو ISBN|Missing both author and ISBN")} ${needAuthor}</small>
  ${auto() && !remaining ? `<small>${t("اكتمل الفحص. استأنف لإعادة البحث عن النواقص. تُفحص الإضافات الجديدة تلقائيًا.|Finished. Resume to retry missing details. New items are checked automatically.")}</small>` : ""}
  ${paused ? `<small>${t("تعذر الاتصال. سيُستأنف البحث تلقائيًا.|Connection unavailable. Search will resume automatically.")}</small>` : ""}
  </div><div class="coverNav"><button id="reviewCovers" ${missing || proposed || reviewCount ? "" : "disabled"}>${t("مراجعة الأغلفة|Review covers")}</button>

@@ -1,3 +1,4 @@
+import {dateLocale,countText} from "./regional.js";
 import { copyLabel } from "./copy-medium.js";
 import { valuePanel } from "./value-panel.js";
 import { dueState, dueText, dueLabels, validDue, calendar } from "./loans.js";
@@ -643,7 +644,7 @@ export function studio({
 
       if (trashOnly && (live || !last)) continue;
       const d = document.createElement("details");
-      d.innerHTML = `<summary>${live ? t("تعديل|Edit") : last ? t("محذوف|Deleted") : t("نسخة سابقة|Previous copy")} · ${esc(b.title)} · ${new Date(time).toLocaleString()}</summary>`;
+      d.innerHTML = `<summary>${live ? t("تعديل|Edit") : last ? t("محذوف|Deleted") : t("نسخة سابقة|Previous copy")} · ${esc(b.title)} · ${new Date(time).toLocaleString(dateLocale())}</summary>`;
       el.append(d);
       for (const version of versions) {
         const prev = version.before,
@@ -653,7 +654,7 @@ export function studio({
         btn.textContent =
           t("استرجاع|Restore") +
           " · " +
-          new Date(version.time).toLocaleString() +
+          new Date(version.time).toLocaleString(dateLocale()) +
           " · " +
           prev.title +
           " · " +
@@ -1420,7 +1421,7 @@ export function studio({
       if (!group.length && state !== "all") continue;
       const btn = document.createElement("button");
       btn.dataset.due = state;
-      btn.textContent = t(label) + " · " + group.length;
+      btn.textContent = t(label) + " · " + countText(group.length);
       filters.append(btn);
       btn.onclick = () => {
         for (const child of filters.children)
@@ -1481,7 +1482,7 @@ export function studio({
   function menu() {
     panel(
       "المزيد|More",
-      `<p>${t("المكتبة الحالية|Current library")} · ${esc(libraryLabel(currentLibrary()))} · ${current().length}</p>`,
+      `<p>${t("المكتبة الحالية|Current library")} · ${esc(libraryLabel(currentLibrary()))} · ${countText(current().length)}</p>`,
     );
     action(
       "librarian",

@@ -354,11 +354,17 @@ try {
   await many.click("#saveTitle");
   for (const city of ["أبوظبي", "دبي"]) {
     await many.click("#newLibrary");
-    assert.equal(await many.getAttribute("#libraryName", "placeholder"), "مكتبة بيت الشامسي");
-    assert.equal(await many.inputValue("#libraryName"), "");
-    const alignment = () => many.locator("#libraryName, #librarySite").evaluateAll(
-      (fields) => fields.map((field) => getComputedStyle(field).textAlign),
+    assert.equal(
+      await many.getAttribute("#libraryName", "placeholder"),
+      "مكتبة بيت الشامسي",
     );
+    assert.equal(await many.inputValue("#libraryName"), "");
+    const alignment = () =>
+      many
+        .locator("#libraryName, #librarySite")
+        .evaluateAll((fields) =>
+          fields.map((field) => getComputedStyle(field).textAlign),
+        );
     assert.deepEqual(await alignment(), ["right", "right"]);
     await many.fill("#libraryName", "مكتبة " + city);
     await many.fill("#librarySite", city);
@@ -479,7 +485,13 @@ try {
   await many.click("#moreDesk");
   await many.click("#loanPanel");
   await many.click("[data-due=late]");
-  assert.match(await many.innerText("#dueBooks"), /2020-02-29/);
+  const leapDay = await many.evaluate(() =>
+    new Intl.DateTimeFormat("ar-AE", {
+      dateStyle: "medium",
+      timeZone: "UTC",
+    }).format(new Date("2020-02-29")),
+  );
+  assert.ok((await many.innerText("#dueBooks")).includes(leapDay));
   const calendarDownload = many.waitForEvent("download");
   await many.click("#loanCalendar");
   const event = await readFile(await (await calendarDownload).path(), "utf8");

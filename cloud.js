@@ -1,3 +1,4 @@
+import { dateLocale } from "./regional.js";
 import {
   configureReading,
   folderStore,
@@ -163,7 +164,7 @@ export function cloudStorage(db, merge, t) {
         notice =
           t("آخر مزامنة مع المجلد|Last folder sync") +
           " · " +
-          new Date().toLocaleTimeString();
+          new Date().toLocaleTimeString(dateLocale());
         display();
       }
     } catch (e) {

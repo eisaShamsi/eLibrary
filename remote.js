@@ -87,7 +87,7 @@ export function remoteMaintenance({
         if (remove) return;
         if (!result.viewer) throw Error();
         const link = new URL("./watch.html", location.origin === "https://eisashamsi.github.io" ? officialSite : location.href);
-        if (t("0|1") === "1") link.search = "?lang=en";
+        if (t("0|1") === "1") link.search = "?lang="+document.documentElement.lang;
         link.hash = new URL(c.url).host + "/" + uuid + "/" + result.viewer;
         return link.href;
       },

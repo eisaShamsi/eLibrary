@@ -1,7 +1,17 @@
+import "./locales.test.js";
 import { readFile } from "node:fs/promises";
 import { preview } from "vite";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
+import { amountText, dateText, region } from "./regional.js";
+assert.equal(
+  amountText(123456789012345678901n, 2),
+  "1,234,567,890,123,456,789.01",
+);
+assert.equal(amountText(5n, 3), "0.005");
+assert.equal(dateText("2023-02-29"), "2023-02-29");
+assert.equal(dateText("2024-02-29"), "Feb 29, 2024");
+assert.throws(() => region("xx_YY", "date", "fr"));
 const server = await preview({
   base: "/eLibrary/",
   preview: { host: "127.0.0.1", port: 0 },
@@ -64,11 +74,27 @@ try {
   await p.fill("#numberLocale", "xx_yy");
   assert.ok(await p.isDisabled(".localeOptions button"));
   await p.fill("#numberLocale", "bn-BD");
+  await p.fill("#dateLocale", "invalid_");
+  assert.ok(await p.isDisabled(".localeOptions button"));
+  await p.fill("#dateLocale", "de-DE");
+  assert.ok((await p.innerText(".formatExample")).includes("27.12.2026"));
   await p.click(".localeOptions button");
   await p.reload();
   await p.waitForSelector("html[lang=fr][dir=ltr]");
   await p.click("#settings");
   assert.equal(await p.inputValue("#numberLocale"), "bn-BD");
+  assert.equal(await p.inputValue("#dateLocale"), "de-DE");
+  assert.match(await p.innerText(".localeOptions"), /Format des dates/);
+  assert.equal(await p.innerText("[data-tab='0'] b"), "০");
+  await p.selectOption("#interfaceLanguage", "es");
+  await p.click(".localeOptions button");
+  await p.click("#add");
+  assert.match(await p.innerText("form"), /Número de volúmenes/);
+  await p.click("#close");
+  assert.deepEqual(await records(), before);
+  await p.click("#settings");
+  await p.fill("#dateLocale", "");
+  await p.fill("#numberLocale", "");
   await p.selectOption("#interfaceLanguage", "ar");
   await p.click(".localeOptions button");
   await p.waitForSelector("html[lang=ar][dir=rtl]");

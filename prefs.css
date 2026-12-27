@@ -426,7 +426,39 @@ footer button {
   gap: 12px;
   min-width: 0;
 }
-#remotePanel label {display: grid;gap: 4px; min-width: 0;}
-#remotePanel input {width: 100%; min-width: 0;}
-#remotePanel a { color: inherit; text-decoration: underline; }
-#remotePanel output:empty {display: none;}
+#remotePanel label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+#remotePanel input {
+  width: 100%;
+  min-width: 0;
+}
+#remotePanel a {
+  color: inherit;
+  text-decoration: underline;
+}
+#remotePanel output:empty {
+  display: none;
+}
+.localeOptions .formatExample {
+  display: flex;
+  justify-content: space-around;
+  gap: 0.5rem;
+  padding: 0.7rem;
+  border-radius: 0.7rem;
+  background: var(--soft);
+  flex-wrap: wrap;
+  font-variant-numeric: tabular-nums;
+}
+.localeOptions [aria-invalid="true"] {
+  outline: 2px solid #c43832;
+}
+.localeOptions .languageNote:empty {
+  display: none;
+}
+.localeOptions input {
+  min-width: 0;
+  width: 100%;
+}

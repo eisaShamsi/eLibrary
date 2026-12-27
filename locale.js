@@ -1,5 +1,5 @@
 // Keep the existing ar/en sync protocol. Preview packs and regional formats stay local.
-const packs = {
+export const packs = {
   ar: { name: "العربية", direction: "rtl" },
   en: { name: "English", direction: "ltr" },
 };
@@ -7,6 +7,17 @@ for (const [path, data] of Object.entries(
   import.meta.glob("./locales/*.json", { eager: true, import: "default" }),
 )) {
   const tag = Intl.getCanonicalLocales(path.split("/").pop().slice(0, -5))[0];
+  if (
+    Object.hasOwn(packs, tag) ||
+    !["ltr", "rtl"].includes(data.direction) ||
+    !data.name ||
+    !data.messages ||
+    Object.values(data.messages).some(
+      (value) =>
+        typeof value !== "string" || !value.trim() || /[<>"|]/.test(value),
+    )
+  )
+    throw Error("Invalid language pack " + path);
   packs[tag] = data;
 }
 const choice = "riwaq.localLanguage",
@@ -44,76 +55,110 @@ export function applyLocale() {
   document.documentElement.lang = tag;
   document.documentElement.dir = packs[tag].direction;
 }
-export function numberLocale() {
-  const v = localStorage.getItem(numberKey);
-  try {
-    if (v && Intl.NumberFormat.supportedLocalesOf(v).length) return v;
-  } catch {}
-  return language() === "ar" ? "ar-AE" : language();
-}
+export { numberLocale } from "./regional.js";
+import { region, dateText } from "./regional.js";
 export const release = __RIWAQ_RELEASE__;
 export function buildLabel(t) {
-  return `<small class="buildLabel">${t("الإصدار|Version")} <bdi dir="ltr">${release.version}</bdi> · ${t("البناء|Build")} <bdi dir="ltr">${release.build}</bdi> · <bdi>${release.builtAt.slice(0, 10)}</bdi></small>`;
+  return `<small class="buildLabel">${t("الإصدار|Version")} <bdi dir="ltr">${release.version}</bdi> · ${t("البناء|Build")} <bdi dir="ltr">${release.build}</bdi> · <bdi>${dateText(release.builtAt.slice(0, 10))}</bdi></small>`;
 }
 export function localePanel(panel, t, rerender) {
   const box = document.createElement("fieldset");
   box.className = "ownership localeOptions";
   box.innerHTML = `<legend>${t("لغة الواجهة|Interface language")}</legend>
- <div class="pair"><select id="interfaceLanguage" aria-label="${t("لغة الواجهة|Interface language")}"></select>
- <label>${t("تنسيق الأعداد|Number format")}<input id="numberLocale" dir="ltr" maxlength="48" placeholder="${t("حسب الواجهة|Same as interface")}" list="localeTags"></label></div>
+ <select id="interfaceLanguage" aria-label="${t("لغة الواجهة|Interface language")}"></select>
+ <div class="pair">${["number", "date"].map((type) => `<label>${t(type === "date" ? "تنسيق التواريخ|Date format" : "تنسيق الأعداد|Number format")}<input id="${type}Locale" dir="ltr" maxlength="80" spellcheck="false" placeholder="${t("حسب الواجهة|Same as interface")}" list="localeTags"></label>`).join("")}</div>
  <datalist id="localeTags"></datalist>
- <small role="status"></small><button type="button">${t("تطبيق اللغة|Apply language")}</button>${buildLabel(t)}`;
+ <small>${t("اختر منطقة أو أدخل رمز لغة ومنطقة مثل ar-EG أو en-GB. اترك الحقل فارغاً ليتبع اللغة. يخصّ التنسيق هذا الجهاز فقط.|Choose or enter a locale such as ar-EG or en-GB. Leave blank to follow the language. Formats apply on this device only.")}</small>
+ <div class="formatExample" role="status"></div>
+ <small dir="auto" class="languageNote"></small>
+ <button type="button">${t("تطبيق اللغة|Apply language")}</button>${buildLabel(t)}`;
   panel.querySelector(".experience").after(box);
   const select = box.querySelector("select"),
-    numbers = box.querySelector("input"),
-    hint = box.querySelector("[role=status]");
+    numbers = box.querySelector("#numberLocale"),
+    dates = box.querySelector("#dateLocale"),
+    hint = box.querySelector(".formatExample"),
+    apply = box.querySelector("button");
   for (const [tag, pack] of Object.entries(packs))
-    select.add(new Option(pack.name + (pack.messages ? " · β" : ""), tag));
+    select.add(new Option(pack.name, tag));
   select.value = language();
   numbers.value = localStorage.getItem(numberKey) || "";
+  dates.value = localStorage.getItem("riwaq.dateLocale") || "";
+  const names = new Intl.DisplayNames(language(), { type: "language" });
   for (const tag of new Set([
     ...navigator.languages,
     "ar-AE",
     "ar-EG",
+    "ar-SA",
+    "ar-SA-u-ca-islamic-umalqura",
     "en-US",
+    "en-GB",
     "fr-FR",
+    "fr-CA",
     "es-ES",
+    "es-MX",
     "hi-IN",
     "ja-JP",
     "fa-IR",
     "zh-Hans",
     "bn-BD",
     "de-DE",
-  ]))
-    box.querySelector("datalist").append(new Option("", tag));
-  function preview() {
-    const tag = select.value;
-    const code = numbers.value.trim();
-    try {
-      if (code && !Intl.NumberFormat.supportedLocalesOf(code).length)
-        throw Error();
-      hint.textContent =
-        (packs[tag].messages
-          ? translator(tag)(
-              "ترجمة جزئية، تظهر النصوص المتبقية بالإنجليزية.|Partial translation · Missing text appears in English.",
-            ) + " "
-          : "") +
-        new Intl.NumberFormat(code || (tag === "ar" ? "ar-AE" : tag)).format(
-          12345.67,
-        ) +
-        " · BCP 47 (ar-AE, en-US, hi-IN…)";
-      box.querySelector("button").disabled = false;
-    } catch {
-      hint.textContent = t(
-        "رمز غير مدعوم. مثال ar-AE|Unsupported locale. Example en-US",
+    "pt-BR",
+    "th-TH",
+    "tr-TR",
+    "ur-PK",
+  ])) {
+    box
+      .querySelector("datalist")
+      .append(
+        new Option(
+          names.of(tag.split("-u-")[0]) +
+            (tag.includes("umalqura") ? " · " + t("أم القرى|Umm al-Qura") : ""),
+          tag,
+        ),
       );
-      box.querySelector("button").disabled = true;
+  }
+  function preview() {
+    const tag = select.value,
+      translate = translator(tag);
+    box.querySelector(".languageNote").textContent = packs[tag].messages
+      ? translate(
+          "ترجمة تجريبية بمساعدة آلية. تظهر النصوص غير المترجمة بالإنجليزية.|Machine-assisted translation. Missing text appears in English.",
+        )
+      : "";
+    apply.disabled = false;
+    hint.replaceChildren();
+    for (const [type, input] of [
+      ["number", numbers],
+      ["date", dates],
+    ]) {
+      const example = document.createElement("bdi");
+      try {
+        const code = region(input.value.trim(), type, tag);
+        example.textContent =
+          type === "number"
+            ? new Intl.NumberFormat(code).format(12345.67)
+            : new Intl.DateTimeFormat(code, {
+                dateStyle: "medium",
+                timeZone: "UTC",
+              }).format(Date.UTC(2026, 11, 27));
+        input.removeAttribute("aria-invalid");
+      } catch {
+        apply.disabled = true;
+        input.setAttribute("aria-invalid", "true");
+        example.textContent = t(
+          "رمز غير مدعوم. مثال ar-AE|Unsupported locale. Example en-US",
+        );
+      }
+      hint.append(example);
     }
   }
-  numbers.oninput = select.onchange = preview;
+  numbers.oninput = dates.oninput = select.onchange = preview;
   preview();
-  box.querySelector("button").onclick = () => {
+  apply.onclick = () => {
+    preview();
+    if (apply.disabled) return;
     localStorage.setItem(numberKey, numbers.value.trim());
+    localStorage.setItem("riwaq.dateLocale", dates.value.trim());
     if (language() !== select.value) setLanguage(select.value);
     panel.closest("dialog").close();
     rerender();

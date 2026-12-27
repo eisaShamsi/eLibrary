@@ -1,3 +1,4 @@
+import { numberLocale, dateLocale } from "./regional.js";
 import { retryMarks } from "./reading-cloud.js";
 import { registrations } from "./provider-config.js";
 import {
@@ -32,8 +33,9 @@ const modes = {
 const format = (n) =>
   n == null
     ? "—"
-    : (n / 1048576).toLocaleString(undefined, { maximumFractionDigits: 1 }) +
-      " MB";
+    : (n / 1048576).toLocaleString(numberLocale(), {
+        maximumFractionDigits: 1,
+      }) + " MB";
 export function accountSync({ snapshot, read, t, folderLinked, redraw }) {
   if (!Object.hasOwn(providers, localStorage.accountProvider))
     localStorage.removeItem("accountProvider");
@@ -148,7 +150,7 @@ export function accountSync({ snapshot, read, t, folderLinked, redraw }) {
       }
       devices = files.map((f) => f.name.slice(9, 17));
       localStorage.lastLibrarySync = Date.now();
-      last = new Date().toLocaleString();
+      last = new Date().toLocaleString(dateLocale());
       notice = t("تمت المزامنة|Synced");
     } catch (e) {
       if (!alive()) return;

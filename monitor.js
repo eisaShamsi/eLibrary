@@ -1,3 +1,4 @@
+import { dateLocale } from "./regional.js";
 import "./monitor.css";
 const strings = {
   start: "استلم الخادم الدفعة|Batch received",
@@ -8,8 +9,7 @@ const strings = {
   collected: "استلم الجهاز النتائج|Results collected",
 };
 export function monitor(host, t, load, share) {
-  const en = t("0|1") === "1",
-    locale = en ? "en" : "ar-AE-u-nu-latn";
+  const locale = dateLocale();
   const date = (ms) =>
     new Date(ms).toLocaleString(locale, {
       day: "numeric",

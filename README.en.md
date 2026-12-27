@@ -8,10 +8,18 @@ Keep separate libraries for home and work. Search both at once, link translation
 
 ## RIWAQ 2.0 beta · Version and build
 
-Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.2` identifies the second beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
+Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.5` identifies the fifth beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
 
 - Young reader shows up to four covers per page. Pick **My books**, **Read** or **Listen**, then tap a cover. The gear lets you return to the full interface. This layout does not enforce parental controls.
-- In **Interface language**, select Arabic or English, or preview French and Spanish with English fallback. Category counters can use an independent regional format such as `bn-BD`. Clear it to follow the interface language. Preview languages and number preferences are device-local. Original book titles stay unchanged.
+
+### Language and regional formats
+
+1. Open **Settings → Interface language**. Choose Arabic, English, French or Spanish. The French and Spanish packs use locally generated machine translations with selected terminology reviewed. Untranslated labels fall back to English.
+2. Choose number and date formats independently. For example, select `ar-EG` for digits and `en-GB` for British dates. You can type a browser-supported BCP 47 locale. Try `ar-SA-u-ca-islamic-umalqura` for the Umm al-Qura calendar where supported.
+3. Review the examples and choose **Apply language**. Clear either format to follow the interface. Regional settings, French and Spanish are browser-local. Arabic and English retain their existing sync behavior.
+4. These preferences affect display, including library counts, valuation, loan dates and recovery timestamps. Identifiers, stored values, date inputs and calendar exports stay canonical. Native controls may use device settings. Tabular exports in French and Spanish retain English field names and choice labels for reliable reimport.
+
+
 - Developers can add a trusted UTF-8 JSON pack under `locales/<BCP-47 tag>.json` following `fr.json`. Provide the native name, direction (`rtl` or `ltr`) and messages keyed by English text. Review interpolated strings as application code. The build discovers packs automatically.
 
 ## Backups and recovery

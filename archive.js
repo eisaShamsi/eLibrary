@@ -1,3 +1,4 @@
+import { countText, dateLocale } from "./regional.js";
 import { stamp } from "./revision.js";
 import {
   bookLibrary,
@@ -167,7 +168,7 @@ function prepare(data, t) {
       position: 50,
     };
     const name = libraryName(card, t);
-    labels.push(name + " · " + (counts.get(old) || 0));
+    labels.push(name + " · " + countText(counts.get(old) || 0));
     return validateCard({
       ...card,
       id,
@@ -272,7 +273,7 @@ export function archivePanel(db, t, open, local, finish) {
         "تم فحص النسخة وطلب تنزيلها. المقتنيات|Verified and requested download. Items",
       ) +
       " · " +
-      data.books.length;
+      countText(data.books.length);
   });
   action("#archiveCheck", async () => {
     if (!file.files.length) {
@@ -284,11 +285,11 @@ export function archivePanel(db, t, open, local, finish) {
     if (!active()) return;
     preview.hidden = false;
     q("strong").textContent =
-      new Date(data.time).toLocaleString(document.documentElement.lang) +
+      new Date(data.time).toLocaleString(dateLocale()) +
       " · " +
       t("المقتنيات|Items") +
       " " +
-      plan.books.length;
+      countText(plan.books.length);
     q("ul").replaceChildren(
       ...plan.labels.map((label) => {
         const li = document.createElement("li");

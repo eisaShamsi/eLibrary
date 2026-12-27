@@ -48,7 +48,7 @@ export function storeControls(box, k, t, onChange, existing) {
   const pick = box.querySelector("select"),
     country = box.querySelector("#storeMarket"),
     remove = box.querySelector("#forgetAccount");
-  const names = new Intl.DisplayNames([t("ar|en")], {
+  const names = new Intl.DisplayNames([document.documentElement.lang], {
     type: "region",
     fallback: "none",
   });
@@ -62,7 +62,7 @@ export function storeControls(box, k, t, onChange, existing) {
         regions.push([code, name]);
     }
   for (const [code, name] of regions.sort((a, b) =>
-    a[1].localeCompare(b[1], t("ar|en")),
+    a[1].localeCompare(b[1], document.documentElement.lang),
   ))
     country.add(new Option(name + " · " + code, code));
   function draw() {

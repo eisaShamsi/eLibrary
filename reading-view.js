@@ -1,3 +1,4 @@
+import { countText } from "./regional.js";
 import { findInBook } from "./reader-search.js";
 import { readText, pdfTask } from "./digital-read.js";
 import { position, mark, lastPage, activeReading } from "./reading-cloud.js";
@@ -133,7 +134,7 @@ export async function readBook(file, b, t, area, client) {
       if (!count) throw Error("empty");
     }
     number.max = count;
-    q("span").textContent = "/ " + count;
+    q("span").textContent = "/ " + countText(count);
     await Promise.race([
       initial,
       new Promise((resolve) => setTimeout(resolve, 4500)),

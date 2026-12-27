@@ -1,3 +1,4 @@
+import { dateText } from "./regional.js";
 // A return date is a calendar day in the reader's local time zone.
 export function validDue(value) {
   if (typeof value !== "string" || !/^[1-9]\d{3}-\d\d-\d\d$/.test(value))
@@ -34,7 +35,9 @@ export function dueText(book, t) {
   const state = dueState(book);
   return (
     t(dueLabels[state]) +
-    (state === "undated" ? "" : " · " + "\u2066" + book.transfer.due + "\u2069")
+    (state === "undated"
+      ? ""
+      : " · " + "\u2066" + dateText(book.transfer.due) + "\u2069")
   );
 }
 

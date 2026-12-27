@@ -1,3 +1,4 @@
+import { numberLocale } from "./regional.js";
 import { bookStore } from "./reading-store.js";
 import { bookLibrary, libraryName } from "./title.js";
 export { folderStore } from "./reading-store.js";
@@ -151,7 +152,8 @@ export function retryMarks() {
 }
 window.addEventListener("online", retryMarks);
 export const mb = (n) =>
-  (n / 1048576).toLocaleString(undefined, { maximumFractionDigits: 2 }) + " MB";
+  (n / 1048576).toLocaleString(numberLocale(), { maximumFractionDigits: 2 }) +
+  " MB";
 export function transferError(e, t) {
   if (e.message === "metered")
     return t("النقل متوقف لتوفير البيانات.|Transfer paused to save data.");

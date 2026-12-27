@@ -1,3 +1,4 @@
+import { amountText, dateText, countText } from "./regional.js";
 import { currencies, currencyCodes } from "./currency.js";
 import { prefs } from "./preferences.js";
 import { bookLibrary, currentLibrary } from "./title.js";
@@ -16,7 +17,7 @@ const reasons = {
 export function valuePanel({ panel, t, esc, rows, openCopy, menu, fail }) {
   const target = prefs.defaultCurrency;
   const units = new Map(
-    currencies(t("ar|en")).map((unit) => [unit.code, unit]),
+    currencies(document.documentElement.lang).map((unit) => [unit.code, unit]),
   );
   function sign(code, fallback = code) {
     const unit = units.get(code);
@@ -43,17 +44,8 @@ export function valuePanel({ panel, t, esc, rows, openCopy, menu, fail }) {
     );
     groups.get(owner)?.lines.push(line);
   }
-  const amount = (value) => {
-    const scale = 10n ** BigInt(report.digits);
-    return (
-      (value / scale).toLocaleString("en-US") +
-      (report.digits
-        ? "." + String(value % scale).padStart(report.digits, "0")
-        : "") +
-      "&nbsp;" +
-      targetSign
-    );
-  };
+  const amount = (value) =>
+    amountText(value, report.digits) + "&nbsp;" + targetSign;
   const controller = new AbortController();
   panel(
     "قيمة المقتنيات|Collection value",
@@ -128,7 +120,7 @@ export function valuePanel({ panel, t, esc, rows, openCopy, menu, fail }) {
   function summary(lines) {
     const { sum, count } = totals(lines);
     return `<bdi dir="ltr">${count || !lines.length ? amount(sum) : "—"}</bdi>
-   <small>${t("احتُسب|Valued")} ${count} ${t("من|of")} ${lines.length}${count < lines.length ? " · " + t("إجمالي جزئي|Partial total") : ""}</small>`;
+   <small>${t("احتُسب|Valued")} ${countText(count)} ${t("من|of")} ${countText(lines.length)}${count < lines.length ? " · " + t("إجمالي جزئي|Partial total") : ""}</small>`;
   }
   function entries(box, lines) {
     const missing = lines.filter((l) => l.reason);
@@ -152,7 +144,7 @@ export function valuePanel({ panel, t, esc, rows, openCopy, menu, fail }) {
             .filter((v) => v != null && v !== "")
             .join("&nbsp;");
           btn.innerHTML = `<b dir="auto">${esc(b.title)}</b>
-         <small><bdi dir="ltr">${original}</bdi>${original && (day || b.purchase) ? " · " : ""}<bdi>${esc(day || b.purchase)}</bdi></small>
+         <small><bdi dir="ltr">${original}</bdi>${original && (day || b.purchase) ? " · " : ""}<bdi>${esc(dateText(day || b.purchase))}</bdi></small>
          ${rate ? `<small><bdi dir="ltr">1&nbsp;${sign(base)} = ${rate}&nbsp;${targetSign}</bdi></small>` : ""}
          <strong>${reason ? t(reasons[reason]) : `<bdi dir="ltr">${amount(value)}</bdi>`}</strong>`;
           btn.onclick = () => {
