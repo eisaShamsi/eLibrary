@@ -22,6 +22,11 @@ try {
   await p.click("#add");
   await p.fill("[name=title]", "東京 · مُقَدِّمة · Lagos");
   await p.fill("[name=author]", "سالم");
+  const volumes = p.locator("input[name=volumes]");
+  assert.ok(await volumes.isVisible());
+  assert.match(await volumes.locator("..").innerText(), /عدد المجلدات/);
+  await volumes.fill("٣ + ملحق");
+  await p.fill("[name=copies]", "2");
   await p.click("form .actions button");
   await p.waitForSelector(".card:has-text('Lagos')");
   const records = () =>
@@ -39,6 +44,10 @@ try {
           };
         }),
     );
+  await p.click(".card:has-text('Lagos')");
+  assert.equal(await volumes.inputValue(), "٣ + ملحق");
+  assert.equal(await p.inputValue("[name=copies]"), "2");
+  await p.click("#close");
   await p.click("#newLibrary");
   await p.fill("#libraryName", "دبي");
   await p.click("#saveTitle");
@@ -129,6 +138,7 @@ try {
   assert.deepEqual(after[0], before[0]);
   assert.equal(after.length, 2);
   assert.equal(after[1].title, before[0].title);
+  assert.equal(after[1].volumes, "٣ + ملحق");
   assert.notEqual(after[1].syncId, before[0].syncId);
   await panel();
   await p.click("#localPoints");

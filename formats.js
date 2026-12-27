@@ -36,7 +36,8 @@ export const fields = {
   translator: "المترجم|Translator|مترجم الكتاب|ترجمة|Translated by",
   contributors:
     "المساهمون|Contributors|تحقيق، جمع، تحرير، إشراف، مراجعة، تقديم|تحقيق|المحقق|المحرر|Editor|Edited by",
-  volumes: "الأجزاء|Volumes|عدد الأجزاء|المجلدات|الجزء|Volume",
+  volumes:
+    "عدد المجلدات|Number of volumes|الأجزاء|Volumes|عدد الأجزاء|المجلدات|الجزء|Volume|عدد المجلدات والأجزاء|Volume count|Total volumes|No. of volumes",
   copies: "عدد النسخ|Copies|Quantity|Qty|Number of copies",
   original: "نسخة أصلية|Original|أصلية",
   photocopy: "نسخة مصورة|Photocopy|مصورة|Copy",
@@ -270,7 +271,11 @@ export function autoMap(table) {
   table.mapping = Array.from({ length: width }, (_, i) => {
     const raw = table.rows[table.header]?.[i];
     const field = table.fixed ? raw : fieldFor(raw) || extraKey(raw);
-    if (seen.has(field)) return "";
+    if (seen.has(field)) {
+      if (field !== "volumes" || seen.has(extraKey(raw))) return "";
+      seen.add(extraKey(raw));
+      return extraKey(raw);
+    }
     seen.add(field);
     return field;
   });

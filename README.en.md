@@ -47,6 +47,8 @@ The encrypted file includes catalog records, saved covers, library cards, shelf 
 
 ## Try it with one book
 
+The item form shows **Number of volumes** beside **Copies**, below Pages. For two complete sets of a three-volume work, enter 3 volumes and 2 copies. Existing Volumes values remain in the same field.
+
 1. Open the site in a regular browser window. Select **English** if the interface opens in Arabic. Explore the sample collection or choose **Start empty**.
 2. Choose **Edit** to name your library. Select **Add item**, enter a title, author and shelf location, then choose **Save to library**.
 3. Search for a word in the title, open the card and update its reading status. Select **All libraries** to include other collections.

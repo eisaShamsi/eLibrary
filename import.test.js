@@ -123,3 +123,33 @@ assert.deepEqual(
   ),
   { author: "مؤلف" },
 );
+
+for (const label of [
+  "الأجزاء",
+  "Volumes",
+  "عدد المجلدات",
+  "Number of volumes",
+  "Volume count",
+]) {
+  const table = detect({
+    sheet: "Test",
+    data: [
+      ["Title", label, "Copies"],
+      ["Test", "٣ + ملحق", 2],
+    ],
+  });
+  const [row] = extract(table).books;
+  assert.equal(row.volumes, "٣ + ملحق");
+  assert.equal(row.copies, "2");
+}
+const overlapping = extract(
+  detect({
+    sheet: "Test",
+    data: [
+      ["Title", "عدد المجلدات", "الأجزاء"],
+      ["Test", 4, "1–3"],
+    ],
+  }),
+).books[0];
+assert.equal(overlapping.volumes, "4");
+assert.equal(overlapping["extra:الأجزاء"], "1–3");

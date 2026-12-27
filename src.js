@@ -1692,7 +1692,7 @@ function edit(b = {}) {
  <label>${t("حالة الكتاب عند النقل|Condition at transfer")}<select id="moveCondition">${choices.condition.map((name, i) => `<option value="${i}">${t(name)}</option>`).join("")}</select></label></fieldset>`
      : ""
  }
- <div class="pair">${["status", "location", "publisher", "year", "edition", "pages", "issue", "language"].map(input).join("")}</div>
+ <div class="pair">${["status", "location", "publisher", "year", "edition", "pages", "volumes", "copies", "issue", "language"].map(input).join("")}</div>
  <fieldset class="ownership"><legend>${t("بيانات الاقتناء|Acquisition details")}</legend>
  <div class="pair">${input("acquisition")}<label><span id="dateLabel"></span><input name="purchase" type="${b.purchase && !/^\d{4}-\d{2}-\d{2}$/.test(b.purchase) ? "text" : "date"}" value="${esc(b.purchase)}"></label></div>
  <div id="price" class="pair"><label>${t(fields.cost)}<input name="cost" dir="ltr" inputmode="decimal" placeholder="0.00" value="${esc(b.cost)}"></label>${currencyField(t, fields.currency)}</div>
@@ -1708,7 +1708,7 @@ function edit(b = {}) {
      : ""
  }
  <details class="more"><summary>${t("بيانات الفهرسة والنسخ|Catalog and copy details")}</summary>
- <div class="pair">${["translator", "contributors", "volumes", "copies", "original", "photocopy"].map(input).join("")}</div></details>
+ <div class="pair">${["translator", "contributors", "original", "photocopy"].map(input).join("")}</div></details>
  ${input("notes")}
  <div class="actions"><button class="primary">${icon("check")}${t("حفظ في مكتبتي|Save to library")}</button>${b.id ? `<button type="button" id="delete">${icon("trash-2")}${t("حذف|Delete")}</button>` : ""}</div>${loan ? `<div class="actions"><button type="submit" id="returnLoan">${t("إرجاع إلى الرف الأصلي|Return to original shelf")}</button><button type="submit" id="keepLoan">${t("تثبيت في هذه المكتبة|Keep in this library")}</button></div>` : ""}</form>`,
   );
