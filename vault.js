@@ -13,6 +13,20 @@ export const shelfKey = (id) => "shelf:" + id + ":";
 const tables = (db) => [db.copies, db.cards, db.desk, db.points, db.vault];
 const key = (b) => b.syncId + "/" + b.rev;
 const versions = (rows) => rows.map(key);
+const policyKey = "riwaq.backupPolicy";
+export function backupPolicy() {
+  const [interval, limit] = (localStorage.getItem(policyKey) || "")
+    .split("/")
+    .map(Number);
+  return {
+    interval: [15, 60, 360, 1440].includes(interval) ? interval : 60,
+    limit: [10, 20, 30].includes(limit) ? limit : 10,
+  };
+}
+export function savePolicy(interval, limit) {
+  localStorage.setItem(policyKey, interval + "/" + limit);
+  window.dispatchEvent(new Event("riwaq-backup-policy"));
+}
 async function capture(db, id, reason, books) {
   const shelves = await db.desk.where("id").startsWith(shelfKey(id)).toArray();
   const card = await db.cards.get(id);
@@ -42,13 +56,16 @@ async function capture(db, id, reason, books) {
     );
   const next = { time, library: id, refs, reason, card, shelves, mark };
   next.id = await db.points.add(next);
-  const drop = points.filter(
+  const { interval, limit } = backupPolicy();
+  const period = interval * 60000;
+  const rolling = points.filter((p) => !p.pinned);
+  const drop = rolling.filter(
     (p, i) =>
-      i >= 9 ||
+      i >= limit - 1 ||
       (reason === "auto" &&
         p.reason === "auto" &&
-        Math.floor(time / 3600000) === Math.floor(p.time / 3600000) &&
-        i !== points.length - 1),
+        Math.floor(time / period) === Math.floor(p.time / period) &&
+        i !== rolling.length - 1),
   );
   if (drop.length) {
     const keep = new Set([
@@ -113,6 +130,22 @@ export function automatic(db) {
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) run();
   });
+  // Browser timers pause on sleeping devices. Recheck on return without creating identical points.
+  let periodic;
+  function arm() {
+    clearInterval(periodic);
+    periodic = setInterval(() => {
+      if (!document.hidden) run();
+    }, backupPolicy().interval * 60000);
+  }
+  window.addEventListener("riwaq-backup-policy", arm);
+  window.addEventListener("storage", (e) => {
+    if (!e.key || e.key === policyKey) arm();
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) schedule();
+  });
+  arm();
   run();
 }
 export async function previewPoint(db, point) {
@@ -154,7 +187,7 @@ export async function previewPoint(db, point) {
     here,
   };
 }
-export function restorePoint(db, p, preview) {
+export function restorePoint(db, p, preview, selected = null) {
   return db.transaction(
     "rw",
     ...tables(db),
@@ -172,12 +205,22 @@ export function restorePoint(db, p, preview) {
           x.deleted.map((d) => d?.rev),
         ]);
       if (signature(now) !== signature(preview)) throw Error();
+      // An empty selection must never mean a full rollback.
+      const targets =
+        selected === null
+          ? [...now.add, ...now.update, ...now.remove]
+          : [...now.add, ...now.update].filter((b) => selected.has(b.syncId));
+      if (
+        selected !== null &&
+        (!targets.length || targets.length !== selected.size)
+      )
+        throw Error("Invalid selection");
       await capture(db, p.library, "guard", now.live);
       const changes = [];
       const tombstones = new Map(
         now.deleted.filter(Boolean).map((b) => [b.syncId, b]),
       );
-      for (const b of [...now.add, ...now.update, ...now.remove]) {
+      for (const b of targets) {
         const old = now.here.get(b.syncId);
         const remove = old === b;
         const next = stamp(
@@ -205,6 +248,7 @@ export function restorePoint(db, p, preview) {
         }
         changes.push(next);
       }
+      if (selected !== null) return { changes };
       let card;
       if (now.card || p.card) {
         card = validateCard({

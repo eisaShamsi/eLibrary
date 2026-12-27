@@ -2,6 +2,8 @@ import { currentLibrary, bookLibrary } from "./title.js";
 import { fields, save, norm } from "./formats.js";
 import { safeCover } from "./covers.js";
 import {
+  backupPolicy,
+  savePolicy,
   checkpoint,
   previewPoint,
   restorePoint,
@@ -346,10 +348,40 @@ export async function healthCenter({
     draw(
       "النسخ والاسترجاع|Backups & restore",
       `
- <small>${t("تُحفظ حتى ١٠ نقاط محلية للمكتبة بعد التغييرات، مع تحديث النسخة التلقائية خلال الساعة. تشمل المقتنيات والبطاقة وصور الرفوف ومواضع الكتب. يُحذف الأقدم عند بلوغ الحد.|Up to 10 local points per library after changes. Automatic points roll forward within the hour. Includes books, card, shelf photos and positions. Oldest expires first.")}</small>
+ <details id="policy"><summary>${t("النسخ الدوري والاحتفاظ على هذا الجهاز|Periodic backups and retention on this device")}</summary>
+ <p>${t("يحفظ رِواق التغييرات تلقائياً، ويجمع النقاط التلقائية ضمن الفترة المحددة. يعيد الفحص دورياً أثناء فتح التطبيق وعند العودة إليه. لا تُنشأ نسخة مطابقة.|Changes save automatically. Automatic points roll forward within each interval. Checks repeat while open and on return, skipping unchanged data.")}</p>
+ <label>${t("فترة الفحص|Check interval")}<select id="interval">${[
+   [15, "١٥ دقيقة|15 minutes"],
+   [60, "ساعة|1 hour"],
+   [360, "٦ ساعات|6 hours"],
+   [1440, "يوم|1 day"],
+ ]
+   .map(
+     ([n, label]) =>
+       `<option value="${n}" ${n === backupPolicy().interval ? "selected" : ""}>${t(label)}</option>`,
+   )
+   .join("")}</select></label>
+ <label>${t("الحد لكل مكتبة دون المثبّتة|Points per library excluding pinned points")}<select id="limit">${[10, 20, 30].map((n) => `<option ${n === backupPolicy().limit ? "selected" : ""}>${n}</option>`).join("")}</select></label>
+ <small>${t("تسري السياسة على كل المكتبات هنا. عند الحفظ التالي تُحذف أقدم النقاط الزائدة غير المثبّتة. ثبّت النقاط المهمة من المعاينة.|Applies to all libraries here. Oldest excess unpinned points expire on the next save. Pin important points in preview.")}</small>
+ <button id="savePolicy">${t("حفظ السياسة|Save policy")}</button><span role="status"></span></details>
+ <small>${t("تشمل النقاط المحلية الفهرس وبطاقة المكتبة وصور الرفوف ومواضع الكتب. احفظ ملفات القراءة والصوت منفصلة.|Local points include catalog, library card, shelf photos and positions. Keep book and audio files separately.")}</small>
+ ${localStorage.vaultError ? `<strong role="alert">${t("تعذر الحفظ التلقائي. تحقق من مساحة الجهاز واحفظ نسخة خارجية.|Automatic save failed. Check storage and make an external backup.")}</strong>` : ""}
  <div class="hNav"><button id="makePoint">${t("احفظ الآن|Save now")}</button><button id="exportBooks">${t("تصدير المقتنيات|Export books")}</button></div>
  <small>${t("مسح بيانات المتصفح يزيل النسخ المحلية. احتفظ بملف خارجي أيضًا.|Clearing browser data removes local backups. Keep an external file too.")} ${free ? t("المتاح تقريبًا |Approx. free ") + Math.max(0, Math.round((free.quota - free.usage) / 1048576)) + " MB" : ""}</small><div id="hList"></div>`,
     );
+    bind("#savePolicy", () => {
+      if (
+        +$("#limit").value < backupPolicy().limit &&
+        !confirm(
+          t(
+            "تقليل الحد لجميع المكتبات؟ قد تفقد نقاطاً قديمة غير مثبّتة عند الحفظ التالي.|Lower retention for all libraries? Older unpinned points may expire on the next save.",
+          ),
+        )
+      )
+        return;
+      savePolicy($("#interval").value, $("#limit").value);
+      $("#policy span").textContent = t("تم الحفظ|Saved");
+    });
     bind("#makePoint", async () => {
       await checkpoint(db, id, "manual");
       await backups();
@@ -360,12 +392,13 @@ export async function healthCenter({
     listing(
       points,
       (p) =>
-        `<span>${when(p.time)}<small>${t({ auto: "تلقائية|Automatic", manual: "يدوية|Manual", guard: "قبل الاسترجاع|Before restore", import: "قبل الاستيراد|Before import" }[p.reason])}</small></span><b>${p.refs.length}</b>`,
+        `<span>${p.pinned ? t("مثبّتة · |Pinned · ") : ""}${when(p.time)}<small>${t({ auto: "تلقائية|Automatic", manual: "يدوية|Manual", guard: "قبل الاسترجاع|Before restore", import: "قبل الاستيراد|Before import" }[p.reason])}</small></span><b>${p.refs.length}</b>`,
       async (p) => {
         const plan = await previewPoint(db, p);
         draw(
           "معاينة الاسترجاع|Restore preview",
-          `<b>${when(p.time)}</b>
+          `<div class="hNav"><b>${when(p.time)}</b><button id="pinPoint">${t(p.pinned ? "إلغاء التثبيت|Unpin" : "تثبيت النقطة|Pin point")}</button></div>
+          <div id="selectRecovery"></div>
  ${[
    [plan.add, "إعادة|Restore"],
    [plan.update, "تعديل|Change"],
@@ -380,6 +413,95 @@ export async function healthCenter({
  <p>${t("ستعود البطاقة والرفوف والمقتنيات إلى هذه النقطة. ستُحفظ نسخة أمان أولًا. تنتقل التغييرات للأجهزة الأخرى وفق خيارات المزامنة.|Restore this card, shelves and books. A safety point is saved first. Changes propagate according to sync settings.")}</p><button id="restorePoint">${t("استرجاع هذه النسخة|Restore this version")}</button>`,
         );
         bind("#hBack", backups);
+        bind("#pinPoint", async () => {
+          if (!(await db.points.update(p.id, { pinned: !p.pinned })))
+            throw Error();
+          await backups();
+        });
+        const candidates = [...plan.add, ...plan.update];
+        if (candidates.length) {
+          $("#selectRecovery").innerHTML =
+            `<details><summary>${t("استرجاع مقتنيات محددة|Restore selected items")} · ${candidates.length}</summary>
+          <p>${t("تُعاد المقتنيات المحذوفة أو تُستبدل بيانات المحددة بنسختها القديمة. ستبقى بقية المقتنيات والبطاقة والرفوف كما هي. تُحفظ نقطة أمان وقد تتزامن التغييرات.|Recover missing items or replace selected records with older versions. Other items, card and shelves stay unchanged. A safety point is saved and changes may sync.")}</p>
+          <label>${t("العنوان أو المؤلف أو الرقم الدولي|Title, author or ISBN")}<input id="pointQuery" type="search"></label>
+          <div id="pointRows"></div><button id="morePoints">${t("عرض المزيد|Show more")}</button>
+          <button id="recoverItems" disabled></button></details>`;
+          const chosen = new Set();
+          const count = () => {
+            $("#recoverItems").disabled = !chosen.size;
+            $("#recoverItems").textContent =
+              t("استرجاع المحدد|Restore selected") + " · " + chosen.size;
+            $("#restorePoint").disabled = !!chosen.size;
+          };
+          let rows, index;
+          function more() {
+            for (const b of rows.slice(index, index + 30)) {
+              const label = document.createElement("label");
+              label.className = "pointRow";
+              const box = document.createElement("input");
+              box.type = "checkbox";
+              box.checked = chosen.has(b.syncId);
+              box.onchange = () => {
+                if (box.checked) chosen.add(b.syncId);
+                else chosen.delete(b.syncId);
+                count();
+              };
+              label.append(
+                box,
+                [
+                  t(
+                    plan.here.has(b.syncId)
+                      ? "استبدال|Replace"
+                      : "إعادة|Recover",
+                  ),
+                  b.title,
+                  b.author,
+                  b.isbn,
+                  b.location,
+                ]
+                  .filter(Boolean)
+                  .join(" · "),
+              );
+              $("#pointRows").append(label);
+            }
+            index += 30;
+            $("#morePoints").hidden = index >= rows.length;
+          }
+          function search() {
+            const term = norm($("#pointQuery").value);
+            rows = candidates.filter((b) =>
+              norm([b.title, b.author, b.isbn].join(" ")).includes(term),
+            );
+            index = 0;
+            $("#pointRows").textContent = rows.length
+              ? ""
+              : t("لا نتائج|No matches");
+            more();
+          }
+          $("#pointQuery").oninput = search;
+          $("#morePoints").onclick = more;
+          search();
+          count();
+          bind("#recoverItems", async () => {
+            if (
+              !chosen.size ||
+              !confirm(
+                t("استرجاع المحدد فقط؟|Restore only selected items?") +
+                  " " +
+                  chosen.size,
+              )
+            )
+              return;
+            const { changes } = await restorePoint(
+              db,
+              p,
+              plan,
+              new Set(chosen),
+            );
+            changes.forEach(sync.publish);
+            await finish(backups);
+          });
+        }
         bind("#restorePoint", async () => {
           if (
             !confirm(

@@ -16,6 +16,16 @@ Settings and About show the app version, build ID and UTC build date. The suffix
 
 ## Backups and recovery
 
+### Protect a library on this device
+
+1. Open **Settings → Backups & restore → Local recovery points for this library → Periodic backups and retention on this device**. Select 15 minutes, one hour, six hours or one day and 10, 20 or 30 points per library. Choose **Save policy**. Defaults are one hour and ten points.
+2. The app still saves after edits, rolls automatic points forward within the interval and checks on return. Periodic checks run while the app is visible and skip unchanged data. This policy covers all libraries in this browser. It does not schedule uploads or encrypted downloads.
+3. Select **Save now** before a large import. Open a point and select **Pin point** to keep it outside the limit. Pinned points consume storage. Reducing the limit expires the oldest excess unpinned points on the next save.
+4. In a preview, open **Restore selected items**. Search by title, author or ISBN. Selections persist across searches. Check the count and confirm **Restore selected**. This recovers entire records and may sync changes. Other records, the library card and shelves stay unchanged. Items moved to another library stay there. A safety point is created first.
+5. Use **Restore this version** only for full rollback, including the card, shelves and moving newer additions to trash. Pinning cannot protect against device loss or cleared browser storage.
+
+### Encrypted external file
+
 1. Open **Settings → Backups & restore** in Full mode. Local recovery points apply to the selected library and can disappear when browser storage is cleared.
 2. To back up all libraries on this device together, enter a strong password of at least ten characters. Expand **Create external backup**, repeat the password and download the encrypted `.riwaq` file. Store your password separately. Lost passwords cannot be recovered.
 3. To test the file, enter its password and choose **Verify or restore a file → Verify and preview**. Check the date, names and counts. Close the preview to finish without writing.

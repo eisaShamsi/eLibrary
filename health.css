@@ -69,3 +69,26 @@
 .health .hBars button[aria-pressed="true"] {
   border-color: var(--green);
 }
+.health .pointRow {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 46px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+.pointRow input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  accent-color: var(--green);
+}
+#pointRows {
+  max-height: 35dvh;
+  overflow: auto;
+  margin-block: 0.7rem;
+}
+#policy button,
+#recoverItems {
+  margin-block: 0.65rem;
+}

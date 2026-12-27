@@ -134,10 +134,126 @@ try {
   await p.click("#localPoints");
   await p.waitForSelector("#makePoint");
   assert.deepEqual(errors, []);
+  await testRecovery();
   console.log(
     "Locale, release identity, encrypted export, rejection and additive recovery passed",
   );
 } finally {
   await browser.close();
   server.httpServer.close();
+}
+async function testRecovery() {
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    serviceWorkers: "block",
+  });
+  page.setDefaultTimeout(8000);
+  await page.route("https://**/*", (r) => r.abort());
+  page.on("dialog", (d) => d.accept());
+  await page.addInitScript(() => {
+    const original = window.setInterval;
+    window.setInterval = (fn, ms, ...args) => {
+      if (ms === 900000) window.checkPoints = fn;
+      return original(fn, ms, ...args);
+    };
+  });
+  await page.goto(server.resolvedUrls.local[0]);
+  const points = async () => {
+    await page.click("#settings");
+    await page.click("#portableBackups");
+    await page.click("#localPoints");
+    await page.waitForSelector("#makePoint");
+  };
+  for (const title of ["Alpha", "Beta", "Gamma"]) {
+    await page.click("#add");
+    await page.fill("[name=title]", title);
+    await page.fill("[name=author]", "سالم");
+    await page.click("form .actions button");
+    await page.waitForSelector(".card:has-text('" + title + "')");
+  }
+  await points();
+  await page.click("#policy summary");
+  await page.selectOption("#interval", "15");
+  await page.selectOption("#limit", "20");
+  await page.click("#savePolicy");
+  await page.click("#makePoint");
+  await page
+    .locator("#hList button")
+    .filter({ hasText: "يدوية" })
+    .first()
+    .click();
+  await page.click("#pinPoint");
+  const pinned = page.locator("#hList button").filter({ hasText: "مثبّتة" });
+  await pinned.waitFor();
+  for (let i = 0; i < 21; i++) await page.click("#makePoint");
+  await page.waitForSelector("#hList button");
+  await page.reload();
+  await points();
+  assert.equal(await page.inputValue("#interval"), "15");
+  assert.equal(await page.inputValue("#limit"), "20");
+  assert.equal(await page.locator("#hList button").count(), 21);
+  await pinned.waitFor();
+  const read = async (change = false) =>
+    page.evaluate(async (change) => {
+      const db = await new Promise((resolve) => {
+        const r = indexedDB.open("eLibrary");
+        r.onsuccess = () => resolve(r.result);
+      });
+      const result = await new Promise((resolve, reject) => {
+        const tx = db.transaction("copies", "readwrite"),
+          store = tx.objectStore("copies");
+        const r = store.getAll();
+        r.onsuccess = () => {
+          if (!change) return;
+          const [first, ...others] = r.result;
+          store.delete(first.id);
+          for (const b of others)
+            store.put({
+              ...b,
+              title: b.title + " edited",
+              rev: Date.now() + "-" + crypto.randomUUID(),
+            });
+        };
+        tx.onabort = reject;
+        tx.oncomplete = () => resolve(r.result);
+      });
+      db.close();
+      return result;
+    }, change);
+  const originals = await read(true);
+  const edited = await read();
+  await page.evaluate(() => window.checkPoints());
+  await page.click("#close");
+  await points();
+  await page
+    .locator("#hList button")
+    .filter({ hasText: "تلقائية" })
+    .first()
+    .waitFor();
+  await pinned.click();
+  await page.click("#selectRecovery summary");
+  await page.fill("#pointQuery", "Alpha");
+  await page.check(".pointRow input");
+  await page.fill("#pointQuery", "Beta");
+  await page.check(".pointRow input");
+  assert.ok(await page.isDisabled("#restorePoint"));
+  await page.click("#recoverItems");
+  await page.waitForSelector("#makePoint");
+  const after = await read();
+  assert.equal(after.length, 3);
+  assert.deepEqual(
+    after.find((b) => b.title.startsWith("Gamma")),
+    edited[1],
+  );
+  for (const b of originals.slice(0, 2))
+    assert.equal(after.find((x) => x.syncId === b.syncId).title, b.title);
+  await page
+    .locator("#hList button")
+    .filter({ hasText: "قبل الاسترجاع" })
+    .first()
+    .waitFor();
+  await page.close();
+  console.log(
+    "Periodic save, pinned retention, selective recovery and safety point passed",
+  );
 }
