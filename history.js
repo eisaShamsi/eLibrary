@@ -5,8 +5,7 @@ const key = "eLibrary.recent";
 export function attachHistory(input, t, esc) {
   const panel = document.querySelector("#recent");
   const box = input.parentElement;
-  let dirty = false,
-    timer;
+  let dirty = false;
   const read = () => JSON.parse(localStorage.getItem(key) || "[]");
   const save = (rows) => {
     localStorage.setItem(key, JSON.stringify(rows.slice(0, 20)));
@@ -42,14 +41,12 @@ export function attachHistory(input, t, esc) {
   input.onfocus = input.onclick = draw;
   input.addEventListener("input", () => {
     dirty = true;
-    clearTimeout(timer);
-    timer = setTimeout(remember, 1500);
     hide();
   });
-  input.onchange = remember;
+  // Save only after the shared search field has identified a catalog lookup.
+  input.rememberLookup = remember;
   input.onkeydown = (e) => {
     if (e.key === "Enter" && !e.isComposing) {
-      remember();
       hide();
     }
     if (e.key === "ArrowDown" && !panel.hidden) {
@@ -65,7 +62,6 @@ export function attachHistory(input, t, esc) {
   };
   box.onfocusout = (e) => {
     if (!box.contains(e.relatedTarget)) {
-      remember();
       hide();
     }
   };
@@ -90,5 +86,4 @@ export function attachHistory(input, t, esc) {
       hide();
     }
   };
-  window.onpagehide = remember;
 }

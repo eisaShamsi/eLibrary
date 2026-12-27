@@ -79,6 +79,33 @@ try {
   await p.waitForSelector("#buildIndex:enabled");
   await p.click("#close");
   const before = await snapshot();
+  await p.fill("#q", "What books discuss astronomy?");
+  await p.click("#runSearch");
+  await p.waitForSelector(".ragReport blockquote");
+  assert.match(await p.innerText(".ragReport"), /astronomy/);
+  assert.match((await download(".ragReport > button")).toString(), /astronomy/);
+  assert(
+    !(await p.evaluate(() =>
+      localStorage.getItem("eLibrary.recent")?.includes("astronomy"),
+    )),
+  );
+  await p.click("#close");
+  await p.fill("#q", "رحلة");
+  await p.press("#q", "Enter");
+  assert.equal(await p.locator(".card").count(), 1);
+  await p.fill("#q", "");
+  await p.fill("#q", "What books discuss astronomy?");
+  await p.press("#q", "Enter");
+  await p.waitForSelector(".ragReport blockquote");
+  await p
+    .locator("#riwaqAsk article button")
+    .filter({ hasText: "تلخيص نطاق" })
+    .click();
+  await p.click(".chapterRange button");
+  assert.equal(await p.inputValue(".ragReport select"), "summary");
+  assert.equal(await p.locator(".ragReport blockquote").count(), 1);
+  await p.click("#close");
+
   await p.click("#discover");
   await p.click("#askLibrary");
   const ask = async (s) => {

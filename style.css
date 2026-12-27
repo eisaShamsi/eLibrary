@@ -1113,3 +1113,22 @@ button:disabled {
 html[dir="rtl"] :is(input:not([type]), input[type="text"], input[type="search"], textarea):not([dir="ltr"]) {
   text-align: right;
 }
+
+.searchActions {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:.6rem;
+  margin-block:.75rem;
+}
+.searchActions label {flex:1; color:inherit;font-weight:600}
+.searchActions #add, #runSearch {
+  padding:.5rem .8rem;
+  min-height:44px;
+  white-space:normal;
+}
+:root[data-experience="junior"] .searchActions {display:none}
+@media(max-width:540px){
+  .searchActions label {font-size:.9rem;color:inherit}
+  main .searchActions #add {width:auto;max-width:49%;padding:.4rem .65rem}
+}

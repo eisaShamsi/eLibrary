@@ -1,3 +1,5 @@
+import { modelAsset } from "./model-assets.js";
+import { reuseVector, trimIndex } from "./vector-index.js";
 import mjs from "./node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.mjs?url";
 import { Tokenizer } from "@huggingface/tokenizers";
 import { env, InferenceSession, Tensor } from "onnxruntime-web/wasm";
@@ -9,35 +11,13 @@ env.wasm.wasmPaths = {
 };
 const base =
   "https://huggingface.co/Xenova/multilingual-e5-small/resolve/761b726dd34fb83930e26aab4e9ac3899aa1fa78/";
-async function asset(name, digest) {
-  const url = base + name;
-  let cache;
-  try {
-    cache = await caches.open("riwaq-e5-v1");
-  } catch {}
-  const cached = await cache?.match(url).catch(() => null);
-  const res =
-    cached ||
-    (await fetch(url, {
-      credentials: "omit",
-      referrerPolicy: "no-referrer",
-      cache: "no-store",
-      signal: AbortSignal.timeout(300000),
-    }));
-  if (!res.ok) throw Error("download");
-  const bytes = await res.arrayBuffer();
-  const hash = Array.from(
-    new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)),
-    (v) => v.toString(16).padStart(2, "0"),
-  ).join("");
-  if (hash !== digest) {
-    await cache?.delete(url);
-    throw Error("integrity");
-  }
-  if (!cached) await cache?.put(url, new Response(bytes)).catch(() => {});
-  return bytes;
-}
-let tokenizer, model, queries;
+const asset = (name, hash) => modelAsset(base, "riwaq-e5-v1", name, hash);
+let tokenizer,
+  model,
+  queries,
+  persist = false,
+  writes = 0,
+  unavailable = false;
 const memo = new Map();
 async function init() {
   const json = async (...args) =>
@@ -84,6 +64,9 @@ self.onmessage = async ({ data }) => {
   try {
     if (!model) await init();
     if (data.questions) {
+      persist = !!data.persist;
+      unavailable = false;
+      if (persist) memo.clear();
       queries = [];
       for (const q of data.questions) queries.push(await embed("query: " + q));
       self.postMessage({ ready: true });
@@ -93,13 +76,23 @@ self.onmessage = async ({ data }) => {
     for (const text of data.texts) {
       let v = memo.get(text);
       if (!v) {
-        v = await embed("passage: " + text);
+        const encode = () => embed("passage: " + text);
+        if (persist) {
+          try {
+            v = await reuseVector(text, encode);
+            if (++writes % 256 === 0) await trimIndex();
+          } catch {
+            persist = false;
+            unavailable = true;
+            v = await encode();
+          }
+        } else v = await encode();
         if (memo.size >= 10000) memo.delete(memo.keys().next().value);
         memo.set(text, v);
       }
       scores.push(queries.map((q) => q.reduce((s, x, i) => s + x * v[i], 0)));
     }
-    self.postMessage({ scores });
+    self.postMessage({ scores, unavailable });
   } catch {
     self.postMessage({ failed: true });
   }

@@ -8,7 +8,7 @@ Keep separate libraries for home and work. Search both at once, link translation
 
 ## RIWAQ 2.0 beta · Version and build
 
-Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.15` identifies the fifteenth beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
+Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.16` identifies the sixteenth beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
 
 - Young reader shows up to four covers per page. Pick **My books**, **Read** or **Listen**, then tap a cover. The gear lets you return to the full interface. This layout does not enforce parental controls.
 
@@ -73,6 +73,23 @@ The encrypted file includes catalog records, saved covers, library cards, shelf 
 
 **Storage privacy** Text indexes stay local. Quotes are stored locally without additional encryption and have separate backup and sync options. Copies can persist after unlinking or removing a title. Use **Settings → Index and quotation notebook** to clear the index independently or delete individual quotes. Export quotes before clearing site data. Preview requires the original file. Files exceeding 6 million UTF-16 units or 10,000 pages, or available storage, are skipped during indexing. Ordinary search remains available for accessible files.
 
+## Home search
+
+Type in the home field and press **Search** or Enter. Riwaq chooses the search method automatically. **Add item** is above the field. The young reader view keeps its simplified controls.
+
+- Catalog results filter as you type. Exact names, titles and identifiers take precedence, even when a title is a question.
+- Questions and requests for comparison or summaries open **Ask Riwaq**. Try “Why are sea levels rising?” This searches the current library or all libraries when cross-library search is active, independently of display filters. You can continue with embeddings in the assistant.
+- Routing uses language cues, punctuation and catalog matches. Short phrases can be ambiguous and longer unmatched phrases may open the assistant. Riwaq does not save unfinished typing or routed questions to recent searches. Submitted catalog lookups follow your history preference.
+
+### Retrieval-augmented generation (RAG)
+
+1. Review the research brief. Riwaq gathers up to five distinct excerpts from indexed text, contents or personal notes, labeled by source. Titles alone cannot support a draft. Selecting records narrows the evidence. Comparisons require excerpts from at least two distinct records.
+2. For part of an indexed book, choose **Summarize a book range** and set the pages or reader sections. Use short ranges of up to five overlapping chunks of approximately 330 characters each. Divide longer chapters into smaller ranges. Oversized selections are rejected to avoid silent omissions.
+3. Expand **Optional local generation**. Choose an answer, summary or comparison and select **Generate draft on device**. The browser downloads about 519 MB of [Qwen2.5-0.5B-Instruct](https://huggingface.co/onnx-community/Qwen2.5-0.5B-Instruct) files on demand plus a local runtime. This requires additional RAM and may be slow on phones. Hosting services see normal connection information. Questions and excerpts stay on the device. Downloads may repeat if caching fails. **Clear generation model** removes its cached files for this origin.
+4. Check the short draft against the numbered passages. Riwaq checks reference numbers and can attach the sole reference automatically. These checks cannot establish that a claim follows from the source. Missing evidence or citations can suppress a draft. Verify originals, especially OCR. Review the TXT report before sharing as it includes the question, excerpts, references and any available draft.
+
+**Optional persistent vector index**. Enable **Reuse and save vectors on this device without encryption** for a vector search. A separate browser database stores vectors, content hashes and timestamps, without passage text or questions. It is excluded from backups and sync. Vectors can reveal information about content. Changed text gets a different key. Stale entries can persist until eviction or **Clear vector index**. Clear it before handing over a shared device. The index, model cache and text index are independent.
+
 ## Ask Riwaq
 
 Open **Discover → Ask Riwaq**. Try “Which books do I have about the history of Andalusia?” to find titles such as *تاريخ الأندلس*. Local semantic search uses a limited multilingual concept vocabulary and normalized word matching. Inspect the related words or switch off semantic expansion. Check excerpts for ambiguous terms.
@@ -88,7 +105,7 @@ Open **Discover → Ask Riwaq**. Try “Which books do I have about the history 
 In **Ask Riwaq**, enter your question, expand **Advanced semantic search** and choose **Search with embeddings**. **Find** continues to use basic search. Try “How can I sleep better?” to retrieve texts about insomnia in other languages. Separate up to three topics with a semicolon, such as “melting glaciers; rising sea levels”. **Evidence by concept** shows the nearest passage per topic in each record. These may be on different pages.
 
 - On demand, the browser downloads about 135 MB of [multilingual E5 model files](https://huggingface.co/Xenova/multilingual-e5-small) from Hugging Face and a runtime of about 11 MB from the site. The host receives normal connection information. Questions, texts and vectors stay on the device. Riwaq verifies the model file hashes and tries to cache these files in the browser. **Clear local model** deletes the dedicated model cache for the current origin. Browser eviction can require another download.
-- Vectors are computed in memory. Up to 10,000 distinct passages are reused while the assistant remains open. Closing it releases them. No changes are made to backups, sync or the local text index. If loading or inference fails, Riwaq falls back to basic search.
+- By default vectors are computed in memory. Up to 10,000 distinct passages are reused while the assistant remains open. Closing it releases them. No changes are made to backups, sync or the local text index. If loading or inference fails, Riwaq falls back to basic search.
 - Narrow the scope by library, unread status or indexed text under **Query options**. You can stop early and see partial results or cancel. Alternative words apply to basic search. Index files locally first to include their contents.
 - Scores measure similarity. For each record Riwaq takes the best cosine similarity per topic and averages the mean and minimum of these scores. The first group shows up to 10 records within 0.02 of the leading score. **More** reveals lower ranks. Even the closest match may be irrelevant. Quality varies by language.
 - **Similar passages in other books** uses the first 220 characters of a passage and excludes the original record. The reading path suggests up to five unfinished titles among close results. Verify sources before citing them.

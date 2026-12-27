@@ -83,6 +83,7 @@ try {
   await page.waitForSelector(".card");
   assert.equal(await page.locator(".card").count(), 1);
   await page.fill("#q", "اطلس");
+  await page.press("#q", "Enter");
   assert.equal(await page.innerText(".meta b"), "أطلس العالم");
   await page.click("#transfer");
   for (const ext of ["xlsx", "docx", "csv", "json"]) {

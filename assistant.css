@@ -78,3 +78,38 @@ dialog:has(#riwaqAsk) {
   padding: 0.6rem;
   border-radius: 0.6rem;
 }
+.ragReport {
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  background: var(--soft);
+  padding: 0.9rem;
+  display: grid;
+  gap: 0.65rem;
+  scroll-margin-top: 1rem;
+}
+.ragReport > strong {
+  font-size: 1.2rem;
+}
+.ragReport ol {
+  margin: 0;
+}
+.ragReport blockquote {
+  margin: 0;
+  padding: 0.7rem;
+  white-space: pre-wrap;
+  unicode-bidi: plaintext;
+}
+.ragReport li {
+  border-inline-start: 3px solid var(--green);
+  padding-inline: 0.6rem;
+}
+#riwaqAsk .ragReport button {
+  margin-block: 0.26rem;
+}
+.ragReport p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.ragReport p[role="status"] {
+  font-weight: 600;
+}

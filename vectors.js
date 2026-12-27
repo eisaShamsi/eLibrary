@@ -63,19 +63,30 @@ export function vectorClient() {
     progress,
     active,
     finishEarly = () => false,
+    persist = false,
   ) {
-    const results = new Map();
+    const results = new Map(),
+      indexedBooks = new Set(),
+      supporting = new Map();
     let batch = [],
       indexed = 0,
       segments = 0;
-    await send({ questions });
+    let unavailable = false;
+    await send(persist ? { questions, persist } : { questions });
     async function score() {
-      const { scores } = await send({ texts: batch.map((p) => p.m.text) });
+      const response = await send({ texts: batch.map((p) => p.m.text) });
+      const { scores } = response;
+      unavailable ||= response.unavailable;
       scores.forEach((values, j) => {
         const { b, m } = batch[j];
         if (!results.has(b)) results.set(b, []);
         const best = results.get(b);
         values.forEach((value, i) => {
+          if (
+            (m.page || m.field === "contents" || m.field === "notes") &&
+            value > (supporting.get(b)?.value ?? -Infinity)
+          )
+            supporting.set(b, { ...m, value, vector: true });
           if (!best[i] || value > best[i].value)
             best[i] = { ...m, key: questions[i], value, vector: true };
         });
@@ -86,7 +97,10 @@ export function vectorClient() {
     records: for (const [i, b] of books.entries()) {
       const row = b.digital?.hash && (await cached(b.digital));
       if (!active()) throw Error("cancelled");
-      if (row?.sections?.length) indexed++;
+      if (row?.sections?.length) {
+        indexed++;
+        indexedBooks.add(b);
+      }
       for (const m of passages(b, row, onlyPages)) {
         batch.push({ b, m });
         if (batch.length === 8) {
@@ -99,7 +113,12 @@ export function vectorClient() {
     }
     if (batch.length) await score();
     const hits = rank(results);
-    return { hits, indexed, segments };
+    for (const h of hits) {
+      h.indexedText = indexedBooks.has(h.b);
+      const m = supporting.get(h.b);
+      if (m && m.value >= h.score - 0.02) h.support = m;
+    }
+    return { hits, indexed, segments, unavailable };
   }
   return { search, stop };
 }

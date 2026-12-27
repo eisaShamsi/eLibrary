@@ -1,3 +1,4 @@
+import {inferSearch} from "./search-intent.js";
 import { installNavigation, announceResults, requestUnlock } from "./access.js";
 import { countText } from "./regional.js";
 import {
@@ -454,8 +455,9 @@ function render() {
      "",
    )}</select></label><button id="smartDesk">${t("رفوف ذكية|Smart shelves")}</button><button id="qualityDesk">${t("جودة الفهرس|Catalog quality")}</button></div>
  <aside id="enrichment"></aside>
+ <div class="searchActions"><label for="q">${t("ابحث عن مقتنى أو اطرح سؤالًا|Find an item or ask a question")}</label><button class="primary" id="add">${icon("plus")}${t("إضافة مقتنى|Add item")}</button></div>
  <div class="bar"><div class="search">${icon("search")}<input id="q" autocomplete="off" aria-controls="recent" aria-expanded="false" value="${esc(query)}" type="search" placeholder="${t("ابحث بالعنوان، المؤلف، الرقم الدولي أو المكان…|Search title, author, ISBN or location…")}"><div id="recent" hidden></div></div>
- <button id="imageSearch" aria-label="${t("بحث بالصورة|Search by image")}" title="${t("بحث بالصورة|Search by image")}">${icon("camera")}</button><button class="primary" id="add">${icon("plus")}${t("إضافة مقتنى|Add item")}</button></div>
+ <button id="imageSearch" aria-label="${t("بحث بالصورة|Search by image")}" title="${t("بحث بالصورة|Search by image")}">${icon("camera")}</button><button class="primary" id="runSearch">${t("أبحث|Search")}</button></div>
  <button id="searchBooks" hidden>${icon("search")}${t("بحث داخل الكتب والمراجع|Search inside books and references")}</button>
  <div class="bar tools"><div class="tabs">${["الكل|All", "كتب ورقية|Print books", "مجلات|Magazines", "مراجع|References"].map((s, i) => `<button data-kind="${i ? i - 1 : ""}">${t(s)}<small></small></button>`).join("")}<button data-kind="digital">${t("المكتبة الرقمية|Digital library")}<small></small></button><button data-kind="audio">${t("كتب مسموعة|Audiobooks")}<small></small></button></div>
  <button id="filters" >${icon("sliders-horizontal")}${t("تصفية|Filter")}</button>
@@ -606,6 +608,44 @@ function render() {
     show();
   };
   $("#imageSearch").onclick = photoSearch;
+  const searchField = $("#q");
+  $("#runSearch").onclick = async () => {
+    const initial = searchField.value.trim();
+    const pool = across && !demo ? collection : books();
+    if (!initial) {
+      searchField.focus();
+      return;
+    }
+    if (!inferSearch(initial, pool, demo ? !!$(".card") : visibleRows.length > 0)) {
+      searchField.rememberLookup?.();
+      query = searchField.value;
+      show();
+      return;
+    }
+    const { assistant } = await import("./assistant.js");
+    if (!searchField.isConnected || initial !== searchField.value.trim()) return;
+    activeSearch?.abort();
+    assistant({
+      panel: (name, html) =>
+        openPanel(t(name), '<div class="studio">' + html + "</div>"),
+      t,
+      all: across && !demo ? collection : books(),
+      libraryLabel,
+      openCopy,
+      discover: desk.discover,
+      initial,
+      insights: () => {
+        desk.discover();
+        $("#openInsights").click();
+      },
+    });
+  };
+  searchField.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.isComposing) {
+      e.preventDefault();
+      $("#runSearch").click();
+    }
+  });
   $("#q").oninput = (e) => {
     query = e.target.value;
     show(false, true);

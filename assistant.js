@@ -1,3 +1,4 @@
+import { reportPanel } from "./rag.js";
 import { vectorClient } from "./vectors.js";
 import { question, evidence, contextTerms } from "./semantic.js";
 import { fields } from "./formats.js";
@@ -27,6 +28,7 @@ export function assistant({
   openCopy,
   discover,
   insights,
+  initial = "",
 }) {
   panel("اسأل رِواق|Ask Riwaq", '<section id="riwaqAsk"></section>');
   const root = document.querySelector("#riwaqAsk"),
@@ -60,6 +62,7 @@ export function assistant({
   scope.add(new Option(t("كل المكتبات|All libraries"), ""));
   for (const id of new Set(all.map(bookLibrary)))
     scope.add(new Option(libraryLabel(id), String(id)));
+  if (initial && scope.options.length === 2) scope.selectedIndex = 1;
   scope.setAttribute("aria-label", scope.options[0].text);
   for (const c of [semantic, unread, onlyPages]) c.type = "checkbox";
   semantic.checked = true;
@@ -107,9 +110,35 @@ export function assistant({
       status.textContent = t("تعذر الوصول إلى التخزين|Storage unavailable");
     }
   });
+  let report;
+  const persist = node("input");
+  persist.type = "checkbox";
+  persist.id = "persistVectors";
+  const clearVectors = button(
+    t("مسح الفهرس المتجهي|Clear vector index"),
+    async () => {
+      reset();
+      client.stop();
+      try {
+        const { clearIndex } = await import("./vector-index.js");
+        await clearIndex();
+        persist.checked = false;
+        status.textContent = t("تم مسح الفهرس المتجهي|Vector index cleared");
+      } catch {
+        status.textContent = t("تعذر الوصول إلى التخزين|Storage unavailable");
+      }
+    },
+  );
   advanced.append(
     node("summary", t("البحث الدلالي المتقدم|Advanced semantic search")),
     info,
+    label(
+      t(
+        "إعادة استخدام المتجهات وحفظها على هذا الجهاز دون تشفير|Reuse and save vectors on this device without encryption",
+      ),
+      persist,
+    ),
+    clearVectors,
     deep,
     clear,
   );
@@ -120,6 +149,7 @@ export function assistant({
   });
   observer.observe(dialog, { childList: true, subtree: true });
   function dispose() {
+    report?.stop();
     observer.disconnect();
     client.stop();
     early = false;
@@ -168,6 +198,8 @@ export function assistant({
   );
   let run = 0;
   function reset() {
+    report?.stop();
+    report = null;
     if (busy) client.stop();
     busy = false;
     deep.disabled = false;
@@ -254,9 +286,14 @@ export function assistant({
           },
           active,
           () => early,
+          persist.checked,
         );
         if (!active()) return;
         hits = response.hits;
+        if (response.unavailable)
+          related.textContent = t(
+            "تعذر حفظ المتجهات. يستمر البحث في الذاكرة.|Cannot save vectors. Search continues in memory.",
+          );
         if (early)
           related.textContent = t(
             "نتائج جزئية بحسب ترتيب الفحص|Partial results in scan order",
@@ -324,7 +361,21 @@ export function assistant({
         }
         const found = match.result();
         context?.observe(b, !!found);
-        if (found) hits.push({ ...found, b });
+        if (found) {
+          // A title can outrank a matching passage. Keep supporting text separately.
+          if (
+            !onlyPages.checked &&
+            !found.proofs.some(
+              (m) => m.page || m.field === "contents" || m.field === "notes",
+            )
+          ) {
+            const text = evidence(q);
+            text.scan(b.contents, "contents", 5);
+            text.scan(b.notes, "notes", 2);
+            found.support = text.result()?.best;
+          }
+          hits.push({ ...found, b, indexedText: !!row?.sections?.length });
+        }
       }
       hits.sort((a, b) => b.coverage - a.coverage || b.score - a.score);
       submit.hidden = false;
@@ -391,7 +442,48 @@ export function assistant({
       else excerpt(p, m.text, m.from, m.to);
       return p;
     }
+    function preview(card, m, b) {
+      if (m.page)
+        card.append(
+          button(
+            t("معاينة الصفحة|Preview page"),
+            async ({ currentTarget: btn }) => {
+              btn.disabled = true;
+              try {
+                const file = await verified(b.digital);
+                if (active()) await readBook(file, b, t, btn, null, m);
+              } catch {
+                btn.textContent = t(
+                  "تعذّرت قراءة الملف. تحقق من ربط النسخة الأصلية.|Cannot read file. Check the original file link.",
+                );
+              } finally {
+                btn.disabled = false;
+              }
+            },
+          ),
+        );
+    }
+
+    report = reportPanel({
+      t,
+      node,
+      button,
+      source,
+      question: input.value,
+      hits: vectorResult
+        ? hits.filter((h) => h.score >= hits[0].score - 0.02)
+        : hits,
+      openCopy,
+      preview,
+      release: () => client.stop(),
+    });
+    out.prepend(report.root);
+    if (initial) {
+      initial = "";
+      report.root.scrollIntoView({ block: "start" });
+    }
     function renderTray() {
+      report.select([...chosen]);
       tray.replaceChildren();
       if (!chosen.size) return;
       const refs = [...chosen].map((h) =>
@@ -530,28 +622,13 @@ export function assistant({
           ),
           button(t("عرض البطاقة|View record"), () => openCopy(b)),
         );
-        function preview(card, m) {
-          if (m.page)
-            card.append(
-              button(
-                t("معاينة الصفحة|Preview page"),
-                async ({ currentTarget: btn }) => {
-                  btn.disabled = true;
-                  try {
-                    const file = await verified(b.digital);
-                    if (active()) await readBook(file, b, t, btn, null, m);
-                  } catch {
-                    btn.textContent = t(
-                      "تعذّرت قراءة الملف. تحقق من ربط النسخة الأصلية.|Cannot read file. Check the original file link.",
-                    );
-                  } finally {
-                    btn.disabled = false;
-                  }
-                },
-              ),
-            );
-        }
-        preview(card, m);
+        if (m.page || h.indexedText)
+          card.append(
+            button(t("تلخيص نطاق من الكتاب|Summarize a book range"), () =>
+              report.chapter(b),
+            ),
+          );
+        preview(card, m, b);
         if (m.vector)
           card.append(
             button(
@@ -582,7 +659,7 @@ export function assistant({
               ),
               snippet(single),
             );
-            if (proof !== m) preview(detail, proof);
+            if (proof !== m) preview(detail, proof, b);
           }
           card.append(detail);
         }
@@ -598,5 +675,8 @@ export function assistant({
     }
     more();
   };
-  input.focus();
+  if (initial) {
+    input.value = initial;
+    form.requestSubmit();
+  } else input.focus();
 }
