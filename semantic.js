@@ -43,6 +43,11 @@ const families = `الأندلس أندلسي أندلسية andalusia andalus a
 دين أديان religion religions
 إسلام إسلامي إسلامية islam islamic islamique islamica
 تراث موروث heritage patrimoine patrimonio
+جليد ice glace hielo 氷 冰
+ذوبان melting melt fonte deshielo
+حرارة temperature temperatura 温度
+ارتفاع ترتفع rise rising hausse aumento
+أسباب سبب يسبب بسبب نتيجة cause causes because raison razones causa causas 原因
 حروب حرب war wars guerre guerras guerra`;
 const fold = (s) =>
   s
@@ -62,6 +67,9 @@ for (const line of families.split("\n")) {
 }
 const stop = new Set(
   `ما ماذا هل اين اي علم من التي الذي عن في على الى بين و كيف اريد لدي عندي املك املكها مكتبي مكتبتي ابحث اعرض لي اهم افضل تتناول تتحدث حول موضوع يخص هذا هذه كتاب كتب مراجع مصادر اعمال بحث لبحث بحثي قائمة مراجع اقترح تنصحني بقراءتها قارن مقارنة
+اسباب سبب causes cause causa causas raison razones فضلك يمكنك لخص تلخيص ملخص خلاصة قارن مقارنة اوجه فرق فروق اختلاف شبه اشرح وضح لماذا متى بماذا ناقش يتناول تتناول تحدث اعطني مصادر مراجع حول احدث لي
+please why how when where who can could you explain summarize summarise summary discuss difference differences between versus vs contrast with to tell give
+ocurre con quelles quelle quel pourquoi comment quand qui explique expliquez comparez comparer comparaison entre resume resumer por favor como cuando donde explica compara comparar resumen diferencias diferencia
 what which do i have my in on about of and for are is the a an show me find books book library references suggest compare recommend reading list
 je l d quels quelles les des sur dans ma de du la le un une et livres livre quels que tengo libros sobre mi en los las el y acerca del biblioteca bibliotheque`
     .split(/\s+/)
@@ -71,10 +79,31 @@ const words =
   /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]+|[\p{L}\p{N}\p{M}]+/gu;
 const tokens = (s) => Array.from(s.matchAll(words), (m) => stem(m[0]));
 export function question(input, semantic = true, custom = "") {
-  const raw = tokens(input).filter(
+  const topic = semantic
+    ? input
+        .replace(/^(?:请|为什么|如何|怎样|なぜ|どうして|比较|总结)+/u, "")
+        .replace(
+          /(?:ですか|ますか|について教えて|是什么|について要約)[？?。]*$/u,
+          "",
+        )
+    : input;
+  const raw = tokens(topic).filter(
     (w) => w !== "ai" || !/ai[- ]je/i.test(input),
   );
-  const terms = [...new Set(raw.filter((w) => w && !stop.has(w)))];
+  const terms = [
+    ...new Set(
+      raw
+        .filter((w) => w && !stop.has(w))
+        .map((w) =>
+          semantic &&
+          w.startsWith("و") &&
+          concepts.has(w.slice(1)) &&
+          !concepts.has(w)
+            ? w.slice(1)
+            : w,
+        ),
+    ),
+  ];
   const keys = terms.length ? terms : [...new Set(raw.filter(Boolean))];
   const lookup = new Map(),
     expanded = new Set();
@@ -99,11 +128,20 @@ export function question(input, semantic = true, custom = "") {
 export function evidence(q) {
   const found = new Map(),
     proofs = new Map();
-  let best;
+  let best, support;
   function scan(text, field, weight, page = 0, ocr = false) {
     if (!text) return;
+    // Only count concepts that fit together in one quotable passage.
+    const cite = page || field === "notes" || field === "contents";
+    const recent = new Map();
     for (const match of String(text).matchAll(words)) {
-      const word = stem(match[0]);
+      let word = stem(match[0]);
+      if (
+        !q.lookup.has(word) &&
+        word.startsWith("و") &&
+        q.lookup.has(word.slice(1))
+      )
+        word = word.slice(1);
       const candidates = q.lookup.has(word)
         ? [word]
         : q.cjk.length && /\p{Script=Han}/u.test(word)
@@ -113,8 +151,7 @@ export function evidence(q) {
         const key = q.lookup.get(token),
           direct = token === key,
           value = weight + (direct ? 5 : 0);
-        if ((found.get(key) || 0) >= value) continue;
-        found.set(key, value);
+
         const proof = {
           key,
           text: String(text),
@@ -126,6 +163,32 @@ export function evidence(q) {
           value,
           direct,
         };
+        if (cite) {
+          recent.delete(key);
+          recent.set(key, proof);
+          for (const [k, p] of recent) {
+            if (proof.to - p.from <= 290) break;
+            recent.delete(k);
+          }
+          if (recent.size && recent.size >= (support?.coverage || 0)) {
+            const first = recent.values().next().value;
+            const rank =
+              recent.size * 1000 +
+              weight * 10 +
+              [...recent.values()].filter((p) => p.direct).length * 3 -
+              (proof.to - first.from) / 100;
+            if (!support || rank > support.rank)
+              support = {
+                ...first,
+                coverage: recent.size,
+                rank,
+                end: proof.to,
+                concepts: [...recent.keys()],
+              };
+          }
+        }
+        if ((found.get(key) || 0) >= value) continue;
+        found.set(key, value);
         proofs.set(key, proof);
         if (!best || best.value < value) best = proof;
       }
@@ -135,6 +198,7 @@ export function evidence(q) {
     if (!best) return;
     return {
       best,
+      support,
       coverage: found.size,
       proofs: [...proofs.values()],
       score: [...found.values()].reduce((a, b) => a + b, 0),

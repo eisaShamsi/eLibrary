@@ -1,11 +1,15 @@
 import { checkDraft, collectEvidence } from "./rag-evidence.js";
 import { reuseVector } from "./vector-index.js";
 import assert from "node:assert/strict";
-assert.equal(checkDraft("NONE", 1), "");
-assert.equal(checkDraft("text [3]", 2), "");
-assert.equal(checkDraft("text", 2), "");
-assert.equal(checkDraft("text [1]", 2, true), "");
-assert.equal(checkDraft("تحليل [1] [2]", 2, true), "تحليل [1] [2]");
+const refs = [
+  { b: {}, text: "تحليل المناخ text" },
+  { b: {}, text: "تحليل الماء text" },
+];
+assert.equal(checkDraft("NONE", refs), "");
+assert.equal(checkDraft("text [3]", refs), "");
+assert.equal(checkDraft("text", refs), "");
+assert.equal(checkDraft("text [1]", refs, true), "");
+assert.equal(checkDraft("تحليل [1] [2]", refs, true), "تحليل [1] [2]");
 assert.equal(
   collectEvidence([{ b: {}, best: { field: "title" }, proofs: [] }]).length,
   0,
@@ -52,3 +56,67 @@ for (const term of [
 ])
   assert.equal(inferSearch(term, catalog, true), true, term);
 assert.equal(inferSearch("A Tale of Two Cities", catalog, true), false);
+import { researchMode } from "./search-intent.js";
+import { question, evidence } from "./semantic.js";
+for (const input of [
+  "من فضلك قارن بين المناخ والمياه",
+  "How do I compare climate and water?",
+  "différence entre eau et glace",
+  "diferencias entre hielo y agua",
+  "比較",
+])
+  assert.equal(researchMode(input), "compare", input);
+for (const input of [
+  "من فضلك لخّص الكتاب",
+  "a short summary",
+  "résumer le livre",
+  "resumen del libro",
+  "要約",
+])
+  assert.equal(researchMode(input), "summary", input);
+const plan = question("من فضلك قارن بين المناخ والمياه");
+assert.deepEqual(plan.keys, ["مناخ", "مياه"]);
+const pages = evidence(plan);
+pages.scan("المناخ", "page", 9, 1);
+pages.scan("مياه", "page", 9, 2);
+pages.scan("climate " + "x ".repeat(134) + "water", "page", 9, 3, true);
+const [excerpt] = collectEvidence([{ ...pages.result(), b: {} }]);
+assert.equal(excerpt.best.page, 3);
+assert(
+  excerpt.best.ocr &&
+    excerpt.text.includes("climate") &&
+    excerpt.text.includes("water"),
+);
+for (const bad of [
+  "تحليل سنة ١٩٨٠ [1]",
+  "تحليل [1]. ادعاء مختلف [2]",
+  "النجوم البعيدة [1]",
+  "تحليل [1] [x]",
+  "تحليل [1] [2] ثم ادعاء.",
+])
+  assert.equal(checkDraft(bad, refs), "", bad);
+assert.equal(checkDraft("تحليل [1] [2]", [refs[0], refs[0]], true), "");
+assert(
+  checkDraft("تحليل المناخ سنة 2020. [1]", [{ text: "تحليل المناخ سنة ٢٠٢٠" }]),
+);
+const many = [
+  "climate a",
+  "climate b",
+  "climate c",
+  "climate d",
+  "climate e",
+  "water",
+].map((text) => {
+  const e = evidence(plan);
+  e.scan(text, "notes", 2);
+  return { ...e.result(), b: {} };
+});
+assert(
+  collectEvidence(many)
+    .slice(0, 2)
+    .some((s) => s.text === "water"),
+);
+assert.equal(
+  checkDraft("تحليل الماء [1] [2]", [refs[0], { text: "النجوم" }], true),
+  "",
+);

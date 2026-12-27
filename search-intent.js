@@ -19,7 +19,14 @@ export function asksQuestion(input) {
   const folded = value
     .normalize("NFD")
     .replace(/\p{Script=Latin}\p{M}+/gu, (c) => c[0]);
-  return /[؟?？¿؛;]/.test(value) || requests.some((r) => r.test(folded));
+  return (
+    researchMode(value) !== "answer" ||
+    /^(?:من فضلك|ساعدني|هل يمكنك|ما اثر|اسباب|تاثير|العلاقة بين|please|could we|tell us|expliquez|pourriez-vous|me interesa|quisiera)\s/u.test(
+      folded,
+    ) ||
+    /[؟?？¿؛;]/.test(value) ||
+    requests.some((r) => r.test(folded))
+  );
 }
 export function inferSearch(input, pool, matched) {
   const value = key(input);
@@ -42,4 +49,26 @@ export function inferSearch(input, pool, matched) {
       "barcode",
     ].some((field) => b[field] && key(b[field]) === value),
   );
+}
+
+// Use the whole request, including polite preambles and trailing instructions.
+export function researchMode(input) {
+  const s = key(input)
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/\p{Script=Latin}\p{M}+/gu, (c) => c[0])
+    .normalize("NFC");
+  if (
+    /(?:^|[^\p{L}])(?:قارن|قارني|مقارنه|مقارنة|الفرق بين|الاختلاف بين|الفروق بين|اوجه الشبه|compare|comparer|comparaison|difference between|differences between|difference entre|compara|comparar|comparacion|diferencias? entre|contrast|versus|vs|vergleiche|сравни)(?!\p{L})|比較|比较|对比|비교/u.test(
+      s,
+    )
+  )
+    return "compare";
+  if (
+    /(?:^|[^\p{L}])(?:لخص|تلخيص|ملخص|خلاصة|خلاصه|summari[sz]e|summary|resume[rz]?|resumen|sintetiza|zusammenfassung|кратко)(?!\p{L})|要約|总结|摘要|요약/u.test(
+      s,
+    )
+  )
+    return "summary";
+  return "answer";
 }

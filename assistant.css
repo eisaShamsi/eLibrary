@@ -113,3 +113,6 @@ dialog:has(#riwaqAsk) {
 .ragReport p[role="status"] {
   font-weight: 600;
 }
+.ragReport li:focus {outline: 2px solid currentColor;outline-offset: 3px}
+.ragReport p button {display: inline-block; width: auto; padding: .25rem .5rem; margin-inline: .2rem}
+.ragReport small,.ragReport li button {overflow-wrap:anywhere}

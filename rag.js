@@ -1,3 +1,4 @@
+import { researchMode } from "./search-intent.js";
 import { collectEvidence, checkDraft } from "./rag-evidence.js";
 import { citation, cached } from "./research.js";
 import { chunks } from "./vectors.js";
@@ -8,6 +9,7 @@ export function reportPanel({
   button,
   source,
   question,
+  concepts,
   hits,
   openCopy,
   preview,
@@ -34,6 +36,7 @@ export function reportPanel({
     ["compare", t("أوجه الاتفاق والاختلاف|Agreements and differences")],
   ])
     mode.add(new Option(label, key));
+  mode.value = researchMode(question);
   mode.setAttribute("aria-label", t("نوع التقرير|Report type"));
   let worker,
     sources = [];
@@ -78,7 +81,7 @@ export function reportPanel({
           }
           const result = checkDraft(
             data.answer,
-            sources.length,
+            sources,
             mode.value === "compare",
           );
           stop();
@@ -89,7 +92,23 @@ export function reportPanel({
           message.textContent = t(
             "مسودة آلية قد تخطئ. راجع كل إحالة.|AI draft may contain errors. Check every citation.",
           );
-          answer.textContent = result;
+          for (const part of result.split(/(\[\d+\])/g)) {
+            if (!/^\[\d+\]$/.test(part)) {
+              answer.append(part);
+              continue;
+            }
+            const i = Number(part.slice(1, -1)) - 1;
+            const ref = button(part, () => {
+              const li = list.children[i];
+              li.focus();
+              li.scrollIntoView({ block: "center" });
+            });
+            ref.setAttribute(
+              "aria-label",
+              part + " " + citation(sources[i].b, source(sources[i])),
+            );
+            answer.append(ref);
+          }
         };
         worker.postMessage({
           question,
@@ -154,6 +173,7 @@ export function reportPanel({
             [
               heading.textContent,
               question,
+              mode.selectedOptions[0].textContent,
               answer.textContent ? message.textContent : "",
               answer.textContent,
               ...refs,
@@ -168,7 +188,16 @@ export function reportPanel({
       setTimeout(() => URL.revokeObjectURL(a.href), 30000);
     },
   );
-  root.append(heading, note, tools, message, answer, list, download);
+  const intent = node("small");
+  function showIntent() {
+    intent.textContent = [
+      mode.selectedOptions[0].textContent,
+      ...concepts.slice(0, 10),
+    ].join(" · ");
+  }
+  mode.addEventListener("change", showIntent);
+  showIntent();
+  root.append(heading, intent, note, tools, message, answer, list, download);
   function display(entries) {
     stop();
     list.replaceChildren();
@@ -182,13 +211,11 @@ export function reportPanel({
     for (const s of sources) {
       const li = node("li"),
         quote = node("blockquote", s.text);
+      li.tabIndex = -1;
       quote.dir = "auto";
       li.append(
         quote,
-        button(
-          [s.b.title, s.b.author, source(s)].filter(Boolean).join(" · "),
-          () => openCopy(s.b),
-        ),
+        button(citation(s.b, source(s)), () => openCopy(s.b)),
       );
       preview(li, s.best, s.b);
       list.append(li);
@@ -256,6 +283,7 @@ export function reportPanel({
             }
           display(entries);
           mode.value = "summary";
+          showIntent();
           tools.open = true;
           controls.remove();
         }),

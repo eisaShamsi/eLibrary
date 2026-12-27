@@ -362,22 +362,15 @@ export function assistant({
         const found = match.result();
         context?.observe(b, !!found);
         if (found) {
-          // A title can outrank a matching passage. Keep supporting text separately.
-          if (
-            !onlyPages.checked &&
-            !found.proofs.some(
-              (m) => m.page || m.field === "contents" || m.field === "notes",
-            )
-          ) {
-            const text = evidence(q);
-            text.scan(b.contents, "contents", 5);
-            text.scan(b.notes, "notes", 2);
-            found.support = text.result()?.best;
-          }
           hits.push({ ...found, b, indexedText: !!row?.sections?.length });
         }
       }
-      hits.sort((a, b) => b.coverage - a.coverage || b.score - a.score);
+      hits.sort(
+        (a, b) =>
+          b.coverage - a.coverage ||
+          (b.support?.rank || 0) - (a.support?.rank || 0) ||
+          b.score - a.score,
+      );
       submit.hidden = false;
       stop.hidden = true;
       const full = hits.filter((h) => h.coverage === q.keys.length).length;
@@ -470,6 +463,7 @@ export function assistant({
       button,
       source,
       question: input.value,
+      concepts: vectorResult ? [] : q.keys,
       hits: vectorResult
         ? hits.filter((h) => h.score >= hits[0].score - 0.02)
         : hits,

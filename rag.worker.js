@@ -61,8 +61,8 @@ async function generate({ question, passages, language, mode }) {
     (single
       ? ""
       : language === "Arabic"
-        ? " أشر إلى أرقام المصادر مثل [1] و[2]."
-        : " Cite sources with numbers like [1] and [2].") +
+        ? " ضع أرقام المصادر المستخدمة في نهاية الجملة مثل [1] و[2]."
+        : " End the sentence with the cited source numbers like [1] [2].") +
     "<|im_end|>\n<|im_start|>user\n" +
     passages.map((p, i) => "[" + (i + 1) + "] " + clean(p)).join("\n") +
     "\n" +
