@@ -8,7 +8,7 @@ Keep separate libraries for home and work. Search both at once, link translation
 
 ## RIWAQ 2.0 beta · Version and build
 
-Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.17` identifies the seventeenth beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
+Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.18` identifies the eighteenth beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
 
 - Young reader shows up to four covers per page. Pick **My books**, **Read** or **Listen**, then tap a cover. The gear lets you return to the full interface. This layout does not enforce parental controls.
 
@@ -78,8 +78,15 @@ The encrypted file includes catalog records, saved covers, library cards, shelf 
 Type in the home field and press **Search** or Enter. Riwaq chooses the search method automatically. **Add item** is above the field. The young reader view keeps its simplified controls.
 
 - Catalog results filter as you type. Exact names, titles and identifiers take precedence, even when a title is a question.
-- Questions and requests for comparison or summaries open **Ask Riwaq**. Try “Why are sea levels rising?” This searches the current library or all libraries when cross-library search is active, independently of display filters. You can continue with embeddings in the assistant.
+- Questions, comparisons and summary requests show matching items below the home search field. Select a title to open its record. Try “Why are sea levels rising?” This searches the current library or all libraries when cross-library search is active, independently of display filters. You can continue with embeddings in the assistant.
 - Routing uses language cues, punctuation and catalog matches. Short phrases can be ambiguous and longer unmatched phrases may open the assistant. Riwaq does not save unfinished typing or routed questions to recent searches. Submitted catalog lookups follow your history preference.
+
+### Follow up and check sources
+
+- Try “List books discussing national strategic planning”. Each result shows where the match occurred and how many concepts matched. A title match alone cannot establish what a book says. Cross-language matches use available concept families or optional local embeddings.
+- Choose **Ask a follow-up** and enter “Compare the first two”, “Summarize them”, or “What about Sharjah?”. You can select items and ask “Compare the selected books”. The previous subject and result IDs stay in page memory. **End search** clears context. Follow-ups use language patterns and may miss ambiguous references.
+- Open **Analyze results and sources**. Check the counts of indexed excerpts and distinct records. A warning flags different numbers with the same unit or differences in negation in passages sharing terms. Check dates and context before concluding the sources disagree.
+- Export matching or selected references, available excerpts and the optional draft as Word, Markdown or TXT. **Print or save PDF** uses the system print dialog where available. Reports can contain personal notes.
 
 ### Retrieval-augmented generation (RAG)
 

@@ -1,3 +1,4 @@
+import {followUp} from "./dialogue.js";
 import {inferSearch} from "./search-intent.js";
 import { installNavigation, announceResults, requestUnlock } from "./access.js";
 import { countText } from "./regional.js";
@@ -458,6 +459,7 @@ function render() {
  <div class="searchActions"><label for="q">${t("ابحث عن مقتنى أو اطرح سؤالًا|Find an item or ask a question")}</label><button class="primary" id="add">${icon("plus")}${t("إضافة مقتنى|Add item")}</button></div>
  <div class="bar"><div class="search">${icon("search")}<input id="q" autocomplete="off" aria-controls="recent" aria-expanded="false" value="${esc(query)}" type="search" placeholder="${t("ابحث بالعنوان، المؤلف، الرقم الدولي أو المكان…|Search title, author, ISBN or location…")}"><div id="recent" hidden></div></div>
  <button id="imageSearch" aria-label="${t("بحث بالصورة|Search by image")}" title="${t("بحث بالصورة|Search by image")}">${icon("camera")}</button><button class="primary" id="runSearch">${t("أبحث|Search")}</button></div>
+ <div id="researchHost"></div>
  <button id="searchBooks" hidden>${icon("search")}${t("بحث داخل الكتب والمراجع|Search inside books and references")}</button>
  <div class="bar tools"><div class="tabs">${["الكل|All", "كتب ورقية|Print books", "مجلات|Magazines", "مراجع|References"].map((s, i) => `<button data-kind="${i ? i - 1 : ""}">${t(s)}<small></small></button>`).join("")}<button data-kind="digital">${t("المكتبة الرقمية|Digital library")}<small></small></button><button data-kind="audio">${t("كتب مسموعة|Audiobooks")}<small></small></button></div>
  <button id="filters" >${icon("sliders-horizontal")}${t("تصفية|Filter")}</button>
@@ -609,6 +611,14 @@ function render() {
   };
   $("#imageSearch").onclick = photoSearch;
   const searchField = $("#q");
+  const host = $("#researchHost");
+  let previous, request=0;
+  function leaveResearch(){
+    previous=undefined;
+    searchField.value="";
+    searchField.dispatchEvent(new Event("input"));
+    searchField.focus();
+  }
   $("#runSearch").onclick = async () => {
     const initial = searchField.value.trim();
     const pool = across && !demo ? collection : books();
@@ -616,18 +626,26 @@ function render() {
       searchField.focus();
       return;
     }
-    if (!inferSearch(initial, pool, demo ? !!$(".card") : visibleRows.length > 0)) {
+    const turn=followUp(initial,previous);
+    const ticket=++request;
+    host.replaceChildren();
+    if (!turn && !inferSearch(initial, pool, demo ? !!$(".card") : visibleRows.length > 0)) {
+      previous=undefined;
       searchField.rememberLookup?.();
       query = searchField.value;
       show();
       return;
     }
     const { assistant } = await import("./assistant.js");
-    if (!searchField.isConnected || initial !== searchField.value.trim()) return;
+    if (ticket!==request || !searchField.isConnected || initial !== searchField.value.trim()) return;
     activeSearch?.abort();
+    const inline=document.createElement("section");
+    inline.id="homeAsk";
+    host.append(inline);
     assistant({
-      panel: (name, html) =>
-        openPanel(t(name), '<div class="studio">' + html + "</div>"),
+      inline,turn,leaveResearch,
+      remember: (topic,ids,selected=[])=>{previous={topic,ids,selected};},
+      setField: value=>{query=searchField.value=value;},
       t,
       all: across && !demo ? collection : books(),
       libraryLabel,
@@ -647,6 +665,9 @@ function render() {
     }
   });
   $("#q").oninput = (e) => {
+    request++;
+    host.replaceChildren();
+    if (!e.target.value.trim()) previous=undefined;
     query = e.target.value;
     show(false, true);
   };
@@ -1779,7 +1800,7 @@ function edit(b = {}) {
       ),
     );
   desk.bind(b);
-  const form = $("form"),
+  const form = $("dialog form"),
     f = form.elements,
     photo = $("#photo"),
     matches = $("#matches"),

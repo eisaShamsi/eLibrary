@@ -126,6 +126,9 @@ function word(rows, ar) {
         "</w:tr>",
     )
     .join("");
+  return wordPackage(      `<w:document xmlns:w="${w}"><w:body><w:tbl><w:tblPr>${ar ? "<w:bidiVisual/>" : ""}<w:tblW w:w="5000" w:type="pct"/></w:tblPr><w:tblGrid>${rows[0].map(() => '<w:gridCol w:w="790"/>').join("")}</w:tblGrid>${table}</w:tbl><w:sectPr><w:pgSz w:w="23812" w:h="16838" w:orient="landscape"/><w:pgMar w:left="720" w:right="720" w:top="720" w:bottom="720"/></w:sectPr></w:body></w:document>`);
+}
+function wordPackage(documentXml){
   return zipSync({
     "[Content_Types].xml": strToU8(
       '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>',
@@ -134,7 +137,7 @@ function word(rows, ar) {
       '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>',
     ),
     "word/document.xml": strToU8(
-      `<w:document xmlns:w="${w}"><w:body><w:tbl><w:tblPr>${ar ? "<w:bidiVisual/>" : ""}<w:tblW w:w="5000" w:type="pct"/></w:tblPr><w:tblGrid>${rows[0].map(() => '<w:gridCol w:w="790"/>').join("")}</w:tblGrid>${table}</w:tbl><w:sectPr><w:pgSz w:w="23812" w:h="16838" w:orient="landscape"/><w:pgMar w:left="720" w:right="720" w:top="720" w:bottom="720"/></w:sectPr></w:body></w:document>`,
+documentXml,
     ),
   });
 }
@@ -383,4 +386,12 @@ export function extract(table) {
     result.books.push(prepare(b, language, sourceLabel));
   }
   return result;
+}
+
+export function reportWord(lines) {
+  const paragraphs = lines.flatMap((line)=>line.split("\n")).map((line,i)=>{
+    const rtl=/[\p{Script=Arabic}\p{Script=Hebrew}]/u.test(line.match(/\p{L}/u)?.[0]||"");
+    return `<w:p><w:pPr>${rtl?"<w:bidi/>":""}<w:spacing w:after="180"/></w:pPr><w:r><w:rPr>${i?"":"<w:b/><w:bCs/><w:color w:val='10584F'/>"}<w:sz w:val="${i?24:36}"/><w:szCs w:val="${i?26:36}"/>${rtl?"<w:rtl/>":""}</w:rPr><w:t xml:space="preserve">${xml(line.replace(/[\u0000-\u0008\u000b-\u001f]/g,""))}</w:t></w:r></w:p>`;
+  }).join("");
+  return wordPackage(`<w:document xmlns:w="${w}"><w:body>${paragraphs}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/></w:sectPr></w:body></w:document>`);
 }

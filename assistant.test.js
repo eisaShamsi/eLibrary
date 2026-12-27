@@ -81,30 +81,37 @@ try {
   const before = await snapshot();
   await p.fill("#q", "What books discuss astronomy?");
   await p.click("#runSearch");
+  await p.waitForSelector("#homeAsk article");
+  assert.equal(await p.locator("dialog[open]").count(), 0);
+  assert.equal(await p.isVisible("#results"), false);
+  await p.click(".researchToolbar button:first-child");
   await p.waitForSelector(".ragReport blockquote");
   assert.match(await p.innerText(".ragReport"), /astronomy/);
-  assert.match((await download(".ragReport > button")).toString(), /astronomy/);
+  assert.match((await download("[data-report=txt]")).toString(), /astronomy/);
   assert(
     !(await p.evaluate(() =>
       localStorage.getItem("eLibrary.recent")?.includes("astronomy"),
     )),
   );
+  await p.click(".researchTitle");
+  assert.match(await p.inputValue("dialog [name=title]"), /رحلة/);
   await p.click("#close");
+  await p.click("#endResearch");
   await p.fill("#q", "رحلة");
   await p.press("#q", "Enter");
   assert.equal(await p.locator(".card").count(), 1);
   await p.fill("#q", "");
   await p.fill("#q", "What books discuss astronomy?");
   await p.press("#q", "Enter");
-  await p.waitForSelector(".ragReport blockquote");
+  await p.waitForSelector("#homeAsk article");
   await p
-    .locator("#riwaqAsk article button")
+    .locator("#homeAsk article button")
     .filter({ hasText: "تلخيص نطاق" })
     .click();
   await p.click(".chapterRange button");
   assert.equal(await p.inputValue(".ragReport select"), "summary");
   assert.equal(await p.locator(".ragReport blockquote").count(), 1);
-  await p.click("#close");
+  await p.click("#endResearch");
 
   await p.click("#discover");
   await p.click("#askLibrary");

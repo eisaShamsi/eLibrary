@@ -1,5 +1,13 @@
 // Concept families include related terms, not claims of equivalence.
-const families = `الأندلس أندلسي أندلسية andalusia andalus andalousie andalucia
+const families = `عقلانية rationalism rationalisme racionalismo
+تجريبية empiricism empirisme empirismo
+واقعية realism realisme realismo
+مثالية idealism idealisme idealismo
+وجودية existentialism existentialisme existencialismo
+تخطيط تخطيطية planning planification planificación planeamiento 計画 规划
+استراتيجي إستراتيجية استراتيجية استراتيجيات strategic strategy strategies stratégique stratégie estratégico estratégica estrategia 戦略 战略
+وطني وطنية national nationale nacional
+الأندلس أندلسي أندلسية andalusia andalus andalousie andalucia
 تاريخ تاريخية history historical histoire historia 歴史 历史 इतिहास
 حضارة حضارات civilization civilisation civilizacion 文明
 اقتصاد اقتصادية economics economy economie economia 経済 经济
@@ -67,7 +75,7 @@ for (const line of families.split("\n")) {
 }
 const stop = new Set(
   `ما ماذا هل اين اي علم من التي الذي عن في على الى بين و كيف اريد لدي عندي املك املكها مكتبي مكتبتي ابحث اعرض لي اهم افضل تتناول تتحدث حول موضوع يخص هذا هذه كتاب كتب مراجع مصادر اعمال بحث لبحث بحثي قائمة مراجع اقترح تنصحني بقراءتها قارن مقارنة
-اسباب سبب causes cause causa causas raison razones فضلك يمكنك لخص تلخيص ملخص خلاصة قارن مقارنة اوجه فرق فروق اختلاف شبه اشرح وضح لماذا متى بماذا ناقش يتناول تتناول تحدث اعطني مصادر مراجع حول احدث لي
+احصر حصرا اعرض حدد اجمع تناقش يناقش موضوع مدار تتحدث تتضمن تتعلق تتناول list identify discussing address dealing recense recenser traitent abordent enumera enumere tratan abordan اسباب سبب causes cause causa causas raison razones فضلك يمكنك لخص تلخيص ملخص خلاصة قارن مقارنة اوجه فرق فروق اختلاف شبه اشرح وضح لماذا متى بماذا ناقش يتناول تتناول تحدث اعطني مصادر مراجع حول احدث لي
 please why how when where who can could you explain summarize summarise summary discuss difference differences between versus vs contrast with to tell give
 ocurre con quelles quelle quel pourquoi comment quand qui explique expliquez comparez comparer comparaison entre resume resumer por favor como cuando donde explica compara comparar resumen diferencias diferencia
 what which do i have my in on about of and for are is the a an show me find books book library references suggest compare recommend reading list

@@ -120,3 +120,48 @@ assert.equal(
   checkDraft("تحليل الماء [1] [2]", [refs[0], { text: "النجوم" }], true),
   "",
 );
+
+import { followUp, evidenceReview } from "./dialogue.js";
+import { reportWord } from "./formats.js";
+import { unzipSync, strFromU8 } from "fflate";
+const ask =
+  "احصر لي الكتب والمراجع التي تناقش موضوع التخطيط الوطني الاستراتيجي";
+const topic = question(ask);
+assert.deepEqual(topic.keys, ["تخطيط", "وطني", "استراتيجي"]);
+assert(inferSearch(ask, [], true));
+for (const title of [
+  "National Strategic Planning",
+  "التخطيط الوطني الاستراتيجي",
+  "Planificación estratégica nacional",
+  "Planification stratégique nationale",
+]) {
+  const find = evidence(topic);
+  find.scan(title, "title", 8);
+  assert.equal(find.result().coverage, 3, title);
+}
+const prior = { topic: ask, ids: [3, 1, 4], selected: [4, 1] };
+for (const text of [
+  "قارن بين أول كتابين",
+  "Compare the first two",
+  "Compare les deux premiers",
+  "Compara los dos primeros",
+])
+  assert.deepEqual(followUp(text, prior).ids, [3, 1]);
+assert.equal(followUp("لخصها", prior).mode, "summary");
+assert.deepEqual(followUp("قارن بين الكتب المحددة", prior).ids, [4, 1]);
+assert.equal(followUp("وماذا عن الشارقة؟", prior).extra, "الشارقة");
+assert(!followUp("لخص تاريخ الأندلس", prior));
+assert(!followUp("قارن بين أول كتابين", null));
+const excerpts = ["بلغ النمو الوطني 15%", "بلغ النمو الوطني 20%"].map(
+  (text) => ({ text, b: {} }),
+);
+assert(evidenceReview(excerpts)[0].flag);
+assert.equal(evidenceReview([excerpts[0], excerpts[0]]).length, 0);
+const word = strFromU8(
+  unzipSync(reportWord([ask, "<script>"]))["word/document.xml"],
+);
+assert(
+  word.includes(ask) &&
+    word.includes("w:bidi") &&
+    word.includes("&lt;script&gt;"),
+);

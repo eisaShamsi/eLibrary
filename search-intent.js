@@ -21,7 +21,7 @@ export function asksQuestion(input) {
     .replace(/\p{Script=Latin}\p{M}+/gu, (c) => c[0]);
   return (
     researchMode(value) !== "answer" ||
-    /^(?:من فضلك|ساعدني|هل يمكنك|ما اثر|اسباب|تاثير|العلاقة بين|please|could we|tell us|expliquez|pourriez-vous|me interesa|quisiera)\s/u.test(
+    /^(?:احصر|حدد|اجمع|اعرض|list|identify|recense|enumera|من فضلك|ساعدني|هل يمكنك|ما اثر|اسباب|تاثير|العلاقة بين|please|could we|tell us|expliquez|pourriez-vous|me interesa|quisiera)\s/u.test(
       folded,
     ) ||
     /[؟?？¿؛;]/.test(value) ||

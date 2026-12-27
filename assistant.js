@@ -29,9 +29,15 @@ export function assistant({
   discover,
   insights,
   initial = "",
+  inline,
+  turn,
+  leaveResearch,
+  remember,
+  setField,
 }) {
-  panel("اسأل رِواق|Ask Riwaq", '<section id="riwaqAsk"></section>');
-  const root = document.querySelector("#riwaqAsk"),
+  if (!inline)
+    panel("اسأل رِواق|Ask Riwaq", '<section id="riwaqAsk"></section>');
+  const root = inline || document.querySelector("#riwaqAsk"),
     dialog = root.closest("dialog");
   const form = node("form"),
     input = node("input"),
@@ -54,7 +60,7 @@ export function assistant({
     "ما الكتب التي أملكها عن تاريخ الأندلس؟|Which books do I have about the history of Andalusia?",
   );
   input.placeholder = example;
-  input.id = "askText";
+  input.id = inline ? "homeTopic" : "askText";
   input.maxLength = 220;
   input.autocomplete = "off";
   input.dir = "auto";
@@ -147,7 +153,7 @@ export function assistant({
   const observer = new MutationObserver(() => {
     if (!root.isConnected) dispose();
   });
-  observer.observe(dialog, { childList: true, subtree: true });
+  observer.observe(dialog || document.body, { childList: true, subtree: true });
   function dispose() {
     report?.stop();
     observer.disconnect();
@@ -156,7 +162,7 @@ export function assistant({
     finish.hidden = true;
     finish.disabled = false;
     run++;
-    dialog.removeEventListener("close", dispose);
+    dialog?.removeEventListener("close", dispose);
   }
   form.append(
     label(t("اسأل عن موضوع أو مؤلف|Ask about a topic or author"), input),
@@ -196,6 +202,34 @@ export function assistant({
     out,
     button(t("العودة إلى اكتشف|Back to Discover"), discover),
   );
+  const analysis = node("details", "", "researchDetails"),
+    controls = node("details"),
+    cards = node("div", "", "researchBooks"),
+    bar = node("div", "", "researchTop");
+  const summary = node(
+    "summary",
+    t("تحليل النتائج والمصادر|Analyze results and sources"),
+  );
+  const toolbar = node("div", "", "researchToolbar");
+  if (inline) {
+    const exit = button(t("إنهاء البحث|End search"), leaveResearch);
+    exit.id = "endResearch";
+    form.firstElementChild.hidden = true;
+    for (const el of form.querySelectorAll("[id]")) el.id = "inline-" + el.id;
+    if (turn?.unread) unread.checked = true;
+    controls.append(
+      node("summary", t("خيارات الاستفسار|Query options")),
+      form,
+      hint,
+      related,
+    );
+    analysis.append(summary, out);
+    bar.append(status, exit);
+    root.replaceChildren(bar, toolbar, tray, cards, analysis, controls);
+    // Cancellation stays reachable while the options are collapsed.
+    root.insertBefore(stop, toolbar);
+    root.insertBefore(finish, toolbar);
+  }
   let run = 0;
   function reset() {
     report?.stop();
@@ -212,11 +246,17 @@ export function assistant({
     related.textContent = status.textContent = "";
     tray.replaceChildren();
     out.replaceChildren();
+    if (inline) {
+      cards.replaceChildren();
+      toolbar.replaceChildren();
+      analysis.hidden = true;
+      analysis.open = false;
+    }
     extra.disabled = !semantic.checked;
   }
   reset();
   form.oninput = reset;
-  dialog.addEventListener("close", dispose, { once: true });
+  dialog?.addEventListener("close", dispose, { once: true });
   form.onsubmit = async (event) => {
     event.preventDefault();
     reset();
@@ -228,13 +268,20 @@ export function assistant({
       insights();
       return;
     }
-    const q = question(input.value, semantic.checked, extra.value);
+    if (inline) setField(input.value);
+    const follow = turn && input.value === initial ? turn : null;
+    const topic = follow?.topic || input.value;
+    const prior = follow && new Set(follow.ids);
+    const narrow = follow?.extra && question(follow.extra, semantic.checked);
+    const extraKeys = narrow && narrow.lookup;
+    const q = question(topic, semantic.checked, extra.value);
     if (!q.keys.length) {
       status.textContent = input.placeholder;
       return;
     }
     const token = run,
-      active = () => token === run && root.isConnected && dialog.open;
+      active = () =>
+        token === run && root.isConnected && (inline || dialog.open);
     submit.hidden = true;
     stop.hidden = false;
     const useVectors = event.submitter === deep;
@@ -245,6 +292,7 @@ export function assistant({
     exclude = null;
     const books = all.filter(
       (b) =>
+        (!prior || prior.has(b.id)) &&
         b !== omit &&
         (!scope.value || String(bookLibrary(b)) === scope.value) &&
         (!unread.checked || String(b.status || 0) === "0"),
@@ -255,7 +303,7 @@ export function assistant({
       last = performance.now();
     let vectorResult = false;
     if (useVectors && books.length) {
-      const parts = input.value
+      const parts = topic
         .split(/[؛;]/)
         .map((s) => s.trim())
         .filter(Boolean);
@@ -361,7 +409,10 @@ export function assistant({
         }
         const found = match.result();
         context?.observe(b, !!found);
-        if (found) {
+        if (
+          found &&
+          (!extraKeys || found.proofs.some((p) => extraKeys.has(p.key)))
+        ) {
           hits.push({ ...found, b, indexedText: !!row?.sections?.length });
         }
       }
@@ -383,6 +434,45 @@ export function assistant({
           " / " +
           countText(books.length),
       ].join(" · ");
+    }
+    if (inline) {
+      if (follow && !follow.extra && !vectorResult) {
+        const order = new Map(follow.ids.map((id, i) => [id, i]));
+        hits.sort((a, b) => order.get(a.b.id) - order.get(b.b.id));
+      }
+      if (hits.length || !follow)
+        remember(
+          topic,
+          hits.map((h) => h.b.id),
+        );
+      status.textContent =
+        countText(hits.length) +
+        " · " +
+        t("مقتنيات مطابقة|Matching items") +
+        " · " +
+        (vectorResult ? topic : q.keys.join(" · "));
+      if (!indexed)
+        status.textContent +=
+          " · " +
+          t("بطاقات فقط، لا توجد نصوص مفهرسة|Records only, no indexed texts");
+      if (follow)
+        status.textContent = t("متابعة|Follow-up") + " · " + status.textContent;
+      if (hits.length) {
+        analysis.hidden = false;
+        toolbar.append(
+          button(summary.textContent, () => {
+            analysis.open = true;
+            summary.focus();
+            summary.scrollIntoView({ block: "start" });
+          }),
+          button(t("سؤال متابعة|Ask a follow-up"), () => {
+            const field = document.querySelector("#q");
+            field.focus();
+            field.select();
+          }),
+        );
+      } else analysis.hidden = false;
+      if (!hits.length) analysis.open = true;
     }
     if (!hits.length) {
       out.append(
@@ -462,7 +552,8 @@ export function assistant({
       node,
       button,
       source,
-      question: input.value,
+      question: follow ? input.value + " — " + topic : input.value,
+      requestedMode: follow?.mode,
       concepts: vectorResult ? [] : q.keys,
       hits: vectorResult
         ? hits.filter((h) => h.score >= hits[0].score - 0.02)
@@ -472,11 +563,17 @@ export function assistant({
       release: () => client.stop(),
     });
     out.prepend(report.root);
-    if (initial) {
+    if (initial && !inline) {
       initial = "";
       report.root.scrollIntoView({ block: "start" });
     }
     function renderTray() {
+      if (inline)
+        remember(
+          topic,
+          hits.map((h) => h.b.id),
+          [...chosen].map((h) => h.b.id),
+        );
       report.select([...chosen]);
       tray.replaceChildren();
       if (!chosen.size) return;
@@ -601,7 +698,23 @@ export function assistant({
             .join(" · "),
         );
         meta.dir = "auto";
-        card.append(title, meta, tag, snippet(h));
+        if (inline) {
+          const open = button("", () => openCopy(b));
+          open.className = "researchTitle";
+          const spine = node("span", String(b.title || "").slice(0, 1));
+          spine.setAttribute("aria-hidden", "true");
+          if (/^data:image\/(?:jpeg|png|webp|gif);base64,/i.test(b.cover)) {
+            const image = node("img");
+            image.alt = "";
+            image.loading = "lazy";
+            image.src = b.cover;
+            spine.replaceChildren(image);
+          }
+          const desc = node("span");
+          desc.append(title, meta);
+          open.append(spine, desc);
+          card.append(open, tag, snippet(h));
+        } else card.append(title, meta, tag, snippet(h));
         const pick = node("input");
         pick.type = "checkbox";
         pick.onchange = () => {
@@ -614,13 +727,15 @@ export function assistant({
             t("اختيار للمقارنة والمراجع|Select for comparison and references"),
             pick,
           ),
-          button(t("عرض البطاقة|View record"), () => openCopy(b)),
         );
+        if (!inline)
+          card.append(button(t("عرض البطاقة|View record"), () => openCopy(b)));
         if (m.page || h.indexedText)
           card.append(
-            button(t("تلخيص نطاق من الكتاب|Summarize a book range"), () =>
-              report.chapter(b),
-            ),
+            button(t("تلخيص نطاق من الكتاب|Summarize a book range"), () => {
+              if (inline) analysis.open = true;
+              report.chapter(b);
+            }),
           );
         preview(card, m, b);
         if (m.vector)
@@ -657,10 +772,10 @@ export function assistant({
           }
           card.append(detail);
         }
-        out.append(card);
+        (inline ? cards : out).append(card);
       }
       if (offset < hits.length)
-        out.append(
+        (inline ? cards : out).append(
           button(t("المزيد|More"), (e) => {
             e.currentTarget.remove();
             more();
@@ -668,6 +783,13 @@ export function assistant({
         );
     }
     more();
+    if (inline && follow && hits.length === 2 && follow.mode === "compare") {
+      for (const el of [
+        ...cards.querySelectorAll("article > label input"),
+      ].slice(0, 2))
+        el.click();
+      tray.querySelector("details").open = true;
+    }
   };
   if (initial) {
     input.value = initial;

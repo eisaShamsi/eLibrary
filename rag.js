@@ -1,3 +1,5 @@
+import { exportBrief } from "./report-export.js";
+import { evidenceReview } from "./dialogue.js";
 import { researchMode } from "./search-intent.js";
 import { collectEvidence, checkDraft } from "./rag-evidence.js";
 import { citation, cached } from "./research.js";
@@ -9,6 +11,7 @@ export function reportPanel({
   button,
   source,
   question,
+  requestedMode,
   concepts,
   hits,
   openCopy,
@@ -36,7 +39,7 @@ export function reportPanel({
     ["compare", t("أوجه الاتفاق والاختلاف|Agreements and differences")],
   ])
     mode.add(new Option(label, key));
-  mode.value = researchMode(question);
+  mode.value = requestedMode || researchMode(question);
   mode.setAttribute("aria-label", t("نوع التقرير|Report type"));
   let worker,
     sources = [];
@@ -158,36 +161,39 @@ export function reportPanel({
     cancel,
     clear,
   );
-  const download = button(
-    t("تنزيل تقرير البحث|Download research report") + " · TXT",
-    () => {
-      const refs = sources.map(
-        (s, i) =>
-          "[" + (i + 1) + "] " + citation(s.b, source(s)) + "\n" + s.text,
-      );
-      const a = node("a");
-      a.download = "Riwaq-report.txt";
-      a.href = URL.createObjectURL(
-        new Blob(
-          [
-            [
-              heading.textContent,
-              question,
-              mode.selectedOptions[0].textContent,
-              answer.textContent ? message.textContent : "",
-              answer.textContent,
-              ...refs,
-            ]
-              .filter(Boolean)
-              .join("\n\n"),
-          ],
-          { type: "text/plain;charset=utf-8" },
-        ),
-      );
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 30000);
-    },
-  );
+  const review = node("div", "", "evidenceReview"),
+    exports = node("div", "", "reportExports");
+  let records = [];
+  function save(ext) {
+    const refs = sources.map(
+      (s, i) => "[" + (i + 1) + "] " + citation(s.b, source(s)) + "\n" + s.text,
+    );
+    exportBrief(
+      [
+        heading.textContent,
+        question,
+        intent.textContent,
+        note.textContent,
+        ...Array.from(review.children, (n) => n.textContent),
+        answer.textContent ? message.textContent : "",
+        answer.textContent,
+        ...refs,
+        t("المقتنيات المطابقة|Matching records") + " · " + records.length,
+        ...records.map((h) => citation(h.b, source(h))),
+      ].filter(Boolean),
+      ext,
+    );
+  }
+  for (const [ext, name] of [
+    ["txt", "TXT"],
+    ["docx", "Word"],
+    ["md", "Markdown"],
+    ["pdf", t("طباعة أو حفظ PDF|Print or save PDF")],
+  ]) {
+    const btn = button(name, () => save(ext));
+    btn.dataset.report = ext;
+    exports.append(btn);
+  }
   const intent = node("small");
   function showIntent() {
     intent.textContent = [
@@ -197,7 +203,18 @@ export function reportPanel({
   }
   mode.addEventListener("change", showIntent);
   showIntent();
-  root.append(heading, intent, note, tools, message, answer, list, download);
+  root.append(
+    heading,
+    intent,
+    note,
+    review,
+    tools,
+    message,
+    answer,
+    list,
+    node("strong", t("تنزيل تقرير البحث|Download research report")),
+    exports,
+  );
   function display(entries) {
     stop();
     list.replaceChildren();
@@ -207,7 +224,50 @@ export function reportPanel({
           "مقتطفات من المصادر المتاحة. راجع الأصل قبل الاستشهاد.|Excerpts from available sources. Check originals before citing.",
         )
       : insufficient;
-    generate.disabled = download.hidden = !sources.length;
+    generate.disabled = !sources.length;
+    tools.hidden = !sources.length;
+    review.replaceChildren();
+    const pages = sources.filter((s) => s.best.page).length;
+    if (sources.length)
+      review.append(
+        node(
+          "strong",
+          t("مقاطع مفهرسة|Indexed excerpts") +
+            " · " +
+            pages +
+            " / " +
+            sources.length +
+            " · " +
+            t("بطاقات مختلفة|Distinct records") +
+            " · " +
+            new Set(sources.map((s) => s.b)).size,
+        ),
+      );
+    if (sources.length && !pages)
+      review.append(
+        node(
+          "small",
+          t(
+            "الأدلة من الملاحظات أو الفهرس فقط. راجع نص الكتاب قبل الاستشهاد.|Evidence from notes or contents only. Verify the book text before citing.",
+          ),
+        ),
+      );
+    for (const pair of evidenceReview(sources)) {
+      review.append(
+        node(
+          "p",
+          pair.ref +
+            " · " +
+            (pair.flag
+              ? t(
+                  "اختلاف محتمل في الأرقام أو النفي، راجع السياق|Possible difference in figures or negation, check context",
+                )
+              : t("مصطلحات مشتركة|Shared terms")) +
+            " · " +
+            pair.shared.join("، "),
+        ),
+      );
+    }
     for (const s of sources) {
       const li = node("li"),
         quote = node("blockquote", s.text);
@@ -222,7 +282,8 @@ export function reportPanel({
     }
   }
   function select(rows) {
-    display(collectEvidence(rows.length ? rows : hits));
+    records = rows.length ? rows : hits;
+    display(collectEvidence(records));
   }
   select([]);
   return {
@@ -281,6 +342,7 @@ export function reportPanel({
                 return;
               }
             }
+          records = hits.filter((h) => h.b === b);
           display(entries);
           mode.value = "summary";
           showIntent();

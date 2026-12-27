@@ -1,9 +1,9 @@
 dialog:has(#riwaqAsk) {
   width: min(760px, 96vw);
 }
-#riwaqAsk,
-#riwaqAsk form,
-#riwaqAsk article,
+:is(#riwaqAsk, #homeAsk),
+:is(#riwaqAsk, #homeAsk) form,
+:is(#riwaqAsk, #homeAsk) article,
 .askGrid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -11,47 +11,47 @@ dialog:has(#riwaqAsk) {
   min-width: 0;
   overflow-wrap: anywhere;
 }
-#riwaqAsk article,
-#riwaqAsk form {
+:is(#riwaqAsk, #homeAsk) article,
+:is(#riwaqAsk, #homeAsk) form {
   border: 1px solid var(--border);
   border-radius: 1rem;
   padding: 0.9rem;
   margin-block: 0.4rem;
 }
-#riwaqAsk article p {
+:is(#riwaqAsk, #homeAsk) article p {
   background: var(--soft);
   padding: 0.7rem;
   border-radius: 0.7rem;
   margin: 0;
 }
-#riwaqAsk label:has(input[type="checkbox"]) {
+:is(#riwaqAsk, #homeAsk) label:has(input[type="checkbox"]) {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.4rem;
   min-height: 44px;
 }
-#riwaqAsk input[type="checkbox"] {
+:is(#riwaqAsk, #homeAsk) input[type="checkbox"] {
   width: 1.25rem;
   height: 1.25rem;
   flex: none;
 }
-#riwaqAsk summary {
+:is(#riwaqAsk, #homeAsk) summary {
   cursor: pointer;
   padding: 0.5rem 0;
   text-decoration: underline;
 }
-#riwaqAsk :is(button, select, input:not([type="checkbox"])) {
+:is(#riwaqAsk, #homeAsk) :is(button, select, input:not([type="checkbox"])) {
   width: 100%;
   min-height: 44px;
   margin: 0;
   white-space: normal;
 }
-#riwaqAsk [hidden],
-#riwaqAsk :is(.askTray, small, p):empty {
+:is(#riwaqAsk, #homeAsk) [hidden],
+:is(#riwaqAsk, #homeAsk) :is(.askTray, small, p):empty {
   display: none;
 }
-#riwaqAsk mark {
+:is(#riwaqAsk, #homeAsk) mark {
   background: #ffdc8d;
   color: #132b27;
 }
@@ -60,20 +60,20 @@ dialog:has(#riwaqAsk) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-#riwaqAsk #vectorSearch {
+:is(#riwaqAsk, #homeAsk) #vectorSearch {
   margin-block: 0.75rem;
 }
-#riwaqAsk details small {
+:is(#riwaqAsk, #homeAsk) details small {
   display: block;
   line-height: 1.65;
 }
-#riwaqAsk ol {
+:is(#riwaqAsk, #homeAsk) ol {
   padding-inline-start: 1.5rem;
 }
-#riwaqAsk ol li {
+:is(#riwaqAsk, #homeAsk) ol li {
   margin-block: 0.65rem;
 }
-#riwaqAsk ol p {
+:is(#riwaqAsk, #homeAsk) ol p {
   background: var(--soft);
   padding: 0.6rem;
   border-radius: 0.6rem;
@@ -103,7 +103,7 @@ dialog:has(#riwaqAsk) {
   border-inline-start: 3px solid var(--green);
   padding-inline: 0.6rem;
 }
-#riwaqAsk .ragReport button {
+:is(#riwaqAsk, #homeAsk) .ragReport button {
   margin-block: 0.26rem;
 }
 .ragReport p {
@@ -113,6 +113,111 @@ dialog:has(#riwaqAsk) {
 .ragReport p[role="status"] {
   font-weight: 600;
 }
-.ragReport li:focus {outline: 2px solid currentColor;outline-offset: 3px}
-.ragReport p button {display: inline-block; width: auto; padding: .25rem .5rem; margin-inline: .2rem}
-.ragReport small,.ragReport li button {overflow-wrap:anywhere}
+.ragReport li:focus {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.ragReport p button {
+  display: inline-block;
+  width: auto;
+  padding: 0.25rem 0.5rem;
+  margin-inline: 0.2rem;
+}
+.ragReport small,
+.ragReport li button {
+  overflow-wrap: anywhere;
+}
+
+#researchHost:empty,
+#researchHost:not(:empty)
+  ~ :is(#searchBooks, .tools, #digitalTools, #info, #results) {
+  display: none;
+}
+#homeAsk .researchTop,
+#homeAsk .researchToolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+#homeAsk .researchTop p {
+  flex: 1 1 55%;
+  font-weight: 600;
+  margin: 0.25rem 0;
+}
+#homeAsk .researchTop button,
+#homeAsk .researchToolbar button {
+  width: auto;
+  padding: 0.35rem 0.75rem;
+}
+#homeAsk .researchToolbar button {
+  font-size: 0.9rem;
+}
+#homeAsk .researchBooks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 0.8rem;
+  align-items: start;
+}
+#homeAsk .researchBooks article {
+  margin: 0;
+  gap: 0.55rem;
+}
+#homeAsk .researchTitle {
+  text-align: start;
+  display: flex;
+  justify-content: flex-start;
+  gap: 0.85rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: inherit;
+}
+#homeAsk .researchTitle span:first-child {
+  background: linear-gradient(135deg, #0f6158, #103732);
+  color: #ffdf9b;
+  border-inline-start: 4px solid #d9af64;
+  display: grid;
+  place-items: center;
+  width: 3.4rem;
+  height: 4.6rem;
+  flex: none;
+  border-radius: 0.3rem;
+  font-size: 1.7rem;
+  overflow: hidden;
+}
+#homeAsk .researchTitle img {
+  width: 100%;
+  height: 4.6rem;
+  object-fit: cover;
+}
+#homeAsk .researchTitle strong {
+  display: block;
+  font: inherit;
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+#homeAsk .researchTitle small {
+  font-weight: 400;
+}
+#homeAsk .researchTitle:hover strong {
+  text-decoration: underline;
+}
+#homeAsk .researchBooks label {
+  font-size: 0.88rem;
+}
+.researchDetails {
+  scroll-margin-top: 1rem;
+}
+.reportExports {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: 0.5rem;
+}
+.evidenceReview:empty {
+  display: none;
+}
+.evidenceReview p {
+  margin: 0.25rem 0;
+}
