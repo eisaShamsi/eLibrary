@@ -12,6 +12,10 @@ assert.equal(amountText(5n, 3), "0.005");
 assert.equal(dateText("2023-02-29"), "2023-02-29");
 assert.equal(dateText("2024-02-29"), "Feb 29, 2024");
 assert.throws(() => region("xx_YY", "date", "fr"));
+for (const tag of ["ar-EG-u-nu-arab", "fa-IR", "bn-BD", "fr-FR"]) {
+  assert.equal(new Intl.NumberFormat(region(tag, "number", "fr")).format(123), "123");
+  assert.equal(new Intl.DateTimeFormat(region(tag, "date", "ar")).resolvedOptions().numberingSystem, "latn");
+}
 const server = await preview({
   base: "/eLibrary/",
   preview: { host: "127.0.0.1", port: 0 },
@@ -85,7 +89,7 @@ try {
   assert.equal(await p.inputValue("#numberLocale"), "bn-BD");
   assert.equal(await p.inputValue("#dateLocale"), "de-DE");
   assert.match(await p.innerText(".localeOptions"), /Format des dates/);
-  assert.equal(await p.innerText("[data-tab='0'] b"), "০");
+  assert.equal(await p.innerText("[data-tab='0'] b"), "0");
   await p.selectOption("#interfaceLanguage", "es");
   await p.click(".localeOptions button");
   await p.click("#add");

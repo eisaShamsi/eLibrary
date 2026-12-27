@@ -39,14 +39,17 @@ export function setLanguage(tag) {
     window.dispatchEvent(new Event("settings-edited"));
   }
 }
+function westernText(label) {
+  return label.replace(/[٠-٩۰-۹]/g, (d) => String(d.charCodeAt(0) % 16));
+}
 export function translator(tag) {
   const pack = packs[tag] || packs.en;
   return (label) => {
     const [ar, en] = label.split("|");
-    if (tag === "ar") return ar;
+    if (tag === "ar") return westernText(ar);
     const key = en === "Read" && ar === "مقروء" ? "Finished" : en;
     return pack.messages && Object.hasOwn(pack.messages, key)
-      ? pack.messages[key]
+      ? westernText(pack.messages[key])
       : (en ?? ar);
   };
 }
@@ -69,6 +72,7 @@ export function localePanel(panel, t, rerender) {
  <div class="pair">${["number", "date"].map((type) => `<label>${t(type === "date" ? "تنسيق التواريخ|Date format" : "تنسيق الأعداد|Number format")}<input id="${type}Locale" dir="ltr" maxlength="80" spellcheck="false" placeholder="${t("حسب الواجهة|Same as interface")}" list="localeTags"></label>`).join("")}</div>
  <datalist id="localeTags"></datalist>
  <small>${t("اختر منطقة أو أدخل رمز لغة ومنطقة مثل ar-EG أو en-GB. اترك الحقل فارغاً ليتبع اللغة. يخصّ التنسيق هذا الجهاز فقط.|Choose or enter a locale such as ar-EG or en-GB. Leave blank to follow the language. Formats apply on this device only.")}</small>
+ <small>${t("تُعرض الأرقام دائماً من 0 إلى 9 مع فواصل المنطقة المختارة.|Digits always use 0–9 with regional separators.")}</small>
  <div class="formatExample" role="status"></div>
  <small dir="auto" class="languageNote"></small>
  <button type="button">${t("تطبيق اللغة|Apply language")}</button>${buildLabel(t)}`;

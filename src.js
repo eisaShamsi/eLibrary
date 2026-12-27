@@ -1,3 +1,4 @@
+import { installNavigation, announceResults, requestUnlock } from "./access.js";
 import { countText } from "./regional.js";
 import {
   medium,
@@ -259,9 +260,10 @@ function notify(msg) {
   notify.timer = setTimeout(() => (out.hidden = true), 4000);
 }
 function openPanel(title, html) {
-  dialog.innerHTML = `<div class="heading"><h2>${title}</h2><button id="close" aria-label="${t("إغلاق|Close")}">${icon("x")}</button></div>${html}<p class="error" role="alert"></p>`;
+  dialog.innerHTML = `<div class="heading"><h2 id="panelTitle">${title}</h2><button id="close" aria-label="${t("إغلاق|Close")}">${icon("x")}</button></div>${html}<p class="error" role="alert"></p>`;
   $("#close").onclick = () => dialog.close();
   icons();
+  dialog.setAttribute("aria-labelledby", "panelTitle");
   dialog.showModal();
   dialog.scrollTop = 0;
 }
@@ -387,9 +389,11 @@ function render() {
   $("#settings").onclick = () => {
     activeSearch?.abort();
     if (junior) {
-      openPanel(t("التضبيطات|Settings"), modeControls(t));
-      bindMode(dialog, t, changeMode);
-      localePanel(dialog, t, render);
+      requestUnlock(openPanel, t, () => {
+        openPanel(t("التضبيطات|Settings"), modeControls(t));
+        bindMode(dialog, t, changeMode);
+        localePanel(dialog, t, render);
+      });
       return;
     }
     settings(
@@ -461,6 +465,7 @@ function render() {
  <button id="digitalEnrich">${t("استكمال البيانات والأغلفة|Find metadata & covers")}</button>
  <button id="digitalAdd" class="primary">${icon("plus")}${t("إضافة رقمية|Add digital")}</button></section>
  <div id="info"></div><div id="results"></div><footer>${t("تُحفظ مكتبتك في هذا المتصفح. احتفظ بنسخة احتياطية دورية.|Stored in this browser. Back up regularly.")} · <a href="https://openlibrary.org/">Open Library</a> · <a href="https://www.safahat.org/books/">صفحات</a> · <a href="./guide/${t("|en/")}Riwaq-User-Guide.pdf" target="_blank" rel="noopener">${t("دليل المستخدم|User guide")}</a><button id="about">${t("حول التطبيق|About")}</button></footer>`;
+  installNavigation(t);
   showTitle(t);
   $("#everywhere").onclick = () => {
     across = !across;
@@ -777,11 +782,10 @@ function show(keepPage = false, typing = false) {
     .forEach((btn) =>
       btn.setAttribute("aria-pressed", +btn.dataset.tab === tab),
     );
-  document
-    .querySelectorAll("[data-kind]")
-    .forEach((btn) =>
-      btn.classList.toggle("active", btn.dataset.kind === kind),
-    );
+  document.querySelectorAll("[data-kind]").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.kind === kind);
+    btn.setAttribute("aria-pressed", String(btn.dataset.kind === kind));
+  });
   document
     .querySelectorAll("[data-gap]")
     .forEach((btn) =>
@@ -796,12 +800,12 @@ function show(keepPage = false, typing = false) {
   );
   const mode = document.documentElement.dataset.experience;
   const junior = mode === "junior";
-  const view = junior ? "grid" : prefs.view;
+  const view = junior ? "grid" : mode === "senior" ? "list" : prefs.view;
   for (const btn of document.querySelectorAll("[data-choice]"))
     btn.setAttribute("aria-pressed", btn.dataset.choice === kind);
   const shelves = view === "shelves";
   for (const mode of ["list", "grid", "shelves"]) {
-    const selected = prefs.view === mode;
+    const selected = view === mode;
     $("#" + mode).classList.toggle("active", selected);
     $("#" + mode).setAttribute("aria-pressed", String(selected));
   }
@@ -903,6 +907,7 @@ function show(keepPage = false, typing = false) {
     if (type === kind) selectedRows = matched;
   }
   rows = selectedRows;
+  announceResults(rows.length, t);
   sortBooks(rows, order, en, hasCover, language());
   visibleRows = demo ? [] : rows;
   $("#digitalEnrich").disabled = !visibleRows.length;
@@ -2116,6 +2121,6 @@ function edit(b = {}) {
 }
 render();
 if (location.pathname.endsWith("/import.html")) {
-  transfer();
+  if (experience() !== "junior") transfer();
   history.replaceState(null, "", "./");
 }

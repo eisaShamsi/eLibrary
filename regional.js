@@ -1,14 +1,17 @@
 // Display only. Persisted dates, input values, currency math and identifiers stay canonical.
 const formats = new Map();
 export const defaultRegion = (tag) => (tag === "ar" ? "ar-AE" : tag || "en");
+// Override any saved numbering-system extension without changing language, calendar or grouping.
+const western = (tag) =>
+  new Intl.Locale(tag, { numberingSystem: "latn" }).toString();
 export function region(code, type, tag) {
   const fallback = defaultRegion(tag);
-  if (!code) return fallback;
+  if (!code) return western(fallback);
   const [canonical] = Intl.getCanonicalLocales(code);
   const service = type === "date" ? Intl.DateTimeFormat : Intl.NumberFormat;
   if (!canonical || !service.supportedLocalesOf(canonical).length)
     throw RangeError();
-  return canonical;
+  return western(canonical);
 }
 function selected(type) {
   const tag = globalThis.document?.documentElement.lang || "en";
@@ -19,7 +22,7 @@ function selected(type) {
       tag,
     );
   } catch {
-    return defaultRegion(tag);
+    return western(defaultRegion(tag));
   }
 }
 export const numberLocale = () => selected("number");

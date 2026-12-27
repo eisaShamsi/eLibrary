@@ -1,0 +1,249 @@
+.accessHidden,
+.deskNav:not(:has(button:not(.accessHidden))) {
+  display: none !important;
+}
+.srOnly,
+.skipShelf:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skipShelf:focus {
+  position: fixed;
+  inset-block-start: 6px;
+  inset-inline-start: 8px;
+  z-index: 1000;
+  background: white;
+  color: #083633;
+  border-radius: 10px;
+  padding: 0.8rem;
+}
+:root body :focus-visible {
+  outline: 3px solid #1565de !important;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px white !important;
+}
+#accessPanel {
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  padding: 0.6rem;
+  background: var(--surface);
+  min-width: 0;
+}
+#accessPanel summary {
+  cursor: pointer;
+  min-height: 44px;
+  line-height: 1.65;
+  padding: 0.5rem;
+  color: inherit;
+  font-weight: 700;
+}
+#accessPanel details {
+  margin-block: 0.6rem;
+}
+.accessChecks,
+.pinBox {
+  display: grid;
+  gap: 0.55rem;
+  margin-block: 0.6rem;
+}
+#accessPanel .accessChecks label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 46px;
+  padding: 0.5rem;
+  background: var(--soft);
+  border-radius: 0.65rem;
+  color: inherit;
+}
+.accessChecks input {
+  width: 1.35rem;
+  height: 1.35rem;
+  flex: none;
+  accent-color: var(--green);
+}
+:root[data-roomy] body :is(p, small, label, button, .meta, summary) {
+  line-height: 1.95;
+  word-spacing: 0.1em;
+}
+:root[data-roomy] main :is(.bar, .deskNav, .tabs, #results),
+:root[data-roomy] dialog form {
+  gap: 1rem;
+}
+:root[data-roomy] .meta b {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+:root[data-still] *,
+:root[data-still] *::before,
+:root[data-still] *::after {
+  transition: none !important;
+  animation: none !important;
+  scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+:root[data-contrast] {
+  --surface: #fff;
+  --green: #00382f;
+  --border: #121212;
+  --soft: #e6f5ff;
+  --muted: #222;
+  background: white;
+  color: black;
+  color-scheme: light;
+}
+:root[data-contrast]
+  body
+  :is(
+    header,
+    dialog,
+    .hero,
+    button,
+    input,
+    select,
+    textarea,
+    .meta,
+    .bottom,
+    summary,
+    .search,
+    .accessChecks label
+  ) {
+  background: #fff !important;
+  color: #000 !important;
+  border-color: #111 !important;
+}
+:root[data-contrast]
+  body
+  :is(button.primary, button[aria-pressed="true"], button.active) {
+  background: #001e33 !important;
+  color: white !important;
+}
+:root[data-contrast]
+  body
+  :is(small, .meta b, h1, h2, legend, label, .riwaq, .bottom span, .stats b) {
+  color: inherit !important;
+  opacity: 1;
+}
+:root[data-contrast] body a {
+  color: #002989;
+  text-decoration: underline;
+}
+:root[data-contrast] body button:disabled {
+  opacity: 0.62;
+}
+:root[data-experience="senior"] {
+  font-size: calc(20px * var(--scale, 1));
+}
+:root[data-experience="senior"]
+  main
+  :is(
+    #enrichment,
+    .views,
+    .sort,
+    #fair,
+    #imageSearch,
+    #moreDesk,
+    #digitalTools,
+    .stats,
+    #newLibrary,
+    #editLibrary
+  ),
+:root[data-experience="senior"] #transfer {
+  display: none !important;
+}
+:root[data-experience="senior"]
+  body
+  :is(button, select, input:not([type="checkbox"], [type="radio"]), summary) {
+  min-height: 56px;
+  font-size: 1rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+:root[data-experience="senior"] main :is(.tabs, .deskNav) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: 0.6rem;
+  width: 100%;
+}
+:root[data-experience="senior"] main .bar {
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+:root[data-experience="senior"] .search {
+  min-width: 0;
+  flex: 1 0 min(100%, 16rem);
+}
+:root[data-experience="senior"] main :is(#add, #filters) {
+  flex: auto;
+}
+:root[data-experience="senior"] .hero {
+  min-height: 0;
+  padding: 1rem;
+}
+:root[data-experience="senior"] main .libraryName {
+  font-size: 1.35rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+:root[data-experience="senior"] #results .card {
+  min-width: 0;
+  padding: 0.45rem;
+  gap: 0.6rem;
+}
+:root[data-experience="senior"] #results .meta {
+  min-width: 0;
+  line-height: 1.7;
+}
+:root[data-experience="senior"] #results .meta :is(b, span) {
+  display: block;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: 1rem;
+}
+:root[data-experience="senior"] nav {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+:root[data-experience="senior"] dialog .pair {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+@media (max-width: 640px) {
+  :root[data-experience="senior"] main .tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  :root[data-experience="senior"] main .deskNav {
+    grid-template-columns: 1fr 1fr;
+  }
+  :root[data-experience="senior"] .list .bottom {
+    display: none;
+  }
+}
+:root[data-contrast] .stats svg {
+  color: inherit !important;
+}
+@media (max-width: 620px) {
+  :root main .deskNav {
+    flex-wrap: wrap;
+  }
+  :root main .deskNav button {
+    flex: 1 1 max-content;
+    overflow-wrap: anywhere;
+    padding-inline: 0.45rem;
+    min-height: 44px;
+  }
+  :root[data-experience="senior"] main .deskNav button:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}

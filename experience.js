@@ -1,4 +1,5 @@
 import "./experience.css";
+import { accessPanel } from "./access.js";
 const modes = {
   standard: [
     "الكاملة|Full",
@@ -11,6 +12,10 @@ const modes = {
   simple: [
     "المبسّطة|Simple",
     "خط وأزرار أكبر للبحث والإضافة والتصفح مع إخفاء أدوات الصيانة.|Large controls for finding, adding and browsing books. Maintenance tools are out of view.",
+  ],
+  senior: [
+    "كبار السن|Older readers",
+    "نص كبير وأزرار واضحة وقائمة كتب سهلة التصفح.|Large text, clear buttons and a simple book list.",
   ],
   research: [
     "الباحث|Researcher",
@@ -35,6 +40,7 @@ export function modeControls(t) {
  <small role="status"></small><button type="button" id="useMode" class="primary">${t("تطبيق الواجهة|Apply mode")}</button></fieldset>`;
 }
 export function bindMode(panel, t, change) {
+  accessPanel(panel, t);
   const pick = panel.querySelector("#interfaceMode"),
     button = panel.querySelector("#useMode");
   pick.onchange = () => {
@@ -46,6 +52,7 @@ export function bindMode(panel, t, change) {
     localStorage.setItem(key, pick.value);
     panel.closest("dialog").close();
     change();
+    document.querySelector("#settings")?.focus();
   };
 }
 export const scopes = {

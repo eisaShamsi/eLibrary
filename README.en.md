@@ -8,14 +8,24 @@ Keep separate libraries for home and work. Search both at once, link translation
 
 ## RIWAQ 2.0 beta · Version and build
 
-Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.5` identifies the fifth beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
+Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.6` identifies the sixth beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
 
 - Young reader shows up to four covers per page. Pick **My books**, **Read** or **Listen**, then tap a cover. The gear lets you return to the full interface. This layout does not enforce parental controls.
 
+### Accessibility
+
+- Choose **Settings → Interface mode → Older readers → Apply mode** for larger text and buttons and a book list. Returning to Full restores the previous view.
+- Open **Settings → Accessibility · This device**. Combine high contrast, extra spacing and reduced motion as needed. Hide or show individual home screen tools. **Reset accessibility** resets only these options.
+- Press Tab to move between controls. Activate **Skip to books** with Enter to reach the results. Escape closes the open dialog.
+- Under **Young reader settings lock**, enter the same 4 to 8 digits twice and enable the PIN. In Young reader mode, opening settings now requires that PIN. To turn it off, unlock settings and select **Remove PIN**. Keep the PIN safe. It cannot be recovered. Clearing site data can erase the local library.
+- Accessibility options and the PIN stay in this browser on this device. The PIN does not encrypt the library or restrict access to books.
+
 ### Language and regional formats
 
+Interface counts and dates use Western digits `0–9` across all languages. Date order, calendar and number separators follow the chosen locale. Titles and imported text keep their original digits.
+
 1. Open **Settings → Interface language**. Choose Arabic, English, French or Spanish. The French and Spanish packs use locally generated machine translations with selected terminology reviewed. Untranslated labels fall back to English.
-2. Choose number and date formats independently. For example, select `ar-EG` for digits and `en-GB` for British dates. You can type a browser-supported BCP 47 locale. Try `ar-SA-u-ca-islamic-umalqura` for the Umm al-Qura calendar where supported.
+2. Choose number and date formats independently. For example, select `ar-EG` for Egyptian number formatting and `en-GB` for British dates. You can type a browser-supported BCP 47 locale. Try `ar-SA-u-ca-islamic-umalqura` for the Umm al-Qura calendar where supported.
 3. Review the examples and choose **Apply language**. Clear either format to follow the interface. Regional settings, French and Spanish are browser-local. Arabic and English retain their existing sync behavior.
 4. These preferences affect display, including library counts, valuation, loan dates and recovery timestamps. Identifiers, stored values, date inputs and calendar exports stay canonical. Native controls may use device settings. Tabular exports in French and Spanish retain English field names and choice labels for reliable reimport.
 
@@ -43,7 +53,7 @@ The encrypted file includes catalog records, saved covers, library cards, shelf 
 
 ## Personalize and search
 
-- Open **Settings → Interface mode**, choose **Young reader**, **Simple**, **Full** (default) or **Researcher**, then **Apply mode**. This browser-only choice never syncs with the collection. Young reader simplifies browsing and hides editing. It does not filter titles or enforce parental controls. Researcher adds field search, edition details and catalog shortcuts.
+- Open **Settings → Interface mode**, choose **Young reader**, **Simple**, **Older readers**, **Full** (default) or **Researcher**, then **Apply mode**. This browser-only choice never syncs with the collection. Young reader simplifies browsing and hides editing. It does not filter titles or enforce parental controls. Researcher adds field search, edition details and catalog shortcuts.
 - Select **UAE libraries** to browse by emirate or branch in Arabic or English. The six Sharjah public branches link to their shared catalog. The directory includes [ELIA public entries](https://www.elia.ae/library-directory) and additional national and specialist resources. Check access and opening status with each provider, especially historical listings.
 - Open a TXT, EPUB or text-based PDF in the reader and select **Find in book**. Use **Return** to revisit your starting page. Search is local, limited to the first 1,000 matches, and works within individual reader pages. PDF matches highlight the excerpt and open the page. Image-only pages require separate OCR.
 

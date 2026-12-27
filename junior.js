@@ -44,12 +44,27 @@ export function youngShelf(el, rows, t, open, safeCover) {
       msg.className = "juniorEmpty";
       msg.textContent = t("لا كتب هنا بعد|No books here yet");
       el.append(msg);
+      const all = document.querySelector('[data-choice=""]');
+      if (all?.getAttribute("aria-pressed") === "false") {
+        const back = document.createElement("button");
+        back.className = "juniorEmpty";
+        back.textContent = t("عودة إلى كتبي|Back to my books");
+        back.onclick = () => {
+          all.click();
+          all.focus();
+        };
+        el.append(back);
+      }
       return;
     }
     for (const [i, b] of visible.entries()) {
       const button = document.createElement("button");
       button.className = "card juniorBook";
       button.dataset.book = b.id || 0;
+      button.setAttribute(
+        "aria-label",
+        [b.title, b.author].filter(Boolean).join(" · "),
+      );
       button.innerHTML = `<span class="jacket"><span aria-hidden="true">${["☀", "★", "☁", "☾"][i]}</span></span><strong dir="auto"></strong>`;
       button.querySelector("strong").textContent = b.title;
       if (safeCover(b.cover)) {
@@ -75,6 +90,7 @@ export function youngShelf(el, rows, t, open, safeCover) {
         t(step < 0 ? "السابق|Previous" : "التالي|Next"),
       );
       btn.textContent = step < 0 !== rtl ? "←" : "→";
+      btn.title = btn.getAttribute("aria-label");
       btn.onclick = () => {
         start += step * size;
         draw();
