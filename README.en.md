@@ -8,7 +8,7 @@ Keep separate libraries for home and work. Search both at once, link translation
 
 ## RIWAQ 2.0 beta · Version and build
 
-Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.9` identifies the ninth beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
+Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.10` identifies the tenth beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
 
 - Young reader shows up to four covers per page. Pick **My books**, **Read** or **Listen**, then tap a cover. The gear lets you return to the full interface. This layout does not enforce parental controls.
 
@@ -80,6 +80,15 @@ Open **Discover → Knowledge directory → My libraries**. Choose authors, tran
 Matching credits are grouped for display. Different people can share a name. To see translations together under Works, use the same uniform title and author credit. The record title is used when the uniform title is empty. Review edition, language, part and confirmed links before deciding how copies relate. Browsing never merges or edits records.
 
 In **Global search**, select sources, enter a query and submit. Only the query is sent to the chosen providers. Open Library, Google Books and Crossref return results subject to availability and quotas. ISBN matching happens locally. Public and university catalogs and bookstores open on their own sites. The initial publisher directory offers searches for 17 publishers, including 3 from the UAE, with direct links for some.
+
+### Bibliographic identity
+
+1. Open **Discover → Knowledge directory → My libraries**. Choose authors, translators or editors and contributors, open a name, expand **Bibliographic identity** and select the item. Check the library and edition when titles coincide.
+2. Search by name or Wikidata ID such as `Q9294`. Search sends the query to Wikidata and opening a result sends its ID. Review descriptions, multilingual names and Gregorian birth and death years where available.
+3. Select a proposed Wikidata, VIAF, ISNI or ORCID identifier from the Wikidata record. Alternatively, choose a source and enter an identifier or canonical record URL, then select **Preview link**. The app checks syntax and the ISNI and ORCID check digits. Open the source record and compare the details before choosing **Confirm this link**. A valid format does not establish existence or identity.
+4. Confirm each item and role separately. Items with the same confirmed source and identifier appear together across scripts. Use **Unlink** before replacing a link from that source.
+
+Links are browser-local to this site and excluded from backups and sync. Clearing site data removes them. Changing a credit or role can hide a link until the same credit is restored on that item. Unlink unwanted associations before deleting the record. Catalog names and book details remain unchanged.
 
 ### Protecting your quotation notebook
 

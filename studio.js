@@ -348,7 +348,7 @@ export function studio({
       const trigger = event.currentTarget;
       const { knowledge } = await import("./knowledge.js");
       if (trigger.isConnected && trigger.closest("dialog").open)
-        knowledge({ panel, openPanel, all, t, list, openCopy, connected, back: discover });
+        knowledge({ panel, openPanel, all, t, list, openCopy, connected, location, back: discover });
     };
     const ideas = $("#ideas"),
       out = $("#suggestions");

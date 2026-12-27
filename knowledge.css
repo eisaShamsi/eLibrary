@@ -97,3 +97,25 @@
   direction: ltr;
   text-align: center;
 }
+#identities {
+  min-width: 0;
+  padding: 0.75rem;
+  background: var(--soft);
+  border-radius: 0.8rem;
+}
+#identities summary {
+  font-weight: 700;
+}
+#identities select {
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+#identities article a {
+  direction: ltr;
+}
+#identities button {
+  text-align: start;
+}
+#identities section:empty {
+  display: none;
+}

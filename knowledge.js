@@ -1,3 +1,4 @@
+import { identities } from "./identities.js";
 import { countText } from "./regional.js";
 import { searchKey } from "./passages.js";
 import { directory } from "./public-libraries.js";
@@ -162,6 +163,7 @@ export function knowledge({
   list,
   openCopy,
   connected,
+  location,
   back,
 }) {
   panel(
@@ -272,6 +274,23 @@ export function knowledge({
         mode(true, role.value, label),
       ),
     );
+    if (["author", "translator", "contributors"].includes(role.value))
+      identities({
+        out,
+        books,
+        all,
+        name: label,
+        role: role.value,
+        t,
+        node,
+        link,
+        action,
+        list,
+        openCopy,
+        names,
+        exact,
+        location,
+      });
     const linked = new Set(
         books.map((b) => connected.get(b.syncId)).filter(Boolean),
       ),
