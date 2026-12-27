@@ -1,0 +1,1 @@
+export{i as manageResearch}from"./research-CHPJ3JSi.js";
