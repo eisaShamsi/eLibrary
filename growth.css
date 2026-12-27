@@ -1,0 +1,60 @@
+#growth,
+#growth form,
+#growth article,
+#growth details {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.55rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#growth article {
+  border: 1px solid var(--border);
+  padding: 0.7rem;
+  border-radius: 1rem;
+}
+#growth summary {
+  cursor: pointer;
+  background: var(--soft);
+  padding: 0.7rem;
+  border-radius: 0.7rem;
+  font-weight: 700;
+}
+#growth summary,
+#growth button,
+#growth a {
+  min-height: 44px;
+}
+#growth button,
+#growth input,
+#growth select {
+  width: 100%;
+  min-width: 0;
+}
+#growth details > * {
+  margin-block: 0.35rem;
+}
+#growth a {
+  display: block;
+  text-decoration: underline;
+  font-weight: 600;
+  padding: 0.45rem;
+}
+#growth .growthNav {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+#growth .growthNav > * {
+  flex: 1 1 8rem;
+}
+#growth .growthHit summary {
+  border-inline-start: 5px solid #c78925;
+}
+#growth :is(article, form) small {
+  display: block;
+  line-height: 1.6;
+}
+#growth [hidden] {
+  display: none !important;
+}

@@ -8,7 +8,7 @@ Keep separate libraries for home and work. Search both at once, link translation
 
 ## RIWAQ 2.0 beta · Version and build
 
-Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.11` identifies the eleventh beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
+Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.12` identifies the twelfth beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
 
 - Young reader shows up to four covers per page. Pick **My books**, **Read** or **Listen**, then tap a cover. The gear lets you return to the full interface. This layout does not enforce parental controls.
 
@@ -72,6 +72,19 @@ The encrypted file includes catalog records, saved covers, library cards, shelf 
 5. Select **Save quotation and reference**. Edit the excerpt and draft reference and check them against the source. PDF page numbers use file order. EPUB and TXT use reader pagination. Select **Save to notebook** and export TXT or RIS. RIS fields use catalog data at save time with the edited reference and quotation in N1 and N2.
 
 **Storage privacy** Text indexes stay local. Quotes are stored locally without additional encryption and have separate backup and sync options. Copies can persist after unlinking or removing a title. Use **Settings → Index and quotation notebook** to clear the index independently or delete individual quotes. Export quotes before clearing site data. Preview requires the original file. Files exceeding 6 million UTF-16 units or 10,000 pages, or available storage, are skipped during indexing. Ordinary search remains available for accessible files.
+
+## Grow my library and plan a book fair visit
+
+Open **Discover → Grow my library**. You can also start in **Book fair** after typing a title or scanning a barcode. The term transfers to the search form and stays local until you choose **Search**.
+
+1. Expand **Possible missing parts and issues**. Records are grouped by series or work, edition and publisher. Gaps run from 1 through the highest recorded part or declared total, up to 2,000. Check the numbering before buying. Select a number to search or add it to your fair list.
+2. **Suggestions from my libraries** shows up to five authors and five publishers. Each item contributes one point plus two more for a rating of 4 or 5. Select a name or enter a topic. Choose **Follow** to save the search on this device.
+3. **Search** sends the term to Open Library and Google Books. Author and publisher searches request newest results first. Unmatched items appear first within each source. Each source returns up to 12 results, subject to quotas. After the first successful check, repeat a saved search to see newly encountered results. The device remembers up to 200 links per follow per source. Older books may appear as newly indexed results. No background alerts are sent.
+4. Open **Editions and translations** on an Open Library work and load editions in batches of 12. Compare language, publisher, date and ISBN. Matching checks all libraries using titles, uniform titles, author aliases and equivalent valid ISBN-10 and ISBN-13 numbers. Shared titles may cause false matches. Catalogs may omit translations.
+5. **Compare availability** shows links to external catalogs and stores. Where supplied, the source’s reading or sale status appears on the result. Record a provider, availability, price and currency or a note. These dated observations are local and may differ from current stock. Remove outdated checks as needed.
+6. Choose **Add to fair list**. Review matches before accepting an extra copy. Open the wish in the fair to check again before acquisition. Acquisition opens an editable draft. Saving remains your choice.
+
+The fair list uses existing wishes and their sync settings. A wish may include the work title, author and related ISBNs for comparison. Other editions’ identifiers are excluded from the new copy’s ISBN field. Follows and manual checks stay on this device outside sync and backups. Clearing site data removes them.
 
 ## Knowledge directory and bibliographic links
 

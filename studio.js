@@ -1,3 +1,4 @@
+import {collectionIndex,isbnKey,wishItem} from "./growth-match.js";
 import {dateLocale,countText} from "./regional.js";
 import { copyLabel } from "./copy-medium.js";
 import { valuePanel } from "./value-panel.js";
@@ -342,8 +343,14 @@ export function studio({
       .sort((a, b) => a.purchase.localeCompare(b.purchase));
     panel(
       "اكتشف|Discover",
-      `<p>${t("في جميع المكتبات · تطابق البيانات لا يثبت تكرار النسخة. لا دمج تلقائيًا.|All libraries · Matching details may describe separate copies. No automatic merge.")}</p><button class="primary" id="openKnowledge">${t("دليل المعرفة والبحث العالمي|Knowledge directory and global search")}</button><div id="ideas"></div><div id="suggestions"></div>`,
+      `<p>${t("في جميع المكتبات · تطابق البيانات لا يثبت تكرار النسخة. لا دمج تلقائيًا.|All libraries · Matching details may describe separate copies. No automatic merge.")}</p><button class="primary" id="openKnowledge">${t("دليل المعرفة والبحث العالمي|Knowledge directory and global search")}</button><button id="openGrowth">${t("تنمية المكتبة|Grow my library")}</button><div id="ideas"></div><div id="suggestions"></div>`,
     );
+    $("#openGrowth").onclick = async (event) => {
+      const trigger = event.currentTarget;
+      const { growth } = await import("./growth.js");
+      if (trigger.isConnected && trigger.closest("dialog").open)
+        await growth({panel,rows,sets,t,db,write,fair,discover,openCopy,location,initial:trigger.dataset.term});
+    };
     $("#openKnowledge").onclick = async (event) => {
       const trigger = event.currentTarget;
       const { knowledge } = await import("./knowledge.js");
@@ -439,14 +446,27 @@ export function studio({
       list(div, unread.slice(0, 3));
     }
   }
-  async function fair() {
+  async function fair(initial) {
     panel(
       "معرض الكتاب|Book fair",
       `<label>${t("هل أملكه؟ ابحث في كل المكتبات|Do I own it? Search all libraries")}<input id="fairQuery" type="search" placeholder="${t("عنوان أو مؤلف أو باركود|Title, author or barcode")}"></label>
  <label>${t("قراءة باركود من صورة|Scan barcode from photo")}<input type="file" id="fairScan" accept="image/*"></label><p id="fairState"></p><div id="owned"></div>
  <button id="wish">${t("أضف البحث إلى قائمة الرغبات|Add search to wish list")}</button><button id="acquire">${t("إضافة إلى المكتبة الحالية|Add to current library")}</button>
- <h3>${t("قائمة الرغبات|Wish list")}</h3><small>${local("wishes")}</small><div id="wishes"></div>`,
+ <button id="fairGrowth">${t("تنمية المكتبة|Grow my library")}</button><h3>${t("قائمة الرغبات|Wish list")}</h3><small>${local("wishes")}</small><div id="wishes"></div>`,
     );
+    $("#fairGrowth").onclick = () => {
+      const term = q.value.trim();
+      discover();
+      $("#openGrowth").dataset.term = term;
+      $("#openGrowth").click();
+    };
+    let selected;
+    function chooseWish(w) {
+      selected = w.id.startsWith("wish:plan:") ? wishItem(w) : undefined;
+      q.value = selected?.title || selected?.isbn || w.text;
+      search();
+      q.focus();
+    }
     const q = $("#fairQuery"),
       out = $("#owned"),
       box = $("#wishes"),
@@ -459,8 +479,10 @@ export function studio({
         state.textContent = "";
         return;
       }
-      const found = rows().filter(
+      const code = isbnKey(q.value);
+      const found = selected ? collectionIndex(rows())(selected).matches : rows().filter(
         (b) =>
+          (code && isbnKey(b.isbn) === code) ||
           key(
             [b.title, b.author, b.work, b.authority, b.series].join(" "),
           ).includes(term) ||
@@ -475,10 +497,11 @@ export function studio({
           );
       if (found.length) list(out, found);
     }
-    q.oninput = search;
+    q.oninput = () => { selected = undefined; search(); };
     scanInput(
       $("#fairScan"),
       (v) => {
+        selected=undefined;
         q.value = v;
         search();
       },
@@ -492,12 +515,8 @@ export function studio({
         const div = document.createElement("div"),
           btn = document.createElement("button"),
           remove = document.createElement("button");
-        btn.textContent = w.text;
-        btn.onclick = () => {
-          q.value = w.text;
-          search();
-          q.focus();
-        };
+        btn.textContent = w.text.split("\n").slice(0,3).filter(Boolean).join(" · ");
+        btn.onclick = () => chooseWish(w);
         remove.textContent = t("إزالة|Remove");
         remove.onclick = () =>
           write(w.id, { deleted: true }, "wishes").then(draw).catch(fail);
@@ -513,10 +532,14 @@ export function studio({
     };
     $("#acquire").onclick = () => {
       const v = q.value.trim();
-      edit(/^([0-9-]{10,17}X?)$/i.test(v) ? { isbn: v } : { title: v });
+      const candidate = selected || (isbnKey(v) || /^([0-9-]{10,17}X?)$/i.test(v) ? {isbn:v} : {title:v});
+      if (collectionIndex(rows())(candidate).matches.length &&
+          !confirm(t("لديك مقتنيات مطابقة. هل ترغب في نسخة إضافية؟|Matching items found. Do you want another copy?"))) return;
+      edit(Object.fromEntries(Object.entries(candidate).filter(([k,x]) => x && k!=="relatedIds")));
     };
     watch(box, draw);
     await draw();
+    if (initial && q.isConnected) chooseWish(initial);
   }
   function scanInput(input, accept, state) {
     input.onchange = async () => {
