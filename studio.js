@@ -343,8 +343,16 @@ export function studio({
       .sort((a, b) => a.purchase.localeCompare(b.purchase));
     panel(
       "اكتشف|Discover",
-      `<p>${t("في جميع المكتبات · تطابق البيانات لا يثبت تكرار النسخة. لا دمج تلقائيًا.|All libraries · Matching details may describe separate copies. No automatic merge.")}</p><button class="primary" id="openKnowledge">${t("دليل المعرفة والبحث العالمي|Knowledge directory and global search")}</button><button id="openInsights">${t("تحليل المكتبة|Library insights")}</button><button id="openGrowth">${t("تنمية المكتبة|Grow my library")}</button><div id="ideas"></div><div id="suggestions"></div>`,
+      `<p>${t("في جميع المكتبات · تطابق البيانات لا يثبت تكرار النسخة. لا دمج تلقائيًا.|All libraries · Matching details may describe separate copies. No automatic merge.")}</p><button class="primary" id="openKnowledge">${t("دليل المعرفة والبحث العالمي|Knowledge directory and global search")}</button><button id="askLibrary">${t("اسأل رِواق|Ask Riwaq")}</button><button id="openInsights">${t("تحليل المكتبة|Library insights")}</button><button id="openGrowth">${t("تنمية المكتبة|Grow my library")}</button><div id="ideas"></div><div id="suggestions"></div>`,
     );
+    $("#askLibrary").onclick = async ({ currentTarget }) => {
+      const { assistant } = await import("./assistant.js");
+      if (currentTarget.isConnected && currentTarget.closest("dialog").open)
+        assistant({ panel, t, all, libraryLabel, openCopy, discover, insights: () => {
+          discover();
+          $("#openInsights").click();
+        } });
+    };
     $("#openInsights").onclick = async (event) => {
       const trigger = event.currentTarget;
       const { insights } = await import("./insights.js");

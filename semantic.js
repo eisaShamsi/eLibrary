@@ -1,0 +1,183 @@
+// Concept families include related terms, not claims of equivalence.
+const families = `الأندلس أندلسي أندلسية andalusia andalus andalousie andalucia
+تاريخ تاريخية history historical histoire historia 歴史 历史 इतिहास
+حضارة حضارات civilization civilisation civilizacion 文明
+اقتصاد اقتصادية economics economy economie economia 経済 经济
+تجارة تجارية trade commerce comercio 貿易
+بحر بحار بحرية ملاحة maritime navigation seafaring maritimo
+لؤلؤ لآلئ لؤلؤة pearls pearling pearl perles perlas
+إمارات إماراتي إماراتية uae emirates emirats emiratos
+شارقة sharjah charjah
+دبي dubai dubay
+تعليم تدريس تربية تربوي learning teaching education pedagogy pedagogie educacion enseñanza 教育 शिक्षा
+طفل أطفال طفولة صغار children child childhood enfance enfants infancia niños 児童
+نفس سيكولوجيا psychology psychologie psicologia
+قلق توتر anxiety anxiete ansiedad
+طب طبية medicine medical medecine medicina 医学
+صحة صحية health sante salud
+بيئة بيئية ecology environment environnement ecologie ambiente ecologia
+مناخ climate climat clima 気候
+طاقة energy energie energia
+زراعة زراعية farming agriculture agricultura
+مياه ماء water eau agua
+فضاء كون فلك نجوم astronomy astronomie astronomia cosmos universe 宇宙
+رياضيات حساب mathematics math mathematiques matematicas 数学
+ذكاء intelligence inteligencia
+اصطناعي صناعي artificial artificielle
+حاسوب كمبيوتر حوسبة computing computer informatique computacion
+برمجة programming programmation programacion
+فلسفة فلسفي فلسفية philosophy philosophie filosofia 哲学
+اجتماع اجتماعية sociology sociologie sociologia
+سياسة سياسي سياسية politics political politique politica
+قانون تشريع قوانين law legislation droit derecho
+عمارة معماري معمارية architecture arquitectura
+فن فنون فنية art arts arte artes
+أدب أدبي أدبية literature litterature literatura 文学
+رواية روايات روائي novel novels roman romans novela novelas 小説
+شعر قصائد قصيدة ديوان poetry poems poesie poesia 詩
+سيرة تراجم سير biography biographies biographie biografia
+ترجمة ترجمات translation traduction traduccion 翻訳
+لغة لغات لسانيات linguistics language langues linguistique lengua linguistica
+مكتبة مكتبات library libraries bibliotheque bibliotecas biblioteca 図書館
+سفر رحلات رحلة travel voyages viajes
+دين أديان religion religions
+إسلام إسلامي إسلامية islam islamic islamique islamica
+تراث موروث heritage patrimoine patrimonio
+حروب حرب war wars guerre guerras guerra`;
+const fold = (s) =>
+  s
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/[أآإٱ]/g, "ا")
+    .replace(/[\u064b-\u065f\u0670ـ]/g, "")
+    .replace(/\p{Script=Latin}\p{M}*/gu, (c) =>
+      c.normalize("NFD").replace(/\p{M}/gu, ""),
+    )
+    .replace(/[٠-٩۰-۹]/g, (c) => String(c.charCodeAt(0) % 16));
+const stem = (s) => fold(s).replace(/^(?:وال|ال)(?=\p{Script=Arabic}{3})/u, "");
+const concepts = new Map();
+for (const line of families.split("\n")) {
+  const words = line.split(" ").map(stem);
+  for (const word of words) concepts.set(word, words);
+}
+const stop = new Set(
+  `ما ماذا هل اين اي علم من التي الذي عن في على الى بين و كيف اريد لدي عندي املك املكها مكتبي مكتبتي ابحث اعرض لي اهم افضل تتناول تتحدث حول موضوع يخص هذا هذه كتاب كتب مراجع مصادر اعمال بحث لبحث بحثي قائمة مراجع اقترح تنصحني بقراءتها قارن مقارنة
+what which do i have my in on about of and for are is the a an show me find books book library references suggest compare recommend reading list
+je l d quels quelles les des sur dans ma de du la le un une et livres livre quels que tengo libros sobre mi en los las el y acerca del biblioteca bibliotheque`
+    .split(/\s+/)
+    .map(stem),
+);
+const words =
+  /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]+|[\p{L}\p{N}\p{M}]+/gu;
+const tokens = (s) => Array.from(s.matchAll(words), (m) => stem(m[0]));
+export function question(input, semantic = true, custom = "") {
+  const raw = tokens(input).filter(
+    (w) => w !== "ai" || !/ai[- ]je/i.test(input),
+  );
+  const terms = [...new Set(raw.filter((w) => w && !stop.has(w)))];
+  const keys = terms.length ? terms : [...new Set(raw.filter(Boolean))];
+  const lookup = new Map(),
+    expanded = new Set();
+  function add(word, key) {
+    if (!lookup.has(word)) lookup.set(word, key);
+    if (!keys.includes(word)) expanded.add(word);
+  }
+  for (const k of keys) add(k, k);
+  if (semantic) {
+    for (const k of keys) for (const w of concepts.get(k) || []) add(w, k);
+    if (keys.length)
+      for (const w of tokens(custom).filter((w) => w && !stop.has(w)))
+        add(w, keys[0]);
+  }
+  return {
+    keys,
+    lookup,
+    expanded: [...expanded],
+    cjk: [...lookup.keys()].filter((w) => /\p{Script=Han}/u.test(w)),
+  };
+}
+export function evidence(q) {
+  const found = new Map(),
+    proofs = new Map();
+  let best;
+  function scan(text, field, weight, page = 0, ocr = false) {
+    if (!text) return;
+    for (const match of String(text).matchAll(words)) {
+      const word = stem(match[0]);
+      const candidates = q.lookup.has(word)
+        ? [word]
+        : q.cjk.length && /\p{Script=Han}/u.test(word)
+          ? q.cjk.filter((k) => word.includes(k))
+          : [];
+      for (const token of candidates) {
+        const key = q.lookup.get(token),
+          direct = token === key,
+          value = weight + (direct ? 5 : 0);
+        if ((found.get(key) || 0) >= value) continue;
+        found.set(key, value);
+        const proof = {
+          key,
+          text: String(text),
+          field,
+          page,
+          ocr,
+          from: match.index,
+          to: match.index + match[0].length,
+          value,
+          direct,
+        };
+        proofs.set(key, proof);
+        if (!best || best.value < value) best = proof;
+      }
+    }
+  }
+  function result() {
+    if (!best) return;
+    return {
+      best,
+      coverage: found.size,
+      proofs: [...proofs.values()],
+      score: [...found.values()].reduce((a, b) => a + b, 0),
+    };
+  }
+  return { scan, result };
+}
+
+// Rank co-occurring title terms by cosine similarity of their record sets.
+// Suggestions never silently widen a query.
+export function contextTerms(q) {
+  const stats = new Map();
+  let total = 0;
+  return {
+    observe(b, matched) {
+      const seen = new Set();
+      if (matched) total++;
+      for (const m of [b.title, b.work, b.series]
+        .filter(Boolean)
+        .join(" ")
+        .matchAll(words)) {
+        const key = stem(m[0]);
+        if (
+          key.length < 2 ||
+          seen.has(key) ||
+          stop.has(key) ||
+          q.lookup.has(key) ||
+          !/[\p{L}]/u.test(key)
+        )
+          continue;
+        seen.add(key);
+        if (!stats.has(key)) stats.set(key, { name: m[0], n: 0, hits: 0 });
+        const s = stats.get(key);
+        s.n++;
+        if (matched) s.hits++;
+      }
+    },
+    top() {
+      return [...stats.values()]
+        .filter((s) => s.hits >= 2)
+        .map((s) => ({ ...s, score: s.hits / Math.sqrt(total * s.n) }))
+        .sort((a, b) => b.score - a.score || b.hits - a.hits)
+        .slice(0, 6);
+    },
+  };
+}

@@ -8,7 +8,7 @@ Keep separate libraries for home and work. Search both at once, link translation
 
 ## RIWAQ 2.0 beta · Version and build
 
-Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.13` identifies the thirteenth beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
+Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.14` identifies the fourteenth beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
 
 - Young reader shows up to four covers per page. Pick **My books**, **Read** or **Listen**, then tap a cover. The gear lets you return to the full interface. This layout does not enforce parental controls.
 
@@ -72,6 +72,16 @@ The encrypted file includes catalog records, saved covers, library cards, shelf 
 5. Select **Save quotation and reference**. Edit the excerpt and draft reference and check them against the source. PDF page numbers use file order. EPUB and TXT use reader pagination. Select **Save to notebook** and export TXT or RIS. RIS fields use catalog data at save time with the edited reference and quotation in N1 and N2.
 
 **Storage privacy** Text indexes stay local. Quotes are stored locally without additional encryption and have separate backup and sync options. Copies can persist after unlinking or removing a title. Use **Settings → Index and quotation notebook** to clear the index independently or delete individual quotes. Export quotes before clearing site data. Preview requires the original file. Files exceeding 6 million UTF-16 units or 10,000 pages, or available storage, are skipped during indexing. Ordinary search remains available for accessible files.
+
+## Ask Riwaq
+
+Open **Discover → Ask Riwaq**. Try “Which books do I have about the history of Andalusia?” to find titles such as *تاريخ الأندلس*. Local semantic search uses a limited multilingual concept vocabulary and normalized word matching. Inspect the related words or switch off semantic expansion. Check excerpts for ambiguous terms.
+
+- Use **Query options** to select a library or unread records. For specialized terminology try a single search word and add comma-separated alternative words. Alternatives count toward the first concept. Riwaq does not save questions.
+- Search covers catalog fields including contents and notes, plus texts already indexed on this device. Prepare files under **Search inside books and references → Local index and OCR**. The local index is unencrypted. Select **Indexed text only** to exclude catalog fields.
+- Ranking prioritizes concept coverage, then field weights and direct matches. **Evidence by concept** shows matches that may span several fields or pages. Check OCR against the original. PDF locators refer to file pages and TXT or EPUB locators to reader sections.
+- Start a separate search from recurring terms in matching titles and series. Select records to compare excerpts above the results or download a plain text bibliography. Check edition metadata and citation style before academic use.
+- The missing classes shortcut opens Library insights. Check the scope there and consider incomplete classification before drawing conclusions.
 
 ## Library insights
 
