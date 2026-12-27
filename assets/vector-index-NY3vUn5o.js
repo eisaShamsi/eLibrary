@@ -1,0 +1,1 @@
+import{t as e}from"./import-wrapper-C9P4-G1Q.js";var t=new e(`riwaq-local-embeddings`);t.version(1).stores({entries:`id,saved`});async function n(){await t.entries.clear()}export{n as clearIndex};
