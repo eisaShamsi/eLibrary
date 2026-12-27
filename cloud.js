@@ -61,7 +61,15 @@ export function cloudStorage(db, merge, t) {
   window.addEventListener("quotes-edited", () => {
     if (enabled("quotes")) changed();
   });
+  window.addEventListener("identities-edited", () => {
+    if (enabled("identities")) changed();
+  });
   async function snapshot() {
+    const identities = enabled("identities")
+      ? await (
+          await import("./identity-store.js")
+        ).snapshotLinks(await db.copies.toArray())
+      : undefined;
     const quotes = enabled("quotes")
       ? await (await import("./quotation-store.js")).quoteSnapshot()
       : undefined;
@@ -87,6 +95,7 @@ export function cloudStorage(db, merge, t) {
               libraries: enabled("card")
                 ? (await db.cards.toArray()).filter((c) => c.id !== 1)
                 : undefined,
+              identities: enabled("identities") ? identities : undefined,
               quotes: enabled("quotes") ? quotes : undefined,
               preferences: snapshotSettings(),
               desk: await deskSnapshot(db, enabled),
@@ -105,6 +114,10 @@ export function cloudStorage(db, merge, t) {
     const data = JSON.parse(await file.text());
     if (data?.format !== "eLibrary-1" || !Array.isArray(data.rows))
       throw Error("Invalid snapshot");
+    const linkData =
+      enabled("identities") && data.identities
+        ? (await import("./identity-store.js")).validateLinks(data.identities)
+        : null;
     const applied = await merge(
       data.rows,
       check,
@@ -124,6 +137,18 @@ export function cloudStorage(db, merge, t) {
         window.dispatchEvent(new Event("quotes-received"));
         changed();
         applied.length += count;
+      }
+    }
+    if (linkData && enabled("identities") && check()) {
+      const { mergeLinks } = await import("./identity-store.js");
+      const n = await mergeLinks(
+        linkData,
+        await db.copies.toArray(),
+        () => enabled("identities") && check(),
+      );
+      if (n) {
+        changed();
+        applied.length += n;
       }
     }
     return applied;

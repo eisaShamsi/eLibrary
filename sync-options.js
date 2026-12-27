@@ -10,6 +10,8 @@ const scopeKey = "eLibrary.syncChoices",
 const labels = {
   defaultCurrency: "العملة الافتراضية|Default currency",
   ...deskScopes,
+  identities:
+    "الهويات المعتمدة · إضافة الناقص فقط، فك الربط محلي|Confirmed identities · additions only, unlink locally",
   quotes:
     "دفتر الاقتباسات · السحابة وملف المزامنة، إضافات فقط دون الفهرس|Quotation notebook · cloud and sync file, additions only, no index",
   ...shelfLabels,
@@ -51,6 +53,7 @@ const choices = {
 const keys = Object.keys(labels);
 const fields = keys.filter(
   (k) =>
+    k !== "identities" &&
     k !== "quotes" &&
     k !== "books" &&
     k !== "card" &&
@@ -204,4 +207,7 @@ export function optionsPanel(el, t, reconfigure) {
   reflect();
 }
 export const syncKeys = () =>
-  [...selected].filter((k) => k !== "quotes" && !Object.hasOwn(deskScopes, k));
+  [...selected].filter(
+    (k) =>
+      k !== "identities" && k !== "quotes" && !Object.hasOwn(deskScopes, k),
+  );

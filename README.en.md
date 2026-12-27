@@ -8,7 +8,7 @@ Keep separate libraries for home and work. Search both at once, link translation
 
 ## RIWAQ 2.0 beta · Version and build
 
-Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.10` identifies the tenth beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
+Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.11` identifies the eleventh beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
 
 - Young reader shows up to four covers per page. Pick **My books**, **Read** or **Listen**, then tap a cover. The gear lets you return to the full interface. This layout does not enforce parental controls.
 
@@ -88,7 +88,21 @@ In **Global search**, select sources, enter a query and submit. Only the query i
 3. Select a proposed Wikidata, VIAF, ISNI or ORCID identifier from the Wikidata record. Alternatively, choose a source and enter an identifier or canonical record URL, then select **Preview link**. The app checks syntax and the ISNI and ORCID check digits. Open the source record and compare the details before choosing **Confirm this link**. A valid format does not establish existence or identity.
 4. Confirm each item and role separately. Items with the same confirmed source and identifier appear together across scripts. Use **Unlink** before replacing a link from that source.
 
-Links are browser-local to this site and excluded from backups and sync. Clearing site data removes them. Changing a credit or role can hide a link until the same credit is restored on that item. Unlink unwanted associations before deleting the record. Catalog names and book details remain unchanged.
+### Author profile and relationship map
+
+After confirming an identity link, expand **Author profile and relationship map** under the saved link. The map works offline. Choose a work to see authors, translators, contributors and publishers from its record. Select a credit to find records with the same name and role, then select a title to open the record. Namesakes may appear together in this exploratory list.
+
+After confirming a Wikidata ID, choose **Load biography and works**. External requests use public IDs and page titles. Comparison with your collection happens on your device. Looking up a profile does not edit the catalog.
+
+- Where available, a Wikipedia excerpt and Wikimedia Commons image link to the original article and the image credits and license. Another language can appear if the interface language is unavailable.
+- Wikidata supplies citizenship, occupation, fields, movement, period, genre, influences and notable works, up to six values per property. Reference labels indicate whether the statement lists sources. Check those references before relying on the information.
+- When Wikidata supplies an Open Library author ID, browse works in batches of 20. Matching compares titles with the selected item and linked items, including uniform titles. An unmatched title might be present in another translation or on an unlinked record.
+
+### Saving and transferring identities
+
+Identities stay local by default. Enable **Confirmed identities** in sync options on each device to share them. Select all includes this scope. Cloud and sync files carry the item ID, name, role, source and confirmed identifier. Photos and biographies are excluded. Items must have matching original IDs, so sync books as well if needed. Sync fills gaps, skips conflicts and respects local unlinking. Unlinking affects only the current device. Changing the name or role can hide an association until the original credit is restored.
+
+At the bottom of **Knowledge directory**, open **Encrypted identity backup**. Store the `.riwaq` file and a password of at least 12 characters separately. Restore books first. Choose the identity file, enter the password and preview the count and sample before confirming. Explicit recovery can restore locally removed links. Limits are 100,000 links and 64 MiB. This backup is separate from book archives. Its encryption does not extend to sync files. Clearing site data removes local links.
 
 ### Protecting your quotation notebook
 

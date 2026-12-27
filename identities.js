@@ -1,36 +1,6 @@
-import Dexie from "dexie";
-
-// Independent local annotations. Never write to a catalog or cloud record.
-const db = new Dexie("riwaq-identities");
-db.version(1).stores({ links: "[book+role+name+source],[source+value]" });
-const sources = {
-  Wikidata: ["https://www.wikidata.org/wiki/", ""],
-  VIAF: ["https://viaf.org/viaf/", "P214"],
-  ISNI: ["https://isni.org/isni/", "P213"],
-  ORCID: ["https://orcid.org/", "P496"],
-};
-
-export function identifier(source, input) {
-  let id = String(input)
-    .normalize("NFKC")
-    .trim()
-    .replace(/[٠-٩]/g, (x) => x.charCodeAt(0) - 1632)
-    .replace(/[۰-۹]/g, (x) => x.charCodeAt(0) - 1776);
-  const prefix = sources[source][0];
-  if (id.startsWith(prefix)) id = id.slice(prefix.length).replace(/\/$/, "");
-  id = id.toUpperCase();
-  if (source === "Wikidata") return /^Q[1-9]\d{0,14}$/.test(id) ? id : "";
-  if (source === "VIAF") return /^[1-9]\d{0,21}$/.test(id) ? id : "";
-  // ISNI and ORCID both use ISO 7064 MOD 11-2.
-  id = id.replace(/[\s-]/g, "");
-  if (!/^\d{15}[0-9X]$/.test(id)) return "";
-  let total = 0;
-  for (const n of id.slice(0, 15)) total = ((total + Number(n)) * 2) % 11;
-  const check = (12 - total) % 11;
-  if (id[15] !== (check === 10 ? "X" : String(check))) return "";
-  return source === "ORCID" ? id.match(/.{4}/g).join("-") : id;
-}
-
+import { db, sources, identifier, linksChanged } from "./identity-store.js";
+import { authorProfile } from "./author-profile.js";
+export { identifier };
 export function identities({
   out,
   books,
@@ -80,7 +50,7 @@ export function identities({
       node(
         "small",
         t(
-          "الروابط محلية لهذا المقتنى والدور فقط. لا تدخل في المزامنة أو النسخ الاحتياطية.|Links stay on this device for this item and role only. Sync and backups exclude them.",
+          "الربط خاص بالمقتنى والدور. المزامنة اختيارية. اعتمد معرّف Wikidata لعرض السيرة.|Links apply to one item and role. Sync is optional. Confirm a Wikidata ID to load a biography.",
         ),
       ),
       caption,
@@ -115,7 +85,7 @@ export function identities({
         );
         const related = new Map(),
           cards = [];
-        for (const row of links.filter(Boolean)) {
+        for (const row of links.filter((x) => x?.value)) {
           const { source, value } = row;
           const card = make("article");
           card.append(
@@ -133,8 +103,9 @@ export function identities({
                 await db.transaction("rw", db.links, async () => {
                   const key = [...scope, source];
                   if ((await db.links.get(key))?.value === value)
-                    await db.links.delete(key);
+                    await db.links.put({ ...row, value: "" });
                 });
+                linksChanged();
                 preview.replaceChildren();
                 status.textContent = "";
                 await refresh();
@@ -155,6 +126,21 @@ export function identities({
           }
         }
         saved.replaceChildren(...cards);
+        if (cards.length)
+          authorProfile({
+            host: saved,
+            name,
+            book,
+            related,
+            all,
+            links: links.filter((x) => x?.value),
+            names,
+            t,
+            action,
+            node,
+            link,
+            openCopy,
+          });
         if (related.size) {
           const rows = make("div");
           saved.append(
@@ -194,21 +180,26 @@ export function identities({
             if (!current()) return;
             try {
               const key = [...scope, source];
-              const existing = await db.links.get(key);
-              if (existing && existing.value !== value) {
-                status.textContent = t(
-                  "فك الرابط الحالي لهذا المصدر أولاً.|Unlink the current identifier for this source first.",
-                );
-                return;
-              }
-              if (!existing && current())
-                await db.links.add({
+              const added = await db.transaction("rw", db.links, async () => {
+                const existing = await db.links.get(key);
+                if (existing?.value) return existing.value === value;
+                if (!current()) return false;
+                await db.links.put({
                   book: book.syncId,
                   role,
                   name,
                   source,
                   value,
                 });
+                return true;
+              });
+              if (!added) {
+                status.textContent = t(
+                  "فك الرابط الحالي لهذا المصدر أولاً.|Unlink the current identifier for this source first.",
+                );
+                return;
+              }
+              linksChanged();
               preview.replaceChildren();
               await refresh();
               status.textContent = t(

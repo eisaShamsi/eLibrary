@@ -119,3 +119,55 @@
 #identities section:empty {
   display: none;
 }
+#knowledge .authorProfile {
+  padding: 0.7rem;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  border-radius: 0.9rem;
+}
+.authorProfile :is(.creditTree, .authorFacts, .authorFacts div) {
+  display: grid;
+  min-width: 0;
+  gap: 0.45rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+.creditTree > strong {
+  background: var(--green);
+  color: white;
+  border-radius: 0.8rem;
+  padding: 0.8rem;
+  text-align: center;
+}
+.creditTree > div:not(:empty) {
+  border-inline-start: 2px solid var(--green);
+  padding-inline-start: 0.75rem;
+  position: relative;
+}
+.creditTree > div:nth-child(3) {
+  margin-inline-start: 0.8rem;
+}
+.creditTree > div:nth-child(4) {
+  margin-inline-start: 1.6rem;
+}
+.creditTree button {
+  position: relative;
+}
+.creditTree button:before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -0.8rem;
+  width: 0.8rem;
+  border-top: 2px solid var(--green);
+}
+.authorFacts img {
+  width: min(160px, 100%);
+  border-radius: 0.65rem;
+  justify-self: center;
+}
+.authorFacts div > div {
+  border-top: 1px solid var(--border);
+  padding-block: 0.6rem;
+}
+.authorFacts p {
+  line-height: 1.75;
+}

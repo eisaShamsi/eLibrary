@@ -1,3 +1,4 @@
+import {identityBackup} from "./identity-backup.js";
 import { identities } from "./identities.js";
 import { countText } from "./regional.js";
 import { searchKey } from "./passages.js";
@@ -522,4 +523,5 @@ export function knowledge({
     .closest("dialog")
     .addEventListener("close", () => controller?.abort(), { once: true });
   mode(false);
+  identityBackup(root,all,t);
 }
