@@ -7,6 +7,26 @@ import { PDFDocument } from "pdf-lib";
 import { zipSync, strToU8 } from "fflate";
 import { readFile } from "node:fs/promises";
 import assert from "node:assert/strict";
+import { matcher, pageMatches } from "./passages.js";
+for (const [query, source] of [
+  ["cafe", "CAFÉ"],
+  ["الى التاريخ", "إِلـى التّاريخ"],
+  ["123", "۱۲٣"],
+  ["東京", "東京"],
+  ["हिन्दी", "हिन्दी"],
+  ["strasse", "Straße"],
+  ["한국", "한국"],
+]) {
+  const text = "📚 " + source + "!";
+  const [hit] = matcher(query, true, true)(text);
+  assert.equal(text.slice(hit.from, hit.to), source);
+}
+assert.equal([...matcher("art", true, true)("partial")].length, 0);
+assert.equal([...matcher("cafe", false)("café")].length, 0);
+const split = ["line one across ", "two pages"];
+assert.equal([...pageMatches(matcher("across two", true), split, 1)].length, 1);
+assert.equal([...pageMatches(matcher("two", true), split, 1)].length, 0);
+assert.equal([...pageMatches(matcher("two", true), split, 2)].length, 1);
 import { bookURL, portableDigital } from "./digital-record.js";
 assert.equal(bookURL("javascript:alert(1)"), "");
 assert.equal(
@@ -26,7 +46,7 @@ const textFile = {
   name: "private-name.txt",
   mimeType: "text/plain",
   buffer: Buffer.from(
-    "العنوان: مدخل إلى التاريخ\nالمؤلف: باحث\nالناشر: دار العلم\nlocal-only-sentence",
+    "العنوان: مدخل إلى التاريخ\nالمؤلف: باحث\nالناشر: دار العلم\nlocal-only-sentence CAFÉ 東京 <i>Test</i>",
   ),
 };
 const epub = {
@@ -113,6 +133,41 @@ try {
   assert.equal(await p.locator(".card img").count(), 2);
   await p.reload();
   await p.click("[data-kind=digital]");
+  await p.click("#searchBooks");
+  const search = async (term) => {
+    await p.fill("#passageQuery", term);
+    await p.press("#passageQuery", "Enter");
+    await p.waitForSelector("#passages button.primary:enabled");
+  };
+  await p.selectOption("#passageScope", "file");
+  await search("cafe");
+  assert.equal(await p.innerText("#passages mark"), "CAFÉ");
+  assert.equal(await p.locator("#passages li i").count(), 0);
+  await p.click("#passages li button");
+  await p.waitForSelector(".digitalReader article mark");
+  assert.equal(await p.innerText(".digitalReader article mark"), "CAFÉ");
+  await p.click(".digitalReader button");
+  await search("chapter one");
+  assert.equal(await p.innerText("#passages mark"), "Chapter one");
+  await search("9780306406157");
+  assert.equal(await p.innerText("#passages mark"), "9780306406157");
+  assert.match(await p.innerText("#passages .limitations"), /صفحات بلا نص/);
+  await p.click("#passages li button");
+  await p.waitForSelector(".digitalReader canvas");
+  await p.click("#nextPage");
+  await p.waitForFunction(
+    () => document.querySelector(".digitalReader input").value === "2",
+  );
+  await p.click(".digitalReader button");
+  assert(
+    !(await p.evaluate(() =>
+      Object.keys(localStorage).some((k) => k.startsWith("riwaq.position.")),
+    )),
+  );
+  await p.selectOption("#passageScope", "notes");
+  await search("chapter");
+  assert.equal(await p.locator("#passages li").count(), 0);
+  await p.click("#close");
   for (const [format, expected] of [
     ["TXT", "local-only-sentence"],
     ["EPUB", "Chapter one"],
@@ -217,6 +272,19 @@ try {
   await peer.click("#close");
   await peer.click("[data-kind=digital]");
   assert.equal(await peer.locator(".card").count(), 4);
+  await peer.click("#searchBooks");
+  await peer.selectOption("#passageScope", "file");
+  await peer.fill("#passageQuery", "Chapter one");
+  await peer.press("#passageQuery", "Enter");
+  await peer.waitForSelector("#passages .primary:enabled");
+  assert.match(await peer.innerText("#passages .limitations"), /تعذّرت قراءتها/);
+  assert.equal(await peer.locator("#passages li").count(), 0);
+  await peer.selectOption("#passageScope", "contents");
+  await peer.fill("#passageQuery", "library");
+  await peer.press("#passageQuery", "Enter");
+  await peer.waitForSelector("#passages mark");
+  assert.match(await peer.innerText("#passages ol"), /Revised PDF/);
+  await peer.click("#close");
   await peer.click(".card:has-text('Revised PDF')");
   await peer.setInputFiles("#digitalAccess input", textFile);
   await peer.waitForSelector("#digitalAccess small:has-text('مختلف')");

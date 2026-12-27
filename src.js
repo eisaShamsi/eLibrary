@@ -456,6 +456,7 @@ function render() {
  <aside id="enrichment"></aside>
  <div class="bar"><div class="search">${icon("search")}<input id="q" autocomplete="off" aria-controls="recent" aria-expanded="false" value="${esc(query)}" type="search" placeholder="${t("ابحث بالعنوان، المؤلف، الرقم الدولي أو المكان…|Search title, author, ISBN or location…")}"><div id="recent" hidden></div></div>
  <button id="imageSearch" aria-label="${t("بحث بالصورة|Search by image")}" title="${t("بحث بالصورة|Search by image")}">${icon("camera")}</button><button class="primary" id="add">${icon("plus")}${t("إضافة مقتنى|Add item")}</button></div>
+ <button id="searchBooks" hidden>${icon("search")}${t("بحث داخل الكتب والمراجع|Search inside books and references")}</button>
  <div class="bar tools"><div class="tabs">${["الكل|All", "كتب ورقية|Print books", "مجلات|Magazines", "مراجع|References"].map((s, i) => `<button data-kind="${i ? i - 1 : ""}">${t(s)}<small></small></button>`).join("")}<button data-kind="digital">${t("المكتبة الرقمية|Digital library")}<small></small></button><button data-kind="audio">${t("كتب مسموعة|Audiobooks")}<small></small></button></div>
  <button id="filters" >${icon("sliders-horizontal")}${t("تصفية|Filter")}</button>
  <label class="sort">${icon("arrow-down-wide-narrow")}<select aria-label="${t("ترتيب|Sort")}" id="order">${orders.map((s, i) => `<option value="${i}" ${order == i ? "selected" : ""}>${t(s)}</option>`).join("")}</select></label>
@@ -496,6 +497,12 @@ function render() {
     };
   if (junior) $("#q").placeholder = t("ابحث عن كتاب|Find a book");
   $("#discover").onclick = desk.discover;
+  $("#searchBooks").onclick = async (e) => {
+    const button = e.currentTarget;
+    const { searchLibrary } = await import("./library-search.js");
+    if (button.isConnected && !dialog.open)
+      searchLibrary(openPanel, t, visibleRows.slice(), (b) => libraryLabel(bookLibrary(b)));
+  };
   $("#moreDesk").onclick = desk.menu;
   $("#fair").onclick = desk.fair;
   $("#libraryPicker").onchange = (e) =>
@@ -910,6 +917,9 @@ function show(keepPage = false, typing = false) {
   announceResults(rows.length, t);
   sortBooks(rows, order, en, hasCover, language());
   visibleRows = demo ? [] : rows;
+  $("#searchBooks").hidden = junior || !visibleRows.some(
+    (b) => b.contents || b.notes || textFormats.includes(b.digital?.format),
+  );
   $("#digitalEnrich").disabled = !visibleRows.length;
   $("#info").innerHTML =
     (demo

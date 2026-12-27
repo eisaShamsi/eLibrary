@@ -1235,6 +1235,21 @@
     "of": "des",
     "or book URL": "ou URL de livre",
     "records": "Enregistrements",
-    "volumes": "Volumes"
+    "volumes": "Volumes",
+    "Whole words": "Mots entiers",
+    "Search inside books and references": "Rechercher dans les livres et références",
+    "Search runs on this device within the current results. Text is not uploaded and searches are not saved.": "La recherche se limite aux résultats actuels sur cet appareil. Aucun texte envoyé ni recherche enregistrée.",
+    "Search scope": "Portée de la recherche",
+    "Files, contents and notes": "Fichiers, sommaires et notes",
+    "Flexible search ignores Arabic vowel marks, letter case and Latin accents.": "La recherche flexible ignore les voyelles brèves arabes, la casse et les accents latins.",
+    "Stop search": "Arrêter la recherche",
+    "Cannot read file. Check the original file link.": "Fichier illisible. Vérifiez le lien vers le fichier original.",
+    "Items in scope": "Documents à examiner",
+    "Preview page": "Aperçu de la page",
+    "Unreadable files or pages": "Fichiers ou pages illisibles",
+    "Pages without text. OCR may be needed.": "Pages sans texte. Une reconnaissance optique peut être nécessaire.",
+    "Limit of 25 matches per item and 300 per search. Narrow your scope.": "Limite de 25 résultats par document et 300 par recherche. Affinez votre recherche.",
+    "Search stopped": "Recherche arrêtée",
+    "Preview · Reading position unchanged": "Aperçu · Position de lecture inchangée"
   }
 }

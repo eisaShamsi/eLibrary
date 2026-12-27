@@ -8,7 +8,7 @@ Keep separate libraries for home and work. Search both at once, link translation
 
 ## RIWAQ 2.0 beta · Version and build
 
-Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.6` identifies the sixth beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
+Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.7` identifies the seventh beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
 
 - Young reader shows up to four covers per page. Pick **My books**, **Read** or **Listen**, then tap a cover. The gear lets you return to the full interface. This layout does not enforce parental controls.
 
@@ -55,7 +55,13 @@ The encrypted file includes catalog records, saved covers, library cards, shelf 
 
 - Open **Settings → Interface mode**, choose **Young reader**, **Simple**, **Older readers**, **Full** (default) or **Researcher**, then **Apply mode**. This browser-only choice never syncs with the collection. Young reader simplifies browsing and hides editing. It does not filter titles or enforce parental controls. Researcher adds field search, edition details and catalog shortcuts.
 - Select **UAE libraries** to browse by emirate or branch in Arabic or English. The six Sharjah public branches link to their shared catalog. The directory includes [ELIA public entries](https://www.elia.ae/library-directory) and additional national and specialist resources. Check access and opening status with each provider, especially historical listings.
-- Open a TXT, EPUB or text-based PDF in the reader and select **Find in book**. Use **Return** to revisit your starting page. Search is local, limited to the first 1,000 matches, and works within individual reader pages. PDF matches highlight the excerpt and open the page. Image-only pages require separate OCR.
+### Search inside books and references
+
+1. Choose a library or **All libraries**. Filter the collection or clear any previous title search. **Search inside books and references** appears below the search bar when the current results include supported files, contents or notes. Sample collections and Young reader mode omit this control.
+2. Enter a word or phrase and choose files, contents, notes or all three. **Flexible** handles Arabic vocalization, Latin accents, case and Arabic, Persian and Western digit variants. Try “cafe” to find “CAFÉ”. **Whole words** excludes partial words.
+3. Select **Find**. Review highlighted excerpts and choose **Preview page** to inspect a file without saving or syncing your reading position. TXT and EPUB show a highlight in the reader. PDF opens the page with the match highlighted in the results excerpt. Stopping retains visible matches until you change the search or close the dialog.
+4. Available local files are scanned sequentially on demand. RIWAQ does not upload text or store the query in search history. Large collections may take time. Results are capped at 25 per item and 300 overall. For up to 1,000 matches in one file, open it and select **Find in book**. Use **Return** to revisit your starting page.
+5. Check the counts of unreadable files or pages and pages without text. Relink original files as needed. Search does not download store books or run automatic OCR. Save OCR text in contents or notes to make it searchable. PDF pages are matched individually. TXT and EPUB phrases can span two adjacent reader pages.
 
 ## Illustrated user guide
 

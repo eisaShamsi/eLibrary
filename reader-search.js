@@ -1,27 +1,5 @@
 import { countText } from "./regional.js";
-import { norm } from "./formats.js";
-
-// Keep the original offsets even when Arabic marks or extra whitespace disappear.
-function indexed(text, flex) {
-  let value = "",
-    offset = 0;
-  const offsets = [];
-  for (const part of text) {
-    const i = offset;
-    offset += part.length;
-    const s = /\s/u.test(part)
-      ? value.endsWith(" ")
-        ? ""
-        : " "
-      : flex
-        ? norm(part)
-        : part;
-    value += s;
-    for (let j = 0; j < s.length; j++) offsets.push(i);
-  }
-  offsets.push(text.length);
-  return { value, offsets };
-}
+import { matcher, pageMatches, pdfText, excerpt } from "./passages.js";
 export function findInBook(dialog, t, count, doc, sections, current, go) {
   const toggle = document.createElement("button");
   toggle.textContent = t("بحث في الكتاب|Find in book");
@@ -31,10 +9,10 @@ export function findInBook(dialog, t, count, doc, sections, current, go) {
   form.hidden = true;
   form.className = "insideSearch";
   form.innerHTML = `<div><input id="phrase" dir="auto" type="search" required maxlength="200" aria-label="${t("كلمة أو عبارة|Word or phrase")}" placeholder="${t("كلمة أو عبارة|Word or phrase")}"><button class="primary">${t("بحث|Find")}</button>
- <label><input type="checkbox" checked>${t("مرن|Flexible")}</label></div>
+ <label><input type="checkbox" checked>${t("مرن|Flexible")}</label><label><input type="checkbox">${t("كلمات كاملة|Whole words")}</label></div>
  <div><button type="button" disabled>${t("السابق|Previous")}</button><button type="button" disabled>${t("التالي|Next")}</button><button type="button">${t("موضعي|Return")}</button></div><div role="status"></div><p dir="auto"></p>`;
   dialog.append(form);
-  const [input, flex] = form.querySelectorAll("input");
+  const [input, flex, whole] = form.querySelectorAll("input");
   const [, prev, next, back] = form.querySelectorAll("button"),
     status = form.querySelector('[role="status"]'),
     sample = form.querySelector("p");
@@ -89,13 +67,7 @@ export function findInBook(dialog, t, count, doc, sections, current, go) {
     index = i;
     update();
     const { page, from, to, text } = result;
-    const mark = document.createElement("mark");
-    mark.textContent = text.slice(from, to);
-    sample.replaceChildren(
-      text.slice(Math.max(0, from - 36), from),
-      mark,
-      text.slice(to, to + 36),
-    );
+    const mark = excerpt(sample, text, from, to);
     await go(page);
     const article = dialog.querySelector("article");
     if (
@@ -105,11 +77,13 @@ export function findInBook(dialog, t, count, doc, sections, current, go) {
       current() === page
     ) {
       const highlight = mark.cloneNode(true);
-      article.replaceChildren(text.slice(0, from), highlight, text.slice(to));
+      const body = sections[page - 1];
+      highlight.textContent = body.slice(from, to);
+      article.replaceChildren(body.slice(0, from), highlight, body.slice(to));
       highlight.scrollIntoView({ block: "center" });
     }
   }
-  input.oninput = flex.onchange = clear;
+  input.oninput = flex.onchange = whole.onchange = clear;
   prev.onclick = () => visit(index - 1);
   next.onclick = () => visit(index + 1);
   back.onclick = () => {
@@ -120,19 +94,14 @@ export function findInBook(dialog, t, count, doc, sections, current, go) {
     e.preventDefault();
     clear();
     const id = run,
-      flexible = flex.checked,
-      needle = indexed(input.value.trim(), flexible).value;
-    if (!needle) return;
+      matches = matcher(input.value, flex.checked, whole.checked);
+    if (!matches) return;
     for (let page = 1; page <= count; page++) {
       if (!dialog.open || id !== run) return;
       let text = sections?.[page - 1];
       if (doc) {
         try {
-          const pdf = await doc.getPage(page);
-          const content = await pdf.getTextContent();
-          text = content.items
-            .map((item) => item.str + (item.hasEOL ? " " : ""))
-            .join("");
+          text = await pdfText(doc, page);
         } catch {
           text = "";
         }
@@ -140,18 +109,9 @@ export function findInBook(dialog, t, count, doc, sections, current, go) {
       if (!dialog.open || id !== run) return;
       if (!text?.trim()) skipped++;
       else {
-        const { value, offsets } = indexed(text, flexible);
-        for (
-          let pos = value.indexOf(needle);
-          pos !== -1;
-          pos = value.indexOf(needle, pos + needle.length)
-        ) {
-          results.push({
-            page,
-            text,
-            from: offsets[pos],
-            to: offsets[pos + needle.length],
-          });
+        const hits = doc ? matches(text) : pageMatches(matches, sections, page);
+        for (const hit of hits) {
+          results.push({ page, text, ...hit });
           if (results.length === 1) await visit(0);
           if (id !== run || !dialog.open) return;
           if (results.length >= 1000) {

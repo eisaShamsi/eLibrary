@@ -3,7 +3,7 @@ import { findInBook } from "./reader-search.js";
 import { readText, pdfTask } from "./digital-read.js";
 import { position, mark, lastPage, activeReading } from "./reading-cloud.js";
 
-function pages(text) {
+export function pages(text) {
   const result = [];
   for (let i = 0; i < text.length;) {
     let end = Math.min(text.length, i + 1400);
@@ -17,7 +17,7 @@ function pages(text) {
   }
   return result;
 }
-export async function readBook(file, b, t, area, client) {
+export async function readBook(file, b, t, area, client, preview) {
   const d = b.digital,
     isPDF = d.format === "PDF";
   const dialog = document.createElement("dialog");
@@ -102,7 +102,7 @@ export async function readBook(file, b, t, area, client) {
     number.value = page;
     q("#prevPage").disabled = page === 1;
     q("#nextPage").disabled = page === count;
-    if (save) {
+    if (save && !preview) {
       mark(client, d, page);
       notice.textContent = t("حُفظ الموضع على الجهاز|Position saved on device");
       clearTimeout(timer);
@@ -110,11 +110,13 @@ export async function readBook(file, b, t, area, client) {
     }
   }
   try {
-    const initial = position(client, d).catch(() => {
-      notice.textContent = t(
-        "تعذّرت المزامنة. يُستخدم الموضع المحلي.|Sync unavailable. Using local position.",
-      );
-    });
+    const initial = preview
+      ? Promise.resolve()
+      : position(client, d).catch(() => {
+          notice.textContent = t(
+            "تعذّرت المزامنة. يُستخدم الموضع المحلي.|Sync unavailable. Using local position.",
+          );
+        });
     if (isPDF) {
       task = await pdfTask(file);
       doc = await task.promise;
@@ -139,8 +141,11 @@ export async function readBook(file, b, t, area, client) {
       initial,
       new Promise((resolve) => setTimeout(resolve, 4500)),
     ]);
-    await go(Math.min(count, lastPage(client, d)), false);
-    if (!area.closest("dialog")?.open || client !== activeReading())
+    await go(Math.min(count, preview?.page ?? lastPage(client, d)), false);
+    if (
+      !area.closest("dialog")?.open ||
+      (!preview && client !== activeReading())
+    )
       return cleanup();
     const navigate = (n) =>
       go(n).catch(() => {
@@ -164,6 +169,23 @@ export async function readBook(file, b, t, area, client) {
     };
     document.body.append(dialog);
     dialog.showModal();
+    if (preview) {
+      notice.textContent = t(
+        "معاينة · موضع القراءة محفوظ|Preview · Reading position unchanged",
+      );
+      const article = q("article");
+      if (article) {
+        const text = article.textContent;
+        const mark = document.createElement("mark");
+        mark.textContent = text.slice(preview.from, preview.to);
+        article.replaceChildren(
+          text.slice(0, preview.from),
+          mark,
+          text.slice(preview.to),
+        );
+        mark.scrollIntoView({ block: "center" });
+      }
+    }
     findInBook(dialog, t, count, doc, sections, () => current, navigate);
   } catch (e) {
     cleanup();

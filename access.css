@@ -247,3 +247,11 @@
     grid-column: 1 / -1;
   }
 }
+#searchBooks:not([hidden]) {
+  display: flex;
+  min-height: 44px;
+  margin-block: 0.65rem;
+  width: 100%;
+  background: var(--soft);
+  white-space: normal;
+}
