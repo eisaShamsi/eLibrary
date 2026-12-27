@@ -1,5 +1,11 @@
 import "./library-search.css";
-import Dexie from "dexie";
+import {
+  researchDB as db,
+  visibleQuotes,
+  removeQuote,
+  changedQuotes,
+} from "./quotation-store.js";
+import { backupPanel } from "./quote-backup.js";
 import { digest, pageCanvas, pdfTask, readText } from "./digital-read.js";
 import { readingFile } from "./digital.js";
 import { pages } from "./reading-view.js";
@@ -8,9 +14,6 @@ import { languagePicker, startOCR } from "./ocr-languages.js";
 import { pdfText, searchKey } from "./passages.js";
 import { countText } from "./regional.js";
 
-// Independent, device-only data. A replacement is one atomic put per verified file.
-const db = new Dexie("riwaq-research");
-db.version(1).stores({ files: "hash", quotes: "++id" });
 export async function verified(d, signal) {
   const file = await readingFile(d, false);
   if (file.size !== d.bytes || (await digest(file, signal)) !== d.hash)
@@ -249,7 +252,7 @@ function ris(q) {
 export function notebook(root, t) {
   const book = document.createElement("details");
   book.id = "quotes";
-  book.innerHTML = `<summary>${t("دفتر الاقتباسات|Quotation notebook")}</summary><small>${t("محلي فقط وخارج النسخ الاحتياطية. راجع بيانات المرجع ورقم الصفحة وصدّر نسخة للاحتفاظ بها.|Local only, excluded from backups. Check reference details and pagination and export a copy for safekeeping.")}</small><button type="button">${t("تصدير الاقتباسات TXT|Export quotations TXT")}</button><button type="button" id="saveRIS">${t("تصدير المراجع RIS|Export references RIS")}</button><div></div>`;
+  book.innerHTML = `<summary>${t("دفتر الاقتباسات|Quotation notebook")}</summary><small>${t("المزامنة اختيارية من التضبيطات. الحذف محلي فقط. للدفتر نسخة مشفّرة مستقلة.|Sync is optional in Settings. Deletion is local only. The notebook has its own encrypted backup.")}</small><button type="button">${t("تصدير الاقتباسات TXT|Export quotations TXT")}</button><button type="button" id="saveRIS">${t("تصدير المراجع RIS|Export references RIS")}</button><div></div>`;
   root.querySelector("#textIndex").after(book);
   const out = book.querySelector("div"),
     exports = book.querySelectorAll("button");
@@ -257,7 +260,7 @@ export function notebook(root, t) {
   const display = (q) => q.quote + "\n" + q.reference + "\n" + q.library;
   async function load() {
     try {
-      const rows = await db.quotes.reverse().toArray();
+      const rows = (await visibleQuotes()).reverse();
       out.replaceChildren();
       for (const row of rows) {
         const p = document.createElement("p"),
@@ -268,7 +271,7 @@ export function notebook(root, t) {
         remove.onclick = async () => {
           if (!confirm(remove.textContent + "?")) return;
           try {
-            await db.quotes.delete(row.id);
+            await removeQuote(row);
             await load();
           } catch {
             remove.textContent = failure;
@@ -281,6 +284,18 @@ export function notebook(root, t) {
       out.textContent = failure;
     }
   }
+  backupPanel(book, t, load);
+  const refresh = () => {
+    if (book.open && book.isConnected) load();
+  };
+  window.addEventListener("quotes-received", refresh);
+  root
+    .closest("dialog")
+    .addEventListener(
+      "close",
+      () => window.removeEventListener("quotes-received", refresh),
+      { once: true },
+    );
   book.ontoggle = () => {
     if (book.open) load();
   };
@@ -288,7 +303,7 @@ export function notebook(root, t) {
     button.onclick = async () => {
       const asRis = button.id === "saveRIS";
       try {
-        const rows = await db.quotes.toArray(),
+        const rows = await visibleQuotes(),
           a = document.createElement("a");
         a.href = URL.createObjectURL(
           new Blob(
@@ -333,6 +348,7 @@ export function notebook(root, t) {
           reference: ref.value,
           library,
         });
+        changedQuotes();
         msg.textContent = t("تم الحفظ|Saved");
         if (book.open) load();
       } catch {

@@ -58,7 +58,13 @@ export function cloudStorage(db, merge, t) {
         "تعذّرت المزامنة. تحقق من الأذونات والملف والمساحة ثم أعد المحاولة.|Sync failed. Check permissions, file and space, then retry.",
       );
   }
+  window.addEventListener("quotes-edited", () => {
+    if (enabled("quotes")) changed();
+  });
   async function snapshot() {
+    const quotes = enabled("quotes")
+      ? await (await import("./quotation-store.js")).quoteSnapshot()
+      : undefined;
     return db.transaction(
       "r",
       db.copies,
@@ -81,6 +87,7 @@ export function cloudStorage(db, merge, t) {
               libraries: enabled("card")
                 ? (await db.cards.toArray()).filter((c) => c.id !== 1)
                 : undefined,
+              quotes: enabled("quotes") ? quotes : undefined,
               preferences: snapshotSettings(),
               desk: await deskSnapshot(db, enabled),
               rows: rows.map(({ id, ...r }) => r),
@@ -98,7 +105,7 @@ export function cloudStorage(db, merge, t) {
     const data = JSON.parse(await file.text());
     if (data?.format !== "eLibrary-1" || !Array.isArray(data.rows))
       throw Error("Invalid snapshot");
-    return merge(
+    const applied = await merge(
       data.rows,
       check,
       data.card,
@@ -107,6 +114,19 @@ export function cloudStorage(db, merge, t) {
       data.desk,
       data.device,
     );
+    if (enabled("quotes") && data.quotes && check()) {
+      const { mergeQuotes } = await import("./quotation-store.js");
+      const count = await mergeQuotes(
+        data.quotes,
+        () => enabled("quotes") && check(),
+      );
+      if (count) {
+        window.dispatchEvent(new Event("quotes-received"));
+        changed();
+        applied.length += count;
+      }
+    }
+    return applied;
   }
   function changed() {
     accounts.changed();

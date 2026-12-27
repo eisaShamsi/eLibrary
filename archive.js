@@ -33,7 +33,7 @@ async function archiveKey(password, salt) {
     ["encrypt", "decrypt"],
   );
 }
-async function seal(data, password) {
+export async function seal(data, password) {
   const salt = crypto.getRandomValues(new Uint8Array(16)),
     iv = crypto.getRandomValues(new Uint8Array(12));
   const encrypted = await crypto.subtle.encrypt(
@@ -45,7 +45,7 @@ async function seal(data, password) {
     type: "application/octet-stream",
   });
 }
-async function unseal(file, password) {
+export async function unseal(file, password) {
   const bytes = new Uint8Array(await file.arrayBuffer());
   requireValid(bytes.length > 51 && magic.every((v, i) => bytes[i] === v));
   const raw = await crypto.subtle.decrypt(

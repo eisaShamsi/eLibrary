@@ -342,8 +342,14 @@ export function studio({
       .sort((a, b) => a.purchase.localeCompare(b.purchase));
     panel(
       "اكتشف|Discover",
-      `<p>${t("في جميع المكتبات · تطابق البيانات لا يثبت تكرار النسخة. لا دمج تلقائيًا.|All libraries · Matching details may describe separate copies. No automatic merge.")}</p><div id="ideas"></div><div id="suggestions"></div>`,
+      `<p>${t("في جميع المكتبات · تطابق البيانات لا يثبت تكرار النسخة. لا دمج تلقائيًا.|All libraries · Matching details may describe separate copies. No automatic merge.")}</p><button class="primary" id="openKnowledge">${t("دليل المعرفة والبحث العالمي|Knowledge directory and global search")}</button><div id="ideas"></div><div id="suggestions"></div>`,
     );
+    $("#openKnowledge").onclick = async (event) => {
+      const trigger = event.currentTarget;
+      const { knowledge } = await import("./knowledge.js");
+      if (trigger.isConnected && trigger.closest("dialog").open)
+        knowledge({ panel, openPanel, all, t, list, openCopy, connected, back: discover });
+    };
     const ideas = $("#ideas"),
       out = $("#suggestions");
     function option(label, n, fn) {

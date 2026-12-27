@@ -1,0 +1,99 @@
+#knowledge {
+  width: 100%;
+}
+#knowledge,
+#knowledge form,
+#knowledge #creditList,
+#knowledge #remoteOptions:not([hidden]),
+#knowledge section,
+#knowledge article {
+  display: grid;
+  gap: 0.65rem;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#knowledge [hidden] {
+  display: none !important;
+}
+#knowledge button,
+#openKnowledge {
+  white-space: normal;
+  min-height: 44px;
+  overflow-wrap: anywhere;
+}
+#openKnowledge {
+  width: 100%;
+  margin-block: 0.65rem;
+}
+#knowledge .kTabs,
+#knowledge .providers,
+#knowledge .kLinks {
+  display: flex;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+#knowledge .kTabs button {
+  flex: 1;
+}
+#knowledge button[aria-pressed="true"] {
+  background: var(--green);
+  color: white;
+}
+#knowledge .providers label {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  min-height: 44px;
+}
+#knowledge .providers input {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+#knowledge .kRow {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  text-align: start;
+  gap: 0.4rem;
+}
+#knowledge .kRow bdi {
+  border-radius: 0.6rem;
+  background: var(--soft);
+  padding: 0.1rem 0.65rem;
+}
+#knowledge .kLinks a {
+  padding: 0.55rem;
+  background: var(--soft);
+  border-radius: 0.7rem;
+}
+#knowledge article {
+  padding: 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 0.9rem;
+}
+#knowledge :is(h3, h4) {
+  margin: 0;
+}
+#knowledge a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#knowledge details button {
+  width: 100%;
+  margin-block: 0.25rem;
+}
+#knowledge summary {
+  cursor: pointer;
+  line-height: 2;
+}
+#publisherDirectory div {
+  display: grid;
+  gap: 0.3rem;
+  padding-block: 0.55rem;
+  border-block-start: 1px solid var(--border);
+}
+#publisherDirectory a {
+  direction: ltr;
+  text-align: center;
+}

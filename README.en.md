@@ -8,7 +8,7 @@ Keep separate libraries for home and work. Search both at once, link translation
 
 ## RIWAQ 2.0 beta · Version and build
 
-Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.8` identifies the eighth beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
+Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.9` identifies the ninth beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
 
 - Young reader shows up to four covers per page. Pick **My books**, **Read** or **Listen**, then tap a cover. The gear lets you return to the full interface. This layout does not enforce parental controls.
 
@@ -71,7 +71,20 @@ The encrypted file includes catalog records, saved covers, library cards, shelf 
 4. Enable Boolean search and try `"New York" AND art NOT museum OR Tokyo`. Operators are uppercase. Quote phrases. AND and NOT bind before OR within a single page or field. Parentheses are unsupported. Each positive match is highlighted separately.
 5. Select **Save quotation and reference**. Edit the excerpt and draft reference and check them against the source. PDF page numbers use file order. EPUB and TXT use reader pagination. Select **Save to notebook** and export TXT or RIS. RIS fields use catalog data at save time with the edited reference and quotation in N1 and N2.
 
-**Storage privacy** Text copies and quotations are browser-local, without additional encryption, and excluded from library sync and backups. Copies can persist after unlinking or removing a title. Use **Settings → Index and quotation notebook** to clear the index independently or delete individual quotes. Export quotes before clearing site data. Preview requires the original file. Files exceeding 6 million UTF-16 units or 10,000 pages, or available storage, are skipped during indexing. Ordinary search remains available for accessible files.
+**Storage privacy** Text indexes stay local. Quotes are stored locally without additional encryption and have separate backup and sync options. Copies can persist after unlinking or removing a title. Use **Settings → Index and quotation notebook** to clear the index independently or delete individual quotes. Export quotes before clearing site data. Preview requires the original file. Files exceeding 6 million UTF-16 units or 10,000 pages, or available storage, are skipped during indexing. Ordinary search remains available for accessible files.
+
+## Knowledge directory and bibliographic links
+
+Open **Discover → Knowledge directory → My libraries**. Choose authors, translators, editors and contributors, publishers, or works and editions. Search a name or an author alias and select a result to see records across your libraries. Separate multiple people with a semicolon, Arabic semicolon or line break. Editors appear through the contributors field.
+
+Matching credits are grouped for display. Different people can share a name. To see translations together under Works, use the same uniform title and author credit. The record title is used when the uniform title is empty. Review edition, language, part and confirmed links before deciding how copies relate. Browsing never merges or edits records.
+
+In **Global search**, select sources, enter a query and submit. Only the query is sent to the chosen providers. Open Library, Google Books and Crossref return results subject to availability and quotas. ISBN matching happens locally. Public and university catalogs and bookstores open on their own sites. The initial publisher directory offers searches for 17 publishers, including 3 from the UAE, with direct links for some.
+
+### Protecting your quotation notebook
+
+- Go to **Settings → Index and quotation notebook → Encrypted notebook backup**, enter a password of at least 12 characters and download the `.riwaq` file. Keep the password separately. To restore, select the file, enter the password, preview and confirm. Restore adds missing entries and can explicitly recover locally deleted quotes. Limits are 64 MiB and 50,000 quotes.
+- Notebook sync starts off. Select **Quotation notebook** in the sync scope on each participating device. Select all includes it too. Cloud and sync files transfer additions. Deletions stay local and a local fingerprint prevents replay from older sync files. Direct pairing excludes the notebook. Sync does not add the standalone backup’s password encryption.
 
 ## Illustrated user guide
 
