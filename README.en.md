@@ -8,7 +8,7 @@ Keep separate libraries for home and work. Search both at once, link translation
 
 ## RIWAQ 2.0 beta · Version and build
 
-Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.18` identifies the eighteenth beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
+Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.19` identifies the nineteenth beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
 
 - Young reader shows up to four covers per page. Pick **My books**, **Read** or **Listen**, then tap a cover. The gear lets you return to the full interface. This layout does not enforce parental controls.
 
@@ -62,6 +62,15 @@ The encrypted file includes catalog records, saved covers, library cards, shelf 
 3. Select **Find**. Review highlighted excerpts and choose **Preview page** to inspect a file without saving or syncing your reading position. TXT and EPUB show a highlight in the reader. PDF opens the page with the match highlighted in the results excerpt. Stopping retains visible matches until you change the search or close the dialog.
 4. Indexed copies or available local files are scanned sequentially on demand. RIWAQ does not upload text or store the query in search history. Large collections may take time. Results are capped at 25 per item and 300 overall. For up to 1,000 matches in one file, open it and select **Find in book**. Use **Return** to revisit your starting page.
 5. Check the counts of unreadable files or pages and pages without text. Relink original files as needed. Search does not download store books or run automatic OCR. Save OCR text in contents or notes to make it searchable. PDF pages are matched individually. TXT and EPUB phrases can span two adjacent reader pages.
+
+### Batch text indexing
+
+1. In a single library, open the digital tab and choose **Index current library**. This includes the entire current library regardless of display filters. For a filtered subset open **Search inside books and references** instead. Choose PDF, EPUB, TXT or all three.
+2. Check unique files and how many lack a local index. Identical files share one index. Link a supported local file for URL-only items. No store downloads are attempted. Records remain searchable even when their files are unavailable.
+3. Start with 10, 25, 50, 100 or all remaining files. The limit counts new attempts including failures. Reused indexes do not consume it. Files are processed sequentially, prioritizing text files and grouping PDFs by OCR languages when enabled.
+4. Enable OCR only if needed. Optionally use recognized catalog language tags, falling back to the one or two languages selected in the controls. Language is not inferred from page images. First use may download language packs.
+5. Keep the page open. Select **Stop after current page** and wait for progress to stop. Run again with the same settings after reloading. PDF checkpoints are saved every 16 pages, after successful page recognition and on a normal stop. Abrupt closure can require some reprocessing. An interrupted EPUB or TXT file restarts from the beginning. A previous complete index remains available until its replacement succeeds.
+6. Review failed files and pages without text. Relink originals as needed and retry. The batch stops on low storage. Each file is limited to 10,000 pages or sections and 6,000,000 extracted characters. Indexes and checkpoints are local, unencrypted and excluded from sync. **Clear device index** clears text indexes and checkpoints across libraries for this site and browser, preserving books and quotations.
 
 ### Local indexing and advanced search
 

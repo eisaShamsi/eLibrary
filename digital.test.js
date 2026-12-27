@@ -179,13 +179,13 @@ try {
   await p.check("#textIndex input");
   assert.equal(
     await p
-      .locator("#textIndex select:first-of-type")
+      .locator("#textIndex .ocrLanguages select:first-of-type")
       .first()
       .locator("option")
       .count(),
     18,
   );
-  await p.locator("#textIndex select").first().selectOption("fra");
+  await p.locator("#textIndex .ocrLanguages select").first().selectOption("fra");
   await p.click("#buildIndex");
   await p.waitForSelector("#buildIndex:enabled", { timeout: 60000 });
   assert.match(

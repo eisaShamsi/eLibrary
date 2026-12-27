@@ -1,0 +1,161 @@
+import assert from "node:assert/strict";
+import { preview } from "vite";
+import { chromium } from "playwright";
+import { PDFDocument } from "pdf-lib";
+import { languagesFor, planIndex, reusable } from "./batch-index.js";
+
+const ref = {
+  language: "fr-CA، العربية",
+  digital: { hash: "sample", format: "PDF", bytes: 200 },
+};
+assert.deepEqual(languagesFor(ref, ["eng"], true), ["fra", "ara"]);
+assert.deepEqual(languagesFor(ref, [], true), []);
+assert.deepEqual(languagesFor({ ...ref, language: "unknown" }, ["jpn"], true), [
+  "jpn",
+]);
+assert.deepEqual(planIndex([ref, ref, { medium: "1" }, { medium: "2" }]), {
+  files: [ref],
+  missing: 1,
+  duplicates: 1,
+});
+const cached = {
+  ...ref.digital,
+  version: 1,
+  sections: ["abc", ""],
+  ocr: [],
+  models: "",
+};
+assert(reusable(cached, ref.digital, []));
+assert(!reusable(cached, ref.digital, ["ara"]));
+assert(!reusable(cached, { ...ref.digital, bytes: 300 }, []));
+const pdf = await PDFDocument.create();
+pdf.setTitle("Planning");
+for (let i = 1; i <= 26; i++)
+  pdf.addPage().drawText("Planning research page " + i);
+const server = await preview({
+  base: "/eLibrary/",
+  preview: { host: "127.0.0.1", port: 0 },
+});
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM_PATH,
+});
+try {
+  const p = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    serviceWorkers: "block",
+  });
+  const errors = [],
+    leaks = [];
+  p.on("pageerror", (e) => errors.push(e.message));
+  await p.addInitScript(() => {
+    localStorage.multiSourceBooks = "off";
+  });
+  await p.route("https://**/*", (r) => {
+    if (
+      r.request().method() === "POST" ||
+      r.request().url().includes("PrivateMarker")
+    )
+      leaks.push(r.request().url());
+    return r.abort();
+  });
+  p.on("dialog", (d) => d.accept());
+  await p.goto(server.resolvedUrls.local[0]);
+  await p.click("[data-kind=digital]");
+  await p.click("#digitalAdd");
+  await p.check("#digitalCopy");
+  await p.setInputFiles("#digitalFiles", [
+    {
+      name: "plan.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from(await pdf.save()),
+    },
+    ...Array.from({ length: 11 }, (_, i) => ({
+      name: "book" + i + ".txt",
+      mimeType: "text/plain",
+      buffer: Buffer.from("العنوان: البحث " + i + "\nPrivateMarker 東京\n" + i),
+    })),
+  ]);
+  await p.click("#digitalDone");
+  await p.waitForSelector(".card:has-text('Planning')");
+  await p.click("#indexLibrary");
+  await p.waitForSelector("#buildIndex:enabled");
+  const status = "#textIndex [role=status]";
+  const run = async () => {
+    await p.click("#buildIndex");
+    await p.waitForSelector("#buildIndex:enabled");
+    return p.innerText(status);
+  };
+  await p.selectOption("#indexFormat", "TXT");
+  await p.selectOption("#indexLimit", "10");
+  assert.match(await run(), /10\s*\/\s*11/);
+  assert.match(await run(), /11\s*\/\s*11.*استخدامه 10/);
+  await p.selectOption("#indexFormat", "PDF");
+  const observe = async (pause) =>
+    p.evaluate((pause) => {
+      const el = document.querySelector("#textIndex [role=status]");
+      window.pageNumbers = [];
+      new MutationObserver(() => {
+        const n = el.textContent.match(/(\d+)\/26$/);
+        if (n) {
+          window.pageNumbers.push(+n[1]);
+          if (pause && +n[1] === 5)
+            document.querySelector("#stopIndex").click();
+        }
+      }).observe(el, { childList: true });
+    }, pause);
+  await observe(true);
+  assert.match(await run(), /توقّف/);
+  const count = (database, store) =>
+    p.evaluate(
+      ([name, store]) =>
+        new Promise((resolve, reject) => {
+          const request = indexedDB.open(name);
+          request.onsuccess = () => {
+            const db = request.result;
+            const q = db.transaction(store).objectStore(store).count();
+            q.onsuccess = () => {
+              resolve(q.result);
+              db.close();
+            };
+            q.onerror = reject;
+          };
+          request.onerror = reject;
+        }),
+      [database, store],
+    );
+  assert.equal(await count("riwaq-research", "files"), 11);
+  assert.equal(await count("riwaq-index-progress", "parts"), 1);
+  await p.reload();
+  await p.click("[data-kind=digital]");
+  await p.click("#indexLibrary");
+  await p.waitForSelector("#buildIndex:enabled");
+  await observe(false);
+  assert.match(await run(), /12\s*\/\s*12/);
+  assert.equal(await p.evaluate(() => window.pageNumbers[0]), 6);
+  assert.equal(await count("riwaq-index-progress", "parts"), 0);
+  assert.match(await run(), /استخدامه 12/);
+  assert(
+    await p.evaluate(
+      () =>
+        document.querySelector("dialog").scrollWidth <=
+        document.querySelector("dialog").clientWidth,
+    ),
+  );
+  await p.click("#clearIndex");
+  await p.waitForFunction(() =>
+    document
+      .querySelector("#textIndex [role=status]")
+      .textContent.includes("حُذف"),
+  );
+  assert.equal(await count("riwaq-research", "files"), 0);
+  await p.click("#close");
+  assert.equal(await p.locator(".card").count(), 12);
+  assert.deepEqual(errors, []);
+  assert.deepEqual(leaks, []);
+  console.log(
+    "Batch limits, language routing, resume after reload, isolated checkpoints and safe clear passed",
+  );
+} finally {
+  await browser.close();
+  server.httpServer.close();
+}

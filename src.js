@@ -468,6 +468,7 @@ function render() {
  <section id="digitalTools" hidden><label>${t("المصدر|Source")}<select id="digitalFilter"></select></label><label>${t("التصنيف|System")}<select id="digitalSystem"><option value="ddc">${t("ديوي|Dewey")}</option><option value="lcc">${t("مكتبة الكونغرس|Library of Congress")}</option></select></label>
  <label>${t("الموضوع|Topic")}<select id="digitalTopic"></select></label>
  <button id="digitalEnrich">${t("استكمال البيانات والأغلفة|Find metadata & covers")}</button>
+ <button id="indexLibrary" hidden>${t("فهرسة المكتبة الحالية|Index current library")}</button>
  <button id="digitalAdd" class="primary">${icon("plus")}${t("إضافة رقمية|Add digital")}</button></section>
  <div id="info"></div><div id="results"></div><footer>${t("تُحفظ مكتبتك في هذا المتصفح. احتفظ بنسخة احتياطية دورية.|Stored in this browser. Back up regularly.")} · <a href="https://openlibrary.org/">Open Library</a> · <a href="https://www.safahat.org/books/">صفحات</a> · <a href="./guide/${t("|en/")}Riwaq-User-Guide.pdf" target="_blank" rel="noopener">${t("دليل المستخدم|User guide")}</a><button id="about">${t("حول التطبيق|About")}</button></footer>`;
   installNavigation(t);
@@ -529,6 +530,12 @@ function render() {
       medium: kind === "audio" ? "2" : kind === "digital" ? "1" : "0",
       type: ["1", "2"].includes(kind) ? kind : "0",
     });
+  $("#indexLibrary").onclick = async (e) => {
+    const button = e.currentTarget;
+    const { startBatch } = await import("./research.js");
+    if (button.isConnected && !dialog.open && !demo)
+      startBatch(openPanel, t, books().slice());
+  };
   $("#digitalAdd").onclick = async () => {
     const id = currentLibrary();
     const { digitalImport } = await import("./digital.js");
@@ -884,6 +891,7 @@ function show(keepPage = false, typing = false) {
   const pool = across && !demo ? collection : books();
   const mediaTab = kind === "digital" || kind === "audio";
   $("#digitalTools").hidden = !mediaTab;
+  $("#indexLibrary").hidden = junior || demo || kind !== "digital" || across;
   if (mediaTab) {
     const mediaPool = pool.filter((b) => section(b) === kind);
     $("#digitalAdd").lastChild.textContent = t(
