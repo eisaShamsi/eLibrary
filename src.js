@@ -1709,7 +1709,7 @@ function edit(b = {}) {
  <label>${t("حالة الكتاب عند النقل|Condition at transfer")}<select id="moveCondition">${choices.condition.map((name, i) => `<option value="${i}">${t(name)}</option>`).join("")}</select></label></fieldset>`
      : ""
  }
- <div class="pair">${["status", "location", "publisher", "year", "edition", "pages", "volumes", "copies", "issue", "language"].map(input).join("")}</div>
+ <div class="pair">${["status", "location", "publisher", "year", "edition", "pages", "volumes", "copies", "issue", "language", "publicationCountry", "readingFinished"].map(input).join("")}</div>
  <fieldset class="ownership"><legend>${t("بيانات الاقتناء|Acquisition details")}</legend>
  <div class="pair">${input("acquisition")}<label><span id="dateLabel"></span><input name="purchase" type="${b.purchase && !/^\d{4}-\d{2}-\d{2}$/.test(b.purchase) ? "text" : "date"}" value="${esc(b.purchase)}"></label></div>
  <div id="price" class="pair"><label>${t(fields.cost)}<input name="cost" dir="ltr" inputmode="decimal" placeholder="0.00" value="${esc(b.cost)}"></label>${currencyField(t, fields.currency)}</div>

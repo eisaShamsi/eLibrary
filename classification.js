@@ -1,5 +1,5 @@
 import { norm, fields } from "./formats.js";
-const subjects = {
+export const subjects = {
   ddc: {
     "000": "الحاسوب والمعلومات والمعارف العامة|Computing and general works",
     100: "الفلسفة وعلم النفس|Philosophy and psychology",

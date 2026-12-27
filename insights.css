@@ -1,0 +1,198 @@
+dialog:has(#insights) {
+  width: min(760px, 96vw);
+}
+#insights {
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.85rem;
+  overflow-wrap: anywhere;
+}
+.insTools,
+.insNav,
+.insTrail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.insTools button,
+.insNav button {
+  flex: 1 1 7rem;
+  justify-content: center;
+}
+#insights select {
+  flex: 2 1 10rem;
+  margin: 0;
+  min-width: 0;
+}
+#insights button {
+  min-height: 44px;
+}
+#insights button:disabled {
+  opacity: 1;
+  cursor: default;
+}
+#insights .insTools button:disabled {
+  opacity: 0.55;
+}
+.insHero {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 1rem;
+  background: linear-gradient(125deg, #0c3938, #155e59);
+  color: white;
+  border-radius: 1rem;
+  text-align: center;
+  gap: 0.6rem;
+}
+.insHero strong {
+  display: block;
+  font-size: 1.65rem;
+  color: #ffdd99;
+  line-height: 1.35;
+}
+.insHero span {
+  font-size: 0.9rem;
+}
+#insights .insNav button[aria-pressed="true"] {
+  background: var(--green);
+  color: white;
+}
+.insChart,
+.insBrief {
+  padding: 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 0.9rem;
+  margin-block: 0.65rem;
+}
+.insBrief {
+  background: var(--soft);
+}
+.insBrief summary {
+  cursor: pointer;
+  text-decoration: underline;
+}
+.insChart h3 {
+  margin: 0 0 0.5rem;
+}
+#insights .insLine {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr) auto;
+  text-align: start;
+  gap: 0.1rem 0.5rem;
+  border: none;
+  background: transparent;
+  color: inherit;
+  padding: 0.45rem;
+}
+#insights .insLine:enabled:hover {
+  background: var(--soft);
+}
+.insLine small,
+.insTrack {
+  grid-column: 1/-1;
+}
+.insTrack {
+  display: block;
+  background: #879d972a;
+  height: 8px;
+  border-radius: 1rem;
+  overflow: hidden;
+}
+.insTrack:before {
+  content: "";
+  display: block;
+  width: var(--width);
+  background: #28867d;
+  height: 100%;
+  border-radius: inherit;
+}
+#insights .insChart svg,
+#insights .insPrint svg {
+  height: auto;
+  aspect-ratio: 2;
+  display: block;
+  width: 100%;
+  fill: #c7d8d6;
+  stroke: white;
+  stroke-width: 0.6;
+  background: #eff7f8;
+  border-radius: 0.8rem;
+  direction: ltr;
+}
+.insChart path[role] {
+  cursor: pointer;
+}
+.insChart path[role]:is(:hover, :focus) {
+  fill: #da8936;
+  stroke: #8b4113;
+  stroke-width: 2;
+}
+.insTrail:empty,
+.insMatches:empty,
+.insPrint {
+  display: none;
+}
+@media (max-width: 540px) {
+  .insHero {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .insNav button,
+  .insTools button {
+    flex-basis: 42%;
+  }
+}
+@media print {
+  body:has(#insights) > :not(dialog),
+  dialog:has(#insights) > :not(.studio),
+  #insights > :not(.insPrint) {
+    display: none !important;
+  }
+  body:has(#insights),
+  dialog:has(#insights),
+  dialog:has(#insights) .studio,
+  #insights,
+  .insPrint {
+    position: static !important;
+    display: block !important;
+    overflow: visible !important;
+    max-height: none !important;
+    height: auto !important;
+    width: 100% !important;
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    color: #133b37 !important;
+    background: white !important;
+    print-color-adjust: exact;
+  }
+  dialog:has(#insights)::backdrop {
+    background: none;
+  }
+  .insPrint small {
+    display: block;
+  }
+  .insPrint h3 {
+    break-after: avoid;
+  }
+  .insPrint table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 10pt;
+  }
+  .insPrint th,
+  .insPrint td {
+    border-bottom: 1px solid #ccc;
+    padding: 0.3rem;
+    text-align: start;
+  }
+  .insPrint th {
+    background: #d5eeeb;
+  }
+  .insPrint tr,
+  .insPrint svg {
+    break-inside: avoid;
+  }
+}

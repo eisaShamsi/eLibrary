@@ -8,7 +8,7 @@ Keep separate libraries for home and work. Search both at once, link translation
 
 ## RIWAQ 2.0 beta · Version and build
 
-Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.12` identifies the twelfth beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
+Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.13` identifies the thirteenth beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
 
 - Young reader shows up to four covers per page. Pick **My books**, **Read** or **Listen**, then tap a cover. The gear lets you return to the full interface. This layout does not enforce parental controls.
 
@@ -72,6 +72,17 @@ The encrypted file includes catalog records, saved covers, library cards, shelf 
 5. Select **Save quotation and reference**. Edit the excerpt and draft reference and check them against the source. PDF page numbers use file order. EPUB and TXT use reader pagination. Select **Save to notebook** and export TXT or RIS. RIS fields use catalog data at save time with the edited reference and quotation in N1 and N2.
 
 **Storage privacy** Text indexes stay local. Quotes are stored locally without additional encryption and have separate backup and sync options. Copies can persist after unlinking or removing a title. Use **Settings → Index and quotation notebook** to clear the index independently or delete individual quotes. Export quotes before clearing site data. Preview requires the original file. Files exceeding 6 million UTF-16 units or 10,000 pages, or available storage, are skipped during indexing. Ordinary search remains available for accessible files.
+
+## Library insights
+
+Open **Discover → Library insights** and choose one library or all libraries. Select a bar or a country, then switch tabs to explore that selection. For example, select Japan on the map and open Subjects to see which classes are most common among those publications. Use **View records** to inspect titles or **Clear filters** to reset the selected scope. Counts refer to records, each of which may include several volumes.
+
+- **Subjects** shows Dewey and Library of Congress classes. Check unclassified records before treating an empty class as a collection gap.
+- **World and languages** shows publication countries, languages and publication years. Enter a name or ISO code such as AE or JPN in Publication country. Unrecognized names remain in the list. This illustrative map uses simplified public domain [Natural Earth](https://www.naturalearthdata.com/) Admin 0 countries at 1:110m and 1:50m. Small territories have approximate markers.
+- **Reading** counts completion years for read records. Enter a year or a date such as 2024-03-15 in Date read. Authors earn one point per record and two extra points per rating of 4 or 5.
+- **Growth and cost** groups current holdings by acquisition year. Undated records are excluded from the cumulative series. Recorded purchase prices per record are summed separately in original currencies. Invalid prices and currencies are excluded. These totals describe historical spending and do not estimate current market value.
+
+Both new fields are optional. Analysis reads matching extra columns from earlier imports locally without rewriting records. **Export Excel** saves aggregate tables for the selection. Use **Print or PDF** to save a PDF via the print dialog. Review library and author names before sharing.
 
 ## Grow my library and plan a book fair visit
 

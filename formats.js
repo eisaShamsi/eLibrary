@@ -16,6 +16,8 @@ export const fields = {
   edition: "الطبعة|Edition|الإصدار",
   issue: "رقم العدد|Issue",
   pages: "عدد الصفحات|Pages",
+  publicationCountry: "بلد النشر|Publication country|Country of publication|دولة النشر|Pays de publication|País de publicación",
+  readingFinished: "تاريخ إتمام القراءة|Date read|Reading completion date|Finished reading|تاريخ انتهاء القراءة|تاريخ القراءة|Date de fin de lecture|Fecha de lectura",
   language: "اللغة|Language",
   location: "المكان|Location|الرف|الموقع",
   status: "حالة القراءة|Status|مقروء",
@@ -274,7 +276,7 @@ export function autoMap(table) {
     const raw = table.rows[table.header]?.[i];
     const field = table.fixed ? raw : fieldFor(raw) || extraKey(raw);
     if (seen.has(field)) {
-      if (field !== "volumes" || seen.has(extraKey(raw))) return "";
+      if (!["volumes","publicationCountry","readingFinished"].includes(field) || seen.has(extraKey(raw))) return "";
       seen.add(extraKey(raw));
       return extraKey(raw);
     }

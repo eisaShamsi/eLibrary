@@ -20,7 +20,12 @@ const aliases = new Map([
   ["\u20c4", "OMR"],
 ]);
 
-function purchaseDate(value) {
+export function currencyBase(value) {
+  const raw = norm(value).replace(/[\u200e\u200f]/g, "").replace(/\.$/, "");
+  return aliases.get(raw) || raw.toUpperCase();
+}
+
+export function purchaseDate(value) {
   const raw = norm(value);
   const parts = raw.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
   const day = parts
@@ -53,10 +58,7 @@ export function prepareValues(books, target, codes, today) {
   const requests = new Map();
   const lines = books.map((book) => {
     const amount = norm(book.cost).replace("٫", ".");
-    const raw = norm(book.currency)
-      .replace(/[\u200e\u200f]/g, "")
-      .replace(/\.$/, "");
-    const base = aliases.get(raw) || raw.toUpperCase();
+    const base = currencyBase(book.currency);
     const day = purchaseDate(book.purchase);
     const line = { book, base, day };
     if (!amount) line.reason = "price";
