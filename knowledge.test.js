@@ -59,7 +59,8 @@ try {
     ),
   });
   await p.click("#confirm");
-  await p.waitForSelector(".card");
+  // Demo cards can still be visible while the import transaction finishes.
+  await p.waitForSelector('.card:has-text("東京")');
   assert.equal(await p.locator(".card").count(), 3);
   await p.click("#discover");
   await p.click("#openKnowledge");
