@@ -7,6 +7,17 @@ import { PDFDocument } from "pdf-lib";
 import { zipSync, strToU8 } from "fflate";
 import { readFile } from "node:fs/promises";
 import assert from "node:assert/strict";
+import { compileQuery } from "./query.js";
+const expr = compileQuery(
+  '"New York" AND art NOT museum OR 東京',
+  true,
+  true,
+  true,
+);
+assert.equal([...expr("new YORK art")].length, 2);
+assert.equal([...expr("New York art museum")].length, 0);
+assert.equal([...expr("東京")].length, 1);
+assert.equal(compileQuery("book AND", true, false, true), null);
 import { matcher, pageMatches } from "./passages.js";
 for (const [query, source] of [
   ["cafe", "CAFÉ"],
@@ -164,6 +175,52 @@ try {
       Object.keys(localStorage).some((k) => k.startsWith("riwaq.position.")),
     )),
   );
+  await p.click("#textIndex summary");
+  await p.check("#textIndex input");
+  assert.equal(
+    await p
+      .locator("#textIndex select:first-of-type")
+      .first()
+      .locator("option")
+      .count(),
+    18,
+  );
+  await p.locator("#textIndex select").first().selectOption("fra");
+  await p.click("#buildIndex");
+  await p.waitForSelector("#buildIndex:enabled", { timeout: 60000 });
+  assert.match(
+    await p.innerText("#textIndex [role=status]"),
+    /3\s*\/\s*3.*OCR 1/,
+  );
+  await p.click("#textIndex summary");
+  await p.click("#queryOptions summary");
+  await p.fill("#byAuthor", "Writer");
+  await p.check("#boolean");
+  await search("LIBRARY AND TEST NOT absent");
+  await p.waitForSelector("#passages li mark");
+  assert.match(await p.innerText("#passages li"), /OCR/);
+  await p.locator("#passages li summary").first().click();
+  await p.locator("#passages li details button").first().click();
+  await p.waitForSelector("#passages li details small:not(:empty)");
+  await p.reload();
+  await p.click("[data-kind=digital]");
+  await p.click("#searchBooks");
+  await search("library");
+  assert.match(await p.innerText("#passages li"), /OCR/);
+  await p.click("#textIndex summary");
+  p.once("dialog", (d) => d.accept());
+  await p.click("#clearIndex");
+  await p.waitForSelector("#textIndex [role=status]:not(:empty)");
+  await p.click("#quotes summary");
+  await p.waitForSelector("#quotes p");
+  assert.match(await p.innerText("#quotes p"), /Writer.*Sample PDF.*2/s);
+  const risDownload = p.waitForEvent("download");
+  await p.click("#saveRIS");
+  const ris = await readFile(await (await risDownload).path(), "utf8");
+  assert.match(ris, /TI  - Sample PDF/);
+  assert.match(ris, /N2  - .*LIBRARY/i);
+  await search("LIBRARY");
+  assert.equal(await p.locator("#passages li").count(), 0);
   await p.selectOption("#passageScope", "notes");
   await search("chapter");
   assert.equal(await p.locator("#passages li").count(), 0);

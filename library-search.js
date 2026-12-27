@@ -1,17 +1,12 @@
 import { matcher, pageMatches, pdfText, excerpt } from "./passages.js";
 import { pages, readBook } from "./reading-view.js";
-import { digest, pdfTask, readText } from "./digital-read.js";
-import { readingFile } from "./digital.js";
+import { pdfTask, readText } from "./digital-read.js";
+import { compileQuery } from "./query.js";
+import { verified, cached, notebook, indexPanel } from "./research.js";
 import { textFormats } from "./copy-medium.js";
 import { countText } from "./regional.js";
 import "./library-search.css";
 
-async function verified(d, signal) {
-  const file = await readingFile(d, false);
-  if (file.size !== d.bytes || (await digest(file, signal)) !== d.hash)
-    throw Error("unavailable");
-  return file;
-}
 const pause = () => new Promise((resolve) => setTimeout(resolve, 0));
 export function searchLibrary(open, t, books, libraryName) {
   open(
@@ -29,6 +24,10 @@ export function searchLibrary(open, t, books, libraryName) {
     <div><label><input type="checkbox" checked>${t("مرن|Flexible")}</label>
     <label><input type="checkbox">${t("كلمات كاملة|Whole words")}</label></div>
     <small>${t("يتجاهل البحث المرن التشكيل العربي وحالة الأحرف واللكنات اللاتينية.|Flexible search ignores Arabic vowel marks, letter case and Latin accents.")}</small>
+    <details id="queryOptions"><summary>${t("المؤلف والبحث المتقدم|Author and advanced search")}</summary>
+    <label>${t("المؤلف|Author")}<input id="byAuthor" dir="auto" list="authors" autocomplete="off"></label><datalist id="authors"></datalist>
+    <label><input id="boolean" type="checkbox">${t("بحث منطقي في الصفحة نفسها|Boolean search on the same page")}</label>
+    <small dir="ltr">"New York" AND art NOT museum OR 東京</small></details>
     <button class="primary">${t("بحث|Find")}</button>
     <button type="button" hidden>${t("إيقاف البحث|Stop search")}</button>
     </form>
@@ -43,21 +42,28 @@ export function searchLibrary(open, t, books, libraryName) {
     [input, flex, whole] = form.querySelectorAll("input"),
     scope = form.querySelector("select"),
     [submit, stop] = form.querySelectorAll("button"),
-    status = root.querySelector("[role=status]"),
+    author = form.querySelector("#byAuthor"),
+    advanced = form.querySelector("#boolean"),
+    status = root.querySelector(":scope > [role=status]"),
     list = root.querySelector("ol"),
     limitations = root.querySelector(".limitations");
   const fileLabel = t(
     "تعذّرت قراءة الملف. تحقق من ربط النسخة الأصلية.|Cannot read file. Check the original file link.",
   );
+  for (const name of new Set(books.map((b) => b.author).filter(Boolean)))
+    form.querySelector("datalist").append(new Option(name, name));
   let controller;
   function candidates() {
-    return books.filter(
-      (b) =>
-        (["all", "file"].includes(scope.value) &&
-          textFormats.includes(b.digital?.format)) ||
-        (["all", "contents"].includes(scope.value) && b.contents) ||
-        (["all", "notes"].includes(scope.value) && b.notes),
-    );
+    const by = matcher(author.value, true);
+    return books
+      .filter((b) => !by || !by(String(b.author || "")).next().done)
+      .filter(
+        (b) =>
+          (["all", "file"].includes(scope.value) &&
+            textFormats.includes(b.digital?.format)) ||
+          (["all", "contents"].includes(scope.value) && b.contents) ||
+          (["all", "notes"].includes(scope.value) && b.notes),
+      );
   }
   function reset() {
     controller?.abort();
@@ -71,6 +77,8 @@ export function searchLibrary(open, t, books, libraryName) {
     submit.disabled = false;
     stop.hidden = true;
   }
+  indexPanel(root, t, candidates, reset);
+  const addQuote = notebook(root, t);
   reset();
   input.focus();
   form.oninput = reset;
@@ -106,14 +114,37 @@ export function searchLibrary(open, t, books, libraryName) {
       };
       li.append(button);
     }
+    addQuote(
+      li,
+      b,
+      libraryName(b),
+      hit.page
+        ? b.digital.format +
+            (label.endsWith("OCR") ? " · OCR" : "") +
+            " · " +
+            t("صفحة|Page") +
+            " " +
+            hit.page
+        : label,
+      sample,
+    );
     list.append(li);
   }
   form.onsubmit = async (e) => {
     e.preventDefault();
     if (submit.disabled) return;
     reset();
-    const matches = matcher(input.value, flex.checked, whole.checked);
+    const logical = advanced.checked;
+    const matches = compileQuery(
+      input.value,
+      flex.checked,
+      whole.checked,
+      logical,
+    );
     if (!matches) {
+      status.textContent = t(
+        "تحقق من العبارة وعوامل البحث|Check the phrase and operators",
+      );
       input.focus();
       return;
     }
@@ -124,7 +155,8 @@ export function searchLibrary(open, t, books, libraryName) {
     const active = () => !signal.aborted && root.isConnected && dialog.open;
     submit.disabled = true;
     stop.hidden = false;
-    let total = 0,
+    let used = 0,
+      total = 0,
       done = 0,
       unavailable = 0,
       blank = 0,
@@ -139,6 +171,7 @@ export function searchLibrary(open, t, books, libraryName) {
           countText(done) +
           " / " +
           countText(batch.length),
+        used ? t("مفهرس|Indexed") + " " + countText(used) : "",
         detail,
       ]
         .filter(Boolean)
@@ -166,9 +199,10 @@ export function searchLibrary(open, t, books, libraryName) {
         .join(" · ");
     }
     function scan(b, label, text, page, sections) {
-      const hits = sections
-        ? pageMatches(matches, sections, page)
-        : matches(text);
+      const hits =
+        sections && !logical
+          ? pageMatches(matches, sections, page)
+          : matches(text);
       for (const hit of hits) {
         result(b, label, hit.text ?? text, {
           from: hit.from,
@@ -215,10 +249,14 @@ export function searchLibrary(open, t, books, libraryName) {
           let task;
           const cancel = () => task?.destroy().catch(() => {});
           try {
-            const file = await verified(d, signal);
+            const row = await cached(d);
+            const file = row ? null : await verified(d, signal);
             if (!active()) break;
             let doc, sections;
-            if (d.format === "PDF") {
+            if (row) {
+              sections = row.sections;
+              used++;
+            } else if (d.format === "PDF") {
               task = await pdfTask(file);
               if (!active()) break;
               signal.addEventListener("abort", cancel, { once: true });
@@ -231,7 +269,7 @@ export function searchLibrary(open, t, books, libraryName) {
               active() && page <= count && inBook < 25 && total < 300;
               page++
             ) {
-              if (page % 10 === 0) {
+              if (page % (row ? 100 : 10) === 0) {
                 update(
                   b.title + " · " + countText(page) + "/" + countText(count),
                 );
@@ -243,8 +281,22 @@ export function searchLibrary(open, t, books, libraryName) {
                   ? await pdfText(doc, page)
                   : sections[page - 1];
                 if (!active()) break;
-                if (text.trim()) scan(b, d.format, text, page, sections);
-                else blank++;
+                if (text.trim()) {
+                  const continuous = d.format !== "PDF" && !logical;
+                  if (row) {
+                    const key = continuous
+                      ? (row.keys[page - 2]?.slice(-100) || "") +
+                        row.keys[page - 1] +
+                        (row.keys[page]?.slice(0, 1000) || "")
+                      : row.keys[page - 1];
+                    if (!matches.possible(key)) continue;
+                  }
+                  const label =
+                    d.format +
+                    (row ? t(" · مفهرس| · Indexed") : "") +
+                    (row?.ocr.includes(page) ? " · OCR" : "");
+                  scan(b, label, text, page, continuous ? sections : null);
+                } else blank++;
               } catch {
                 if (active()) unavailable++;
               }

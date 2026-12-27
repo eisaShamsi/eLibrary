@@ -1,3 +1,4 @@
+import { models } from "./ocr-languages.js";
 import { copyFileSync, mkdirSync } from "node:fs";
 mkdirSync("public/scan", { recursive: true });
 for (const [src, name] of Object.entries({
@@ -10,7 +11,7 @@ for (const [src, name] of Object.entries({
   "tesseract.js/dist/worker.min.js.LICENSE.txt": "worker.min.js.LICENSE.txt",
   "zxing-wasm/LICENSE": "zxing.txt",
   ...Object.fromEntries(
-    ["ara", "eng"].map((k) => [
+    Object.keys(models).map((k) => [
       `@tesseract.js-data/${k}/4.0.0_best_int/${k}.traineddata.gz`,
       k + ".traineddata.gz",
     ]),

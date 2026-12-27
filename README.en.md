@@ -8,7 +8,7 @@ Keep separate libraries for home and work. Search both at once, link translation
 
 ## RIWAQ 2.0 beta · Version and build
 
-Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.7` identifies the seventh beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
+Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.8` identifies the eighth beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
 
 - Young reader shows up to four covers per page. Pick **My books**, **Read** or **Listen**, then tap a cover. The gear lets you return to the full interface. This layout does not enforce parental controls.
 
@@ -60,8 +60,18 @@ The encrypted file includes catalog records, saved covers, library cards, shelf 
 1. Choose a library or **All libraries**. Filter the collection or clear any previous title search. **Search inside books and references** appears below the search bar when the current results include supported files, contents or notes. Sample collections and Young reader mode omit this control.
 2. Enter a word or phrase and choose files, contents, notes or all three. **Flexible** handles Arabic vocalization, Latin accents, case and Arabic, Persian and Western digit variants. Try “cafe” to find “CAFÉ”. **Whole words** excludes partial words.
 3. Select **Find**. Review highlighted excerpts and choose **Preview page** to inspect a file without saving or syncing your reading position. TXT and EPUB show a highlight in the reader. PDF opens the page with the match highlighted in the results excerpt. Stopping retains visible matches until you change the search or close the dialog.
-4. Available local files are scanned sequentially on demand. RIWAQ does not upload text or store the query in search history. Large collections may take time. Results are capped at 25 per item and 300 overall. For up to 1,000 matches in one file, open it and select **Find in book**. Use **Return** to revisit your starting page.
+4. Indexed copies or available local files are scanned sequentially on demand. RIWAQ does not upload text or store the query in search history. Large collections may take time. Results are capped at 25 per item and 300 overall. For up to 1,000 matches in one file, open it and select **Find in book**. Use **Return** to revisit your starting page.
 5. Check the counts of unreadable files or pages and pages without text. Relink original files as needed. Search does not download store books or run automatic OCR. Save OCR text in contents or notes to make it searchable. PDF pages are matched individually. TXT and EPUB phrases can span two adjacent reader pages.
+
+### Local indexing and advanced search
+
+1. In **Search inside books and references**, choose files and optionally filter by part of an author’s name under **Author and advanced search**. Library filters, scope and author determine the files to index. The query applies when you select Find.
+2. Open **Local index and OCR**. For scans, enable OCR on PDF pages without text. Select one or two languages and **Index selected files**. Keep the dialog open and start with a small batch. Completed files are saved individually and reused by content hash. Select different languages to repeat OCR. Existing PDF text takes priority even when its quality is poor.
+3. PDF OCR supports Arabic, English, French, Spanish, German, Italian, Portuguese, Russian, Hindi, Urdu, Persian, Turkish, Simplified Chinese, Japanese, Korean, Hebrew, Bengali and Indonesian. Additional models download on first use. Page images stay on the device.
+4. Enable Boolean search and try `"New York" AND art NOT museum OR Tokyo`. Operators are uppercase. Quote phrases. AND and NOT bind before OR within a single page or field. Parentheses are unsupported. Each positive match is highlighted separately.
+5. Select **Save quotation and reference**. Edit the excerpt and draft reference and check them against the source. PDF page numbers use file order. EPUB and TXT use reader pagination. Select **Save to notebook** and export TXT or RIS. RIS fields use catalog data at save time with the edited reference and quotation in N1 and N2.
+
+**Storage privacy** Text copies and quotations are browser-local, without additional encryption, and excluded from library sync and backups. Copies can persist after unlinking or removing a title. Use **Settings → Index and quotation notebook** to clear the index independently or delete individual quotes. Export quotes before clearing site data. Preview requires the original file. Files exceeding 6 million UTF-16 units or 10,000 pages, or available storage, are skipped during indexing. Ordinary search remains available for accessible files.
 
 ## Illustrated user guide
 

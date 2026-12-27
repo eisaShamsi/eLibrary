@@ -1,4 +1,4 @@
-// Search keys and offsets are transient. Never normalize the source record.
+// Only derived page keys are cached. Never normalize the source record.
 const letters = /\p{Script=Latin}/u;
 function indexed(text, flexible) {
   let value = "",
@@ -32,6 +32,7 @@ function indexed(text, flexible) {
   offsets.push(text.length);
   return { value, offsets };
 }
+export const searchKey = (text) => indexed(text, true).value;
 export function matcher(query, flexible, whole = false) {
   const needle = indexed(query, flexible).value.trim();
   if (!needle) return null;

@@ -12,7 +12,12 @@ const files = [
   "riwaq-180.png",
   "riwaq-192.png",
   "riwaq-512.png",
-  ...readdirSync("dist/scan").map((file) => "scan/" + file),
+  // The OCR worker downloads and caches additional languages on first use.
+  ...readdirSync("dist/scan")
+    .filter(
+      (name) => !name.endsWith(".traineddata.gz") || /^(ara|eng)\./.test(name),
+    )
+    .map((file) => "scan/" + file),
   "shelf.svg",
   "manifest.webmanifest",
   ...readdirSync("dist/assets")

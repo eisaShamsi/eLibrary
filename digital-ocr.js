@@ -1,3 +1,4 @@
+import { languagePicker, startOCR } from "./ocr-languages.js";
 import { metadata, renderPage } from "./digital-read.js";
 import { fields } from "./formats.js";
 
@@ -6,11 +7,12 @@ export function ocrPanel(area, verified, t) {
   box.className = "more";
   box.id = "pageOCR";
   box.innerHTML = `<summary>${t("قراءة صفحة مصوّرة|Read a scanned page")}</summary>
- <small>${t("يتعرّف رِواق على العربية والإنجليزية على جهازك. اختر رقم الصفحة في ملف PDF.|Arabic and English recognition runs on your device. Select a PDF page number.")}</small>
+ <div class="modelPicker"></div>
  <div class="digitalActions"><label>${t("الصفحة|Page")}<input type="number" min="1" value="1" required id="scanPage"></label>
  <button type="button" id="runOCR">${t("قراءة الصفحة|Read page")}</button></div>
  <small role="status"></small><div id="ocrResults"></div>`;
   area.append(box);
+  const languages = languagePicker(box.querySelector(".modelPicker"), t);
   const run = box.querySelector("button"),
     page = box.querySelector("input"),
     out = box.querySelector("#ocrResults"),
@@ -97,14 +99,7 @@ export function ocrPanel(area, verified, t) {
       const canvas = await renderPage(file, number);
       if (!active()) return;
       status.textContent = t("جارٍ التعرّف على النص…|Recognizing text…");
-      const base = new URL("./scan/", document.baseURI).href;
-      const { createWorker } = await import("tesseract.js");
-      worker = await createWorker(["ara", "eng"], 1, {
-        workerPath: base + "worker.min.js",
-        corePath: base + "tesseract-core-lstm.wasm.js",
-        langPath: base,
-        workerBlobURL: false,
-      });
+      worker = await startOCR(languages());
       if (!active()) return;
       const { data } = await worker.recognize(canvas);
       if (!active()) return;

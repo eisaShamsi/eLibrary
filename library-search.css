@@ -46,3 +46,44 @@
 #passages button:not([hidden]) {
   min-height: 44px;
 }
+#passages details,
+.ocrLanguages {
+  min-width: 0;
+  padding: 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 0.8rem;
+}
+#passages summary {
+  cursor: pointer;
+  font-weight: 650;
+  line-height: 1.7;
+  padding-block: 0.35rem;
+}
+#passages details[open] > :not(summary, [hidden]),
+.ocrLanguages label,
+.ocrLanguages small {
+  display: block;
+  width: 100%;
+  margin-top: 0.6rem;
+  min-width: 0;
+}
+#passages details[open] label:has([type="checkbox"]) {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+#passages details button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#passages details input[type="checkbox"] {
+  flex: none;
+}
+#quotes p {
+  white-space: pre-wrap;
+  border-block-start: 1px solid var(--border);
+  padding-top: 0.6rem;
+}
+#passages [hidden] {
+  display: none !important;
+}

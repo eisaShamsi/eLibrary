@@ -79,20 +79,23 @@ export async function renderPage(file, number) {
     const doc = await task.promise;
     if (!Number.isInteger(number) || number < 1 || number > doc.numPages)
       throw RangeError();
-    const page = await doc.getPage(number);
-    const { width, height } = page.getViewport({ scale: 1 });
-    const viewport = page.getViewport({
-      scale: 2200 / Math.max(width, height),
-    });
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.ceil(viewport.width);
-    canvas.height = Math.ceil(viewport.height);
-    await page.render({ canvasContext: canvas.getContext("2d"), viewport })
-      .promise;
-    return canvas;
+    return await pageCanvas(doc, number);
   } finally {
     await task.destroy();
   }
+}
+export async function pageCanvas(doc, number) {
+  const page = await doc.getPage(number);
+  const { width, height } = page.getViewport({ scale: 1 });
+  const viewport = page.getViewport({
+    scale: 2200 / Math.max(width, height),
+  });
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.ceil(viewport.width);
+  canvas.height = Math.ceil(viewport.height);
+  await page.render({ canvasContext: canvas.getContext("2d"), viewport })
+    .promise;
+  return canvas;
 }
 async function pdf(file) {
   const task = await pdfTask(file);
