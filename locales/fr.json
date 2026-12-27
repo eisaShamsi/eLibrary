@@ -1455,6 +1455,19 @@
     "Select for comparison and references": "Sélectionner pour comparer et citer",
     "View record": "Voir la notice",
     "Recurring terms in matching titles and series": "Termes récurrents dans les titres et séries correspondants",
-    "Evidence by concept": "Extraits par concept"
+    "Evidence by concept": "Extraits par concept",
+    "Search with embeddings": "Recherche vectorielle",
+    "Downloads E5 from Hugging Face on demand (135 MB) and runs locally. Large collections may take time. Texts and questions stay on this device. Separate up to 3 topics with a semicolon.": "Télécharge E5 depuis Hugging Face à la demande (135 Mo) et fonctionne localement. L’analyse peut prendre du temps. Les textes et questions restent sur cet appareil. Séparez jusqu’à 3 sujets par un point-virgule.",
+    "Clear local model": "Effacer le modèle local",
+    "Model cleared": "Modèle effacé",
+    "Storage unavailable": "Stockage indisponible",
+    "Advanced semantic search": "Recherche sémantique avancée",
+    "Passages": "Passages",
+    "Nearest meanings first. Similarity does not verify an answer.": "Les sens les plus proches apparaissent en premier. La similarité ne garantit pas la justesse d’une réponse.",
+    "Suggested reading path from unfinished books": "Parcours de lecture suggéré parmi les livres non terminés",
+    "Vector similarity": "Similarité vectorielle",
+    "Similar passages in other books": "Passages similaires dans d’autres livres",
+    "Show results so far": "Afficher les résultats actuels",
+    "Partial results in scan order": "Résultats partiels selon l’ordre d’analyse"
   }
 }

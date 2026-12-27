@@ -28,7 +28,16 @@ try {
   p.setDefaultTimeout(15000);
   const errors = [];
   p.on("pageerror", (e) => errors.push(e.message));
-  await p.route("https://**/*", (r) => r.abort());
+  const requests = [];
+  await p.route("https://**/*", (r) => {
+    if (r.request().url().startsWith("https://huggingface.co/"))
+      requests.push([
+        r.request().method(),
+        r.request().url(),
+        r.request().postData(),
+      ]);
+    return r.abort();
+  });
   await p.goto(s.resolvedUrls.local[0]);
   p.on("dialog", (d) => d.accept());
   await p.click("#transfer");
@@ -105,6 +114,22 @@ try {
       .locator("dialog[open]")
       .evaluate((d) => d.scrollWidth <= d.clientWidth),
   );
+  await p.click("#close");
+  await p.click("#discover");
+  await p.click("#askLibrary");
+  await p.locator("#riwaqAsk form details summary").last().click();
+  assert.equal(requests.length, 0);
+  await p.fill("#askText", "الأندلس");
+  await p.click("#vectorSearch");
+  await p.waitForSelector("#riwaqAsk article");
+  assert.match(await p.innerText("#riwaqAsk"), /البحث الأساسي/);
+  assert.deepEqual(requests, [
+    [
+      "GET",
+      "https://huggingface.co/Xenova/multilingual-e5-small/resolve/761b726dd34fb83930e26aab4e9ac3899aa1fa78/tokenizer.json",
+      null,
+    ],
+  ]);
   await p.click("#close");
   assert.deepEqual(await snapshot(), before);
   assert.deepEqual(errors, []);

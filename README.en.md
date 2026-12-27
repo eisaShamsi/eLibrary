@@ -8,7 +8,7 @@ Keep separate libraries for home and work. Search both at once, link translation
 
 ## RIWAQ 2.0 beta · Version and build
 
-Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.14` identifies the fourteenth beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
+Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.15` identifies the fifteenth beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
 
 - Young reader shows up to four covers per page. Pick **My books**, **Read** or **Listen**, then tap a cover. The gear lets you return to the full interface. This layout does not enforce parental controls.
 
@@ -82,6 +82,16 @@ Open **Discover → Ask Riwaq**. Try “Which books do I have about the history 
 - Ranking prioritizes concept coverage, then field weights and direct matches. **Evidence by concept** shows matches that may span several fields or pages. Check OCR against the original. PDF locators refer to file pages and TXT or EPUB locators to reader sections.
 - Start a separate search from recurring terms in matching titles and series. Select records to compare excerpts above the results or download a plain text bibliography. Check edition metadata and citation style before academic use.
 - The missing classes shortcut opens Library insights. Check the scope there and consider incomplete classification before drawing conclusions.
+
+### Advanced semantic search with embeddings
+
+In **Ask Riwaq**, enter your question, expand **Advanced semantic search** and choose **Search with embeddings**. **Find** continues to use basic search. Try “How can I sleep better?” to retrieve texts about insomnia in other languages. Separate up to three topics with a semicolon, such as “melting glaciers; rising sea levels”. **Evidence by concept** shows the nearest passage per topic in each record. These may be on different pages.
+
+- On demand, the browser downloads about 135 MB of [multilingual E5 model files](https://huggingface.co/Xenova/multilingual-e5-small) from Hugging Face and a runtime of about 11 MB from the site. The host receives normal connection information. Questions, texts and vectors stay on the device. Riwaq verifies the model file hashes and tries to cache these files in the browser. **Clear local model** deletes the dedicated model cache for the current origin. Browser eviction can require another download.
+- Vectors are computed in memory. Up to 10,000 distinct passages are reused while the assistant remains open. Closing it releases them. No changes are made to backups, sync or the local text index. If loading or inference fails, Riwaq falls back to basic search.
+- Narrow the scope by library, unread status or indexed text under **Query options**. You can stop early and see partial results or cancel. Alternative words apply to basic search. Index files locally first to include their contents.
+- Scores measure similarity. For each record Riwaq takes the best cosine similarity per topic and averages the mean and minimum of these scores. The first group shows up to 10 records within 0.02 of the leading score. **More** reveals lower ranks. Even the closest match may be irrelevant. Quality varies by language.
+- **Similar passages in other books** uses the first 220 characters of a passage and excludes the original record. The reading path suggests up to five unfinished titles among close results. Verify sources before citing them.
 
 ## Library insights
 
