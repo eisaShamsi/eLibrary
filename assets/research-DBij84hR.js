@@ -1,1 +1,0 @@
-export{i as manageResearch}from"./research-CQVl0sma.js";
