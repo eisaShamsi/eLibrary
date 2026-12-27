@@ -1,0 +1,1 @@
+export{i as manageResearch}from"./research-Cy4Hhq2m.js";
