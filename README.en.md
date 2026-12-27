@@ -6,6 +6,23 @@ RIWAQ helps you catalog print books, magazines, reference works, ebooks and audi
 
 Keep separate libraries for home and work. Search both at once, link translations and editions, and track each copy’s location, reading status and purchase history. You can start with a single book or import an existing catalog.
 
+## RIWAQ 2.0 beta · Version and build
+
+Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.2` identifies the second beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
+
+- Young reader shows up to four covers per page. Pick **My books**, **Read** or **Listen**, then tap a cover. The gear lets you return to the full interface. This layout does not enforce parental controls.
+- In **Interface language**, select Arabic or English, or preview French and Spanish with English fallback. Category counters can use an independent regional format such as `bn-BD`. Clear it to follow the interface language. Preview languages and number preferences are device-local. Original book titles stay unchanged.
+- Developers can add a trusted UTF-8 JSON pack under `locales/<BCP-47 tag>.json` following `fr.json`. Provide the native name, direction (`rtl` or `ltr`) and messages keyed by English text. Review interpolated strings as application code. The build discovers packs automatically.
+
+## Backups and recovery
+
+1. Open **Settings → Backups & restore** in Full mode. Local recovery points apply to the selected library and can disappear when browser storage is cleared.
+2. To back up all libraries on this device together, enter a strong password of at least ten characters. Expand **Create external backup**, repeat the password and download the encrypted `.riwaq` file. Store your password separately. Lost passwords cannot be recovered.
+3. To test the file, enter its password and choose **Verify or restore a file → Verify and preview**. Check the date, names and counts. Close the preview to finish without writing.
+4. To recover, select **Restore as new libraries** and confirm once. Use the library picker to review the copies. Each restore adds separate libraries that may sync to other devices. Allow room for the extra copies.
+
+The encrypted file includes catalog records, saved covers, library cards, shelf photos and pins. Keep book and audio files separately and reconnect them as needed. Accounts, preferences, history and previous snapshots are excluded. The app authenticates the archive before preview and inserts records under fresh IDs in one IndexedDB transaction.
+
 ## Personalize and search
 
 - Open **Settings → Interface mode**, choose **Young reader**, **Simple**, **Full** (default) or **Researcher**, then **Apply mode**. This browser-only choice never syncs with the collection. Young reader simplifies browsing and hides editing. It does not filter titles or enforce parental controls. Researcher adds field search, edition details and catalog shortcuts.

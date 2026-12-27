@@ -36,7 +36,7 @@ function dateKey(value) {
   const stamp = Date.UTC(y, m - 1, d);
   return new Date(stamp).getUTCMonth() === m - 1 && d >= 1 ? stamp : undefined;
 }
-export function sortBooks(rows, mode, en, hasCover) {
+export function sortBooks(rows, mode, en, hasCover, locale) {
   const n = Number(mode);
   if (!n) return;
   if (n === 1) {
@@ -47,7 +47,7 @@ export function sortBooks(rows, mode, en, hasCover) {
     sortCatalog(rows, ["ddc", "lcc", "callNumber"][n - 4]);
     return;
   }
-  const collator = new Intl.Collator(en ? "en" : "ar", {
+  const collator = new Intl.Collator(locale || (en ? "en" : "ar"), {
     numeric: true,
     sensitivity: "base",
   });

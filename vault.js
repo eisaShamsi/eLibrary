@@ -117,7 +117,14 @@ export function automatic(db) {
 }
 export async function previewPoint(db, point) {
   const before = (await db.vault.bulkGet(point.refs)).map((r) => r?.book);
-  if (before.some((b) => !b || bookLibrary(b) !== point.library)) throw Error();
+  if (
+    before.some(
+      (b, i) =>
+        !b || bookLibrary(b) !== point.library || key(b) !== point.refs[i],
+    ) ||
+    new Set(before.map((b) => b.syncId)).size !== before.length
+  )
+    throw Error();
   const all = await db.copies.toArray(),
     live = all.filter((b) => bookLibrary(b) === point.library);
   const wanted = new Map(before.map((b) => [b.syncId, b]));

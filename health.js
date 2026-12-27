@@ -41,6 +41,7 @@ export async function healthCenter({
   libraryLabel,
   fail,
   menu,
+  localPoints = false,
 }) {
   const id = currentLibrary(),
     bad = new Set();
@@ -701,5 +702,6 @@ export async function healthCenter({
       },
     );
   }
-  await home();
+  if (localPoints) await backups();
+  else await home();
 }

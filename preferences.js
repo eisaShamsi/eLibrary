@@ -118,11 +118,12 @@ export function settings(open, t, changed, syncPanel, changeMode) {
   };
 }
 
+import { buildLabel } from "./locale.js";
 export function about(open, t) {
   open(
     t("حول التطبيق|About"),
     `<section class="about">
- ${brand}<span class="riwaqLatin" dir="ltr">RIWAQ</span>
+ ${brand}<span class="riwaqLatin" dir="ltr">RIWAQ</span>${buildLabel(t)}
  <img class="uae" src="${uaeFlag}" width="108" height="54" alt="${t("علم دولة الإمارات العربية المتحدة|Flag of the United Arab Emirates")}">
  <p>${t("طُوِّر في دولة الإمارات العربية المتحدة بواسطة|Developed in the United Arab Emirates by")} <b>${t("عيسى بن راشد الحصان الشامسي|Eisa Rashid ALSHAMSI")}</b>
  <a dir="ltr" href="mailto:eisa.alshamsi@gmail.com">eisa.alshamsi@gmail.com</a></p>

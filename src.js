@@ -188,7 +188,18 @@ function switchLibrary(id) {
   detailsFilter = 0;
   return refresh();
 }
-let en = localStorage.lang === "en",
+import {
+  language,
+  translator,
+  applyLocale,
+  numberLocale,
+  localePanel,
+  setLanguage,
+} from "./locale.js";
+import { juniorHeader, youngShelf } from "./junior.js";
+import { archivePanel } from "./archive.js";
+import { applyCard } from "./title.js";
+let en = language() !== "ar",
   items = await loadLibrary(true),
   tab = 0,
   kind = "",
@@ -199,7 +210,8 @@ let en = localStorage.lang === "en",
   query = "",
   order = prefs.order,
   shelfPage = 0;
-const t = (s) => s.split("|")[+en];
+let translate = translator(language());
+const t = (s) => translate(s);
 const sync = syncLibrary(
   db,
   async () => {
@@ -285,7 +297,7 @@ window.addEventListener("settings-received", ({ detail: keys }) => {
     searchError = false;
     deferred.clear();
   }
-  en = localStorage.lang === "en";
+  en = language() !== "ar";
 
   order = prefs.order;
   const focused = document.activeElement?.id === "q";
@@ -362,14 +374,13 @@ function render() {
     research = mode === "research";
   document.documentElement.dataset.experience = mode;
   if (!research) scope = "";
-  document.documentElement.lang = en ? "en" : "ar";
-  document.documentElement.dir = en ? "ltr" : "rtl";
+  translate = translator(language());
+  en = language() !== "ar";
+  applyLocale();
   $("header").innerHTML =
     `<nav>${brand}<button id="transfer">${icon("arrow-left-right")}${t("استيراد وتصدير|Import & export")}</button><button id="settings" aria-label="${t("التضبيطات|Settings")}">${icon("settings")}<span>${t("التضبيطات|Settings")}</span></button><button id="lang">${icon("languages")}${en ? "العربية" : "English"}</button></nav>`;
   $("#lang").onclick = () => {
-    en = !en;
-    localStorage.lang = en ? "en" : "ar";
-    window.dispatchEvent(new Event("settings-edited"));
+    setLanguage(en ? "ar" : "en");
     render();
   };
   $("#transfer").onclick = transfer;
@@ -378,6 +389,7 @@ function render() {
     if (junior) {
       openPanel(t("التضبيطات|Settings"), modeControls(t));
       bindMode(dialog, t, changeMode);
+      localePanel(dialog, t, render);
       return;
     }
     settings(
@@ -395,22 +407,38 @@ function render() {
       },
       changeMode,
     );
+    const backup = document.createElement("button");
+    backup.id = "portableBackups";
+    backup.textContent = t("النسخ والاسترجاع|Backups & restore");
+    $("#prefs").prepend(backup);
+    backup.onclick = () =>
+      archivePanel(
+        db,
+        t,
+        openPanel,
+        () => desk.health(true),
+        async (plan) => {
+          for (const card of plan.cards) applyCard(card, t);
+          await refresh();
+          notify(
+            t("أضيفت مكتبات منفصلة|Added separate libraries") +
+              " · " +
+              plan.cards.length,
+          );
+          // Notify sync only after all stores have committed.
+          plan.cards.forEach(sync.publishCard);
+          plan.books.forEach(sync.publish);
+          sync.deskChanged("shelfPhotos", "shelfPins");
+        },
+      );
+    localePanel(dialog, t, render);
   };
 
   $("main").innerHTML =
     `<div class="libraryBar"><label>${icon("library-big")}<select id="libraryPicker" aria-label="${t("المكتبة الحالية|Current library")}"></select></label><button id="editLibrary">${t("تعديل|Edit")}</button><button id="newLibrary">${icon("plus")}${t("مكتبة جديدة|New library")}</button></div><section class="hero"><h1 class="libraryName"></h1>
  <div class="stats">${["إجمالي المقتنيات|Total items", "مقروء|Read", "قيد القراءة|Reading", "غير مقروء|Unread"].map((s, i) => `<button data-tab="${i}" aria-pressed="${i === tab}">${icon(["library-big", "book-check", "book-open", "book-marked"][i])}<b></b><small>${t(s)}</small></button>`).join("")}</div></section>
  <div class="deskNav"><button id="everywhere" aria-pressed="${across}">${icon("library-big")}${t("كل مكتباتي|All libraries")}</button><button id="discover">${icon("book-open")}${t("اكتشف|Discover")}</button><button id="publicDirectory">${icon("library-big")}${t("مكتبات الإمارات|UAE libraries")}</button><button id="fair">${icon("book-marked")}${t("معرض الكتاب|Book fair")}</button><button id="moreDesk">${icon("list")}${t("المزيد|More")}</button></div>
- <div class="readingChoices">${[
-   ["", "كتبي|My books", "library-big"],
-   ["digital", "أقرأ|Read", "book-open"],
-   ["audio", "أستمع|Listen", "book-marked"],
- ]
-   .map(
-     ([value, name, image]) =>
-       `<button data-choice="${value}">${icon(image)}${t(name)}</button>`,
-   )
-   .join("")}</div>
+ ${junior ? juniorHeader(t) : ""}
  <div class="researchBar"><label>${t("البحث في|Search in")}<select id="scope">${Object.entries(
    scopes,
  )
@@ -867,14 +895,13 @@ function show(keepPage = false, typing = false) {
   for (const btn of document.querySelectorAll("[data-kind]")) {
     const type = btn.dataset.kind;
     const matched = groups.get(type) || [];
-    btn.querySelector("small").textContent = matched.length.toLocaleString(
-      en ? "en" : "ar-AE",
-    );
+    btn.querySelector("small").textContent =
+      matched.length.toLocaleString(numberLocale());
     btn.setAttribute("aria-pressed", type === kind);
     if (type === kind) selectedRows = matched;
   }
   rows = selectedRows;
-  sortBooks(rows, order, en, hasCover);
+  sortBooks(rows, order, en, hasCover, language());
   visibleRows = demo ? [] : rows;
   $("#digitalEnrich").disabled = !visibleRows.length;
   $("#info").innerHTML =
@@ -919,6 +946,11 @@ function show(keepPage = false, typing = false) {
     ? Math.max(80, el.querySelectorAll(".card").length)
     : 80;
   el.className = view;
+  if (junior) {
+    youngShelf(el, rows, t, youngCard, safeCover);
+    icons();
+    return;
+  }
   const capacity = Number(prefs.shelfRows) * Number(prefs.shelfColumns);
   const pages = Math.ceil(rows.length / capacity);
   shelfPage =

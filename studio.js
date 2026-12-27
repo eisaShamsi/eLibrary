@@ -1463,6 +1463,21 @@ export function studio({
     }
     action("backToTools", "العودة للمزيد|Back to More", menu);
   }
+  const health = (localPoints = false) =>
+    healthCenter({
+      localPoints,
+      db,
+      t,
+      esc,
+      panel,
+      openCopy,
+      refresh,
+      sync,
+      history,
+      libraryLabel,
+      fail,
+      menu,
+    });
   function menu() {
     panel(
       "المزيد|More",
@@ -1484,20 +1499,7 @@ export function studio({
     action(
       "health",
       "سلامة البيانات وجودة الفهرسة|Data safety & catalog quality",
-      () =>
-        healthCenter({
-          db,
-          t,
-          esc,
-          panel,
-          openCopy,
-          refresh,
-          sync,
-          history,
-          libraryLabel,
-          fail,
-          menu,
-        }),
+      () => health(),
     );
     action("journal", "السجل والمحذوفات|History and trash", history);
     action(
@@ -1523,5 +1525,12 @@ export function studio({
       $("#settings").click(),
     );
   }
-  return { bind, menu, discover, librarian, fair: () => fair().catch(fail) };
+  return {
+    bind,
+    menu,
+    discover,
+    librarian,
+    health,
+    fair: () => fair().catch(fail),
+  };
 }

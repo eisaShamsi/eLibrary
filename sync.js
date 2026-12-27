@@ -42,7 +42,7 @@ export function schema(db) {
     devices: "id",
   });
 }
-function sanitize(row) {
+export function sanitize(row) {
   const { syncId, rev } = row;
   if (!/^[a-f0-9-]{36}$/.test(syncId) || !/^\d{13}-[a-f0-9-]{36}$/.test(rev))
     throw Error("Invalid version");
