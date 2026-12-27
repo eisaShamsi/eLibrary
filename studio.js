@@ -1523,5 +1523,5 @@ export function studio({
       $("#settings").click(),
     );
   }
-  return { bind, menu, discover, fair: () => fair().catch(fail) };
+  return { bind, menu, discover, librarian, fair: () => fair().catch(fail) };
 }

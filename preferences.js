@@ -42,7 +42,8 @@ export function apply(notify = true) {
   localStorage.elibraryPrefs = JSON.stringify(prefs);
   if (notify) window.dispatchEvent(new Event("settings-edited"));
 }
-export function settings(open, t, changed, syncPanel) {
+import { modeControls, bindMode } from "./experience.js";
+export function settings(open, t, changed, syncPanel, changeMode) {
   const select = (k, label, options) =>
     `<label>${t(label)}<select name="${k}">${Object.entries(options)
       .map(
@@ -54,7 +55,7 @@ export function settings(open, t, changed, syncPanel) {
     `<label><input type="checkbox" name="${k}" ${prefs[k] ? "checked" : ""}> ${t(label)}</label>`;
   open(
     t("التضبيطات|Settings"),
-    `<div id="prefs"><button id="customTitle">${t("تخصيص بطاقة عنوان المكتبة|Customize library title card")}</button>
+    `<div id="prefs">${modeControls(t)}<button id="customTitle">${t("تخصيص بطاقة عنوان المكتبة|Customize library title card")}</button>
  <div class="schemes">${Object.entries({
    light: "فاتح|Light",
    sand: "ورقي|Paper",
@@ -93,10 +94,11 @@ export function settings(open, t, changed, syncPanel) {
  <fieldset class="ownership" id="webImages"></fieldset><fieldset class="ownership" id="remotePanel"></fieldset><fieldset class="ownership" id="syncOptions"></fieldset><fieldset class="ownership" id="accountPanel"></fieldset><fieldset class="ownership" id="readingCloud"></fieldset><fieldset class="ownership" id="cloudPanel"></fieldset><fieldset class="ownership" id="syncPanel"></fieldset> <button id="aboutPrefs">${t("حول التطبيق|About")}</button><div class="actions"><button id="done" class="primary">${t("تم|Done")}</button><button id="defaults">${t("استعادة الافتراضي|Reset defaults")}</button></div></div>`,
   );
   const panel = document.querySelector("#prefs");
+  bindMode(panel, t, changeMode);
   bindCurrency(panel.querySelector(".currencyField"), prefs.defaultCurrency, t);
   webSettings(panel.querySelector("#webImages"), t, changed);
   panel.querySelector("#customTitle").onclick = () =>
-    editTitle(open, t, () => settings(open, t, changed, syncPanel));
+    editTitle(open, t, () => settings(open, t, changed, syncPanel, changeMode));
   syncPanel(panel.querySelector("#syncPanel"));
   panel.querySelector("#aboutPrefs").onclick = () => about(open, t);
   panel.onchange = ({ target }) => {
@@ -112,7 +114,7 @@ export function settings(open, t, changed, syncPanel) {
     Object.assign(prefs, defaults);
     apply();
     changed();
-    settings(open, t, changed, syncPanel);
+    settings(open, t, changed, syncPanel, changeMode);
   };
 }
 
@@ -126,11 +128,15 @@ export function about(open, t) {
  <a dir="ltr" href="mailto:eisa.alshamsi@gmail.com">eisa.alshamsi@gmail.com</a></p>
  <a href="${officialSite}" dir="ltr" target="_blank" rel="noopener">riwaqelibrary.ae</a>
  <button type="button" id="shareSite">${t("مشاركة رابط رِواق|Share RIWAQ link")}</button>
- ${(t("ar|en") === "ar" ? ["ar", "en"] : ["en", "ar"]).map(lang => `
+ ${(t("ar|en") === "ar" ? ["ar", "en"] : ["en", "ar"])
+   .map(
+     (lang) => `
  <div class="guideLinks" lang="${lang}" dir="${lang === "ar" ? "rtl" : "ltr"}">
  <strong>${lang === "ar" ? "دليل المستخدم بالعربية" : "English user guide"}</strong>
  ${["PDF", "Word", "Markdown"].map((label, index) => `<a href="./guide/${lang === "ar" ? "" : "en/"}Riwaq-User-Guide.${["pdf", "docx", "md"][index]}" hreflang="${lang}" ${index ? "download" : 'target="_blank" rel="noopener"'}>${label}</a>`).join(" ")}
- </div>`).join("")}
+ </div>`,
+   )
+   .join("")}
  </section>`,
   );
   const share = document.querySelector("#shareSite");

@@ -10,8 +10,7 @@ function state() {
 const valid = (v) => /^[A-Z]{2}$/.test(v || "");
 export function market(code) {
   if (valid(code)) return code;
-  const region = new Intl.Locale(navigator.language).region;
-  return valid(region) ? region : "AE";
+  return "";
 }
 export function selectedProfile(k) {
   const p = state()[k];
@@ -53,6 +52,7 @@ export function storeControls(box, k, t, onChange, existing) {
     type: "region",
     fallback: "none",
   });
+  country.add(new Option(t("دون تفضيل|No preference"), ""));
   const regions = [];
   for (let a = 65; a <= 90; a++)
     for (let b = 65; b <= 90; b++) {
@@ -68,14 +68,16 @@ export function storeControls(box, k, t, onChange, existing) {
   function draw() {
     pick.replaceChildren(new Option(t("دون حساب|No profile"), ""));
     for (const e of p.entries)
-      pick.add(new Option(e.name + " · " + e.market, e.id));
+      pick.add(
+        new Option([e.name, e.market].filter(Boolean).join(" · "), e.id),
+      );
     pick.value = p.selected || "";
     country.value = market(p.market);
     box.querySelector("#renameProfile").hidden = remove.hidden = !pick.value;
   }
   function save() {
     const entry = p.entries.find((e) => e.id === p.selected);
-    p.market = entry?.market || market(p.market);
+    p.market = entry?.market ?? market(p.market);
     localStorage[key] = JSON.stringify(root);
     draw();
     onChange();

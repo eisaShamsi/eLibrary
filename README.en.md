@@ -6,6 +6,12 @@ RIWAQ helps you catalog print books, magazines, reference works, ebooks and audi
 
 Keep separate libraries for home and work. Search both at once, link translations and editions, and track each copy’s location, reading status and purchase history. You can start with a single book or import an existing catalog.
 
+## Personalize and search
+
+- Open **Settings → Interface mode**, choose **Young reader**, **Simple**, **Full** (default) or **Researcher**, then **Apply mode**. This browser-only choice never syncs with the collection. Young reader simplifies browsing and hides editing. It does not filter titles or enforce parental controls. Researcher adds field search, edition details and catalog shortcuts.
+- Select **UAE libraries** to browse by emirate or branch in Arabic or English. The six Sharjah public branches link to their shared catalog. The directory includes [ELIA public entries](https://www.elia.ae/library-directory) and additional national and specialist resources. Check access and opening status with each provider, especially historical listings.
+- Open a TXT, EPUB or text-based PDF in the reader and select **Find in book**. Use **Return** to revisit your starting page. Search is local, limited to the first 1,000 matches, and works within individual reader pages. PDF matches highlight the excerpt and open the page. Image-only pages require separate OCR.
+
 ## Illustrated user guide
 
 [Read the PDF](https://riwaqelibrary.ae/guide/en/Riwaq-User-Guide.pdf) · [Download Word](https://riwaqelibrary.ae/guide/en/Riwaq-User-Guide.docx) · [Browse Markdown](public/guide/en/Riwaq-User-Guide.md)

@@ -350,7 +350,7 @@ export function digitalImport({
   };
 }
 
-export function digitalAccess(b, t, area, references) {
+export function digitalAccess(b, t, area, references, readingOnly = false) {
   const d = b.digital;
   if (!area || !d) return;
   if (d.url) {
@@ -446,7 +446,7 @@ export function digitalAccess(b, t, area, references) {
     return file;
   }
   if (d.format === "PDF") {
-    if (area.isConnected) ocrPanel(area, verified, t);
+    if (!readingOnly && area.isConnected) ocrPanel(area, verified, t);
   }
   const client = activeReading();
   const open = area.querySelector("#digitalOpen");
@@ -545,6 +545,7 @@ export function digitalAccess(b, t, area, references) {
       },
     );
   }
+  if (readingOnly) area.replaceChildren(open, status);
   open.onclick = async () => {
     open.disabled = true;
     try {

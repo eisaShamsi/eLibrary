@@ -123,6 +123,21 @@ try {
     await p.click(".card");
     await p.click("#digitalOpen");
     await p.waitForSelector(".digitalReader");
+    await p.click("#findBook");
+    await p.fill("#phrase", expected || "9780306406157");
+    await p.press("#phrase", "Enter");
+    await p.waitForSelector(".insideSearch mark");
+    assert.equal(
+      await p.innerText(".insideSearch mark"),
+      expected || "9780306406157",
+    );
+    if (format === "TXT") {
+      await p.fill("#phrase", "الى التاريخ");
+      await p.press("#phrase", "Enter");
+      await p.waitForSelector(".insideSearch mark");
+      assert.equal(await p.innerText(".insideSearch mark"), "إلى التاريخ");
+    }
+    await p.click("#findBook");
     if (expected)
       assert.ok(
         (await p.innerText(".digitalReader article")).includes(expected),

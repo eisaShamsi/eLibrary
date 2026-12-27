@@ -1,0 +1,216 @@
+.experience,
+.youngCard,
+.directory {
+  display: grid;
+  gap: 0.65rem;
+  min-width: 0;
+}
+.experience select,
+.directory input,
+.directory select {
+  width: 100%;
+  min-width: 0;
+}
+.experience small,
+.directory small {
+  color: var(--muted);
+}
+.directory p {
+  margin: 0;
+}
+.directory h3 {
+  color: inherit;
+  background: var(--soft);
+  padding: 0.5rem 0.8rem;
+  border-radius: 10px;
+}
+.directory section > div > div {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem 1rem;
+  flex-wrap: wrap;
+  padding: 0.6rem;
+  border-bottom: 1px solid var(--border);
+}
+.directory strong {
+  flex: 1 0 52%;
+  overflow-wrap: anywhere;
+}
+.directory a {
+  color: inherit;
+  text-underline-offset: 4px;
+}
+.readingChoices,
+.researchBar {
+  display: none;
+}
+[data-experience="research"] .researchBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px;
+  margin-block: 1rem;
+}
+.researchBar label {
+  flex: 1;
+  min-width: 9rem;
+}
+.researchBar select {
+  width: 100%;
+}
+[data-experience="research"] main .meta small {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+:root:is([data-experience="junior"], [data-experience="simple"])
+  :is(
+    #enrichment,
+    #imageSearch,
+    #editLibrary,
+    #newLibrary,
+    #fair,
+    #moreDesk,
+    #transfer,
+    #digitalTools,
+    .views,
+    .sort,
+    .stats
+  ) {
+  display: none !important;
+}
+:root[data-experience="junior"]
+  :is(
+    .deskNav,
+    .bar.tools,
+    #add,
+    #info,
+    main footer,
+    .card .bottom,
+    .meta small,
+    .meta .rating,
+    .libraryBar,
+    .hero
+  ) {
+  display: none !important;
+}
+:root[data-experience="junior"] main .readingChoices {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.6rem;
+  margin-block: 1rem;
+}
+.readingChoices button {
+  display: flex;
+  flex-direction: column;
+  padding: 1rem 0.3rem;
+  border-radius: 18px;
+  background: var(--soft);
+  gap: 0.4rem;
+  font-size: 1.22rem;
+}
+.readingChoices button svg {
+  width: 2rem;
+  height: 2rem;
+}
+.readingChoices button[aria-pressed="true"] {
+  background: var(--green);
+  color: white;
+}
+:root[data-experience="junior"] main #results.grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(44%, 210px), 1fr));
+  gap: 12px;
+}
+:root[data-experience="junior"] main .meta b {
+  font-size: 1.15rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.youngCard {
+  text-align: center;
+  justify-items: center;
+  padding: 1rem;
+  overflow-wrap: anywhere;
+}
+.youngCard img {
+  max-height: 28vh;
+  max-width: 100%;
+  border-radius: 10px;
+}
+.youngCard button,
+#youngAccess {
+  font-size: 1.25rem;
+  min-height: 54px;
+  display: grid;
+  gap: 0.7rem;
+}
+:root:is([data-experience="junior"], [data-experience="simple"])
+  main
+  :is(button, input, select) {
+  min-height: 50px;
+  font-size: 1.12rem;
+}
+:root[data-experience="simple"] main .meta b {
+  font-size: 1.18rem;
+}
+:root[data-experience="simple"] main .tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+:root[data-experience="simple"] main .deskNav {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+:root[data-experience="simple"] main :is(.tabs, .deskNav) button {
+  white-space: normal;
+  padding: 0.3rem;
+}
+@media (max-width: 620px) {
+  :root[data-experience="simple"] main .tabs {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  :root[data-experience="simple"] main .bar:not(.tools) {
+    flex-wrap: wrap;
+  }
+  :root[data-experience="simple"] main .search {
+    flex-basis: 100%;
+  }
+  :root[data-experience="simple"] main #add {
+    width: 100%;
+  }
+  :root[data-experience="research"] main .researchBar label {
+    flex-basis: 100%;
+  }
+}
+
+.digitalReader .insideSearch:not([hidden]) {
+  display: grid;
+  gap: 5px;
+  background: var(--soft);
+  padding: 0.55rem;
+  border-radius: 12px;
+  overflow: auto;
+  max-height: 41%;
+}
+.insideSearch > div {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.insideSearch #phrase {
+  flex: 1;
+  min-width: 6rem;
+  width: 7rem;
+}
+.insideSearch p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.insideSearch button {
+  padding: 0.32rem 0.7rem;
+}
+.insideSearch label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}

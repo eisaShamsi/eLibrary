@@ -327,7 +327,41 @@ const desk = studio({
   visible: () => visibleRows,
   stop: () => activeSearch?.abort(),
 });
+import { experience, modeControls, bindMode, scopes } from "./experience.js";
+import { directory } from "./public-libraries.js";
+let scope = "";
+function changeMode() {
+  scope = query = place = subject = kind = digitalFilter = digitalTopic = "";
+  detailsFilter = tab = 0;
+  across = false;
+  render();
+}
+function youngCard(b) {
+  openPanel(
+    t("كتابي|My book"),
+    `<section class="youngCard">
+ ${safeCover(b.cover) ? `<img alt="" referrerpolicy="no-referrer" src="${esc(b.cover)}">` : ""}
+ <h2 dir="auto">${esc(b.title)}</h2><p dir="auto">${esc(b.author)}</p>
+ <b>${esc(b.temporary || b.location)}</b>
+ <div id="youngAccess"></div><button id="goBack">${t("عودة إلى كتبي|Back to my books")}</button></section>`,
+  );
+  $("#goBack").onclick = () => dialog.close();
+  const area = $("#youngAccess");
+  if (b.digital?.hash && !b.digital.url)
+    import("./digital.js").then(({ digitalAccess }) => {
+      if (area.isConnected) digitalAccess(b, t, area, null, true);
+    });
+  else if (b.digital?.url)
+    area.textContent = t(
+      "اطلب المساعدة لفتح هذا الكتاب على منصته.|Ask for help opening this book on its website.",
+    );
+}
 function render() {
+  const mode = experience(),
+    junior = mode === "junior",
+    research = mode === "research";
+  document.documentElement.dataset.experience = mode;
+  if (!research) scope = "";
   document.documentElement.lang = en ? "en" : "ar";
   document.documentElement.dir = en ? "ltr" : "rtl";
   $("header").innerHTML =
@@ -341,6 +375,11 @@ function render() {
   $("#transfer").onclick = transfer;
   $("#settings").onclick = () => {
     activeSearch?.abort();
+    if (junior) {
+      openPanel(t("التضبيطات|Settings"), modeControls(t));
+      bindMode(dialog, t, changeMode);
+      return;
+    }
     settings(
       openPanel,
       t,
@@ -354,13 +393,34 @@ function render() {
         sync.panel(el);
         remote.panel($("#remotePanel"));
       },
+      changeMode,
     );
   };
 
   $("main").innerHTML =
     `<div class="libraryBar"><label>${icon("library-big")}<select id="libraryPicker" aria-label="${t("المكتبة الحالية|Current library")}"></select></label><button id="editLibrary">${t("تعديل|Edit")}</button><button id="newLibrary">${icon("plus")}${t("مكتبة جديدة|New library")}</button></div><section class="hero"><h1 class="libraryName"></h1>
  <div class="stats">${["إجمالي المقتنيات|Total items", "مقروء|Read", "قيد القراءة|Reading", "غير مقروء|Unread"].map((s, i) => `<button data-tab="${i}" aria-pressed="${i === tab}">${icon(["library-big", "book-check", "book-open", "book-marked"][i])}<b></b><small>${t(s)}</small></button>`).join("")}</div></section>
- <div class="deskNav"><button id="everywhere" aria-pressed="${across}">${icon("library-big")}${t("كل مكتباتي|All libraries")}</button><button id="discover">${icon("book-open")}${t("اكتشف|Discover")}</button><button id="fair">${icon("book-marked")}${t("معرض الكتاب|Book fair")}</button><button id="moreDesk">${icon("list")}${t("المزيد|More")}</button></div>
+ <div class="deskNav"><button id="everywhere" aria-pressed="${across}">${icon("library-big")}${t("كل مكتباتي|All libraries")}</button><button id="discover">${icon("book-open")}${t("اكتشف|Discover")}</button><button id="publicDirectory">${icon("library-big")}${t("مكتبات الإمارات|UAE libraries")}</button><button id="fair">${icon("book-marked")}${t("معرض الكتاب|Book fair")}</button><button id="moreDesk">${icon("list")}${t("المزيد|More")}</button></div>
+ <div class="readingChoices">${[
+   ["", "كتبي|My books", "library-big"],
+   ["digital", "أقرأ|Read", "book-open"],
+   ["audio", "أستمع|Listen", "book-marked"],
+ ]
+   .map(
+     ([value, name, image]) =>
+       `<button data-choice="${value}">${icon(image)}${t(name)}</button>`,
+   )
+   .join("")}</div>
+ <div class="researchBar"><label>${t("البحث في|Search in")}<select id="scope">${Object.entries(
+   scopes,
+ )
+   .map(
+     ([id, label]) =>
+       `<option value="${id}" ${scope === id ? "selected" : ""}>${t(label)}</option>`,
+   )
+   .join(
+     "",
+   )}</select></label><button id="smartDesk">${t("رفوف ذكية|Smart shelves")}</button><button id="qualityDesk">${t("جودة الفهرس|Catalog quality")}</button></div>
  <aside id="enrichment"></aside>
  <div class="bar"><div class="search">${icon("search")}<input id="q" autocomplete="off" aria-controls="recent" aria-expanded="false" value="${esc(query)}" type="search" placeholder="${t("ابحث بالعنوان، المؤلف، الرقم الدولي أو المكان…|Search title, author, ISBN or location…")}"><div id="recent" hidden></div></div>
  <button id="imageSearch" aria-label="${t("بحث بالصورة|Search by image")}" title="${t("بحث بالصورة|Search by image")}">${icon("camera")}</button><button class="primary" id="add">${icon("plus")}${t("إضافة مقتنى|Add item")}</button></div>
@@ -379,6 +439,29 @@ function render() {
     place = "";
     show();
   };
+  $("#publicDirectory").onclick = () => directory(openPanel, t);
+  $("#smartDesk").onclick = desk.librarian;
+  $("#qualityDesk").onclick = () => {
+    desk.menu();
+    $("#health").click();
+  };
+  const describeSearch = () => {
+    if (research)
+      $("#q").placeholder = t("بحث · |Search · ") + t(scopes[scope]);
+  };
+  describeSearch();
+  $("#scope").onchange = (e) => {
+    scope = e.target.value;
+    describeSearch();
+    show();
+  };
+  for (const btn of document.querySelectorAll("[data-choice]"))
+    btn.onclick = () => {
+      kind = btn.dataset.choice;
+      digitalTopic = digitalFilter = query = $("#q").value = "";
+      show();
+    };
+  if (junior) $("#q").placeholder = t("ابحث عن كتاب|Find a book");
   $("#discover").onclick = desk.discover;
   $("#moreDesk").onclick = desk.menu;
   $("#fair").onclick = desk.fair;
@@ -396,7 +479,7 @@ function render() {
   $("#newLibrary").onclick = () => manage(true);
   $("#editLibrary").onclick = () => manage(false);
   $("#about").onclick = () => about(openPanel, t);
-  attachHistory($("#q"), t, esc);
+  if (!junior) attachHistory($("#q"), t, esc);
   $("#add").onclick = () =>
     edit({
       medium: kind === "audio" ? "2" : kind === "digital" ? "1" : "0",
@@ -485,7 +568,7 @@ function render() {
   $("#imageSearch").onclick = photoSearch;
   $("#q").oninput = (e) => {
     query = e.target.value;
-    show();
+    show(false, true);
   };
   $("#order").onchange = (e) => {
     order = prefs.order = e.target.value;
@@ -614,7 +697,53 @@ const digitalSource = (b) =>
           .filter(Boolean)
           .join(" · ")
       : b.digital.format;
-function show(keepPage = false) {
+// Reuse normalized strings only during consecutive keystrokes. Any library,
+// language, filter or data refresh goes through show() and discards the cache.
+let typingCache;
+function searchText(b) {
+  const cached = typingCache?.get(b);
+  if (cached !== undefined) return cached;
+  const value = norm(
+    [
+      b.title,
+      b.author,
+      b.location,
+      b.isbn,
+      b.barcode,
+      b.publisher,
+      b.language,
+      b.ddc,
+      b.lcc,
+      b.callNumber,
+      b.serial,
+      b.translator,
+      b.digital?.format,
+      b.digital && b.source,
+      ...Object.entries(b)
+        .filter(([k]) => k.startsWith("extra:"))
+        .map(([, v]) => v),
+      b.contributors,
+      b.work,
+      b.series,
+      b.part,
+      b.issue,
+      b.contents,
+      b.visual,
+      b.authority,
+      b.temporary,
+      b.notes,
+      copyCode(b),
+      across ? libraryLabel(bookLibrary(b)) : "",
+    ]
+      .join(" ")
+      .normalize("NFC"),
+  );
+  typingCache?.set(b, value);
+  return value;
+}
+function show(keepPage = false, typing = false) {
+  if (!typing || !query || scope) typingCache = null;
+  else typingCache ??= new WeakMap();
   document
     .querySelectorAll("[data-tab]")
     .forEach((btn) =>
@@ -637,7 +766,12 @@ function show(keepPage = false) {
     "active",
     !!(place || tab || detailsFilter || subject),
   );
-  const shelves = prefs.view === "shelves";
+  const mode = document.documentElement.dataset.experience;
+  const junior = mode === "junior";
+  const view = junior ? "grid" : prefs.view;
+  for (const btn of document.querySelectorAll("[data-choice]"))
+    btn.setAttribute("aria-pressed", btn.dataset.choice === kind);
+  const shelves = view === "shelves";
   for (const mode of ["list", "grid", "shelves"]) {
     const selected = prefs.view === mode;
     $("#" + mode).classList.toggle("active", selected);
@@ -691,58 +825,32 @@ function show(keepPage = false) {
     .forEach(
       (btn) => (btn.querySelector("b").textContent = counts[btn.dataset.tab]),
     );
+  const term = norm(query.normalize("NFC")),
+    code = clean(query);
   let rows = pool.filter(
     (b) =>
       (!tab || (b.status || "0") === String(3 - tab)) &&
       matchesClass(b, subject) &&
       (!place || place === b.location) &&
-      (detailsFilter >= gapOffset
-        ? blank(b[missingKeys[detailsFilter - gapOffset]])
-        : [
-            true,
-            b.needsReview,
-            !hasCover(b),
-            !b.author && !b.isbn,
-            b.autoUpdated,
-            b.cover?.startsWith("data:"),
-            b.coverFailed || failedLinks.has(b.cover),
-            b.coverOptions?.length,
-          ][detailsFilter]) &&
-      ((!!clean(query) &&
-        [b.isbn, b.barcode].some((v) => clean(v) === clean(query))) ||
-        norm(
-          [
-            b.title,
-            b.author,
-            b.location,
-            b.isbn,
-            b.barcode,
-            b.publisher,
-            b.language,
-            b.ddc,
-            b.lcc,
-            b.callNumber,
-            b.serial,
-            b.translator,
-            b.digital?.format,
-            b.digital && b.source,
-            ...Object.entries(b)
-              .filter(([k]) => k.startsWith("extra:"))
-              .map(([, v]) => v),
-            b.contributors,
-            b.work,
-            b.series,
-            b.part,
-            b.issue,
-            b.contents,
-            b.visual,
-            b.authority,
-            b.temporary,
-            b.notes,
-            copyCode(b),
-            across ? libraryLabel(bookLibrary(b)) : "",
-          ].join(" "),
-        ).includes(norm(query))),
+      (!detailsFilter ||
+        (detailsFilter >= gapOffset
+          ? blank(b[missingKeys[detailsFilter - gapOffset]])
+          : [
+              true,
+              b.needsReview,
+              !hasCover(b),
+              !b.author && !b.isbn,
+              b.autoUpdated,
+              b.cover?.startsWith("data:"),
+              b.coverFailed || failedLinks.has(b.cover),
+              b.coverOptions?.length,
+            ][detailsFilter])) &&
+      (!term ||
+        (scope
+          ? (scope === "isbn" && code && clean(b.isbn) === code) ||
+            norm(String(b[scope] ?? "").normalize("NFC")).includes(term)
+          : (!!code && [b.isbn, b.barcode].some((v) => clean(v) === code)) ||
+            searchText(b).includes(term))),
   );
   let selectedRows = rows;
   const matchesMedia = (b) =>
@@ -810,7 +918,7 @@ function show(keepPage = false) {
   const limit = keepPage
     ? Math.max(80, el.querySelectorAll(".card").length)
     : 80;
-  el.className = prefs.view;
+  el.className = view;
   const capacity = Number(prefs.shelfRows) * Number(prefs.shelfColumns);
   const pages = Math.ceil(rows.length / capacity);
   shelfPage =
@@ -825,7 +933,7 @@ function show(keepPage = false) {
       part
         .map(
           (b, i) =>
-            `<button class="card" data-book="${b.id || 0}" data-row="${first + i}"><div class="stage"><small class="digitalTag" data-medium="${medium(b)}">${esc(copyLabel(b, t))}</small>${b.transfer?.mode === "loan" ? `<span class="loanBadge">${t("مُعار|On loan")}</span>` : ""}<div class="cover c${b.art ?? i % 8}"><b dir="auto">${esc(b.title)}</b><small dir="auto">${esc(b.author)}</small>${safeCover(b.cover) ? `<img loading="lazy" referrerpolicy="no-referrer" src="${esc(b.cover)}" alt="">` : ""}</div></div><div class="meta"><b dir="auto">${esc(b.title)}</b><span dir="auto">${esc(b.author) || "—"}</span>${across ? `<small class="siteTag">${esc(libraryLabel(bookLibrary(b)))}</small>` : ""}${contentLine(b, query, esc)}${b.callNumber || b.ddc || b.lcc ? `<small class="callNumber" dir="ltr">${esc(b.callNumber || b.ddc || b.lcc)}</small>` : ""}${ratingDisplay(b.rating)}<small class="reviewBook" ${b.needsReview ? "" : "hidden"}>${t("راجع المطابقات|Review matches")}</small></div><div class="bottom"><small class="s${b.status || 0}">${t(choices.status[b.status || 0])}</small><span>${icon("map-pin")}${esc(b.temporary || b.location) || "—"}</span></div></button>`,
+            `<button class="card" data-book="${b.id || 0}" data-row="${first + i}"><div class="stage"><small class="digitalTag" data-medium="${medium(b)}">${esc(copyLabel(b, t))}</small>${b.transfer?.mode === "loan" ? `<span class="loanBadge">${t("مُعار|On loan")}</span>` : ""}<div class="cover c${b.art ?? i % 8}"><b dir="auto">${esc(b.title)}</b><small dir="auto">${esc(b.author)}</small>${safeCover(b.cover) ? `<img loading="lazy" referrerpolicy="no-referrer" src="${esc(b.cover)}" alt="">` : ""}</div></div><div class="meta"><b dir="auto">${esc(b.title)}</b><span dir="auto">${esc(b.author) || "—"}</span>${across ? `<small class="siteTag">${esc(libraryLabel(bookLibrary(b)))}</small>` : ""}${mode === "research" ? `<small dir="auto">${esc([b.publisher, b.year, b.edition, b.isbn].filter(Boolean).join(" · "))}</small>` : ""}${contentLine(b, query, esc)}${b.callNumber || b.ddc || b.lcc ? `<small class="callNumber" dir="ltr">${esc(b.callNumber || b.ddc || b.lcc)}</small>` : ""}${ratingDisplay(b.rating)}<small class="reviewBook" ${b.needsReview ? "" : "hidden"}>${t("راجع المطابقات|Review matches")}</small></div><div class="bottom"><small class="s${b.status || 0}">${t(choices.status[b.status || 0])}</small><span>${icon("map-pin")}${esc(b.temporary || b.location) || "—"}</span></div></button>`,
         )
         .join("") ||
       `<p class="empty">${books().length ? t("لا توجد نتائج مطابقة|No matches") : t("أضف أول مقتنى أو استورد قائمة كتبك|Add your first item or import your collection")}</p>`;
@@ -847,7 +955,9 @@ function show(keepPage = false) {
       };
     });
     el.querySelectorAll(".card").forEach(
-      (btn) => (btn.onclick = () => openCopy(rows[btn.dataset.row])),
+      (btn) =>
+        (btn.onclick = () =>
+          (junior ? youngCard : openCopy)(rows[btn.dataset.row])),
     );
     if (shelves)
       layoutShelves(
