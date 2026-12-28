@@ -1572,7 +1572,7 @@
     "Finish inventory": "پایان موجودی‌گیری",
     "Not observed": "مشاهده نشد",
     "Possible move": "جابه‌جایی احتمالی",
-    "Titles and locations are saved locally without encryption or images. Check observed books before finishing.": "عنوان‌ها و مکان‌ها بدون رمزگذاری و تصویر روی دستگاه ذخیره می‌شوند. پیش از پایان، کتاب‌های دیده‌شده را علامت بزنید.",
+    "Inventory is stored locally without encryption. Saving the photo is optional. Check observed books before finishing.": "فهرست بدون رمزگذاری روی دستگاه ذخیره می‌شود. ذخیرهٔ عکس اختیاری است. پیش از پایان کتاب‌های دیده‌شده را علامت بزنید.",
     "Room": "اتاق",
     "Replace the open draft?": "پیش‌نویس باز جایگزین شود؟",
     "Digital twin": "همزاد دیجیتال",
@@ -1581,6 +1581,8 @@
     "Depth": "عمق",
     "Shelf count": "تعداد طبقات",
     "Average book thickness": "میانگین ضخامت کتاب",
-    "Encrypted inventory merge only. Locally deleted sessions may return.": "فقط موجودی به‌صورت رمزگذاری‌شده ادغام می‌شود. جلسه‌های حذف‌شده از دستگاه ممکن است بازگردند."
+    "Encrypted inventory merge only. Locally deleted sessions may return.": "فقط موجودی به‌صورت رمزگذاری‌شده ادغام می‌شود. جلسه‌های حذف‌شده از دستگاه ممکن است بازگردند.",
+    "Photo covers the full shelf width": "تمام عرض قفسه در عکس دیده می‌شود",
+    "Possible changes": "تغییرات احتمالی"
   }
 }

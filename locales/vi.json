@@ -1572,7 +1572,7 @@
     "Finish inventory": "Hoàn tất kiểm kê",
     "Not observed": "Chưa thấy",
     "Possible move": "Có thể đã chuyển",
-    "Titles and locations are saved locally without encryption or images. Check observed books before finishing.": "Tiêu đề và vị trí được lưu cục bộ không mã hóa, không có hình ảnh. Đánh dấu các sách đã thấy trước khi hoàn tất.",
+    "Inventory is stored locally without encryption. Saving the photo is optional. Check observed books before finishing.": "Danh mục được lưu trên thiết bị mà không mã hóa. Lưu ảnh là tùy chọn. Đánh dấu sách đã thấy trước khi hoàn tất.",
     "Room": "Phòng",
     "Replace the open draft?": "Thay thế bản nháp đang mở?",
     "Digital twin": "Bản sao số",
@@ -1581,6 +1581,8 @@
     "Depth": "Chiều sâu",
     "Shelf count": "Số ngăn",
     "Average book thickness": "Độ dày sách trung bình",
-    "Encrypted inventory merge only. Locally deleted sessions may return.": "Chỉ hợp nhất kiểm kê đã mã hóa. Phiên đã xóa trên thiết bị có thể xuất hiện lại."
+    "Encrypted inventory merge only. Locally deleted sessions may return.": "Chỉ hợp nhất kiểm kê đã mã hóa. Phiên đã xóa trên thiết bị có thể xuất hiện lại.",
+    "Photo covers the full shelf width": "Ảnh hiển thị toàn bộ chiều rộng của kệ",
+    "Possible changes": "Thay đổi có thể xảy ra"
   }
 }

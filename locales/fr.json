@@ -1119,7 +1119,7 @@
     "Shelf inventory": "Inventaire du rayon",
     "Shelf memory": "Mémoire de la tablette",
     "Shelf or location within library": "Étagère ou emplacement dans la bibliothèque",
-    "Shelf photo": "Photo de la tablette",
+    "Shelf photo": "Photo de l’étagère",
     "Shelf position without item": "Position du plateau sans élément",
     "Shelf style": "Style de la tablette",
     "Shelf thickness": "Épaisseur du plateau",
@@ -1572,7 +1572,7 @@
     "Finish inventory": "Terminer l’inventaire",
     "Not observed": "Non observé",
     "Possible move": "Déplacement possible",
-    "Titles and locations are saved locally without encryption or images. Check observed books before finishing.": "Les titres et emplacements sont enregistrés localement sans chiffrement ni images. Cochez les livres observés avant de terminer.",
+    "Inventory is stored locally without encryption. Saving the photo is optional. Check observed books before finishing.": "L’inventaire est enregistré localement sans chiffrement. La photo est facultative. Cochez les livres observés avant de terminer.",
     "Room": "Pièce",
     "Replace the open draft?": "Remplacer le brouillon ouvert ?",
     "Digital twin": "Jumeau numérique",
@@ -1581,6 +1581,8 @@
     "Depth": "Profondeur",
     "Shelf count": "Nombre de tablettes",
     "Average book thickness": "Épaisseur moyenne des livres",
-    "Encrypted inventory merge only. Locally deleted sessions may return.": "Seul l’inventaire chiffré est fusionné. Les sessions supprimées localement peuvent réapparaître."
+    "Encrypted inventory merge only. Locally deleted sessions may return.": "Seul l’inventaire chiffré est fusionné. Les sessions supprimées localement peuvent réapparaître.",
+    "Photo covers the full shelf width": "La photo couvre toute la largeur de l’étagère",
+    "Possible changes": "Changements possibles"
   }
 }

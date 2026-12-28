@@ -8,7 +8,7 @@ Keep separate libraries for home and work. Search both at once, link translation
 
 ## RIWAQ 2.0 beta · Version and build
 
-Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.31` identifies the thirty-first beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
+Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.32` identifies the thirty-second beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
 
 - Young reader shows up to four covers per page. Pick **My books**, **Read** or **Listen**, then tap a cover. The gear lets you return to the full interface. This layout does not enforce parental controls.
 
@@ -319,3 +319,9 @@ Use Backups & restore inside Digital twin. Enter a strong password of at least 1
 Sync now requires explicit confirmation and a linked account or folder with item sync enabled. Use the same password and sync one device at a time. Sessions and cabinet settings merge additively. Device timestamps determine the latest versions. Locally deleted sessions can return. Inventory is separate from the general archive. Local storage remains unencrypted. Maximum encrypted file size is 32 MiB, subject to lower provider limits. Keep an independent backup before syncing.
 
 [New illustrated chapter](https://riwaqelibrary.ae/guide/en/Riwaq-User-Guide.pdf#page=45)
+
+### RIWAQ Vision shelf photos in Beta 32
+
+Open Shelf map, Digital twin, then Shelf photo. Check spine boundaries before saving. Search to highlight positions or use Previous to compare two views. Colour changes cannot establish that a book is missing. Thickness and free space estimates require a full-width image, a known shelf width and non-overlapping marks for every book.
+
+Photos are optional. The browser keeps the latest two per shelf without additional encryption. Sync and backups exclude them. Deleting a session removes its photos. [Illustrated guide, page 51](https://riwaqelibrary.ae/guide/en/Riwaq-User-Guide.pdf#page=51).

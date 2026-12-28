@@ -1572,7 +1572,7 @@
     "Finish inventory": "Selesaikan inventori",
     "Not observed": "Tidak dilihat",
     "Possible move": "Mungkin berpindah",
-    "Titles and locations are saved locally without encryption or images. Check observed books before finishing.": "Tajuk dan lokasi disimpan secara setempat tanpa penyulitan atau imej. Tandakan buku yang dilihat sebelum selesai.",
+    "Inventory is stored locally without encryption. Saving the photo is optional. Check observed books before finishing.": "Inventori disimpan pada peranti tanpa penyulitan. Foto adalah pilihan. Tandakan buku yang dilihat sebelum selesai.",
     "Room": "Bilik",
     "Replace the open draft?": "Gantikan draf terbuka?",
     "Digital twin": "Kembar digital",
@@ -1581,6 +1581,8 @@
     "Depth": "Kedalaman",
     "Shelf count": "Bilangan rak",
     "Average book thickness": "Purata ketebalan buku",
-    "Encrypted inventory merge only. Locally deleted sessions may return.": "Hanya inventori tersulit digabungkan. Sesi yang dipadam pada peranti mungkin muncul semula."
+    "Encrypted inventory merge only. Locally deleted sessions may return.": "Hanya inventori tersulit digabungkan. Sesi yang dipadam pada peranti mungkin muncul semula.",
+    "Photo covers the full shelf width": "Foto menunjukkan keseluruhan lebar rak",
+    "Possible changes": "Kemungkinan perubahan"
   }
 }

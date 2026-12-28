@@ -1572,7 +1572,7 @@
     "Finish inventory": "Concluir inventário",
     "Not observed": "Não observado",
     "Possible move": "Possível mudança",
-    "Titles and locations are saved locally without encryption or images. Check observed books before finishing.": "Títulos e locais são salvos neste dispositivo sem criptografia nem imagens. Marque os livros observados antes de concluir.",
+    "Inventory is stored locally without encryption. Saving the photo is optional. Check observed books before finishing.": "O inventário é salvo localmente sem criptografia. A foto é opcional. Marque os livros observados antes de concluir.",
     "Room": "Sala",
     "Replace the open draft?": "Substituir o rascunho aberto?",
     "Digital twin": "Gêmeo digital",
@@ -1581,6 +1581,8 @@
     "Depth": "Profundidade",
     "Shelf count": "Número de prateleiras",
     "Average book thickness": "Espessura média dos livros",
-    "Encrypted inventory merge only. Locally deleted sessions may return.": "Somente o inventário criptografado é mesclado. Sessões excluídas localmente podem voltar."
+    "Encrypted inventory merge only. Locally deleted sessions may return.": "Somente o inventário criptografado é mesclado. Sessões excluídas localmente podem voltar.",
+    "Photo covers the full shelf width": "A foto mostra toda a largura da prateleira",
+    "Possible changes": "Possíveis alterações"
   }
 }

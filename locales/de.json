@@ -1572,7 +1572,7 @@
     "Finish inventory": "Inventur abschließen",
     "Not observed": "Nicht erfasst",
     "Possible move": "Möglicherweise umgestellt",
-    "Titles and locations are saved locally without encryption or images. Check observed books before finishing.": "Titel und Standorte werden lokal ohne Verschlüsselung und ohne Bilder gespeichert. Erfasste Bücher vor dem Abschluss markieren.",
+    "Inventory is stored locally without encryption. Saving the photo is optional. Check observed books before finishing.": "Das Inventar wird lokal unverschlüsselt gespeichert. Fotos sind optional. Markiere vor Abschluss die gesehenen Bücher.",
     "Room": "Raum",
     "Replace the open draft?": "Offenen Entwurf ersetzen?",
     "Digital twin": "Digitaler Zwilling",
@@ -1581,6 +1581,8 @@
     "Depth": "Tiefe",
     "Shelf count": "Anzahl der Fächer",
     "Average book thickness": "Mittlere Buchdicke",
-    "Encrypted inventory merge only. Locally deleted sessions may return.": "Nur das Inventar wird verschlüsselt abgeglichen. Lokal gelöschte Sitzungen können wieder erscheinen."
+    "Encrypted inventory merge only. Locally deleted sessions may return.": "Nur das Inventar wird verschlüsselt abgeglichen. Lokal gelöschte Sitzungen können wieder erscheinen.",
+    "Photo covers the full shelf width": "Foto zeigt die gesamte Regalbreite",
+    "Possible changes": "Mögliche Änderungen"
   }
 }

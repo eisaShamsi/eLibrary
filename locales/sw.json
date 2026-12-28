@@ -1572,7 +1572,7 @@
     "Finish inventory": "Maliza ukaguzi",
     "Not observed": "Haikuonekana",
     "Possible move": "Huenda imehamishwa",
-    "Titles and locations are saved locally without encryption or images. Check observed books before finishing.": "Majina na maeneo huhifadhiwa kwenye kifaa bila usimbaji fiche wala picha. Weka alama kwenye vitabu vilivyoonekana kabla ya kumaliza.",
+    "Inventory is stored locally without encryption. Saving the photo is optional. Check observed books before finishing.": "Orodha huhifadhiwa kwenye kifaa bila usimbaji fiche. Picha ni hiari. Weka alama kwenye vitabu ulivyoona kabla ya kumaliza.",
     "Room": "Chumba",
     "Replace the open draft?": "Badilisha rasimu iliyofunguliwa?",
     "Digital twin": "Pacha wa kidijitali",
@@ -1581,6 +1581,8 @@
     "Depth": "Kina",
     "Shelf count": "Idadi ya rafu",
     "Average book thickness": "Wastani wa unene wa kitabu",
-    "Encrypted inventory merge only. Locally deleted sessions may return.": "Orodha iliyosimbwa pekee itaunganishwa. Vipindi vilivyofutwa kwenye kifaa vinaweza kurudi."
+    "Encrypted inventory merge only. Locally deleted sessions may return.": "Orodha iliyosimbwa pekee itaunganishwa. Vipindi vilivyofutwa kwenye kifaa vinaweza kurudi.",
+    "Photo covers the full shelf width": "Picha inaonyesha upana wote wa rafu",
+    "Possible changes": "Mabadiliko yanayowezekana"
   }
 }

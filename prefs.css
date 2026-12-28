@@ -570,3 +570,26 @@ footer button {
 #shelfImport #twinHost .tBook:is(:focus-visible,.tHit) {outline:3px solid #ffe171;outline-offset:-3px;background:#086359}
 #twinHost .tHit:after {content:"◆";position:absolute;top:4px;color:#ffe171}
 .tPicked {display:block;padding:6px;color:#ffe171;font-weight:bold}
+
+#keepWrap[hidden],.photoTools:empty,.photoStatus:empty,.visualMeasure:empty{display:none!important}
+#shelfImport #twinHost .tChosen{outline:3px solid #ffe171;outline-offset:-3px}
+.shelfPair{display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem;align-items:start}
+.photoPanel{display:grid;gap:.45rem;min-width:0}
+.photoFrame{position:relative;overflow:hidden;border-radius:5px}
+.photoFrame img{width:100%;display:block}
+.photoFrame span{position:absolute;top:0;height:100%;box-sizing:border-box;pointer-events:none}
+.spineFocus,.spineGuide{outline:1px solid #fff;outline-offset:-1px;text-align:center;font-size:.8rem;text-shadow:0 1px 4px #000;background:linear-gradient(#132119bb,transparent 28%)}
+.spineFocus{outline:3px solid #ffdb55;outline-offset:-3px;color:white;box-shadow:inset 0 0 15px #ffc61e99;z-index:1}
+.changeBand{background:#ff772933;border-block:6px solid #ff8a39}
+.photoStage{display:grid;gap:.45rem}
+.photoTools{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center}
+#shelfImport #twinHost .photoTools button{background:#fff4df;color:#332217;padding:.4rem .6rem;font-size:.86rem;flex:auto}
+#shelfImport #twinHost .photoTools label{color:#fff3dc;flex:auto;min-width:40%}
+#shelfImport #twinHost .photoTools input[type=range]{padding:0;min-height:28px;accent-color:#ffd462}
+.photoTools select,.visualMeasure{width:100%}
+#shelfImport .tLevel{container-type:inline-size}
+@container (min-width:460px){.shelfPair:has(.photoFrame){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+#shelfImport #twinHost .photoBook{background:#fff4df;color:#332217}
+#shelfImport .tLevel:has(.visualMeasure:not(:empty)) .tCapacity{display:none}
+#shelfImport .shelfPair:has(.photoFrame) .tRail{direction:ltr}
+#shelfImport .shelfPair:has(.photoFrame) .tBook bdi{unicode-bidi:plaintext}

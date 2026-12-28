@@ -1572,7 +1572,7 @@
     "Finish inventory": "蔵書点検を終了",
     "Not observed": "未確認",
     "Possible move": "移動の可能性",
-    "Titles and locations are saved locally without encryption or images. Check observed books before finishing.": "書名と場所を画像なしで端末に暗号化せず保存します。終了前に確認した本にチェックを入れてください。",
+    "Inventory is stored locally without encryption. Saving the photo is optional. Check observed books before finishing.": "蔵書点検の記録は暗号化せず端末に保存されます。写真の保存は任意です。終了前に確認した本にチェックを入れてください。",
     "Room": "部屋",
     "Replace the open draft?": "開いている下書きを置き換えますか？",
     "Digital twin": "デジタルツイン",
@@ -1581,6 +1581,8 @@
     "Depth": "奥行き",
     "Shelf count": "棚の段数",
     "Average book thickness": "本の平均の厚さ",
-    "Encrypted inventory merge only. Locally deleted sessions may return.": "暗号化された蔵書点検データのみ統合します。端末で削除した記録が再表示される場合があります。"
+    "Encrypted inventory merge only. Locally deleted sessions may return.": "暗号化された蔵書点検データのみ統合します。端末で削除した記録が再表示される場合があります。",
+    "Photo covers the full shelf width": "写真に棚の横幅全体が写っています",
+    "Possible changes": "変化の可能性"
   }
 }

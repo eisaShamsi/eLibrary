@@ -1572,7 +1572,7 @@
     "Finish inventory": "Sayımı tamamla",
     "Not observed": "Görülmedi",
     "Possible move": "Taşınmış olabilir",
-    "Titles and locations are saved locally without encryption or images. Check observed books before finishing.": "Başlıklar ve konumlar cihazda şifrelenmeden ve görüntüsüz saklanır. Bitirmeden önce gördüğünüz kitapları işaretleyin.",
+    "Inventory is stored locally without encryption. Saving the photo is optional. Check observed books before finishing.": "Envanter cihazda şifrelenmeden saklanır. Fotoğraf isteğe bağlıdır. Bitirmeden önce görülen kitapları işaretleyin.",
     "Room": "Oda",
     "Replace the open draft?": "Açık taslak değiştirilsin mi?",
     "Digital twin": "Dijital ikiz",
@@ -1581,6 +1581,8 @@
     "Depth": "Derinlik",
     "Shelf count": "Raf sayısı",
     "Average book thickness": "Ortalama kitap kalınlığı",
-    "Encrypted inventory merge only. Locally deleted sessions may return.": "Yalnızca şifrelenmiş envanter birleştirilir. Cihazda silinen oturumlar yeniden görünebilir."
+    "Encrypted inventory merge only. Locally deleted sessions may return.": "Yalnızca şifrelenmiş envanter birleştirilir. Cihazda silinen oturumlar yeniden görünebilir.",
+    "Photo covers the full shelf width": "Fotoğraf rafın tüm genişliğini gösteriyor",
+    "Possible changes": "Olası değişiklikler"
   }
 }

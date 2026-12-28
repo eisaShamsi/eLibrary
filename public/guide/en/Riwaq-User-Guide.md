@@ -54,6 +54,8 @@ Gold outlines mark the controls used in each step. Screenshots show the English 
 
 - [RIWAQ Vision and the digital twin · Beta 31](#ch22)
 
+- [Matching shelf photos · Beta 32](#ch23)
+
 <a id="ch1"></a>
 
 ## Getting started
@@ -835,3 +837,47 @@ Choose Backups & restore inside Digital twin. Enter a password of at least 10 ch
 To restore, open the same library, repeat the password twice, select the file and choose Restore. To sync, link an account or folder and enable item sync. Enter the password twice, choose Sync now, verify the destination and approve the merge. Repeat on the other device.
 
 > Sessions and measurements merge without images. Locally deleted sessions can return. Browser storage remains unencrypted. Back up before clearing site data.
+
+<a id="ch23"></a>
+
+## Matching shelf photos · Beta 32
+
+### 1. Attach a photo to a completed shelf
+
+Open Shelf map and choose Digital twin. Find the room, cabinet and shelf number. Select Shelf photo and choose a straight-on picture of a single row. The example uses a simulated shelf with six books.
+
+![Attach a photo to a completed shelf](https://riwaqelibrary.ae/guide/en/images/vision32-1.png)
+
+To save a photo during inventory, check the books observed in one image without adding manual titles. Turn on Shelf photo and finish the inventory. The option starts off. Drafts omit photos.
+
+> Frame only the shelf. Check the background for faces and private notes before saving.
+
+### 2. Align the spines
+
+When the detected spine count matches the inventory, RIWAQ proposes positions from left to right. Check each title. Select a book and move the Left and Right sliders until the gold frame fits its spine.
+
+![Align the spines](https://riwaqelibrary.ae/guide/en/images/vision32-2.png)
+
+Enter the usable width in centimetres in Cabinet settings. If the entire shelf is visible and all books are marked without overlap, check the full-width option. Choose Save now and confirm. You can also save without measuring.
+
+> Measurements are estimates. Unmarked books count as empty space. Free space adds up every gap, even if no single gap can fit another book.
+
+### 3. Find a title in the photo
+
+Search for Astronomy in Digital twin. Gold outlines mark the result and its position in the picture. Select a digital spine to focus on one book. In this example it is the second book from the left.
+
+![Find a title in the photo](https://riwaqelibrary.ae/guide/en/images/vision32-3.png)
+
+If the frame is off, choose Edit, select the title and correct the boundaries. Save before searching again. These edits leave the catalog card unchanged and keep the earlier photograph available.
+
+> When you complete a new inventory without a photo, the earlier picture appears as Previous without position markers. Attach a new picture to locate the books again.
+
+### 4. Compare two views of the same shelf
+
+Use Shelf photo to save another picture from the same angle. Choose Previous to display the current picture above the earlier one. Orange bands mark possible changes in colour.
+
+![Compare two views of the same shelf](https://riwaqelibrary.ae/guide/en/images/vision32-4.png)
+
+RIWAQ compares 32 vertical strips. The 4 in the example counts changed strips. Check the shelf yourself because lighting and camera angle can also cause differences. The inventory stays unchanged.
+
+> The browser retains the two latest pictures per shelf locally without additional encryption. Sync and backups exclude them. Remove shelf photo deletes both after confirmation and keeps the inventory.

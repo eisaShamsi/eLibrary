@@ -1572,7 +1572,7 @@
     "Finish inventory": "گنتی مکمل کریں",
     "Not observed": "نظر نہیں آیا",
     "Possible move": "ممکنہ منتقلی",
-    "Titles and locations are saved locally without encryption or images. Check observed books before finishing.": "عنوان اور مقام آلے پر تصاویر اور خفیہ کاری کے بغیر محفوظ ہوتے ہیں۔ مکمل کرنے سے پہلے دیکھی گئی کتابوں پر نشان لگائیں۔",
+    "Inventory is stored locally without encryption. Saving the photo is optional. Check observed books before finishing.": "فہرست آلے پر بغیر خفیہ کاری کے محفوظ ہوتی ہے۔ تصویر محفوظ کرنا اختیاری ہے۔ مکمل کرنے سے پہلے دیکھی گئی کتابوں کو نشان زد کریں۔",
     "Room": "کمرہ",
     "Replace the open draft?": "کھلا مسودہ بدلیں؟",
     "Digital twin": "ڈیجیٹل ہمزاد",
@@ -1581,6 +1581,8 @@
     "Depth": "گہرائی",
     "Shelf count": "شیلف کی تعداد",
     "Average book thickness": "کتاب کی اوسط موٹائی",
-    "Encrypted inventory merge only. Locally deleted sessions may return.": "صرف خفیہ کردہ فہرست یکجا ہوتی ہے۔ مقامی طور پر حذف کردہ سیشن واپس آ سکتے ہیں۔"
+    "Encrypted inventory merge only. Locally deleted sessions may return.": "صرف خفیہ کردہ فہرست یکجا ہوتی ہے۔ مقامی طور پر حذف کردہ سیشن واپس آ سکتے ہیں۔",
+    "Photo covers the full shelf width": "تصویر میں شیلف کی پوری چوڑائی نظر آتی ہے",
+    "Possible changes": "ممکنہ تبدیلیاں"
   }
 }

@@ -1,3 +1,4 @@
+import { storePhoto } from "./shelf-photo.js";
 import { twin } from "./twin.js";
 import { loadTwin } from "./twin-store.js";
 import Dexie from "dexie";
@@ -123,6 +124,7 @@ export function possibleMoves(shelves) {
 const db = new Dexie("riwaq-shelf-sessions");
 db.version(1).stores({ sessions: "++id,library" });
 db.version(2).stores({ cabinets: "++id,library" });
+db.version(3).stores({ photos: "++id,[library+path],session" });
 function el(tag, text) {
   const n = document.createElement(tag);
   if (text) n.textContent = text;
@@ -138,6 +140,7 @@ export function spatial(
   signal,
   books = [],
   current,
+  scanPhoto = () => null,
 ) {
   const get = (id) => root.querySelector("#" + id);
   const toggle = get("spatialToggle"),
@@ -150,7 +153,7 @@ export function spatial(
     moved = t("انتقال محتمل|Possible move");
   const local = t("على هذا الجهاز فقط|On this device only");
   const note = t(
-    "تُحفظ العناوين والمواقع محليًا دون تشفير أو صور. حدّد الكتب المرصودة قبل إتمام الجرد.|Titles and locations are saved locally without encryption or images. Check observed books before finishing.",
+    "يُحفظ الجرد محليًا دون تشفير. حفظ صورة الرف اختياري. حدّد الكتب المرصودة قبل إتمام الجرد.|Inventory is stored locally without encryption. Saving the photo is optional. Check observed books before finishing.",
   );
   const histories = t("السجل|History");
   panel.innerHTML = `<div class="pair">
@@ -158,6 +161,7 @@ export function spatial(
  <label>${t("الخزانة|Cabinet")}<input id="sCase" dir="auto" maxlength="100" list="cases"></label></div>
  <datalist id="rooms"></datalist><datalist id="cases"></datalist><datalist id="shelves"></datalist>
  <section id="twinHost"></section><small>${note}</small>
+ <label id="keepWrap" hidden><input type="checkbox" id="keepPhoto"> ${t("صورة الرف|Shelf photo")} · ${local}</label>
  <div class="pair"><button id="draftShelf">${draft}</button><button id="finishShelf">${finish}</button></div>
  <button id="nextShelf" type="button">＋ ${t("رف|Shelf")}</button>
  <small role="status" id="spatialMsg"></small>
@@ -190,6 +194,8 @@ export function spatial(
     field.addEventListener("input", model.setup);
   function buttons() {
     panel.setAttribute("aria-busy", String(loading));
+    get("keepWrap").hidden = !scanPhoto();
+    if (get("keepWrap").hidden) get("keepPhoto").checked = false;
     const locked = loading || !ready || toggle.disabled;
     get("draftShelf").disabled = get("finishShelf").disabled =
       locked || !place.value.trim();
@@ -356,8 +362,15 @@ export function spatial(
       )
     )
       return;
+    const photo = complete && get("keepPhoto").checked && scanPhoto();
     run(async () => {
-      await db.sessions.add(s);
+      const data = photo ? await photo() : null;
+      signal.throwIfAborted();
+      await db.transaction("rw", db.sessions, db.photos, async () => {
+        const id = await db.sessions.add(s);
+        if (data) await storePhoto(db, { ...s, id }, data);
+      });
+      get("keepPhoto").checked = false;
       msg.textContent =
         t("حُفظت نسخة محلية|Local copy saved") + " · " + displayPath(s.parts);
     });
@@ -399,11 +412,11 @@ export function spatial(
     )
       return;
     run(() =>
-      db.sessions
-        .where("library")
-        .equals(library)
-        .and((s) => s.id === id)
-        .delete(),
+      db.transaction("rw", db.sessions, db.photos, async () => {
+        if ((await db.sessions.get(id))?.library !== library) return;
+        await db.photos.where("session").equals(id).delete();
+        await db.sessions.delete(id);
+      }),
     );
   };
   return { buttons, location: () => path(parts()) };

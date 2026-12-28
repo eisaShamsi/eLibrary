@@ -1572,7 +1572,7 @@
     "Finish inventory": "เสร็จสิ้นการตรวจนับ",
     "Not observed": "ไม่พบในการตรวจนับ",
     "Possible move": "อาจย้ายที่",
-    "Titles and locations are saved locally without encryption or images. Check observed books before finishing.": "เก็บชื่อเรื่องและตำแหน่งไว้ในอุปกรณ์โดยไม่เข้ารหัสและไม่มีรูปภาพ ให้ทำเครื่องหมายหนังสือที่พบก่อนเสร็จสิ้น",
+    "Inventory is stored locally without encryption. Saving the photo is optional. Check observed books before finishing.": "บันทึกรายการในอุปกรณ์โดยไม่เข้ารหัส เลือกบันทึกภาพได้ ทำเครื่องหมายหนังสือที่พบก่อนเสร็จสิ้น",
     "Room": "ห้อง",
     "Replace the open draft?": "แทนที่ฉบับร่างที่เปิดอยู่หรือไม่",
     "Digital twin": "คู่แฝดดิจิทัล",
@@ -1581,6 +1581,8 @@
     "Depth": "ความลึก",
     "Shelf count": "จำนวนชั้น",
     "Average book thickness": "ความหนาเฉลี่ยของหนังสือ",
-    "Encrypted inventory merge only. Locally deleted sessions may return.": "รวมเฉพาะข้อมูลตรวจนับที่เข้ารหัส เซสชันที่ลบในเครื่องอาจกลับมา"
+    "Encrypted inventory merge only. Locally deleted sessions may return.": "รวมเฉพาะข้อมูลตรวจนับที่เข้ารหัส เซสชันที่ลบในเครื่องอาจกลับมา",
+    "Photo covers the full shelf width": "ภาพแสดงความกว้างทั้งหมดของชั้นวาง",
+    "Possible changes": "การเปลี่ยนแปลงที่อาจเกิดขึ้น"
   }
 }

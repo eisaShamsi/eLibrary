@@ -164,6 +164,17 @@ try {
   assert.equal(await spineRows.nth(1).getAttribute("data-state"), "new");
   await spineRows.nth(1).locator("input[type=checkbox]").uncheck();
   assert.match(await p.innerText("#saveShelf"), /\(3\)/);
+  await p.click("#spatialToggle");
+  await p.fill("#spinePlace", "A1");
+  await p.waitForSelector("#keepPhoto");
+  assert.equal(await p.isChecked("#keepPhoto"), false);
+  await p.check("#keepPhoto");
+  p.once("dialog", d => d.accept());
+  await p.click("#finishShelf");
+  await p.waitForSelector(".sBar");
+  await p.click("#openTwin");
+  await p.waitForSelector(".photoFrame img");
+  assert.equal(await p.isChecked("#keepPhoto"), false);
   await p.click("#close");
   await p.waitForSelector(".spineRow", { state: "detached" });
   assert.equal(await p.locator(".card:has-text('World Atlas')").count(), 0);

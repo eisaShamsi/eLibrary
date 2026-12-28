@@ -1572,7 +1572,7 @@
     "Finish inventory": "장서 점검 완료",
     "Not observed": "미확인",
     "Possible move": "이동 가능성",
-    "Titles and locations are saved locally without encryption or images. Check observed books before finishing.": "제목과 위치는 이미지 없이 기기에 암호화되지 않은 상태로 저장됩니다. 완료하기 전에 확인한 책을 선택하세요.",
+    "Inventory is stored locally without encryption. Saving the photo is optional. Check observed books before finishing.": "목록은 암호화 없이 기기에 저장됩니다. 사진 저장은 선택 사항입니다. 완료 전에 확인한 책을 선택하세요.",
     "Room": "방",
     "Replace the open draft?": "열린 초안을 교체할까요?",
     "Digital twin": "디지털 트윈",
@@ -1581,6 +1581,8 @@
     "Depth": "깊이",
     "Shelf count": "선반 수",
     "Average book thickness": "평균 책 두께",
-    "Encrypted inventory merge only. Locally deleted sessions may return.": "암호화된 장서 점검 기록만 병합합니다. 기기에서 삭제한 세션이 다시 나타날 수 있습니다."
+    "Encrypted inventory merge only. Locally deleted sessions may return.": "암호화된 장서 점검 기록만 병합합니다. 기기에서 삭제한 세션이 다시 나타날 수 있습니다.",
+    "Photo covers the full shelf width": "사진에 선반의 전체 너비가 보입니다",
+    "Possible changes": "변경 가능성이 있는 부분"
   }
 }

@@ -1,3 +1,4 @@
+import { shelfPictures } from "./shelf-photo.js";
 import { catalogKey, westernDigits } from "./script-search.js";
 import { isbnOf, bibliography } from "./shelf-catalog.js";
 import {
@@ -209,6 +210,7 @@ export function twin({
               remaining / 10 + " cm · +" + free + (overflow ? " ⚠" : ""),
             );
             amount.dir = "ltr";
+            remainingLabel.className = "tCapacity";
             remainingLabel.append(amount);
             label.append(remainingLabel);
           }
@@ -222,7 +224,8 @@ export function twin({
           );
         if (books) {
           const picked = el("output", null, "tPicked");
-          let first;
+          let first,
+            chosen = null;
           books.forEach((book, i) => {
             const b = bookButton(book, i, covers && cover(book));
             if (hit(book)) {
@@ -230,6 +233,10 @@ export function twin({
               first ??= b;
             }
             b.onclick = () => {
+              chosen = i;
+              level.refreshPhoto?.();
+              for (const btn of rail.children)
+                btn.classList.toggle("tChosen", btn === b);
               picked.textContent = [book.title, book.author, book.isbn]
                 .filter(Boolean)
                 .join(" · ");
@@ -239,6 +246,7 @@ export function twin({
           });
           if (first) {
             first.click();
+            chosen = null;
             requestAnimationFrame(() => {
               if (rail.isConnected)
                 rail.scrollLeft +=
@@ -249,6 +257,17 @@ export function twin({
             });
           }
           level.append(rail, picked);
+          shelfPictures({
+            db,
+            shelf,
+            level,
+            rail,
+            t,
+            signal,
+            hit,
+            config,
+            selected: () => chosen,
+          });
         } else level.append(rail);
         cabinet.append(level);
       }

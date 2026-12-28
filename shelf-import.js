@@ -1,3 +1,4 @@
+import { boundsOf, preparePhoto } from "./shelf-photo.js";
 import { spatial } from "./spatial.js";
 import {
   states,
@@ -331,6 +332,23 @@ export function shelfImport(panel, t, library, existing, save, options = {}) {
     controller.signal,
     existing,
     options.inventoryClient,
+    () => {
+      const rows = entries.filter(
+        (e) => e.pick.checked && catalogKey(e.input.value),
+      );
+      if (
+        !rows.length ||
+        !rows[0].source ||
+        text.value.trim() ||
+        rows.some((e) => e.source !== rows[0].source)
+      )
+        return null;
+      return () =>
+        preparePhoto(
+          rows[0].source,
+          rows.map((e) => e.span),
+        );
+    },
   );
   function selected() {
     return [
@@ -359,6 +377,9 @@ export function shelfImport(panel, t, library, existing, save, options = {}) {
       frame.append(photo);
       group.append(frame);
     }
+    // Keep an unmarked, session-only copy for an explicit photo save.
+    const source = photo?.cloneNode();
+    if (source) source.getContext("2d").drawImage(photo, 0, 0);
     results.forEach(({ box, lines, reads = 1, saved }) => {
       const n = String(entries.length + 1),
         label = t("العنوان|Title") + " " + n;
@@ -428,6 +449,8 @@ export function shelfImport(panel, t, library, existing, save, options = {}) {
         row,
         flag,
         reads,
+        source: box ? source : null,
+        span: box ? boundsOf(box, original.width) : null,
         uncertain: saved?.uncertain ?? !pick.checked,
         record: saved?.approved ? saved.book : null,
       };

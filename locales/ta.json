@@ -1572,7 +1572,7 @@
     "Finish inventory": "கணக்கெடுப்பை முடி",
     "Not observed": "காணப்படவில்லை",
     "Possible move": "இடம் மாறியிருக்கலாம்",
-    "Titles and locations are saved locally without encryption or images. Check observed books before finishing.": "தலைப்புகளும் இடங்களும் படங்கள் அல்லது குறியாக்கம் இல்லாமல் சாதனத்தில் சேமிக்கப்படும். முடிக்கும் முன் பார்த்த நூல்களைக் குறிக்கவும்.",
+    "Inventory is stored locally without encryption. Saving the photo is optional. Check observed books before finishing.": "பட்டியல் குறியாக்கமின்றி சாதனத்தில் சேமிக்கப்படும். படத்தைச் சேமிப்பது விருப்பம். முடிக்கும் முன் பார்த்த புத்தகங்களைக் குறிக்கவும்.",
     "Room": "அறை",
     "Replace the open draft?": "திறந்த வரைவை மாற்றவா?",
     "Digital twin": "டிஜிட்டல் இரட்டை",
@@ -1581,6 +1581,8 @@
     "Depth": "ஆழம்",
     "Shelf count": "தட்டுகளின் எண்ணிக்கை",
     "Average book thickness": "சராசரி நூல் தடிமன்",
-    "Encrypted inventory merge only. Locally deleted sessions may return.": "மறையாக்கப்பட்ட பட்டியல் மட்டும் இணைக்கப்படும். சாதனத்தில் நீக்கிய அமர்வுகள் மீண்டும் தோன்றலாம்."
+    "Encrypted inventory merge only. Locally deleted sessions may return.": "மறையாக்கப்பட்ட பட்டியல் மட்டும் இணைக்கப்படும். சாதனத்தில் நீக்கிய அமர்வுகள் மீண்டும் தோன்றலாம்.",
+    "Photo covers the full shelf width": "படத்தில் அலமாரித் தட்டின் முழு அகலமும் தெரிகிறது",
+    "Possible changes": "சாத்தியமான மாற்றங்கள்"
   }
 }

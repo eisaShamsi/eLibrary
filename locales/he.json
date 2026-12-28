@@ -1572,7 +1572,7 @@
     "Finish inventory": "סיום ספירת המלאי",
     "Not observed": "לא נצפה",
     "Possible move": "העברה אפשרית",
-    "Titles and locations are saved locally without encryption or images. Check observed books before finishing.": "הכותרות והמיקומים נשמרים מקומית ללא הצפנה וללא תמונות. לפני הסיום יש לסמן את הספרים שנצפו.",
+    "Inventory is stored locally without encryption. Saving the photo is optional. Check observed books before finishing.": "המלאי נשמר במכשיר ללא הצפנה. שמירת תמונה היא אופציונלית. סמנו את הספרים שנצפו לפני הסיום.",
     "Room": "חדר",
     "Replace the open draft?": "להחליף את הטיוטה הפתוחה?",
     "Digital twin": "תאום דיגיטלי",
@@ -1581,6 +1581,8 @@
     "Depth": "עומק",
     "Shelf count": "מספר מדפים",
     "Average book thickness": "עובי ספר ממוצע",
-    "Encrypted inventory merge only. Locally deleted sessions may return.": "מיזוג מוצפן של המלאי בלבד. מפגשים שנמחקו מקומית עשויים להופיע שוב."
+    "Encrypted inventory merge only. Locally deleted sessions may return.": "מיזוג מוצפן של המלאי בלבד. מפגשים שנמחקו מקומית עשויים להופיע שוב.",
+    "Photo covers the full shelf width": "התמונה מציגה את מלוא רוחב המדף",
+    "Possible changes": "שינויים אפשריים"
   }
 }

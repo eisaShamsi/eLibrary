@@ -1572,7 +1572,7 @@
     "Finish inventory": "Inventarisatie afronden",
     "Not observed": "Niet waargenomen",
     "Possible move": "Mogelijk verplaatst",
-    "Titles and locations are saved locally without encryption or images. Check observed books before finishing.": "Titels en locaties worden lokaal opgeslagen zonder versleuteling of afbeeldingen. Vink de waargenomen boeken aan voordat je afrondt.",
+    "Inventory is stored locally without encryption. Saving the photo is optional. Check observed books before finishing.": "De inventaris wordt lokaal zonder versleuteling opgeslagen. Een foto is optioneel. Vink de waargenomen boeken aan voordat je afrondt.",
     "Room": "Ruimte",
     "Replace the open draft?": "Open concept vervangen?",
     "Digital twin": "Digitale tweeling",
@@ -1581,6 +1581,8 @@
     "Depth": "Diepte",
     "Shelf count": "Aantal planken",
     "Average book thickness": "Gemiddelde boekdikte",
-    "Encrypted inventory merge only. Locally deleted sessions may return.": "Alleen de versleutelde inventaris wordt samengevoegd. Lokaal verwijderde sessies kunnen terugkomen."
+    "Encrypted inventory merge only. Locally deleted sessions may return.": "Alleen de versleutelde inventaris wordt samengevoegd. Lokaal verwijderde sessies kunnen terugkomen.",
+    "Photo covers the full shelf width": "De foto toont de volledige breedte van de plank",
+    "Possible changes": "Mogelijke wijzigingen"
   }
 }

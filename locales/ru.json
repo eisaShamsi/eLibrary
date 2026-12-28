@@ -1572,7 +1572,7 @@
     "Finish inventory": "Завершить инвентаризацию",
     "Not observed": "Не замечено",
     "Possible move": "Возможное перемещение",
-    "Titles and locations are saved locally without encryption or images. Check observed books before finishing.": "Названия и места хранятся локально без шифрования и изображений. Перед завершением отметьте замеченные книги.",
+    "Inventory is stored locally without encryption. Saving the photo is optional. Check observed books before finishing.": "Опись хранится на устройстве без шифрования. Сохранение фото необязательно. Перед завершением отметьте замеченные книги.",
     "Room": "Комната",
     "Replace the open draft?": "Заменить открытый черновик?",
     "Digital twin": "Цифровой двойник",
@@ -1581,6 +1581,8 @@
     "Depth": "Глубина",
     "Shelf count": "Число полок",
     "Average book thickness": "Средняя толщина книги",
-    "Encrypted inventory merge only. Locally deleted sessions may return.": "Объединяется только зашифрованная опись. Удалённые на устройстве сеансы могут появиться снова."
+    "Encrypted inventory merge only. Locally deleted sessions may return.": "Объединяется только зашифрованная опись. Удалённые на устройстве сеансы могут появиться снова.",
+    "Photo covers the full shelf width": "На фото видна вся ширина полки",
+    "Possible changes": "Возможные изменения"
   }
 }

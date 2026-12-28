@@ -1572,7 +1572,7 @@
     "Finish inventory": "Tapusin ang imbentaryo",
     "Not observed": "Hindi nakita",
     "Possible move": "Posibleng nailipat",
-    "Titles and locations are saved locally without encryption or images. Check observed books before finishing.": "Lokal na sine-save ang mga pamagat at lokasyon nang walang encryption o larawan. Markahan ang mga nakitang aklat bago tapusin.",
+    "Inventory is stored locally without encryption. Saving the photo is optional. Check observed books before finishing.": "Lokal at walang encryption ang imbentaryo. Opsyonal ang larawan. Piliin ang mga nakitang aklat bago matapos.",
     "Room": "Silid",
     "Replace the open draft?": "Palitan ang bukas na draft?",
     "Digital twin": "Digital na kambal",
@@ -1581,6 +1581,8 @@
     "Depth": "Lalim",
     "Shelf count": "Bilang ng patungan",
     "Average book thickness": "Karaniwang kapal ng libro",
-    "Encrypted inventory merge only. Locally deleted sessions may return.": "Naka-encrypt na imbentaryo lang ang pagsasamahin. Maaaring bumalik ang mga session na binura sa device."
+    "Encrypted inventory merge only. Locally deleted sessions may return.": "Naka-encrypt na imbentaryo lang ang pagsasamahin. Maaaring bumalik ang mga session na binura sa device.",
+    "Photo covers the full shelf width": "Kita sa larawan ang buong lapad ng istante",
+    "Possible changes": "Mga posibleng pagbabago"
   }
 }
