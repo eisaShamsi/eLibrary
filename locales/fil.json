@@ -1584,6 +1584,9 @@
     "Encrypted inventory merge only. Locally deleted sessions may return.": "Naka-encrypt na imbentaryo lang ang pagsasamahin. Maaaring bumalik ang mga session na binura sa device.",
     "Photo covers the full shelf width": "Kita sa larawan ang buong lapad ng istante",
     "Possible changes": "Mga posibleng pagbabago",
-    "Book thickness": "Kapal ng aklat"
+    "Book thickness": "Kapal ng aklat",
+    "Verify title": "Suriin ang pamagat",
+    "Match score": "Iskor ng pagtutugma",
+    "No unique match": "Walang natatanging tugma"
   }
 }

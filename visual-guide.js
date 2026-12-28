@@ -1,3 +1,4 @@
+import { verifySpines } from "./spine-verify.js";
 // Horizontal positions are measured from the physical left in thousandths.
 export function gaps(spans, width, mm) {
   if (!(mm > 0 && width > 0) || !spans.length || spans.some((s) => !s))
@@ -113,7 +114,74 @@ export function startGuide({ panel, signal, t, img, span, title }) {
     closed = false,
     prior,
     streak = 0;
+  const verify = document.createElement("button"),
+    snap = document.createElement("canvas");
+  verify.className = "verifyTitle";
+  verify.type = "button";
+  verify.disabled = true;
+  const checkLabel = t("تحقّق من العنوان|Verify title") + " · OCR";
+  verify.textContent = checkLabel;
+  snap.hidden = true;
+  video.after(snap);
+  box.append(verify);
+  const task = new AbortController();
+  verify.onclick = async () => {
+    if (!snap.hidden) {
+      snap.width = 0;
+      snap.hidden = true;
+      video.hidden = false;
+      status.textContent = hint;
+      verify.textContent = checkLabel;
+      return;
+    }
+    if (video.readyState < 2) return;
+    const scale = Math.min(
+      2,
+      2000 / Math.max(video.videoWidth, video.videoHeight),
+    );
+    snap.width = Math.round(scale * video.videoWidth);
+    snap.height = Math.round(scale * video.videoHeight);
+    snap
+      .getContext("2d", { willReadFrequently: true })
+      .drawImage(video, 0, 0, snap.width, snap.height);
+    streak = 0;
+    prior = null;
+    mark.hidden = true;
+    video.hidden = true;
+    snap.hidden = false;
+    verify.disabled = true;
+    const reading = t("قراءة محلية…|Reading locally…");
+    status.textContent = reading;
+    try {
+      const result = await verifySpines({
+        snap,
+        img,
+        span,
+        title,
+        ...panel.closest("#shelfImport").spineReader(),
+        signal: task.signal,
+        progress: (i, n) => (status.textContent = reading + " " + i + "/" + n),
+      });
+      if (closed) return;
+      status.textContent = result
+        ? result.line.title +
+          " · " +
+          t("درجة المطابقة|Match score") +
+          " " +
+          Math.round(result.score * 100) +
+          "/100 · " +
+          t("مراجعة|Review")
+        : t("لا توجد مطابقة فريدة|No unique match");
+    } catch {
+      status.textContent = t("لم تُقرأ عناوين واضحة|No readable titles");
+    } finally {
+      verify.disabled = false;
+      verify.textContent = t("استئناف|Resume");
+    }
+  };
   function close() {
+    task.abort();
+    snap.width = 0;
     closed = true;
     clearTimeout(timer);
     stream?.getTracks().forEach((track) => track.stop());
@@ -168,10 +236,15 @@ export function startGuide({ panel, signal, t, img, span, title }) {
     video.srcObject = stream;
     await Promise.all([img.decode(), video.play()]);
     if (closed) return;
+    verify.disabled = false;
     const ref = sample(img);
     function frame() {
       if (closed) return;
       try {
+        if (!snap.hidden) {
+          timer = setTimeout(frame, 200);
+          return;
+        }
         const match =
           video.readyState >= 2 ? locate(ref, sample(video), span) : null;
         streak =

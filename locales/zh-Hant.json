@@ -1584,6 +1584,9 @@
     "Encrypted inventory merge only. Locally deleted sessions may return.": "只合併加密的盤點紀錄。在本機刪除的紀錄可能重新出現。",
     "Photo covers the full shelf width": "照片顯示書架的完整寬度",
     "Possible changes": "可能的變化",
-    "Book thickness": "書本厚度"
+    "Book thickness": "書本厚度",
+    "Verify title": "核對書名",
+    "Match score": "相符分數",
+    "No unique match": "無法確定唯一相符項目"
   }
 }

@@ -1584,6 +1584,9 @@
     "Encrypted inventory merge only. Locally deleted sessions may return.": "എൻക്രിപ്റ്റ് ചെയ്ത കണക്കെടുപ്പ് മാത്രം ലയിപ്പിക്കും. ഉപകരണത്തിൽ നീക്കിയ സെഷനുകൾ വീണ്ടും വന്നേക്കാം.",
     "Photo covers the full shelf width": "ചിത്രത്തിൽ തട്ടിന്റെ മുഴുവൻ വീതിയും കാണാം",
     "Possible changes": "സാധ്യമായ മാറ്റങ്ങൾ",
-    "Book thickness": "പുസ്തകത്തിന്റെ കനം"
+    "Book thickness": "പുസ്തകത്തിന്റെ കനം",
+    "Verify title": "ശീർഷകം പരിശോധിക്കുക",
+    "Match score": "പൊരുത്തത്തിന്റെ സ്കോർ",
+    "No unique match": "ഒറ്റ പൊരുത്തം കണ്ടെത്തിയില്ല"
   }
 }

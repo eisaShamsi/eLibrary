@@ -1584,6 +1584,9 @@
     "Encrypted inventory merge only. Locally deleted sessions may return.": "Hanya inventori tersulit digabungkan. Sesi yang dipadam pada peranti mungkin muncul semula.",
     "Photo covers the full shelf width": "Foto menunjukkan keseluruhan lebar rak",
     "Possible changes": "Kemungkinan perubahan",
-    "Book thickness": "Ketebalan buku"
+    "Book thickness": "Ketebalan buku",
+    "Verify title": "Semak tajuk",
+    "Match score": "Skor padanan",
+    "No unique match": "Tiada padanan unik"
   }
 }

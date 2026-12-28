@@ -1584,6 +1584,9 @@
     "Encrypted inventory merge only. Locally deleted sessions may return.": "暗号化された蔵書点検データのみ統合します。端末で削除した記録が再表示される場合があります。",
     "Photo covers the full shelf width": "写真に棚の横幅全体が写っています",
     "Possible changes": "変化の可能性",
-    "Book thickness": "本の厚さ"
+    "Book thickness": "本の厚さ",
+    "Verify title": "書名を確認",
+    "Match score": "一致度",
+    "No unique match": "候補を特定できません"
   }
 }

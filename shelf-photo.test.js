@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { rankSpines, appearance } from "./spine-verify.js";
 import { gaps } from "./visual-guide.js";
 import { preview } from "vite";
 import { chromium } from "playwright";
@@ -56,6 +57,19 @@ assert.deepEqual(
   [],
 );
 assert.deepEqual(gaps([null], 30, 20), []);
+const sampleRow = {
+  box: 1,
+  lines: [{ title: "Astronorny", confidence: 91 }],
+  appearance: 0.95,
+};
+assert.equal(rankSpines("Astronomy", [sampleRow]).box, 1);
+assert.equal(rankSpines("Astronomy", [sampleRow, sampleRow]), null);
+assert.equal(
+  rankSpines("Astronomy", [{ ...sampleRow, appearance: 0.05 }]),
+  null,
+);
+assert.equal(rankSpines("علم الفلك", [sampleRow]), null);
+assert.equal(appearance([10, 20, 30, 255], [40, 50, 60, 255]), 1);
 const server = await preview({
   base: "/eLibrary/",
   preview: { host: "127.0.0.1", port: 0 },
@@ -214,6 +228,8 @@ try {
       navigator.mediaDevices.getUserMedia = async () =>
         (window.testStream = canvas.captureStream(10));
     });
+    await p.selectOption("#spineLang select >> nth=0", ar ? "ara" : "eng");
+    await p.selectOption("#spineLang select >> nth=1", "");
     await p.click(".findSpine");
     await p.waitForSelector(".liveLocator i:visible");
     await p.evaluate(() => window.paint(1));
@@ -226,9 +242,18 @@ try {
       await p.innerText(".liveLocator small"),
       /انتقال محتمل|Possible move/,
     );
+    async function verify() {
+      await p.click(".verifyTitle");
+      await p.waitForSelector(".verifyTitle:enabled", { timeout: 120000 });
+      return p.innerText(".liveLocator small");
+    }
+    assert.match(await verify(), /\d+\/100/);
+    await p.click(".verifyTitle");
     await p.evaluate(() => window.paint(2));
+    await p.waitForTimeout(700);
     await p.waitForSelector(".liveLocator i", { state: "hidden" });
-    await p.click(".liveLocator button");
+    assert.match(await verify(), /لا توجد مطابقة فريدة|No unique match/);
+    await p.click(".liveLocator button:first-of-type");
     assert.equal(
       await p.evaluate(() => window.testStream.getTracks()[0].readyState),
       "ended",
@@ -246,7 +271,7 @@ try {
         new Promise((resolve) => (window.late = resolve));
     });
     await p.click(".findSpine");
-    await p.click(".liveLocator button");
+    await p.click(".liveLocator button:first-of-type");
     await p.evaluate(() =>
       window.late(
         (window.testStream = document.createElement("canvas").captureStream(1)),

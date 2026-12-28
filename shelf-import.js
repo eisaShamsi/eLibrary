@@ -103,7 +103,11 @@ async function readLines(
     for (const block of data.blocks || [])
       for (const paragraph of block.paragraphs)
         for (const line of paragraph.lines) {
-          const title = line.text.trim().replace(/\s+/gu, " ");
+          // Decorative bands are often read as bars around a rotated title.
+          const raw = spine
+            ? line.text.replace(/^[\s|│┃]+|[\s|│┃]+$/gu, "")
+            : line.text;
+          const title = raw.trim().replace(/\s+/gu, " ");
           if (
             line.confidence >= 45 &&
             (/\p{L}/u.test(title) || (spine && isbnOf(title))) &&
@@ -274,6 +278,7 @@ export function shelfImport(panel, t, library, existing, save, options = {}) {
   find("#shelfCamera").onclick = () => find("#takeShelf").click();
   find("#shelfChoose").onclick = () => find("#shelfUpload").click();
   const languages = languagePicker(find("#spineLang"), t);
+  root.spineReader = () => ({ languages: languages(), read: readSpine });
   const text = find("textarea"),
     skip = find("#skipShelf"),
     status = find("#stillStatus"),
@@ -537,7 +542,7 @@ export function shelfImport(panel, t, library, existing, save, options = {}) {
     add.disabled = busy || !books.length;
   }
   function lock(value) {
-    if(value)stopGuide();
+    if (value) stopGuide();
     busy = value;
     root
       .querySelectorAll("input,select,textarea,button")

@@ -115,12 +115,28 @@ export function shelfLayout(source, rotated) {
       .getImageData(0, 0, canvas.width, canvas.height);
   let frame = pixels(source),
     boxes = detectSpines(frame);
-  if (!boxes.length) {
+  // Aligned decorations on stacked books can look like two long seams.
+  // Compare how much of each view is covered by plausible narrow spines.
+  const coverage = (regions, image) =>
+    regions.reduce(
+      (sum, b) => sum + (b.width <= image.height * 0.34 ? b.width : 0),
+      0,
+    ) / image.width;
+  const upright = coverage(boxes, frame);
+  if (upright < 0.7) {
     rotateShelf(rotated, source);
     const other = pixels(rotated);
-    boxes = detectSpines(other);
-    if (boxes.length)
-      return { frame: other, boxes, stacked: true, source: rotated };
+    const horizontal = detectSpines(other);
+    if (
+      horizontal.length &&
+      (!boxes.length || coverage(horizontal, other) > upright + 0.15)
+    )
+      return {
+        frame: other,
+        boxes: horizontal,
+        stacked: true,
+        source: rotated,
+      };
   }
   return { frame, boxes, stacked: false, source };
 }

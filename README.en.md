@@ -8,7 +8,7 @@ Keep separate libraries for home and work. Search both at once, link translation
 
 ## RIWAQ 2.0 beta · Version and build
 
-Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.33` identifies the thirty-third beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
+Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.34` identifies the thirty-fourth beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
 
 - Young reader shows up to four covers per page. Pick **My books**, **Read** or **Listen**, then tap a cover. The gear lets you return to the full interface. This layout does not enforce parental controls.
 
@@ -331,3 +331,7 @@ Photos are optional. The browser keeps the latest two per shelf without addition
 Search Digital twin and select a spine marked in the current inventory photo. Choose Scan with camera and align the shelf with the reference. RIWAQ compares spine colours and patterns on the device. It flags a possible move if the spine shifts against a similar background. Verify the title yourself. Live frames are discarded and records stay unchanged.
 
 Use Shelf map to navigate rooms, cabinets and shelves. Enter the book thickness in millimetres to highlight contiguous gaps in calibrated images. Verify width, height and depth in person. [Illustrated guide, page 55](https://riwaqelibrary.ae/guide/en/Riwaq-User-Guide.pdf#page=55).
+
+### Title verification in Beta 34
+
+Select the spine language in Import from shelf photo. Find a mapped book in Digital twin, choose Scan with camera and select Verify title to freeze a local frame. The camera stays on until stopped. RIWAQ examines one row or horizontal stack, scoring title similarity, OCR confidence and spine appearance. Close candidates remain unresolved. Treat the score as a review aid, not a probability. The separate live inventory OCR value measures recognition confidence alone. [Guide, page 59](https://riwaqelibrary.ae/guide/en/Riwaq-User-Guide.pdf#page=59).

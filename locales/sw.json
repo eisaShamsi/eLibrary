@@ -1584,6 +1584,9 @@
     "Encrypted inventory merge only. Locally deleted sessions may return.": "Orodha iliyosimbwa pekee itaunganishwa. Vipindi vilivyofutwa kwenye kifaa vinaweza kurudi.",
     "Photo covers the full shelf width": "Picha inaonyesha upana wote wa rafu",
     "Possible changes": "Mabadiliko yanayowezekana",
-    "Book thickness": "Unene wa kitabu"
+    "Book thickness": "Unene wa kitabu",
+    "Verify title": "Thibitisha kichwa",
+    "Match score": "Alama ya ulinganifu",
+    "No unique match": "Hakuna ulinganifu wa kipekee"
   }
 }

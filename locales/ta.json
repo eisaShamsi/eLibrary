@@ -1584,6 +1584,9 @@
     "Encrypted inventory merge only. Locally deleted sessions may return.": "மறையாக்கப்பட்ட பட்டியல் மட்டும் இணைக்கப்படும். சாதனத்தில் நீக்கிய அமர்வுகள் மீண்டும் தோன்றலாம்.",
     "Photo covers the full shelf width": "படத்தில் அலமாரித் தட்டின் முழு அகலமும் தெரிகிறது",
     "Possible changes": "சாத்தியமான மாற்றங்கள்",
-    "Book thickness": "புத்தகத்தின் தடிமன்"
+    "Book thickness": "புத்தகத்தின் தடிமன்",
+    "Verify title": "தலைப்பைச் சரிபார்",
+    "Match score": "பொருத்த மதிப்பெண்",
+    "No unique match": "தனித்த பொருத்தம் இல்லை"
   }
 }

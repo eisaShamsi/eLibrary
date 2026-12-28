@@ -1584,6 +1584,9 @@
     "Encrypted inventory merge only. Locally deleted sessions may return.": "केवल सूची का एन्क्रिप्टेड विलय होता है। स्थानीय रूप से हटाए गए सत्र फिर दिख सकते हैं।",
     "Photo covers the full shelf width": "फ़ोटो में शेल्फ़ की पूरी चौड़ाई दिखती है",
     "Possible changes": "संभावित बदलाव",
-    "Book thickness": "पुस्तक की मोटाई"
+    "Book thickness": "पुस्तक की मोटाई",
+    "Verify title": "शीर्षक जाँचें",
+    "Match score": "मिलान अंक",
+    "No unique match": "एक विशिष्ट मिलान नहीं मिला"
   }
 }

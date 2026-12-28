@@ -1584,6 +1584,9 @@
     "Encrypted inventory merge only. Locally deleted sessions may return.": "รวมเฉพาะข้อมูลตรวจนับที่เข้ารหัส เซสชันที่ลบในเครื่องอาจกลับมา",
     "Photo covers the full shelf width": "ภาพแสดงความกว้างทั้งหมดของชั้นวาง",
     "Possible changes": "การเปลี่ยนแปลงที่อาจเกิดขึ้น",
-    "Book thickness": "ความหนาของหนังสือ"
+    "Book thickness": "ความหนาของหนังสือ",
+    "Verify title": "ตรวจสอบชื่อเรื่อง",
+    "Match score": "คะแนนความตรงกัน",
+    "No unique match": "ไม่พบรายการที่ตรงกันเพียงรายการเดียว"
   }
 }

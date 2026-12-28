@@ -29,7 +29,12 @@ function signature(frame, box) {
 }
 function distance(a, b) {
   let sum = 0;
-  for (let i = 0; i < a.length; i++) sum += Math.abs(a[i] - b[i]);
+  const exposure = Math.max(
+    -18,
+    Math.min(18, a.reduce((v, x, i) => v + x - b[i], 0) / a.length),
+  );
+  for (let i = 0; i < a.length; i++)
+    sum += Math.abs(a[i] - b[i] - exposure) + Math.abs(exposure) * 0.35;
   return sum / a.length;
 }
 export function followSpines(previous, frame, boxes) {
@@ -242,7 +247,12 @@ export function liveShelf({
         id.book.state = state;
         [id.symbol, id.color] = states[state];
         if (key) run.names.add(key);
-        latest.textContent = id.symbol + " " + (title || t("مراجعة|Review"));
+        const best = id.book.lines[0];
+        latest.textContent =
+          id.symbol +
+          " " +
+          (best?.title || t("مراجعة|Review")) +
+          (best ? " · OCR " + Math.round(best.confidence) + "/100" : "");
       }
       run.flush();
       run.reading = false;

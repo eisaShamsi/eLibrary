@@ -1584,6 +1584,9 @@
     "Encrypted inventory merge only. Locally deleted sessions may return.": "Somente o inventário criptografado é mesclado. Sessões excluídas localmente podem voltar.",
     "Photo covers the full shelf width": "A foto mostra toda a largura da prateleira",
     "Possible changes": "Possíveis alterações",
-    "Book thickness": "Espessura do livro"
+    "Book thickness": "Espessura do livro",
+    "Verify title": "Verificar título",
+    "Match score": "Pontuação de correspondência",
+    "No unique match": "Sem correspondência única"
   }
 }

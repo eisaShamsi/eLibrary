@@ -1584,6 +1584,9 @@
     "Encrypted inventory merge only. Locally deleted sessions may return.": "Yalnızca şifrelenmiş envanter birleştirilir. Cihazda silinen oturumlar yeniden görünebilir.",
     "Photo covers the full shelf width": "Fotoğraf rafın tüm genişliğini gösteriyor",
     "Possible changes": "Olası değişiklikler",
-    "Book thickness": "Kitap kalınlığı"
+    "Book thickness": "Kitap kalınlığı",
+    "Verify title": "Başlığı doğrula",
+    "Match score": "Eşleşme puanı",
+    "No unique match": "Tek bir eşleşme bulunamadı"
   }
 }

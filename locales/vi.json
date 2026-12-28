@@ -1584,6 +1584,9 @@
     "Encrypted inventory merge only. Locally deleted sessions may return.": "Chỉ hợp nhất kiểm kê đã mã hóa. Phiên đã xóa trên thiết bị có thể xuất hiện lại.",
     "Photo covers the full shelf width": "Ảnh hiển thị toàn bộ chiều rộng của kệ",
     "Possible changes": "Thay đổi có thể xảy ra",
-    "Book thickness": "Độ dày sách"
+    "Book thickness": "Độ dày sách",
+    "Verify title": "Xác minh tiêu đề",
+    "Match score": "Điểm khớp",
+    "No unique match": "Không có kết quả khớp duy nhất"
   }
 }

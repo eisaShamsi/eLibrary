@@ -1584,6 +1584,9 @@
     "Encrypted inventory merge only. Locally deleted sessions may return.": "Alleen de versleutelde inventaris wordt samengevoegd. Lokaal verwijderde sessies kunnen terugkomen.",
     "Photo covers the full shelf width": "De foto toont de volledige breedte van de plank",
     "Possible changes": "Mogelijke wijzigingen",
-    "Book thickness": "Boekdikte"
+    "Book thickness": "Boekdikte",
+    "Verify title": "Titel controleren",
+    "Match score": "Overeenkomstscore",
+    "No unique match": "Geen unieke overeenkomst"
   }
 }
