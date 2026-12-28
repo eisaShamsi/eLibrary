@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import assert from "node:assert/strict";
 import { rankSpines, appearance } from "./spine-verify.js";
 import { gaps } from "./visual-guide.js";
@@ -127,44 +128,29 @@ try {
     await p.click("#tSave");
     await p.waitForSelector("#spatialPanel[aria-busy=false] .photoPick");
     async function upload(second) {
-      const png = await p.evaluate(
-        ({ titles, second }) => {
+      // Keep the OCR input identical on hosts with different fallback fonts.
+      const png = await readFile("fixtures/spines-" + lang + ".png");
+      let buffer = png;
+      if (second) {
+        const changed = await p.evaluate(async (data) => {
+          const img = new Image();
+          img.src = "data:image/png;base64," + data;
+          await img.decode();
           const c = document.createElement("canvas");
-          c.width = 1000;
-          c.height = 540;
-          const g = c.getContext("2d");
-          g.fillStyle = "#16151c";
-          g.fillRect(0, 0, 1000, 540);
-          titles.forEach((title, i) => {
-            g.save();
-            g.translate(10 + 150 * i, 0);
-            g.fillStyle = [
-              "#804237",
-              "#1a5261",
-              "#977338",
-              second ? "#29685b" : "#803147",
-              "#28345b",
-              "#396634",
-            ][i];
-            g.fillRect(0, 0, 147, 540);
-            g.fillStyle = "#edce88";
-            for (const y of [25, 34, 477, 486]) g.fillRect(10, y, 126, 3);
-            g.translate(74, 252);
-            g.rotate(-Math.PI / 2);
-            g.fillStyle = "#fff7da";
-            g.textAlign = "center";
-            g.font = "bold 38px serif";
-            g.fillText(title, 0, 12, 375);
-            g.restore();
-          });
+          c.width = img.width;
+          c.height = img.height;
+          const ctx = c.getContext("2d");
+          ctx.drawImage(img, 0, 0);
+          ctx.fillStyle = "#29685b";
+          ctx.fillRect(460, 0, 147, 540);
           return c.toDataURL().split(",")[1];
-        },
-        { titles, second },
-      );
+        }, png.toString("base64"));
+        buffer = Buffer.from(changed, "base64");
+      }
       await p.setInputFiles(".photoPanel input[type=file]", {
         name: "shelf.png",
         mimeType: "image/png",
-        buffer: Buffer.from(png, "base64"),
+        buffer,
       });
       await p.waitForSelector(".photoSave");
     }
