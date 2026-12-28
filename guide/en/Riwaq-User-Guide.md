@@ -58,6 +58,8 @@ Gold outlines mark the controls used in each step. Screenshots show the English 
 
 - [Visual navigation · Beta 33](#ch24)
 
+- [Title verification · Beta 34](#ch25)
+
 <a id="ch1"></a>
 
 ## Getting started
@@ -927,3 +929,47 @@ Astronomy appears second from the left in the saved picture and fifth in the sim
 Verify the title and edition on the shelf. Once confirmed, stop the camera, complete a new inventory and attach an updated picture. The comparison leaves inventory and catalog records unchanged.
 
 > Similar or narrow spines and reflections can hide the outline or produce an incorrect match. A missing outline does not establish that the book is gone.
+
+<a id="ch25"></a>
+
+## Title verification · Beta 34
+
+### 1. Choose the text language and book
+
+Open Import from shelf photo and select the language printed on the books. Add a second language if needed. Open Shelf map and Digital twin. Search for a title with a marked spine in the current inventory picture.
+
+![Choose the text language and book](https://riwaqelibrary.ae/guide/en/images/vision34-1.png)
+
+If several books match, select the intended spine. Check the title on Scan with camera. This example uses Astronomy on a simulated shelf.
+
+> The reader uses the language selected on the import screen. The first use may require a language file download.
+
+### 2. Freeze a view for verification
+
+Start the camera search. If the bindings look alike or the order has changed, wait for legible lettering and choose Verify title. The live outline can be absent when you start this check.
+
+![Freeze a view for verification](https://riwaqelibrary.ae/guide/en/images/vision34-2.png)
+
+Frame one row or a single horizontal stack with visible spine boundaries. RIWAQ attempts to compensate for slight tilt and rotate a stack for reading. The counter shows which spine is being read and the total.
+
+> The picture freezes while the camera remains on. Choose Stop camera to cancel. The device processes the frame locally and discards it without adding it to photo history.
+
+### 3. Read the match score
+
+A gold outline marks the candidate in the frozen picture. Astronomy is now fifth from the left. Compare the displayed text with the actual spine and check the author and edition.
+
+![Read the match score](https://riwaqelibrary.ae/guide/en/images/vision34-3.png)
+
+The score out of 100 combines title similarity, text recognition confidence and spine appearance. Use it as a review aid. It is not a probability of correct identification. Choose Resume to return to video.
+
+> During live inventory the OCR number refers to text recognition alone. Hold still until markers appear, then pan slowly to the next section.
+
+### 4. Resolve similar copies
+
+This view contains two identical spines. No unique match appears when the candidates are too close or evidence is weak. You may also see this message if the reader cannot separate the spines.
+
+![Resolve similar copies](https://riwaqelibrary.ae/guide/en/images/vision34-4.png)
+
+Choose Resume. Move closer, reduce glare and check the text language. Try a smaller group of books. For two similar copies, check the ISBN and edition yourself.
+
+> Stop the camera after review. Verification leaves stored titles and locations unchanged and never merges copies.
