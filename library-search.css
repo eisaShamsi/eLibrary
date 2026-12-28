@@ -119,3 +119,16 @@
   border-block-start: 1px solid var(--border);
   padding: 0.4rem;
 }
+
+.indexAudit {
+  display: grid;
+  gap: .55rem;
+  overflow-wrap: anywhere;
+}
+.indexAudit ol {
+  max-height: 15rem;
+  overflow: auto;
+  padding-inline-start: 2rem;
+}
+.indexAudit li { padding-block: .35rem; }
+.indexAudit small { display: block; margin-block: .35rem; }

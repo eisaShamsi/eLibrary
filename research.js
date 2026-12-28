@@ -1,3 +1,4 @@
+import { indexAudit } from "./index-audit.js";
 import "./library-search.css";
 import {
   researchDB as db,
@@ -218,6 +219,45 @@ export function indexPanel(root, t, selected, onReset) {
     build.before(hint);
     status.after(bar, log);
   }
+  const retry = document.createElement("button");
+  retry.type = "button";
+  retry.id = "retryIndex";
+  retry.hidden = true;
+  const audit = direct
+    ? indexAudit(
+        t,
+        countText,
+        () => planIndex(selected(), format.value).files,
+        async (work) => {
+          if (controller) return;
+          controller = new AbortController();
+          const controls = [
+            ...panel.querySelectorAll(
+              "button:enabled,select:enabled,input:enabled",
+            ),
+          ].filter((el) => el !== stop);
+          for (const el of controls) el.disabled = true;
+          stop.hidden = stop.disabled = false;
+          stop.textContent = t("إيقاف الفحص|Stop check");
+          try {
+            await work(controller.signal);
+          } finally {
+            controller = null;
+            for (const el of controls) el.disabled = false;
+            stop.hidden = true;
+            stop.textContent = t(
+              "إيقاف بعد الصفحة الحالية|Stop after current page",
+            );
+            refresh();
+          }
+        },
+        (subset) => runBatch(subset),
+      )
+    : null;
+  if (audit) {
+    queue.after(audit.ui);
+    build.after(retry);
+  }
   let previewId = 0;
   const refresh = async () => {
     const revision = ++previewId;
@@ -230,6 +270,16 @@ export function indexPanel(root, t, selected, onReset) {
         countText(missing),
     ].join(" · ");
     build.disabled = !files.length;
+    if (audit) {
+      audit.ui.hidden = !files.length;
+      const n = files.filter((b) => failedHashes.has(b.digital.hash)).length;
+      retry.hidden = !n;
+      retry.textContent =
+        t("إعادة محاولة المتعذّر فقط|Retry failed files only") +
+        " (" +
+        countText(n) +
+        ")";
+    }
     if (!files.length) {
       plan.textContent +=
         " · " +
@@ -254,7 +304,10 @@ export function indexPanel(root, t, selected, onReset) {
   panel.ontoggle = () => {
     if (panel.open && !controller && !manage) refresh();
   };
-  format.onchange = refresh;
+  format.onchange = () => {
+    audit?.reset();
+    refresh();
+  };
   root.querySelector("form").addEventListener("input", () => {
     if (panel.open && !controller) refresh();
   });
@@ -278,6 +331,7 @@ export function indexPanel(root, t, selected, onReset) {
         !(await exclusiveIndex(async () => {
           await clearProgress();
           await db.files.clear();
+          audit?.reset();
           log.replaceChildren();
           if (!manage) refresh();
           bar.hidden = true;
@@ -289,9 +343,14 @@ export function indexPanel(root, t, selected, onReset) {
       status.textContent = failure;
     }
   };
-  build.onclick = async () => {
+  build.onclick = () => runBatch();
+  retry.onclick = () => runBatch(new Set(failedHashes));
+  const runBatch = async (subset) => {
+    if (controller) return;
     onReset();
-    const { files } = planIndex(selected(), format.value);
+    audit?.reset();
+    const { files: all } = planIndex(selected(), format.value);
+    const files = subset ? all.filter((b) => subset.has(b.digital.hash)) : all;
     const defaults = check.checked ? languages() : [],
       guess = auto.checked,
       cap = Number(limit.value) || Infinity;
@@ -318,6 +377,8 @@ export function indexPanel(root, t, selected, onReset) {
       quota = false;
     const controls = [
       build,
+      retry,
+      ...(audit ? audit.ui.querySelectorAll("button,input") : []),
       clear,
       check,
       ...picker.querySelectorAll("select,input"),

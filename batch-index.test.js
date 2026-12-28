@@ -150,6 +150,50 @@ try {
   assert.equal(await count("riwaq-research", "files"), 0);
   await p.click("#close");
   assert.equal(await p.locator(".card").count(), 12);
+  const original = {
+    name: "unique.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("Unique original text for the readiness check"),
+  };
+  await p.click("#digitalAdd");
+  await p.uncheck("#digitalCopy");
+  await p.setInputFiles("#digitalFiles", original);
+  await p.click("#digitalDone");
+  await p.waitForSelector(".card:nth-child(13)");
+  await p.reload();
+  await p.click("[data-kind=digital]");
+  await p.click("#indexLibrary");
+  await p.click("#auditIndex");
+  await p.waitForSelector("#relinkIndex:enabled");
+  assert.match(await p.innerText(".indexAudit strong"), /متاح 12.*غير متاح 1/);
+  await p.click("#readyIndex");
+  await p.waitForSelector("#buildIndex:enabled");
+  assert.equal(await count("riwaq-research", "files"), 12);
+  await run();
+  await p.waitForSelector("#retryIndex");
+  await p.click("#auditIndex");
+  await p.waitForSelector("#relinkIndex:enabled");
+  await p.setInputFiles("#auditFiles", {
+    ...original,
+    buffer: Buffer.alloc(original.buffer.length, 65),
+  });
+  await p.waitForSelector('.indexAudit [aria-live]:has-text("0 / 1")');
+  await p.setInputFiles("#auditFiles", { ...original, name: "renamed.txt" });
+  await p.waitForSelector("#relinkIndex", { state: "hidden" });
+  assert.match(await p.innerText(".indexAudit strong"), /متاح 13/);
+  await p.click("#retryIndex");
+  await p.waitForSelector("#buildIndex:enabled");
+  assert.match(await p.innerText(status), /1\s*\/\s*1/);
+  assert.equal(await count("riwaq-research", "files"), 13);
+  await p.reload();
+  await p.click("[data-kind=digital]");
+  await p.click("#indexLibrary");
+  await p.click("#auditIndex");
+  await p.waitForSelector("#relinkIndex:enabled");
+  assert.match(
+    await p.innerText(".indexAudit strong"),
+    /غير متاح وله فهرس محلي 1/,
+  );
   assert.deepEqual(errors, []);
   assert.deepEqual(leaks, []);
   console.log(

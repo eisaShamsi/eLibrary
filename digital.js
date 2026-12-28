@@ -599,3 +599,12 @@ export async function checkFile(d, signal) {
     return "unavailable";
   }
 }
+
+// Never persist a replacement or infer identity from a filename.
+export async function relinkForSession(file, missing, signal) {
+  const hash = await digest(file, signal);
+  signal.throwIfAborted();
+  if (missing.get(hash)?.digital.bytes !== file.size) return;
+  session.set(hash, file);
+  return hash;
+}

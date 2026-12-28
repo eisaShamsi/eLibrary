@@ -8,7 +8,7 @@ Keep separate libraries for home and work. Search both at once, link translation
 
 ## RIWAQ 2.0 beta · Version and build
 
-Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.19` identifies the nineteenth beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
+Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.20` identifies the twentieth beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
 
 - Young reader shows up to four covers per page. Pick **My books**, **Read** or **Listen**, then tap a cover. The gear lets you return to the full interface. This layout does not enforce parental controls.
 
@@ -64,6 +64,8 @@ The encrypted file includes catalog records, saved covers, library cards, shelf 
 5. Check the counts of unreadable files or pages and pages without text. Relink original files as needed. Search does not download store books or run automatic OCR. Save OCR text in contents or notes to make it searchable. PDF pages are matched individually. TXT and EPUB phrases can span two adjacent reader pages.
 
 ### Batch text indexing
+
+Use **Check file readiness** to verify the selected format locally before indexing. File details list inaccessible originals first and show whether a local index remains. Choose **Index available files only**, or **Relink files** and select originals together. Matching uses content and size, even after renaming. Links last until reload. Store links and records without a file fingerprint need a supported original first. **Retry failed files only** targets failures in the open dialog within the current format and batch limit.
 
 1. In a single library, open the digital tab and choose **Index current library**. This includes the entire current library regardless of display filters. For a filtered subset open **Search inside books and references** instead. Choose PDF, EPUB, TXT or all three.
 2. Check unique files and how many lack a local index. Identical files share one index. Link a supported local file for URL-only items. No store downloads are attempted. Records remain searchable even when their files are unavailable.
