@@ -313,3 +313,12 @@ dialog.digitalReader {
     flex: 1 0 100%;
   }
 }
+
+#folderWatch { overflow-wrap: anywhere; }
+#folderWatch > div > section {
+  margin-block: 1rem;
+  padding-block: 1rem;
+  border-top: 1px solid currentColor;
+}
+#folderWatch small, #folderWatch b { display: block; margin-block: .5rem; }
+#folderWatch button { margin: .2rem; max-width: 100%; }

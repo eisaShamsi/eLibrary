@@ -131,6 +131,12 @@ async function buildFile(d, langs, signal, progress, getWorker, previous) {
   if (d.format === "PDF") await discardProgress(d.hash);
   return row;
 }
+export async function indexDiscovered(d, signal) {
+  const acquired = await exclusiveIndex(async () => {
+    if (!(await cached(d))) await buildFile(d, [], signal, () => {});
+  });
+  if (!acquired) throw Error("busy");
+}
 export function startBatch(open, t, books) {
   open(
     t("فهرسة المكتبة الحالية|Index current library"),

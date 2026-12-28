@@ -36,6 +36,11 @@ async function saveChunks(file, hash, name, signal) {
     await local.files.put({ hash, name, chunked: true });
   });
 }
+async function storedFile(hash) {
+  const manual = await local.files.get(hash);
+  if (manual || !localStorage.riwaqFolders) return manual;
+  return (await import("./folder-store.js")).folderFile(hash);
+}
 async function localFile(item) {
   if (item?.chunked) {
     const chunks = await local.parts.where("hash").equals(item.hash).toArray();
@@ -375,7 +380,7 @@ export function digitalAccess(b, t, area, references, readingOnly = false) {
   area.innerHTML = `<div class="digitalActions"><button type="button" class="primary" id="digitalOpen">${t(medium(b) === "2" ? "استماع|Listen" : "فتح الكتاب|Open book")} · ${d.format}</button><button type="button" id="digitalRelink">${t("إعادة الربط|Relink")}</button></div><input type="file" hidden accept=".${d.format.toLowerCase()}"><small role="status"></small>`;
   const input = area.querySelector("input"),
     status = area.querySelector("small");
-  let stored = local.files.get(d.hash).catch(() => null);
+  let stored = storedFile(d.hash).catch(() => null);
   const forget = document.createElement("button");
   forget.type = "button";
   forget.textContent = t("فصل الملف المحلي|Forget local file");
@@ -395,6 +400,8 @@ export function digitalAccess(b, t, area, references, readingOnly = false) {
         await local.parts.where("hash").equals(d.hash).delete();
         await local.files.delete(d.hash);
       });
+      if (localStorage.riwaqFolders)
+        await (await import("./folder-store.js")).forgetFolderFile(d.hash);
       session.delete(d.hash);
       stored = Promise.resolve(null);
       forget.hidden = true;
@@ -448,7 +455,7 @@ export function digitalAccess(b, t, area, references, readingOnly = false) {
       }
       if (copy) await keepCopy(file, d.hash, controller.signal);
       else await link(file, handle, d.hash, false);
-      stored = local.files.get(d.hash).catch(() => null);
+      stored = storedFile(d.hash).catch(() => null);
       forget.hidden = false;
       status.textContent = copy
         ? t("حُفظت نسخة محلية|Local copy saved")
@@ -543,7 +550,7 @@ export function digitalAccess(b, t, area, references, readingOnly = false) {
     action("حفظ دون اتصال|Keep offline", "keepReading", async () => {
       const file = await remote.download(progress);
       await link(file, null, d.hash, true);
-      stored = local.files.get(d.hash);
+      stored = storedFile(d.hash);
       forget.hidden = false;
       status.textContent = t("متاح دون اتصال|Available offline");
     });
@@ -596,7 +603,7 @@ export function digitalAccess(b, t, area, references, readingOnly = false) {
   };
 }
 export async function readingFile(d, interactive = true) {
-  const item = await local.files.get(d.hash);
+  const item = await storedFile(d.hash);
   if (interactive && item?.handle && !session.has(d.hash))
     await item.handle.requestPermission({ mode: "read" });
   const file = session.get(d.hash) || (await localFile(item));
@@ -605,7 +612,7 @@ export async function readingFile(d, interactive = true) {
 }
 export async function checkFile(d, signal) {
   try {
-    const stored = await local.files.get(d.hash);
+    const stored = await storedFile(d.hash);
     let file = session.get(d.hash);
     if (
       !file &&

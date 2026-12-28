@@ -377,6 +377,10 @@ function render() {
     junior = mode === "junior",
     research = mode === "research";
   document.documentElement.dataset.experience = mode;
+  if (localStorage.riwaqFolders || watching)
+    watchFolders()
+      .then((watch) => watch.changed())
+      .catch(() => {});
   if (!research) scope = "";
   translate = translator(language());
   en = language() !== "ar";
@@ -468,6 +472,7 @@ function render() {
  <section id="digitalTools" hidden><label>${t("المصدر|Source")}<select id="digitalFilter"></select></label><label>${t("التصنيف|System")}<select id="digitalSystem"><option value="ddc">${t("ديوي|Dewey")}</option><option value="lcc">${t("مكتبة الكونغرس|Library of Congress")}</option></select></label>
  <label>${t("الموضوع|Topic")}<select id="digitalTopic"></select></label>
  <button id="digitalEnrich">${t("استكمال البيانات والأغلفة|Find metadata & covers")}</button>
+ <button id="linkedFolders" hidden>${t("المجلدات المرتبطة|Linked folders")}</button>
  <button id="indexLibrary" hidden>${t("فهرسة المكتبة الحالية|Index current library")}</button>
  <button id="digitalAdd" class="primary">${icon("plus")}${t("إضافة رقمية|Add digital")}</button></section>
  <div id="info"></div><div id="results"></div><footer>${t("تُحفظ مكتبتك في هذا المتصفح. احتفظ بنسخة احتياطية دورية.|Stored in this browser. Back up regularly.")} · <a href="https://openlibrary.org/">Open Library</a> · <a href="https://www.safahat.org/books/">صفحات</a> · <a href="./guide/${t("|en/")}Riwaq-User-Guide.pdf" target="_blank" rel="noopener">${t("دليل المستخدم|User guide")}</a><button id="about">${t("حول التطبيق|About")}</button></footer>`;
@@ -530,6 +535,11 @@ function render() {
       medium: kind === "audio" ? "2" : kind === "digital" ? "1" : "0",
       type: ["1", "2"].includes(kind) ? kind : "0",
     });
+  $("#linkedFolders").onclick = async () => {
+    const watch = await watchFolders();
+    if (!dialog.open && experience() !== "junior")
+      watch.open(openPanel, t, libraryLabel(currentLibrary()));
+  };
   $("#indexLibrary").onclick = async (e) => {
     const button = e.currentTarget;
     const { startBatch } = await import("./research.js");
@@ -891,6 +901,7 @@ function show(keepPage = false, typing = false) {
   const pool = across && !demo ? collection : books();
   const mediaTab = kind === "digital" || kind === "audio";
   $("#digitalTools").hidden = !mediaTab;
+  $("#linkedFolders").hidden = junior || kind !== "digital" || across;
   $("#indexLibrary").hidden = junior || demo || kind !== "digital" || across;
   if (mediaTab) {
     const mediaPool = pool.filter((b) => section(b) === kind);
@@ -2198,6 +2209,68 @@ function edit(b = {}) {
     }
   };
 }
+let watching;
+function watchFolders() {
+  return (watching ??= import("./folder-watch.js").then(({ folderWatch }) => {
+    let snapshot, added, total;
+    return folderWatch({
+      current: currentLibrary,
+      allowed: () => experience() !== "junior",
+      async load(id) {
+        added = false;
+        const hashes = new Set();
+        total = 0;
+        await db.copies.each((b) => {
+          total++;
+          if (bookLibrary(b) === id && b.digital?.hash)
+            hashes.add(b.digital.hash);
+        });
+        snapshot = !total;
+        return hashes;
+      },
+      async save(id, row, guard) {
+        if (!snapshot) {
+          await checkpoint(db, id, "import");
+          snapshot = true;
+        }
+        const record = stamp(inLibrary(row, id));
+        const inserted = await db.transaction("rw", db.copies, async () => {
+          guard();
+          const count = await db.copies.count();
+          if (
+            count !== total &&
+            (await db.copies
+              .filter(
+                (b) =>
+                  bookLibrary(b) === id && b.digital?.hash === row.digital.hash,
+              )
+              .first())
+          )
+            return false;
+          guard();
+          await db.copies.add(record);
+          total = count + 1;
+          return true;
+        });
+        if (inserted) {
+          added = true;
+          sync.publish(record);
+        }
+        return inserted;
+      },
+      async finish(id) {
+        if (!added || id !== currentLibrary()) return;
+        const rows = await loadLibrary();
+        if (id !== currentLibrary()) return;
+        items = rows;
+        localStorage.started = "1";
+        demo = false;
+        show(true);
+      },
+    });
+  }));
+}
+
 render();
 if (location.pathname.endsWith("/import.html")) {
   if (experience() !== "junior") transfer();

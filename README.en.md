@@ -8,7 +8,7 @@ Keep separate libraries for home and work. Search both at once, link translation
 
 ## RIWAQ 2.0 beta · Version and build
 
-Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.21` identifies the twenty-first beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
+Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.22` identifies the twenty-second beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
 
 - Young reader shows up to four covers per page. Pick **My books**, **Read** or **Listen**, then tap a cover. The gear lets you return to the full interface. This layout does not enforce parental controls.
 
@@ -62,6 +62,10 @@ The encrypted file includes catalog records, saved covers, library cards, shelf 
 3. Select **Find**. Review highlighted excerpts and choose **Preview page** to inspect a file without saving or syncing your reading position. TXT and EPUB show a highlight in the reader. PDF opens the page with the match highlighted in the results excerpt. Stopping retains visible matches until you change the search or close the dialog.
 4. Indexed copies or available local files are scanned sequentially on demand. RIWAQ does not upload text or store the query in search history. Large collections may take time. Results are capped at 25 per item and 300 overall. For up to 1,000 matches in one file, open it and select **Find in book**. Use **Return** to revisit your starting page.
 5. Check the counts of unreadable files or pages and pages without text. Relink original files as needed. Search does not download store books or run automatic OCR. Save OCR text in contents or notes to make it searchable. PDF pages are matched individually. TXT and EPUB phrases can span two adjacent reader pages.
+
+### Linked folders
+
+In the digital library, choose **Linked folders → Link folder** once per trusted folder. Use a desktop browser with persistent directory handles and Web Locks (such as Chrome or Edge). Grant read access only. The active library scans on opening, return and every 5 minutes while visible. It includes subfolders and adds supported PDF, EPUB and TXT files up to 300 MiB each by content hash. Unchanged size and modification time skip repeat reads. Changed originals are flagged and missing originals never remove records. Scanned pages may require manual OCR. Use Scan now, Pause, Resume, Renew permission or Unlink folder per source. Unlinking removes folder access in the app and retains cards and indexes. Folder handles, names of source paths and unencrypted text indexes stay local. Cards including fallback titles and covers follow existing sync and maintenance settings. Clearing site data removes local links. On unsupported browsers, use Add digital to import manually.
 
 ### Batch text indexing
 
