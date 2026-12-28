@@ -1564,6 +1564,7 @@
     "Print report": "Imprimir informe",
     "Cannot load language. Check your connection and try again.": "No se pudo cargar el idioma. Comprueba la conexión e inténtalo de nuevo.",
     "Import from shelf photo": "Importar desde una foto del estante",
-    "Review before saving. Keep one title per line and remove incorrect lines.": "Revisa antes de guardar. Deja un título por línea y elimina las líneas incorrectas."
+    "Review before saving. Keep one title per line and remove incorrect lines.": "Revisa antes de guardar. Deja un título por línea y elimina las líneas incorrectas.",
+    "Automatically separate book spines": "Separar automáticamente los lomos"
   }
 }

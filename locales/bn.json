@@ -1564,6 +1564,7 @@
     "Print report": "প্রতিবেদনটি প্রিন্ট করুন",
     "Cannot load language. Check your connection and try again.": "ভাষা লোড করা যায়নি। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।",
     "Import from shelf photo": "তাকের ছবি থেকে আমদানি",
-    "Review before saving. Keep one title per line and remove incorrect lines.": "সংরক্ষণের আগে যাচাই করুন। প্রতি লাইনে একটি শিরোনাম রাখুন এবং ভুল লাইন মুছুন।"
+    "Review before saving. Keep one title per line and remove incorrect lines.": "সংরক্ষণের আগে যাচাই করুন। প্রতি লাইনে একটি শিরোনাম রাখুন এবং ভুল লাইন মুছুন।",
+    "Automatically separate book spines": "বইয়ের মলাটের পিঠ স্বয়ংক্রিয়ভাবে আলাদা করুন"
   }
 }

@@ -1564,6 +1564,7 @@
     "Print report": "Ripoti ya kuchapishwa",
     "Cannot load language. Check your connection and try again.": "Imeshindikana kupakia lugha. Angalia muunganisho na ujaribu tena.",
     "Import from shelf photo": "Leta kutoka picha ya rafu",
-    "Review before saving. Keep one title per line and remove incorrect lines.": "Kagua kabla ya kuhifadhi. Acha kichwa kimoja kwa kila mstari na ufute mistari isiyo sahihi."
+    "Review before saving. Keep one title per line and remove incorrect lines.": "Kagua kabla ya kuhifadhi. Acha kichwa kimoja kwa kila mstari na ufute mistari isiyo sahihi.",
+    "Automatically separate book spines": "Tenganisha migongo ya vitabu kiotomatiki"
   }
 }

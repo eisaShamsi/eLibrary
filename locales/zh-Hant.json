@@ -1564,6 +1564,7 @@
     "Print report": "列印報告",
     "Cannot load language. Check your connection and try again.": "無法載入語言。請檢查網路連線後再試一次。",
     "Import from shelf photo": "從書架照片匯入",
-    "Review before saving. Keep one title per line and remove incorrect lines.": "儲存前請核對。每行只保留一個書名，刪除錯誤的行。"
+    "Review before saving. Keep one title per line and remove incorrect lines.": "儲存前請核對。每行只保留一個書名，刪除錯誤的行。",
+    "Automatically separate book spines": "自動分隔書脊"
   }
 }

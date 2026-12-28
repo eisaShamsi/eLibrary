@@ -6,6 +6,27 @@ assert.deepEqual(
   reviewTitles("کتاب\nكتاب\nBook\nBook", [{ title: "كتاب" }], true),
   { titles: ["Book"], duplicates: ["کتاب", "كتاب", "Book"] },
 );
+import { detectSpines } from "./spine-detection.js";
+// Same-colour spines with thin dark seams, modest skew and interrupted edges.
+for (const slope of [-0.04, 0, 0.04]) {
+  const width = 480,
+    height = 320,
+    data = new Uint8ClampedArray(width * height * 4);
+  assert.deepEqual(detectSpines({ width, height, data }), []);
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++) {
+      const c = x - Math.round(slope * (y - height / 2));
+      const gap =
+        y > 20 &&
+        y < 305 &&
+        [62, 184, 270, 373].some((k) => Math.abs(k - c) < 2);
+      data.fill(gap ? 9 : 200, (y * width + x) * 4, (y * width + x) * 4 + 3);
+    }
+  const boxes = detectSpines({ width, height, data });
+  assert.equal(boxes.length, 5);
+  assert.ok(Math.abs(boxes[1].width - 122) < 5);
+}
+
 const server = await preview({
   base: "/eLibrary/",
   preview: { host: "127.0.0.1", port: 0 },
@@ -82,6 +103,70 @@ try {
   await p.fill("#spineTitles", "Global History");
   assert.ok(await p.isDisabled("#saveShelf"));
   await p.click("#close");
+  await open();
+  await p.selectOption("#spineLang select:first-of-type >> nth=0", "eng");
+  await p.selectOption("#spineLang select >> nth=1", "");
+  const colored = await p.evaluate(() => {
+    const c = document.createElement("canvas");
+    c.width = 1200;
+    c.height = 900;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#332816";
+    ctx.fillRect(0, 0, c.width, c.height);
+    const books = [
+      "Global History",
+      "Marine Biology",
+      "National Strategic Planning",
+      "World Atlas",
+      "Digital Libraries",
+      "The Silk Road",
+    ];
+    for (const [i, title] of books.entries()) {
+      ctx.save();
+      ctx.fillStyle = [
+        "#fcf0ce",
+        "#033849",
+        "#f5d27b",
+        "#750825",
+        "#edede5",
+        "#193449",
+      ][i];
+      ctx.fillRect(200 * i + 3, 10, 194, 880);
+      ctx.fillStyle = i % 2 ? "#fff" : "#171923";
+      ctx.translate(200 * i + 100, 450);
+      ctx.rotate(i % 3 === 0 ? Math.PI / 2 : -Math.PI / 2);
+      ctx.textAlign = "center";
+      ctx.font = "bold 48px sans-serif";
+      ctx.fillText(title, 0, 15);
+      ctx.restore();
+    }
+    return c.toDataURL().split(",")[1];
+  });
+  await p.setInputFiles("#shelfUpload", {
+    name: "shelf.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(colored, "base64"),
+  });
+  await p.waitForSelector("#spineTitles:enabled", { timeout: 90000 });
+
+  const spineRows = p.locator(".spineRow");
+  assert.equal(await spineRows.count(), 6);
+  assert.equal(await spineRows.first().getAttribute("data-state"), "repeat");
+  assert.equal(await spineRows.nth(2).getAttribute("data-state"), "repeat");
+  await p.click(".spineFrame button:nth-of-type(2)");
+  assert.equal(
+    await p.evaluate(() => document.activeElement.value),
+    "Marine Biology",
+  );
+  await spineRows.nth(1).locator("input[type=text]").fill("Global History");
+  assert.equal(await spineRows.nth(1).getAttribute("data-state"), "repeat");
+  await spineRows.nth(1).locator("input[type=text]").fill("Ocean Life");
+  assert.equal(await spineRows.nth(1).getAttribute("data-state"), "new");
+  await spineRows.nth(1).locator("input[type=checkbox]").uncheck();
+  assert.match(await p.innerText("#saveShelf"), /\(3\)/);
+  await p.click("#close");
+  await p.waitForSelector(".spineRow", { state: "detached" });
+  assert.equal(await p.locator(".card:has-text('World Atlas')").count(), 0);
   await p.fill("#q", "ما الكتب التي تتناول التخطيط الوطني الاستراتيجي؟");
   await p.click("#runSearch");
   await p.waitForSelector(

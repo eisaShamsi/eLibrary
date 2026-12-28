@@ -1564,6 +1564,7 @@
     "Print report": "Yazdır Rapor",
     "Cannot load language. Check your connection and try again.": "Dil yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.",
     "Import from shelf photo": "Raf fotoğrafından içe aktar",
-    "Review before saving. Keep one title per line and remove incorrect lines.": "Kaydetmeden önce kontrol edin. Her satırda bir başlık bırakın ve hatalı satırları silin."
+    "Review before saving. Keep one title per line and remove incorrect lines.": "Kaydetmeden önce kontrol edin. Her satırda bir başlık bırakın ve hatalı satırları silin.",
+    "Automatically separate book spines": "Kitap sırtlarını otomatik ayır"
   }
 }

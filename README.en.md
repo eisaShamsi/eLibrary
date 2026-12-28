@@ -8,7 +8,7 @@ Keep separate libraries for home and work. Search both at once, link translation
 
 ## RIWAQ 2.0 beta · Version and build
 
-Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.25` identifies the twenty-fourth beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
+Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.26` identifies the twenty-sixth beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
 
 - Young reader shows up to four covers per page. Pick **My books**, **Read** or **Listen**, then tap a cover. The gear lets you return to the full interface. This layout does not enforce parental controls.
 
@@ -263,3 +263,9 @@ The count reflects candidate lines. Join split titles, remove author or publishe
 ### Cross-language retrieval
 
 Ask which books discuss national strategic planning. Related terms appear alongside the original evidence. Page numbers require indexed passages. The local dictionary is limited. Optional vectors can extend retrieval. Local generation requests the interface language and quality varies. Check original quotations before citing.
+
+### RIWAQ Vision in Beta 26
+
+Photograph one upright row head-on with **Automatically separate book spines** enabled. Long colour transitions suggest boundaries. The app corrects modest tilt and reads each crop locally in three orientations. Tap a number to edit its title. Green indicates a new candidate, blue a potential duplicate and amber an unchecked or uncertain reading. Check alternate lines and correct mistakes. Colours do not verify bibliographic identity.
+
+Select only the titles you intend to add. Use the text area for missed books. The full-image reader remains the fallback when boundaries are unclear. If the split is wrong, discard the draft and retry closer or disable separation before choosing the photo. This version processes still images.

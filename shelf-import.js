@@ -1,3 +1,4 @@
+import { detectSpines, cropSpine } from "./spine-detection.js";
 import { languagePicker, startOCR } from "./ocr-languages.js";
 import { catalogKey } from "./script-search.js";
 
@@ -64,71 +65,111 @@ function spineContrast(ctx, w, h) {
   }
   ctx.putImageData(image, 0, 0);
 }
-async function recognise(file, languages, signal, progress, preview) {
-  const image = await createImageBitmap(file);
-  const scale = Math.min(2, 2600 / Math.max(image.width, image.height));
-  const w = Math.max(1, Math.round(image.width * scale)),
-    h = Math.max(1, Math.round(image.height * scale));
+async function readLines(image, worker, signal, progress) {
+  const w = image.width,
+    h = image.height;
   const canvas = document.createElement("canvas"),
     lines = [];
+  for (const [index, turn] of [0, 1, -1].entries()) {
+    signal.throwIfAborted();
+    progress(index + 1);
+    canvas.width = turn ? h : w;
+    canvas.height = turn ? w : h;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    ctx.fillStyle = "white";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.translate(canvas.width / 2, canvas.height / 2);
+    ctx.rotate((turn * Math.PI) / 2);
+    ctx.drawImage(image, -w / 2, -h / 2, w, h);
+    if (turn) spineContrast(ctx, canvas.width, canvas.height);
+    const { data } = await worker.recognize(
+      canvas,
+      {},
+      { text: true, blocks: true },
+    );
+    for (const block of data.blocks || [])
+      for (const paragraph of block.paragraphs)
+        for (const line of paragraph.lines) {
+          const title = line.text.trim().replace(/\s+/gu, " ");
+          if (
+            line.confidence >= 45 &&
+            /\p{L}/u.test(title) &&
+            title.length >= 2
+          )
+            lines.push({
+              title,
+              box: bounds(line.bbox, turn, w, h),
+              confidence: line.confidence,
+              turn,
+            });
+        }
+  }
+  const result = [];
+  for (const row of lines.sort((a, b) => b.confidence - a.confidence)) {
+    if (
+      !result.some(
+        (other) => other.turn !== row.turn && overlaps(row.box, other.box),
+      )
+    )
+      result.push(row);
+  }
+  return result;
+}
+async function recognise(
+  file,
+  languages,
+  signal,
+  progress,
+  preview,
+  split,
+  render,
+) {
+  const image = await createImageBitmap(file);
+  const scale = Math.min(2, 2600 / Math.max(image.width, image.height));
+  const w = (preview.width = Math.max(1, Math.round(image.width * scale))),
+    h = (preview.height = Math.max(1, Math.round(image.height * scale)));
+  const ctx = preview.getContext("2d", { willReadFrequently: true });
   let worker;
   try {
     signal.throwIfAborted();
+    ctx.fillStyle = "white";
+    ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(image, 0, 0, w, h);
+    preview.hidden = false;
+    const boxes = split ? detectSpines(ctx.getImageData(0, 0, w, h)) : [];
     worker = await startOCR(languages);
     signal.throwIfAborted();
     await worker.setParameters({ tessedit_pageseg_mode: "11" });
-    for (const [index, turn] of [0, 1, -1].entries()) {
-      signal.throwIfAborted();
-      progress(index + 1);
-      canvas.width = turn ? h : w;
-      canvas.height = turn ? w : h;
-      const ctx = canvas.getContext("2d", { willReadFrequently: true });
-      ctx.fillStyle = "white";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.translate(canvas.width / 2, canvas.height / 2);
-      ctx.rotate((turn * Math.PI) / 2);
-      ctx.drawImage(image, -w / 2, -h / 2, w, h);
-      if (!turn) {
-        preview.width = w;
-        preview.height = h;
-        preview.getContext("2d").drawImage(canvas, 0, 0);
-        preview.hidden = false;
+    if (boxes.length) {
+      const results = [];
+      for (const [i, box] of boxes.entries()) {
+        signal.throwIfAborted();
+        const crop = cropSpine(preview, box);
+        const lines = await readLines(crop, worker, signal, (n) =>
+          progress(3 * i + n, boxes.length * 3),
+        );
+        // Use the most legible substantial line, retaining alternatives for review.
+        const rank = (l) =>
+          l.confidence +
+          Math.min(15, l.title.length) +
+          Math.min(
+            15,
+            ((l.box[3] - l.box[1] + l.box[2] - l.box[0]) / crop.height) * 18,
+          );
+        lines.sort((a, b) => rank(b) - rank(a));
+        results.push({ box, lines });
+        crop.width = 0;
       }
-      if (turn) spineContrast(ctx, canvas.width, canvas.height);
-      const { data } = await worker.recognize(
-        canvas,
-        {},
-        { text: true, blocks: true },
-      );
-      for (const block of data.blocks || [])
-        for (const paragraph of block.paragraphs)
-          for (const line of paragraph.lines) {
-            const title = line.text.trim().replace(/\s+/gu, " ");
-            if (
-              line.confidence >= 45 &&
-              /\p{L}/u.test(title) &&
-              title.length >= 2
-            )
-              lines.push({
-                title,
-                box: bounds(line.bbox, turn, w, h),
-                confidence: line.confidence,
-                turn,
-              });
-          }
+      signal.throwIfAborted();
+      render(results);
+      preview.hidden = true;
+      return { count: results.filter((r) => r.lines.length).length };
     }
-    const result = [];
-    for (const row of lines.sort((a, b) => b.confidence - a.confidence)) {
-      if (
-        !result.some(
-          (other) => other.turn !== row.turn && overlaps(row.box, other.box),
-        )
-      )
-        result.push(row);
-    }
-    return result
+    const lines = await readLines(preview, worker, signal, progress);
+    const titles = lines
       .sort((a, b) => a.box[0] - b.box[0] || a.box[1] - b.box[1])
       .map((r) => r.title);
+    return { titles, count: titles.length };
   } finally {
     image.close();
     await worker?.terminate();
@@ -141,6 +182,7 @@ export function shelfImport(panel, t, library, existing, save) {
     `
  <div id="shelfImport">
  <strong dir="auto"></strong><div id="spineLang"></div>
+ <label><input type="checkbox" id="splitSpines" checked> ${t("فصل كعوب الكتب تلقائيًا|Automatically separate book spines")}</label>
  <div class="pair">
  <button class="primary" id="shelfCamera">${t("التقاط صورة|Take a photo")}</button>
  <button id="shelfChoose">${t("اختيار صورة محفوظة|Choose saved image")}</button>
@@ -149,10 +191,11 @@ export function shelfImport(panel, t, library, existing, save) {
  <input hidden multiple id="shelfUpload" type="file" accept="image/*">
  <small role="status"></small>
  <canvas hidden></canvas>
+ <div id="spineGroups"></div>
  <label>${t("راجع المقترحات قبل الحفظ. اكتب عنوانًا واحدًا في كل سطر واحذف الأسطر الخاطئة.|Review before saving. Keep one title per line and remove incorrect lines.")}
  <textarea dir="auto" rows="6" maxlength="30000" id="spineTitles"></textarea></label>
  <label>${t("المكان والرف|Location and shelf")}<input dir="auto" id="spinePlace"></label>
- <label><input type="checkbox" checked>${t("تخطي التكرار المحتمل|Skip possible duplicates")}</label>
+ <label><input type="checkbox" id="skipShelf" checked>${t("تخطي التكرار المحتمل|Skip possible duplicates")}</label>
  <details hidden><summary></summary><ul></ul></details>
  <button id="saveShelf" class="primary" disabled></button>
  </div>`,
@@ -164,7 +207,7 @@ export function shelfImport(panel, t, library, existing, save) {
   find("#shelfChoose").onclick = () => find("#shelfUpload").click();
   const languages = languagePicker(find("#spineLang"), t);
   const text = find("textarea"),
-    skip = find("[type=checkbox]"),
+    skip = find("#skipShelf"),
     status = find("small[role]"),
     add = find("#saveShelf"),
     detail = find("details");
@@ -175,24 +218,144 @@ export function shelfImport(panel, t, library, existing, save) {
     () => {
       controller.abort();
       find("canvas").width = 0;
+      entries.length = 0;
       root.replaceChildren();
     },
     { once: true },
   );
   let busy = false;
-  function update() {
-    const { titles, duplicates } = reviewTitles(
+  const entries = [];
+  const known = new Set(existing.map((b) => catalogKey(b.title)));
+  function selected() {
+    return [
+      ...entries.filter((e) => e.pick.checked).map((e) => e.input.value),
       text.value,
+    ].join("\n");
+  }
+  function render(results) {
+    const group = document.createElement("section");
+    group.className = "spineGroup";
+    const original = find("canvas");
+    const photo = document.createElement("canvas");
+    photo.width = Math.min(original.width, 900);
+    photo.height = Math.max(
+      1,
+      Math.round((original.height * photo.width) / original.width),
+    );
+    const ctx = photo.getContext("2d");
+    ctx.drawImage(original, 0, 0, photo.width, photo.height);
+    const frame = document.createElement("div");
+    frame.className = "spineFrame";
+    frame.append(photo);
+    group.append(frame);
+    results.forEach(({ box, lines }) => {
+      const n = String(entries.length + 1),
+        label = t("العنوان|Title") + " " + n;
+      const flag = document.createElement("button");
+      flag.type = "button";
+      flag.textContent = n;
+      flag.setAttribute("aria-label", label);
+      flag.style.left = ((box.top[0] + box.top[1]) * 50) / original.width + "%";
+      const row = document.createElement("div");
+      row.className = "spineRow";
+      const pick = document.createElement("input");
+      pick.type = "checkbox";
+      pick.checked =
+        (lines[0]?.confidence || 0) >= 65 &&
+        !lines
+          .slice(1)
+          .some(
+            (l) =>
+              l.confidence >= 65 &&
+              catalogKey(l.title) !== catalogKey(lines[0].title),
+          );
+      pick.setAttribute(
+        "aria-label",
+        t("إضافة إلى مكتبتي|Add to library") + " " + n,
+      );
+      const input = document.createElement("input");
+      input.type = "text";
+      input.dir = "auto";
+      input.maxLength = 1000;
+      input.value = lines[0]?.title || "";
+      input.placeholder = t("العنوان|Title");
+      input.setAttribute("aria-label", label);
+      const badge = document.createElement("small");
+      const index = document.createElement("b");
+      index.textContent = n;
+      row.append(index, pick, input, badge);
+      const options = [...new Set(lines.map((l) => l.title))];
+      if (options.length > 1) {
+        const alternatives = document.createElement("details");
+        const summary = document.createElement("summary");
+        summary.textContent = t("مراجعة|Review") + " (" + options.length + ")";
+        alternatives.append(summary);
+        for (const option of options) {
+          const btn = document.createElement("button");
+          btn.textContent = option;
+          btn.dir = "auto";
+          btn.onclick = () => {
+            input.value = option;
+            input.oninput();
+            alternatives.open = false;
+          };
+          alternatives.append(btn);
+        }
+        row.append(alternatives);
+      }
+      flag.onclick = () => {
+        input.focus();
+        input.scrollIntoView({ block: "center" });
+      };
+      input.oninput = () => {
+        pick.checked = !!input.value.trim();
+        update();
+      };
+      pick.onchange = update;
+      entries.push({ input, pick, badge, row, flag });
+      const ratio = photo.width / original.width;
+      ctx.beginPath();
+      ctx.moveTo(box.top[0] * ratio, 0);
+      ctx.lineTo(box.top[1] * ratio, 0);
+      ctx.lineTo(box.bottom[1] * ratio, photo.height);
+      ctx.lineTo(box.bottom[0] * ratio, photo.height);
+      ctx.closePath();
+      ctx.strokeStyle = "#f9de87";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      frame.append(flag);
+      group.append(row);
+    });
+    find("#spineGroups").append(group);
+  }
+  function update() {
+    const seen = new Set(known);
+    for (const { input, pick, badge, row, flag } of entries) {
+      const key = catalogKey(input.value);
+      const repeated = key && seen.has(key);
+      const state =
+        !key || !pick.checked ? "review" : repeated ? "repeat" : "new";
+      if (key && pick.checked) seen.add(key);
+      row.dataset.state = flag.dataset.state = state;
+      badge.textContent =
+        state === "repeat"
+          ? t("تكرارات محتملة|Possible duplicates")
+          : state === "review"
+            ? t("مراجعة|Review")
+            : t("جديد|New");
+    }
+    const { titles, duplicates } = reviewTitles(
+      selected(),
       existing,
       skip.checked,
     );
     detail.hidden = !duplicates.length;
-    find("summary").textContent =
+    detail.querySelector("summary").textContent =
       t("مراجعة التكرار المحتمل|Review possible duplicates") +
       " (" +
       duplicates.length +
       ")";
-    find("ul").replaceChildren(
+    detail.querySelector("ul").replaceChildren(
       ...duplicates.map((title) => {
         const li = document.createElement("li");
         li.textContent = title;
@@ -224,7 +387,7 @@ export function shelfImport(panel, t, library, existing, save) {
       try {
         for (const [index, file] of files.entries()) {
           if (controller.signal.aborted) return;
-          const progress = (n) =>
+          const progress = (n, steps = 3) =>
             (status.textContent =
               t("قراءة محلية…|Reading locally…") +
               " " +
@@ -233,25 +396,29 @@ export function shelfImport(panel, t, library, existing, save) {
               files.length +
               " · " +
               n +
-              " / 3");
+              " / " +
+              steps);
           progress(0);
           try {
-            const titles = await recognise(
+            const { titles, count } = await recognise(
               file,
               languages(),
               controller.signal,
               progress,
               find("canvas"),
+              find("#splitSpines").checked,
+              render,
             );
             if (controller.signal.aborted) return;
-            if (!titles.length) {
+            if (!count) {
               failed++;
               continue;
             }
-            text.value = [text.value.trim(), ...titles]
-              .filter(Boolean)
-              .join("\n");
-            total += titles.length;
+            if (titles)
+              text.value = [text.value.trim(), ...titles]
+                .filter(Boolean)
+                .join("\n");
+            total += count;
           } catch {
             failed++;
           }
@@ -274,7 +441,7 @@ export function shelfImport(panel, t, library, existing, save) {
     lock(true);
     try {
       await save(
-        text.value,
+        selected(),
         skip.checked,
         find("#spinePlace").value.trim(),
         controller.signal,

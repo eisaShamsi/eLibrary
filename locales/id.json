@@ -1564,6 +1564,7 @@
     "Print report": "Cetak laporan",
     "Cannot load language. Check your connection and try again.": "Bahasa tidak dapat dimuat. Periksa koneksi dan coba lagi.",
     "Import from shelf photo": "Impor dari foto rak",
-    "Review before saving. Keep one title per line and remove incorrect lines.": "Periksa sebelum menyimpan. Sisakan satu judul per baris dan hapus baris yang salah."
+    "Review before saving. Keep one title per line and remove incorrect lines.": "Periksa sebelum menyimpan. Sisakan satu judul per baris dan hapus baris yang salah.",
+    "Automatically separate book spines": "Pisahkan punggung buku secara otomatis"
   }
 }

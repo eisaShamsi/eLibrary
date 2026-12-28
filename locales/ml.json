@@ -1564,6 +1564,7 @@
     "Print report": "പ്രിന്റ് റിപ്പോർട്ട്",
     "Cannot load language. Check your connection and try again.": "ഭാഷ ലോഡ് ചെയ്യാനായില്ല. കണക്ഷൻ പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.",
     "Import from shelf photo": "ഷെൽഫിന്റെ ചിത്രത്തിൽ നിന്ന് ഇറക്കുമതി ചെയ്യുക",
-    "Review before saving. Keep one title per line and remove incorrect lines.": "സൂക്ഷിക്കുന്നതിന് മുമ്പ് പരിശോധിക്കുക. ഓരോ വരിയിലും ഒരു ശീർഷകം മാത്രം വയ്ക്കുക. തെറ്റായ വരികൾ നീക്കുക."
+    "Review before saving. Keep one title per line and remove incorrect lines.": "സൂക്ഷിക്കുന്നതിന് മുമ്പ് പരിശോധിക്കുക. ഓരോ വരിയിലും ഒരു ശീർഷകം മാത്രം വയ്ക്കുക. തെറ്റായ വരികൾ നീക്കുക.",
+    "Automatically separate book spines": "പുസ്തകങ്ങളുടെ പുറംഭാഗങ്ങൾ സ്വയമേവ വേർതിരിക്കുക"
   }
 }

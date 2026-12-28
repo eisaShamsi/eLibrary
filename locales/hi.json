@@ -1564,6 +1564,7 @@
     "Print report": "रिपोर्ट प्रिंट करें",
     "Cannot load language. Check your connection and try again.": "भाषा लोड नहीं हुई। कनेक्शन जाँचें और फिर प्रयास करें।",
     "Import from shelf photo": "शेल्फ़ की फ़ोटो से आयात करें",
-    "Review before saving. Keep one title per line and remove incorrect lines.": "सहेजने से पहले जाँचें। हर पंक्ति में एक शीर्षक रखें और गलत पंक्तियाँ हटाएँ।"
+    "Review before saving. Keep one title per line and remove incorrect lines.": "सहेजने से पहले जाँचें। हर पंक्ति में एक शीर्षक रखें और गलत पंक्तियाँ हटाएँ।",
+    "Automatically separate book spines": "किताबों की रीढ़ अपने आप अलग करें"
   }
 }

@@ -1564,6 +1564,7 @@
     "Print report": "گزارش چاپ",
     "Cannot load language. Check your connection and try again.": "زبان بارگیری نشد. اتصال را بررسی و دوباره تلاش کنید.",
     "Import from shelf photo": "ورود از عکس قفسه",
-    "Review before saving. Keep one title per line and remove incorrect lines.": "پیش از ذخیره بررسی کنید. در هر سطر یک عنوان بگذارید و سطرهای اشتباه را حذف کنید."
+    "Review before saving. Keep one title per line and remove incorrect lines.": "پیش از ذخیره بررسی کنید. در هر سطر یک عنوان بگذارید و سطرهای اشتباه را حذف کنید.",
+    "Automatically separate book spines": "جداسازی خودکار عطف کتاب‌ها"
   }
 }
