@@ -241,7 +241,7 @@
     "Bulk edit": "Mapitio ya jumla",
     "Bulk edit results": "Matokeo ya kura ya maoni",
     "CSV, Excel, JSON and HTML. Check screenshot text. Use public links only. Linked covers load on save.": "CSV, Excel, JSON na HTML. Angalia maandishi ya skrini. Tumia viungo vya umma tu. Linked inashughulikia mzigo juu ya kuokoa.",
-    "Cabinet": "Baraza la Mawaziri",
+    "Cabinet": "Kabati",
     "Cairo": "Mji wa Cairo",
     "Call number": "Namba ya simu",
     "Call number in use in this library. Save anyway?": "Picha zote na Wizara ya Mambo ya Ndani ya Nchi",
@@ -1566,6 +1566,14 @@
     "Import from shelf photo": "Leta kutoka picha ya rafu",
     "Review before saving. Keep one title per line and remove incorrect lines.": "Kagua kabla ya kuhifadhi. Acha kichwa kimoja kwa kila mstari na ufute mistari isiyo sahihi.",
     "Automatically separate book spines": "Tenganisha migongo ya vitabu kiotomatiki",
-    "Hold still on one row until marked, then pan slowly. Stop the camera to review.": "Shikilia kamera mbele ya safu moja hadi alama zionekane, kisha isogeze polepole. Simamisha kamera ili kukagua."
+    "Hold still on one row until marked, then pan slowly. Stop the camera to review.": "Shikilia kamera mbele ya safu moja hadi alama zionekane, kisha isogeze polepole. Simamisha kamera ili kukagua.",
+    "Shelf map": "Ramani ya rafu",
+    "Save draft": "Hifadhi rasimu",
+    "Finish inventory": "Maliza ukaguzi",
+    "Not observed": "Haikuonekana",
+    "Possible move": "Huenda imehamishwa",
+    "Titles and locations are saved locally without encryption or images. Check observed books before finishing.": "Majina na maeneo huhifadhiwa kwenye kifaa bila usimbaji fiche wala picha. Weka alama kwenye vitabu vilivyoonekana kabla ya kumaliza.",
+    "Room": "Chumba",
+    "Replace the open draft?": "Badilisha rasimu iliyofunguliwa?"
   }
 }

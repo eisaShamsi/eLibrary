@@ -1,3 +1,4 @@
+import { spatial } from "./spatial.js";
 import {
   states,
   clearReading,
@@ -234,6 +235,9 @@ export function shelfImport(panel, t, library, existing, save, options = {}) {
     `
  <div id="shelfImport">
  <strong dir="auto"></strong><div id="spineLang"></div>
+ <label>${t("المكان والرف|Location and shelf")}<input dir="auto" id="spinePlace"></label>
+ <button type="button" id="spatialToggle" aria-controls="spatialPanel" aria-expanded="false"></button>
+ <section id="spatialPanel" hidden></section>
  <button id="shelfLive" class="primary" aria-pressed="false">${t("مسح بالكاميرا|Scan with camera")}</button>
  <section id="liveReader" hidden>
  <div class="liveFrame"><video id="shelfVideo" muted playsinline></video><canvas id="liveBoxes" aria-hidden="true"></canvas></div>
@@ -253,7 +257,7 @@ export function shelfImport(panel, t, library, existing, save, options = {}) {
  <label>${t("راجع المقترحات قبل الحفظ. اكتب عنوانًا واحدًا في كل سطر واحذف الأسطر الخاطئة.|Review before saving. Keep one title per line and remove incorrect lines.")}
  <textarea dir="auto" rows="6" maxlength="30000" id="spineTitles"></textarea></label>
  <button id="prepareTitles">${t("مراجعة المطابقات|Review matches")}</button>
- <label>${t("المكان والرف|Location and shelf")}<input dir="auto" id="spinePlace"></label>
+
  <label><input type="checkbox" id="skipShelf" checked>${t("تخطي التكرار المحتمل|Skip possible duplicates")}</label>
  <details hidden><summary></summary><ul></ul></details>
  <button id="saveShelf" class="primary" disabled></button>
@@ -290,6 +294,42 @@ export function shelfImport(panel, t, library, existing, save, options = {}) {
   const base = duplicationIndex(existing);
   const report = inventoryPanel(find("#visualInventory"), t, library);
   const known = new Set(existing.map((b) => catalogKey(b.title)));
+  const space = spatial(
+    root,
+    t,
+    options.libraryId,
+    () => [
+      ...entries.map((e) => ({
+        book: e.record || { title: e.input.value.trim() },
+        checked: e.pick.checked,
+        uncertain: e.uncertain,
+        reads: e.reads,
+        approved: !!e.record,
+      })),
+      ...manualRows(text.value).map((book) => ({ book, checked: true })),
+    ],
+    (rows) => {
+      entries.length = 0;
+      find("#spineGroups").replaceChildren();
+      text.value = "";
+      skip.checked = true;
+      status.textContent = "";
+      find("#liveStatus").textContent = "";
+      find("#stillPreview").hidden = true;
+      find("#stillPreview").width = 0;
+      render(
+        rows.map((saved) => ({
+          lines: [{ title: saved.book.title, confidence: 100 }],
+          reads: saved.reads,
+          saved,
+        })),
+        null,
+      );
+      update();
+    },
+    update,
+    controller.signal,
+  );
   function selected() {
     return [
       ...entries
@@ -317,7 +357,7 @@ export function shelfImport(panel, t, library, existing, save, options = {}) {
       frame.append(photo);
       group.append(frame);
     }
-    results.forEach(({ box, lines, reads = 1 }) => {
+    results.forEach(({ box, lines, reads = 1, saved }) => {
       const n = String(entries.length + 1),
         label = t("العنوان|Title") + " " + n;
       const flag = document.createElement("button");
@@ -331,7 +371,7 @@ export function shelfImport(panel, t, library, existing, save, options = {}) {
       row.className = "spineRow";
       const pick = document.createElement("input");
       pick.type = "checkbox";
-      pick.checked = clearReading(lines);
+      pick.checked = saved?.checked ?? clearReading(lines);
       pick.setAttribute(
         "aria-label",
         t("إضافة إلى مكتبتي|Add to library") + " " + n,
@@ -386,7 +426,8 @@ export function shelfImport(panel, t, library, existing, save, options = {}) {
         row,
         flag,
         reads,
-        uncertain: !pick.checked,
+        uncertain: saved?.uncertain ?? !pick.checked,
+        record: saved?.approved ? saved.book : null,
       };
       entries.push(entry);
       editionPanel(entry, lines, {
@@ -427,7 +468,8 @@ export function shelfImport(panel, t, library, existing, save, options = {}) {
       base,
       skip.checked,
     );
-    report(rows, find("#spinePlace").value);
+    space.buttons();
+    report(rows, space.location());
     entries.forEach(({ row, flag, badge, reads }, i) => {
       const { state, included } = rows[i];
       const [symbol, color, label] = states[state];
@@ -504,7 +546,7 @@ export function shelfImport(panel, t, library, existing, save, options = {}) {
     update();
     entries.at(-rows.length).row.scrollIntoView({ block: "center" });
   };
-  find("#spinePlace").oninput = text.oninput = skip.onchange = update;
+  text.oninput = skip.onchange = update;
   update();
   for (const input of root.querySelectorAll("[type=file]"))
     input.onchange = async () => {
@@ -571,12 +613,7 @@ export function shelfImport(panel, t, library, existing, save, options = {}) {
     if (busy) return;
     lock(true);
     try {
-      await save(
-        selected(),
-        skip.checked,
-        find("#spinePlace").value.trim(),
-        controller.signal,
-      );
+      await save(selected(), skip.checked, space.location(), controller.signal);
     } catch {
       if (controller.signal.aborted) return;
       status.textContent = t("تعذّر الحفظ|Save failed");

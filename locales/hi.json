@@ -241,7 +241,7 @@
     "Bulk edit": "थोक संपादन",
     "Bulk edit results": "थोक संपादन परिणाम",
     "CSV, Excel, JSON and HTML. Check screenshot text. Use public links only. Linked covers load on save.": "CSV® Excel® JSON और HTML . स्क्रीनशॉट पाठ की जाँच करें . केवल सार्वजनिक लिंक का उपयोग करें . लिंक किए गए कवर सेव पर लोड होते हैं ।",
-    "Cabinet": "कैबिनेट",
+    "Cabinet": "अलमारी",
     "Cairo": "काहिरा",
     "Call number": "कॉल नंबर",
     "Call number in use in this library. Save anyway?": "इस पुस्तकालय में उपयोग में कॉल नंबर । वैसे भी सहेजें",
@@ -1566,6 +1566,14 @@
     "Import from shelf photo": "शेल्फ़ की फ़ोटो से आयात करें",
     "Review before saving. Keep one title per line and remove incorrect lines.": "सहेजने से पहले जाँचें। हर पंक्ति में एक शीर्षक रखें और गलत पंक्तियाँ हटाएँ।",
     "Automatically separate book spines": "किताबों की रीढ़ अपने आप अलग करें",
-    "Hold still on one row until marked, then pan slowly. Stop the camera to review.": "निशान दिखने तक कैमरा एक पंक्ति पर स्थिर रखें, फिर धीरे घुमाएँ। समीक्षा के लिए कैमरा बंद करें।"
+    "Hold still on one row until marked, then pan slowly. Stop the camera to review.": "निशान दिखने तक कैमरा एक पंक्ति पर स्थिर रखें, फिर धीरे घुमाएँ। समीक्षा के लिए कैमरा बंद करें।",
+    "Shelf map": "शेल्फ़ का नक्शा",
+    "Save draft": "मसौदा सहेजें",
+    "Finish inventory": "गणना पूरी करें",
+    "Not observed": "नहीं दिखा",
+    "Possible move": "संभावित स्थान परिवर्तन",
+    "Titles and locations are saved locally without encryption or images. Check observed books before finishing.": "शीर्षक और स्थान बिना एन्क्रिप्शन और चित्रों के स्थानीय रूप से सहेजे जाते हैं। समाप्त करने से पहले देखी गई किताबें चिह्नित करें।",
+    "Room": "कमरा",
+    "Replace the open draft?": "खुला मसौदा बदलें?"
   }
 }

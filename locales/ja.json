@@ -241,7 +241,7 @@
     "Bulk edit": "バルク編集",
     "Bulk edit results": "バルク編集結果",
     "CSV, Excel, JSON and HTML. Check screenshot text. Use public links only. Linked covers load on save.": "CSV、Excel、JSON、HTML 。スクリーンショットテキストをチェックします。 パブリックリンクのみを使用してください。 リンクされたカバーは保存にロードします。",
-    "Cabinet": "キャビネット",
+    "Cabinet": "書棚",
     "Cairo": "カイロ",
     "Call number": "電話番号",
     "Call number in use in this library. Save anyway?": "このライブラリで使用中の電話番号を呼び出します。とにかく保存しますか?",
@@ -1566,6 +1566,14 @@
     "Import from shelf photo": "本棚の写真から取り込む",
     "Review before saving. Keep one title per line and remove incorrect lines.": "保存前に確認してください。一行に一タイトルを残し、誤った行を削除します。",
     "Automatically separate book spines": "本の背表紙を自動で分割",
-    "Hold still on one row until marked, then pan slowly. Stop the camera to review.": "印が出るまで一列にカメラを固定し、ゆっくり横に動かします。停止して結果を確認します。"
+    "Hold still on one row until marked, then pan slowly. Stop the camera to review.": "印が出るまで一列にカメラを固定し、ゆっくり横に動かします。停止して結果を確認します。",
+    "Shelf map": "書棚マップ",
+    "Save draft": "下書きを保存",
+    "Finish inventory": "蔵書点検を終了",
+    "Not observed": "未確認",
+    "Possible move": "移動の可能性",
+    "Titles and locations are saved locally without encryption or images. Check observed books before finishing.": "書名と場所を画像なしで端末に暗号化せず保存します。終了前に確認した本にチェックを入れてください。",
+    "Room": "部屋",
+    "Replace the open draft?": "開いている下書きを置き換えますか？"
   }
 }

@@ -241,7 +241,7 @@
     "Bulk edit": "Bulk edit",
     "Bulk edit results": "Bulk edit sonuçları",
     "CSV, Excel, JSON and HTML. Check screenshot text. Use public links only. Linked covers load on save.": "CSV, Excel, JSON ve HTML. Check ekran görüntüsü metni. Sadece halk bağlantıları kullanın. Linked kapaklar kurtarmak için yük.",
-    "Cabinet": "Dolab",
+    "Cabinet": "Dolap",
     "Cairo": "Kahire",
     "Call number": "Çağrı numarası",
     "Call number in use in this library. Save anyway?": "Bu kütüphanede kullanımda numara çağırın. Yine de tasarruf edin?",
@@ -1566,6 +1566,14 @@
     "Import from shelf photo": "Raf fotoğrafından içe aktar",
     "Review before saving. Keep one title per line and remove incorrect lines.": "Kaydetmeden önce kontrol edin. Her satırda bir başlık bırakın ve hatalı satırları silin.",
     "Automatically separate book spines": "Kitap sırtlarını otomatik ayır",
-    "Hold still on one row until marked, then pan slowly. Stop the camera to review.": "İşaretler görünene kadar kamerayı bir sırada sabit tutun, sonra yavaşça kaydırın. İncelemek için kamerayı durdurun."
+    "Hold still on one row until marked, then pan slowly. Stop the camera to review.": "İşaretler görünene kadar kamerayı bir sırada sabit tutun, sonra yavaşça kaydırın. İncelemek için kamerayı durdurun.",
+    "Shelf map": "Raf haritası",
+    "Save draft": "Taslağı kaydet",
+    "Finish inventory": "Sayımı tamamla",
+    "Not observed": "Görülmedi",
+    "Possible move": "Taşınmış olabilir",
+    "Titles and locations are saved locally without encryption or images. Check observed books before finishing.": "Başlıklar ve konumlar cihazda şifrelenmeden ve görüntüsüz saklanır. Bitirmeden önce gördüğünüz kitapları işaretleyin.",
+    "Room": "Oda",
+    "Replace the open draft?": "Açık taslak değiştirilsin mi?"
   }
 }

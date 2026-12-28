@@ -241,7 +241,7 @@
     "Bulk edit": "Bulk Edit",
     "Bulk edit results": "תוצאות ב-Bolk Edit",
     "CSV, Excel, JSON and HTML. Check screenshot text. Use public links only. Linked covers load on save.": "CSV, Excel, JSON ו- HTML. בדוק טקסט צילום מסך. השתמש בקישורים ציבוריים רק.קישור מכסה על שמירת.",
-    "Cabinet": "הקבינט",
+    "Cabinet": "ארון",
     "Cairo": "קהיר",
     "Call number": "Call מספר",
     "Call number in use in this library. Save anyway?": "התקשרו למספר בספריה זו, הצילו בכל מקרה?",
@@ -1566,6 +1566,14 @@
     "Import from shelf photo": "ייבוא מתמונת מדף",
     "Review before saving. Keep one title per line and remove incorrect lines.": "לפני השמירה יש לבדוק את הרשימה, להשאיר כותר אחד בכל שורה ולמחוק שורות שגויות.",
     "Automatically separate book spines": "הפרדה אוטומטית של שדרות הספרים",
-    "Hold still on one row until marked, then pan slowly. Stop the camera to review.": "יש להחזיק את המצלמה מול שורה אחת עד שיופיעו סימונים, ואז להזיז אותה לאט. לבדיקה יש לעצור את המצלמה."
+    "Hold still on one row until marked, then pan slowly. Stop the camera to review.": "יש להחזיק את המצלמה מול שורה אחת עד שיופיעו סימונים, ואז להזיז אותה לאט. לבדיקה יש לעצור את המצלמה.",
+    "Shelf map": "מפת המדפים",
+    "Save draft": "שמירת טיוטה",
+    "Finish inventory": "סיום ספירת המלאי",
+    "Not observed": "לא נצפה",
+    "Possible move": "העברה אפשרית",
+    "Titles and locations are saved locally without encryption or images. Check observed books before finishing.": "הכותרות והמיקומים נשמרים מקומית ללא הצפנה וללא תמונות. לפני הסיום יש לסמן את הספרים שנצפו.",
+    "Room": "חדר",
+    "Replace the open draft?": "להחליף את הטיוטה הפתוחה?"
   }
 }

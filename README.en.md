@@ -8,7 +8,7 @@ Keep separate libraries for home and work. Search both at once, link translation
 
 ## RIWAQ 2.0 beta · Version and build
 
-Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.29` identifies the twenty-ninth beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
+Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.30` identifies the thirtieth beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
 
 - Young reader shows up to four covers per page. Pick **My books**, **Read** or **Listen**, then tap a cover. The gear lets you return to the full interface. This layout does not enforce parental controls.
 
@@ -297,3 +297,13 @@ Scan one row or horizontal stack at a time, or select a photo. Choose the text l
 Live scanning combines compatible observations by title and spine appearance, keeping alternative readings. ×2 counts observations, not copies. Similar copies in different frames may merge, and changing light can create duplicates. Adjacent copies in a single frame remain separate. Unclear spines receive an enlarged contrast pass with extra attention to Arabic dots.
 
 After stopping, review the entries and choose **Shelf inventory · TXT** to download a local snapshot of categories and included or excluded titles before saving. It reports observed items only and cannot establish which books are missing. Keep the file private as it can contain library and shelf names and titles. Downloading adds nothing and sends neither report nor images to external services. Existing records stay intact. Online lookup and final import require separate actions.
+
+### RIWAQ Vision spatial inventory in Beta 30
+
+1. Open shelf import from the camera. Enter a shelf name or number under **Location and shelf**. Open **Shelf map** to enter a room and cabinet. Use consistent names and scan one shelf per batch.
+2. Stop scanning, correct titles and check all observed books, including catalogued ones. Each non-empty line in the text box counts as observed. Convert lines to review rows to exclude individual books.
+3. Choose **Save draft** in the map to pause. Select a session in **History** and choose **Resume**. This restores selections and approved bibliographic text without images. Duplicate skipping is re-enabled. Save before switching sessions or closing.
+4. After checking the whole shelf choose **Finish inventory** and confirm its location and count. Confirming zero records an empty shelf. Use **＋ Shelf** to clear the batch while retaining the room and cabinet. To create new catalog records with this location, use **Add to library** separately before switching batches.
+5. The map shows the latest completed inventory per shelf. Expand a shelf or search by title. Changes compare the last two completed inventories of the same shelf. Copies match by ISBN first, then by title where an identifier is absent. Review **Not observed** and **Possible move** manually. OCR errors or different copies can explain changes. Inventory never deletes or relocates catalog records.
+
+Opt-in sessions are stored unencrypted per library in this browser on this site. They are excluded from library sync and backup files. Delete individual sessions in History to recalculate comparisons. Clearing site data removes sessions. Normal sync settings apply separately to newly added catalog records.

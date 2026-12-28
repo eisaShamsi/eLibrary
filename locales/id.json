@@ -241,7 +241,7 @@
     "Bulk edit": "edit Bulk",
     "Bulk edit results": "Hasil penyuntingan bulk",
     "CSV, Excel, JSON and HTML. Check screenshot text. Use public links only. Linked covers load on save.": "CSV, Excel, JSON, dan HTML. Periksa teks cuplikan. Gunakan link publik saja. Menghubungkan sampul pada menyimpan.",
-    "Cabinet": "Kabinet",
+    "Cabinet": "Lemari",
     "Cairo": "Kairo",
     "Call number": "Nomor panggilan",
     "Call number in use in this library. Save anyway?": "Nomor panggilan yang dipakai dalam pustaka ini. Simpan saja?",
@@ -1566,6 +1566,14 @@
     "Import from shelf photo": "Impor dari foto rak",
     "Review before saving. Keep one title per line and remove incorrect lines.": "Periksa sebelum menyimpan. Sisakan satu judul per baris dan hapus baris yang salah.",
     "Automatically separate book spines": "Pisahkan punggung buku secara otomatis",
-    "Hold still on one row until marked, then pan slowly. Stop the camera to review.": "Tahan kamera pada satu baris hingga tanda muncul, lalu geser perlahan. Matikan kamera untuk meninjau."
+    "Hold still on one row until marked, then pan slowly. Stop the camera to review.": "Tahan kamera pada satu baris hingga tanda muncul, lalu geser perlahan. Matikan kamera untuk meninjau.",
+    "Shelf map": "Peta rak",
+    "Save draft": "Simpan draf",
+    "Finish inventory": "Selesaikan inventarisasi",
+    "Not observed": "Tidak terlihat",
+    "Possible move": "Mungkin dipindahkan",
+    "Titles and locations are saved locally without encryption or images. Check observed books before finishing.": "Judul dan lokasi disimpan secara lokal tanpa enkripsi atau gambar. Centang buku yang terlihat sebelum selesai.",
+    "Room": "Ruangan",
+    "Replace the open draft?": "Ganti draf yang terbuka?"
   }
 }

@@ -241,7 +241,7 @@
     "Bulk edit": "대량 편집",
     "Bulk edit results": "대량 편집 결과",
     "CSV, Excel, JSON and HTML. Check screenshot text. Use public links only. Linked covers load on save.": "CSV, Excel, JSON 및 HTML. 스크린 샷 텍스트를 확인하십시오. 공공 링크를 사용하십시오. 저장에 연결 된 커버로드.",
-    "Cabinet": "의 은",
+    "Cabinet": "책장",
     "Cairo": "담당자: Mr. s",
     "Call number": "전화번호",
     "Call number in use in this library. Save anyway?": "이 라이브러리에서 사용중인 통화 번호. 어쨌든 저장?",
@@ -1566,6 +1566,14 @@
     "Import from shelf photo": "책장 사진에서 가져오기",
     "Review before saving. Keep one title per line and remove incorrect lines.": "저장하기 전에 확인하세요. 한 줄에 제목 하나만 남기고 잘못된 줄을 삭제하세요.",
     "Automatically separate book spines": "책등 자동 분리",
-    "Hold still on one row until marked, then pan slowly. Stop the camera to review.": "표시가 나타날 때까지 한 줄을 비춘 뒤 천천히 이동하세요. 확인하려면 카메라를 중지하세요."
+    "Hold still on one row until marked, then pan slowly. Stop the camera to review.": "표시가 나타날 때까지 한 줄을 비춘 뒤 천천히 이동하세요. 확인하려면 카메라를 중지하세요.",
+    "Shelf map": "서가 지도",
+    "Save draft": "임시 저장",
+    "Finish inventory": "장서 점검 완료",
+    "Not observed": "미확인",
+    "Possible move": "이동 가능성",
+    "Titles and locations are saved locally without encryption or images. Check observed books before finishing.": "제목과 위치는 이미지 없이 기기에 암호화되지 않은 상태로 저장됩니다. 완료하기 전에 확인한 책을 선택하세요.",
+    "Room": "방",
+    "Replace the open draft?": "열린 초안을 교체할까요?"
   }
 }

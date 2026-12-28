@@ -241,7 +241,7 @@
     "Bulk edit": "Edycja luzem",
     "Bulk edit results": "Wyniki edycji luzem",
     "CSV, Excel, JSON and HTML. Check screenshot text. Use public links only. Linked covers load on save.": "CSV, Excel, JSON i HTML. Sprawdź tekst screenshot. Użyj tylko publicznych linków. Powiązane pokrycie obciążenia na zapisać.",
-    "Cabinet": "Gabinet",
+    "Cabinet": "Regał",
     "Cairo": "Kair",
     "Call number": "Numer telefonu",
     "Call number in use in this library. Save anyway?": "Numer telefonu używany w tej bibliotece",
@@ -1566,6 +1566,14 @@
     "Import from shelf photo": "Importuj ze zdjęcia półki",
     "Review before saving. Keep one title per line and remove incorrect lines.": "Sprawdź przed zapisaniem. Zostaw jeden tytuł w każdym wierszu i usuń błędne wiersze.",
     "Automatically separate book spines": "Automatycznie rozdziel grzbiety książek",
-    "Hold still on one row until marked, then pan slowly. Stop the camera to review.": "Trzymaj aparat nieruchomo przed jednym rzędem, aż pojawią się oznaczenia. Przesuwaj powoli. Zatrzymaj aparat, aby sprawdzić wyniki."
+    "Hold still on one row until marked, then pan slowly. Stop the camera to review.": "Trzymaj aparat nieruchomo przed jednym rzędem, aż pojawią się oznaczenia. Przesuwaj powoli. Zatrzymaj aparat, aby sprawdzić wyniki.",
+    "Shelf map": "Mapa półek",
+    "Save draft": "Zapisz szkic",
+    "Finish inventory": "Zakończ inwentaryzację",
+    "Not observed": "Nie zaobserwowano",
+    "Possible move": "Możliwe przeniesienie",
+    "Titles and locations are saved locally without encryption or images. Check observed books before finishing.": "Tytuły i lokalizacje są zapisywane lokalnie bez szyfrowania i zdjęć. Przed zakończeniem zaznacz zauważone książki.",
+    "Room": "Pomieszczenie",
+    "Replace the open draft?": "Zastąpić otwarty szkic?"
   }
 }

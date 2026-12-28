@@ -241,7 +241,7 @@
     "Bulk edit": "Sửa đổi loạt",
     "Bulk edit results": "Sửa đổi kết quả loạt",
     "CSV, Excel, JSON and HTML. Check screenshot text. Use public links only. Linked covers load on save.": "CSV, Excel, JSON và HTML. Hãy kiểm tra văn bản chụp màn hình. Chỉ dùng liên kết công cộng. Nạp bao che đã liên kết khi lưu.",
-    "Cabinet": "Nội các",
+    "Cabinet": "Tủ",
     "Cairo": "Cairo",
     "Call number": "Số điện thoại",
     "Call number in use in this library. Save anyway?": "Số điện thoại trong thư viện này",
@@ -1566,6 +1566,14 @@
     "Import from shelf photo": "Nhập từ ảnh kệ sách",
     "Review before saving. Keep one title per line and remove incorrect lines.": "Kiểm tra trước khi lưu. Giữ một tiêu đề trên mỗi dòng và xóa các dòng sai.",
     "Automatically separate book spines": "Tự động tách gáy sách",
-    "Hold still on one row until marked, then pan slowly. Stop the camera to review.": "Giữ yên máy ảnh trước một hàng cho đến khi có dấu, sau đó di chuyển chậm. Dừng máy ảnh để kiểm tra."
+    "Hold still on one row until marked, then pan slowly. Stop the camera to review.": "Giữ yên máy ảnh trước một hàng cho đến khi có dấu, sau đó di chuyển chậm. Dừng máy ảnh để kiểm tra.",
+    "Shelf map": "Sơ đồ kệ sách",
+    "Save draft": "Lưu bản nháp",
+    "Finish inventory": "Hoàn tất kiểm kê",
+    "Not observed": "Chưa thấy",
+    "Possible move": "Có thể đã chuyển",
+    "Titles and locations are saved locally without encryption or images. Check observed books before finishing.": "Tiêu đề và vị trí được lưu cục bộ không mã hóa, không có hình ảnh. Đánh dấu các sách đã thấy trước khi hoàn tất.",
+    "Room": "Phòng",
+    "Replace the open draft?": "Thay thế bản nháp đang mở?"
   }
 }

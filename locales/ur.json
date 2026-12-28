@@ -241,7 +241,7 @@
     "Bulk edit": "بلک ایڈیٹ",
     "Bulk edit results": "بلک ترمیم کے نتائج",
     "CSV, Excel, JSON and HTML. Check screenshot text. Use public links only. Linked covers load on save.": "CSV′ ایکسل JSON اور HTML . اسکرین شاٹ متن چیک کریں . صرف عوامی لنکس استعمال کریں . منسلک کورز محفوظ کرنے پر لوڈ .",
-    "Cabinet": "کابینہ",
+    "Cabinet": "الماری",
     "Cairo": "قاہرہ",
     "Call number": "کال نمبر",
     "Call number in use in this library. Save anyway?": "اس لائبریری میں استعمال ہونے والا کال نمبر ۔ ویسے بھی محفوظ کریں",
@@ -1566,6 +1566,14 @@
     "Import from shelf photo": "شیلف کی تصویر سے درآمد کریں",
     "Review before saving. Keep one title per line and remove incorrect lines.": "محفوظ کرنے سے پہلے جانچیں۔ ہر سطر میں ایک عنوان رکھیں اور غلط سطریں حذف کریں۔",
     "Automatically separate book spines": "کتابوں کی پشتیں خودکار طور پر الگ کریں",
-    "Hold still on one row until marked, then pan slowly. Stop the camera to review.": "نشان ظاہر ہونے تک کیمرہ ایک قطار کے سامنے ساکن رکھیں، پھر آہستہ حرکت دیں۔ جائزے کے لیے کیمرہ بند کریں۔"
+    "Hold still on one row until marked, then pan slowly. Stop the camera to review.": "نشان ظاہر ہونے تک کیمرہ ایک قطار کے سامنے ساکن رکھیں، پھر آہستہ حرکت دیں۔ جائزے کے لیے کیمرہ بند کریں۔",
+    "Shelf map": "شیلف کا نقشہ",
+    "Save draft": "مسودہ محفوظ کریں",
+    "Finish inventory": "گنتی مکمل کریں",
+    "Not observed": "نظر نہیں آیا",
+    "Possible move": "ممکنہ منتقلی",
+    "Titles and locations are saved locally without encryption or images. Check observed books before finishing.": "عنوان اور مقام آلے پر تصاویر اور خفیہ کاری کے بغیر محفوظ ہوتے ہیں۔ مکمل کرنے سے پہلے دیکھی گئی کتابوں پر نشان لگائیں۔",
+    "Room": "کمرہ",
+    "Replace the open draft?": "کھلا مسودہ بدلیں؟"
   }
 }

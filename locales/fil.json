@@ -241,7 +241,7 @@
     "Bulk edit": "Isinaayos ang Bulk",
     "Bulk edit results": "Mga resulta ng pagsasaayos ng Bulk",
     "CSV, Excel, JSON and HTML. Check screenshot text. Use public links only. Linked covers load on save.": "CSV, Excel, JSON at HTML. Check screenshot text. Gamitin ang mga public links lamang. Mga linked covers load on surveed.",
-    "Cabinet": "Gabinete",
+    "Cabinet": "Aparador",
     "Cairo": "Cairo",
     "Call number": "Tinatawag na numero",
     "Call number in use in this library. Save anyway?": "Mag - ipon ng numerong magagamit sa aklatan?",
@@ -1566,6 +1566,14 @@
     "Import from shelf photo": "Mag-import mula sa larawan ng istante",
     "Review before saving. Keep one title per line and remove incorrect lines.": "Suriin bago i-save. Mag-iwan ng isang pamagat bawat linya at alisin ang mga maling linya.",
     "Automatically separate book spines": "Awtomatikong paghiwalayin ang mga gulugod ng libro",
-    "Hold still on one row until marked, then pan slowly. Stop the camera to review.": "Itutok sa isang hanay hanggang lumitaw ang mga marka, saka dahan-dahang igalaw. Ihinto ang kamera para suriin."
+    "Hold still on one row until marked, then pan slowly. Stop the camera to review.": "Itutok sa isang hanay hanggang lumitaw ang mga marka, saka dahan-dahang igalaw. Ihinto ang kamera para suriin.",
+    "Shelf map": "Mapa ng mga estante",
+    "Save draft": "I-save ang draft",
+    "Finish inventory": "Tapusin ang imbentaryo",
+    "Not observed": "Hindi nakita",
+    "Possible move": "Posibleng nailipat",
+    "Titles and locations are saved locally without encryption or images. Check observed books before finishing.": "Lokal na sine-save ang mga pamagat at lokasyon nang walang encryption o larawan. Markahan ang mga nakitang aklat bago tapusin.",
+    "Room": "Silid",
+    "Replace the open draft?": "Palitan ang bukas na draft?"
   }
 }

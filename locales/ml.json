@@ -241,7 +241,7 @@
     "Bulk edit": "ബൾക്ക് എഡിറ്റ്",
     "Bulk edit results": "ബൾക്ക് എഡിറ്റ് ഫലങ്ങൾ",
     "CSV, Excel, JSON and HTML. Check screenshot text. Use public links only. Linked covers load on save.": "CSV′ Excel JSON ഉം HTML ഉം . സ്ക്രീൻഷോട്ട് ടെക്സ്റ്റ് പരിശോധിക്കുക . പൊതു ലിങ്കുകൾ മാത്രം ഉപയോഗിക്കുക . ലിങ്ക് ചെയ്ത കവറുകൾ സേവ് ചെയ്യുമ്പോൾ ലോഡ് ചെയ്യുന്നു .",
-    "Cabinet": "മന്ത്രിസഭ",
+    "Cabinet": "അലമാര",
     "Cairo": "കെയ്റോ",
     "Call number": "കോൾ നമ്പർ",
     "Call number in use in this library. Save anyway?": "ഈ ലൈബ്രറിയിൽ ഉപയോഗത്തിലുള്ള കോൾ നമ്പർ . എന്തായാലും സേവ് ചെയ്യുക",
@@ -1566,6 +1566,14 @@
     "Import from shelf photo": "ഷെൽഫിന്റെ ചിത്രത്തിൽ നിന്ന് ഇറക്കുമതി ചെയ്യുക",
     "Review before saving. Keep one title per line and remove incorrect lines.": "സൂക്ഷിക്കുന്നതിന് മുമ്പ് പരിശോധിക്കുക. ഓരോ വരിയിലും ഒരു ശീർഷകം മാത്രം വയ്ക്കുക. തെറ്റായ വരികൾ നീക്കുക.",
     "Automatically separate book spines": "പുസ്തകങ്ങളുടെ പുറംഭാഗങ്ങൾ സ്വയമേവ വേർതിരിക്കുക",
-    "Hold still on one row until marked, then pan slowly. Stop the camera to review.": "അടയാളങ്ങൾ വരുന്നതുവരെ ഒരു നിരയിൽ ക്യാമറ നിശ്ചലമാക്കി വയ്ക്കുക. തുടർന്ന് പതുക്കെ നീക്കുക. പരിശോധിക്കാൻ ക്യാമറ നിർത്തുക."
+    "Hold still on one row until marked, then pan slowly. Stop the camera to review.": "അടയാളങ്ങൾ വരുന്നതുവരെ ഒരു നിരയിൽ ക്യാമറ നിശ്ചലമാക്കി വയ്ക്കുക. തുടർന്ന് പതുക്കെ നീക്കുക. പരിശോധിക്കാൻ ക്യാമറ നിർത്തുക.",
+    "Shelf map": "ഷെൽഫ് മാപ്പ്",
+    "Save draft": "കരട് സൂക്ഷിക്കുക",
+    "Finish inventory": "കണക്കെടുപ്പ് പൂർത്തിയാക്കുക",
+    "Not observed": "കണ്ടില്ല",
+    "Possible move": "മാറ്റിയിരിക്കാം",
+    "Titles and locations are saved locally without encryption or images. Check observed books before finishing.": "പേരുകളും സ്ഥാനങ്ങളും ചിത്രങ്ങളോ എൻക്രിപ്ഷനോ ഇല്ലാതെ ഉപകരണത്തിൽ സൂക്ഷിക്കും. പൂർത്തിയാക്കുന്നതിന് മുമ്പ് കണ്ട പുസ്തകങ്ങൾ അടയാളപ്പെടുത്തുക.",
+    "Room": "മുറി",
+    "Replace the open draft?": "തുറന്ന കരട് മാറ്റണോ?"
   }
 }

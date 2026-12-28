@@ -241,7 +241,7 @@
     "Bulk edit": "Édition en vrac",
     "Bulk edit results": "Résultats d'édition en vrac",
     "CSV, Excel, JSON and HTML. Check screenshot text. Use public links only. Linked covers load on save.": "CSV, Excel, JSON et HTML. Vérifiez le texte de capture d'écran. Utilisez les liens publics seulement.",
-    "Cabinet": "Cabinet",
+    "Cabinet": "Meuble",
     "Cairo": "Le Caire",
     "Call number": "Cote",
     "Call number in use in this library. Save anyway?": "Cette cote est déjà utilisée dans cette bibliothèque. Enregistrer quand même ?",
@@ -1566,6 +1566,14 @@
     "Import from shelf photo": "Importer une photo d’étagère",
     "Review before saving. Keep one title per line and remove incorrect lines.": "Vérifiez avant d’enregistrer. Gardez un titre par ligne et supprimez les lignes incorrectes.",
     "Automatically separate book spines": "Séparer automatiquement les dos des livres",
-    "Hold still on one row until marked, then pan slowly. Stop the camera to review.": "Cadrez une rangée sans bouger jusqu’au marquage, puis déplacez lentement la caméra. Arrêtez-la pour vérifier."
+    "Hold still on one row until marked, then pan slowly. Stop the camera to review.": "Cadrez une rangée sans bouger jusqu’au marquage, puis déplacez lentement la caméra. Arrêtez-la pour vérifier.",
+    "Shelf map": "Plan des rayons",
+    "Save draft": "Enregistrer le brouillon",
+    "Finish inventory": "Terminer l’inventaire",
+    "Not observed": "Non observé",
+    "Possible move": "Déplacement possible",
+    "Titles and locations are saved locally without encryption or images. Check observed books before finishing.": "Les titres et emplacements sont enregistrés localement sans chiffrement ni images. Cochez les livres observés avant de terminer.",
+    "Room": "Pièce",
+    "Replace the open draft?": "Remplacer le brouillon ouvert ?"
   }
 }

@@ -241,7 +241,7 @@
     "Bulk edit": "বাল্ক সম্পাদনা",
     "Bulk edit results": "বাল্ক সম্পাদনা ফলাফল",
     "CSV, Excel, JSON and HTML. Check screenshot text. Use public links only. Linked covers load on save.": "CSV′ Excel JSON এবং HTML . স্ক্রিনশট টেক্সট চেক করুন . শুধুমাত্র পাবলিক লিঙ্ক ব্যবহার করুন . লিঙ্ক করা কভারগুলি সেভ এ লোড হয় ।",
-    "Cabinet": "মন্ত্রিসভা",
+    "Cabinet": "আলমারি",
     "Cairo": "কায়রো",
     "Call number": "কল নম্বর",
     "Call number in use in this library. Save anyway?": "এই লাইব্রেরিতে ব্যবহৃত কল নম্বর । যাই হোক না কেন সংরক্ষণ করুন",
@@ -1566,6 +1566,14 @@
     "Import from shelf photo": "তাকের ছবি থেকে আমদানি",
     "Review before saving. Keep one title per line and remove incorrect lines.": "সংরক্ষণের আগে যাচাই করুন। প্রতি লাইনে একটি শিরোনাম রাখুন এবং ভুল লাইন মুছুন।",
     "Automatically separate book spines": "বইয়ের মলাটের পিঠ স্বয়ংক্রিয়ভাবে আলাদা করুন",
-    "Hold still on one row until marked, then pan slowly. Stop the camera to review.": "চিহ্ন দেখা পর্যন্ত একটি সারিতে ক্যামেরা স্থির রাখুন, তারপর ধীরে সরান। যাচাই করতে ক্যামেরা বন্ধ করুন।"
+    "Hold still on one row until marked, then pan slowly. Stop the camera to review.": "চিহ্ন দেখা পর্যন্ত একটি সারিতে ক্যামেরা স্থির রাখুন, তারপর ধীরে সরান। যাচাই করতে ক্যামেরা বন্ধ করুন।",
+    "Shelf map": "তাকের মানচিত্র",
+    "Save draft": "খসড়া সংরক্ষণ",
+    "Finish inventory": "গণনা শেষ করুন",
+    "Not observed": "দেখা যায়নি",
+    "Possible move": "সম্ভাব্য স্থানান্তর",
+    "Titles and locations are saved locally without encryption or images. Check observed books before finishing.": "শিরোনাম ও অবস্থান স্থানীয়ভাবে ছবি ও এনক্রিপশন ছাড়া সংরক্ষিত হয়। শেষ করার আগে দেখা বইগুলো চিহ্নিত করুন।",
+    "Room": "ঘর",
+    "Replace the open draft?": "খোলা খসড়া বদলাবেন?"
   }
 }

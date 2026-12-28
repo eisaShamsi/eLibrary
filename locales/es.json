@@ -241,7 +241,7 @@
     "Bulk edit": "Edición a granel",
     "Bulk edit results": "Resultados de edición a granel",
     "CSV, Excel, JSON and HTML. Check screenshot text. Use public links only. Linked covers load on save.": "CSV, Excel, JSON y HTML. Revisar texto de captura de pantalla. Usar enlaces públicos solamente.",
-    "Cabinet": "Cabinet",
+    "Cabinet": "Armario",
     "Cairo": "El Cairo",
     "Call number": "Signatura",
     "Call number in use in this library. Save anyway?": "Esta signatura ya se usa en la biblioteca. ¿Guardar de todos modos?",
@@ -1566,6 +1566,14 @@
     "Import from shelf photo": "Importar desde una foto del estante",
     "Review before saving. Keep one title per line and remove incorrect lines.": "Revisa antes de guardar. Deja un título por línea y elimina las líneas incorrectas.",
     "Automatically separate book spines": "Separar automáticamente los lomos",
-    "Hold still on one row until marked, then pan slowly. Stop the camera to review.": "Enfoca una fila sin moverte hasta ver las marcas. Desplázate despacio y detén la cámara para revisar."
+    "Hold still on one row until marked, then pan slowly. Stop the camera to review.": "Enfoca una fila sin moverte hasta ver las marcas. Desplázate despacio y detén la cámara para revisar.",
+    "Shelf map": "Mapa de estantes",
+    "Save draft": "Guardar borrador",
+    "Finish inventory": "Finalizar inventario",
+    "Not observed": "No observado",
+    "Possible move": "Posible traslado",
+    "Titles and locations are saved locally without encryption or images. Check observed books before finishing.": "Los títulos y ubicaciones se guardan localmente sin cifrado ni imágenes. Marca los libros observados antes de terminar.",
+    "Room": "Sala",
+    "Replace the open draft?": "¿Reemplazar el borrador abierto?"
   }
 }

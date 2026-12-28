@@ -537,3 +537,16 @@ footer button {
 #spineGroups [data-state=repeat] {--mark:#e4baff}
 #spineGroups .spineRow {border-inline-start:5px solid var(--inventory)}
 #shelfImport input[type=file][hidden] { display:none }
+#spatialPanel:not([hidden]),#mapSection:not([hidden]),#sMap {display:grid;gap:.7rem;grid-template-columns:minmax(0,1fr)}
+#spatialPanel {padding:.8rem;background:var(--soft);border-radius:14px;border:1px solid var(--border)}
+#spatialPanel :is(input,select,button,label),#spatialToggle {min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+#spatialPanel select {width:100%;white-space:nowrap;text-overflow:ellipsis}
+#spatialPanel h3,.sMove {margin:0}
+#sMap {grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));align-items:start}
+.sCabinet {display:grid;grid-template-columns:minmax(0,1fr);gap:.45rem;padding:.75rem;border:2px solid var(--border);border-radius:12px}
+.sCabinet .sBar {display:block;border-bottom:5px solid #aa7742;text-align:start}
+.sCabinet .sBar::before {content:"＋ ";font-weight:bold}
+.sCabinet .sBar[aria-expanded=true]::before {content:"− "}
+.sCabinet .sBar + div:not([hidden]) {max-height:16rem;overflow:auto}
+.sCabinet .sBar + div > div {padding:.2rem .45rem;border-inline-start:4px solid #339c8a;margin-block:.25rem}
+.sDelta,.sMove {font-size:.9em;padding-inline-start:.5rem;border-inline-start:4px solid #d89935}

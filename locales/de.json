@@ -241,7 +241,7 @@
     "Bulk edit": "Großhandel",
     "Bulk edit results": "Ergebnisse der Massenbearbeitung",
     "CSV, Excel, JSON and HTML. Check screenshot text. Use public links only. Linked covers load on save.": "CSV, Excel, JSON und HTML. Screenshot-Text überprüfen. Nur öffentliche Links verwenden. Verlinkte Covers laden auf speichern.",
-    "Cabinet": "Kabinett",
+    "Cabinet": "Schrank",
     "Cairo": "Kairo",
     "Call number": "Rufnummer",
     "Call number in use in this library. Save anyway?": "Rufnummer in dieser Bibliothek",
@@ -1566,6 +1566,14 @@
     "Import from shelf photo": "Regalfoto importieren",
     "Review before saving. Keep one title per line and remove incorrect lines.": "Vor dem Speichern prüfen. Nur einen Titel pro Zeile behalten und falsche Zeilen löschen.",
     "Automatically separate book spines": "Buchrücken automatisch trennen",
-    "Hold still on one row until marked, then pan slowly. Stop the camera to review.": "Eine Reihe ruhig im Bild halten, bis Markierungen erscheinen. Dann langsam schwenken. Zur Prüfung Kamera stoppen."
+    "Hold still on one row until marked, then pan slowly. Stop the camera to review.": "Eine Reihe ruhig im Bild halten, bis Markierungen erscheinen. Dann langsam schwenken. Zur Prüfung Kamera stoppen.",
+    "Shelf map": "Regalplan",
+    "Save draft": "Entwurf speichern",
+    "Finish inventory": "Inventur abschließen",
+    "Not observed": "Nicht erfasst",
+    "Possible move": "Möglicherweise umgestellt",
+    "Titles and locations are saved locally without encryption or images. Check observed books before finishing.": "Titel und Standorte werden lokal ohne Verschlüsselung und ohne Bilder gespeichert. Erfasste Bücher vor dem Abschluss markieren.",
+    "Room": "Raum",
+    "Replace the open draft?": "Offenen Entwurf ersetzen?"
   }
 }

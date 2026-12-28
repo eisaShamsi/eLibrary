@@ -241,7 +241,7 @@
     "Bulk edit": "Редактировать Bulk",
     "Bulk edit results": "Результаты ulk edit",
     "CSV, Excel, JSON and HTML. Check screenshot text. Use public links only. Linked covers load on save.": "CSV, Excel, JSON и HTML. Проверьте текст скриншота. Используйте только общедоступные ссылки. Связанные крышки загружаются при сохранении.",
-    "Cabinet": "Кабинет министров",
+    "Cabinet": "Шкаф",
     "Cairo": "Каир",
     "Call number": "Номер вызова",
     "Call number in use in this library. Save anyway?": "Номер телефона в этой библиотеке",
@@ -1566,6 +1566,14 @@
     "Import from shelf photo": "Импорт с фотографии полки",
     "Review before saving. Keep one title per line and remove incorrect lines.": "Проверьте перед сохранением. Оставьте по одному названию на строку и удалите ошибочные строки.",
     "Automatically separate book spines": "Автоматически разделять корешки книг",
-    "Hold still on one row until marked, then pan slowly. Stop the camera to review.": "Держите камеру неподвижно перед одним рядом до появления отметок. Медленно ведите её вдоль полки. Для проверки остановите камеру."
+    "Hold still on one row until marked, then pan slowly. Stop the camera to review.": "Держите камеру неподвижно перед одним рядом до появления отметок. Медленно ведите её вдоль полки. Для проверки остановите камеру.",
+    "Shelf map": "Карта полок",
+    "Save draft": "Сохранить черновик",
+    "Finish inventory": "Завершить инвентаризацию",
+    "Not observed": "Не замечено",
+    "Possible move": "Возможное перемещение",
+    "Titles and locations are saved locally without encryption or images. Check observed books before finishing.": "Названия и места хранятся локально без шифрования и изображений. Перед завершением отметьте замеченные книги.",
+    "Room": "Комната",
+    "Replace the open draft?": "Заменить открытый черновик?"
   }
 }

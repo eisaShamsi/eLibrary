@@ -68,6 +68,10 @@ export function editionPanel(
     );
     return part;
   }
+  if (entry.record) {
+    original = input.value;
+    info.append(describe(entry.record, t("السجل|History")));
+  }
   function apply(record, provider) {
     if (!entry.record) original = input.value;
     cancel();

@@ -241,7 +241,7 @@
     "Bulk edit": "批量編輯",
     "Bulk edit results": "批量編輯結果",
     "CSV, Excel, JSON and HTML. Check screenshot text. Use public links only. Linked covers load on save.": "CSV、 Excel、 JSON 和 HTML。 檢查截圖文字。 只使用公開的連結。 已連結的封面載入儲存 。",
-    "Cabinet": "内阁",
+    "Cabinet": "書櫃",
     "Cairo": "开罗",
     "Call number": "呼叫號碼",
     "Call number in use in this library. Save anyway?": "這個文庫使用的呼叫號碼。 總之要儲存嗎 ?",
@@ -1566,6 +1566,14 @@
     "Import from shelf photo": "從書架照片匯入",
     "Review before saving. Keep one title per line and remove incorrect lines.": "儲存前請核對。每行只保留一個書名，刪除錯誤的行。",
     "Automatically separate book spines": "自動分隔書脊",
-    "Hold still on one row until marked, then pan slowly. Stop the camera to review.": "對準一排書，保持不動直到出現標記，再緩慢平移。停止相機以核對結果。"
+    "Hold still on one row until marked, then pan slowly. Stop the camera to review.": "對準一排書，保持不動直到出現標記，再緩慢平移。停止相機以核對結果。",
+    "Shelf map": "書架地圖",
+    "Save draft": "儲存草稿",
+    "Finish inventory": "完成盤點",
+    "Not observed": "未見",
+    "Possible move": "可能已移動",
+    "Titles and locations are saved locally without encryption or images. Check observed books before finishing.": "書名和位置以未加密方式儲存在本機，不含圖片。完成前請勾選看到的書。",
+    "Room": "房間",
+    "Replace the open draft?": "取代目前的草稿？"
   }
 }

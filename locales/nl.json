@@ -241,7 +241,7 @@
     "Bulk edit": "Bewerken van bulk",
     "Bulk edit results": "Resultaten van bulkbewerking",
     "CSV, Excel, JSON and HTML. Check screenshot text. Use public links only. Linked covers load on save.": "CSV, Excel, JSON en HTML. Controleer de screenshot tekst. Gebruik alleen publieke links. Gelinkte covers laden bij opslaan.",
-    "Cabinet": "Kabinet",
+    "Cabinet": "Kast",
     "Cairo": "CairoCity in Caïro USA",
     "Call number": "Nummer van het oproepnummer",
     "Call number in use in this library. Save anyway?": "Nummer in gebruik in deze bibliotheek. Toch opslaan?",
@@ -1566,6 +1566,14 @@
     "Import from shelf photo": "Importeren uit een foto van de boekenplank",
     "Review before saving. Keep one title per line and remove incorrect lines.": "Controleer voor het opslaan. Laat één titel per regel staan en verwijder onjuiste regels.",
     "Automatically separate book spines": "Boekruggen automatisch scheiden",
-    "Hold still on one row until marked, then pan slowly. Stop the camera to review.": "Houd de camera op één rij tot de markeringen verschijnen. Beweeg dan langzaam opzij. Stop de camera om te controleren."
+    "Hold still on one row until marked, then pan slowly. Stop the camera to review.": "Houd de camera op één rij tot de markeringen verschijnen. Beweeg dan langzaam opzij. Stop de camera om te controleren.",
+    "Shelf map": "Kastindeling",
+    "Save draft": "Concept opslaan",
+    "Finish inventory": "Inventarisatie afronden",
+    "Not observed": "Niet waargenomen",
+    "Possible move": "Mogelijk verplaatst",
+    "Titles and locations are saved locally without encryption or images. Check observed books before finishing.": "Titels en locaties worden lokaal opgeslagen zonder versleuteling of afbeeldingen. Vink de waargenomen boeken aan voordat je afrondt.",
+    "Room": "Ruimte",
+    "Replace the open draft?": "Open concept vervangen?"
   }
 }

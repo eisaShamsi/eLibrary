@@ -241,7 +241,7 @@
     "Bulk edit": "MA ویرایش",
     "Bulk edit results": "نتایج ویرایش بزرگ",
     "CSV, Excel, JSON and HTML. Check screenshot text. Use public links only. Linked covers load on save.": "CSV، اکسل، JSON و HTML. Check image text تنها از لینک های عمومی استفاده می کنند. Linked بار را در پس انداز پوشش می دهد.",
-    "Cabinet": "کابینه",
+    "Cabinet": "کمد",
     "Cairo": "قاهره",
     "Call number": "شماره تماس شماره",
     "Call number in use in this library. Save anyway?": "شماره تماس در این کتابخانه در هر صورت ذخیره می شود؟",
@@ -1566,6 +1566,14 @@
     "Import from shelf photo": "ورود از عکس قفسه",
     "Review before saving. Keep one title per line and remove incorrect lines.": "پیش از ذخیره بررسی کنید. در هر سطر یک عنوان بگذارید و سطرهای اشتباه را حذف کنید.",
     "Automatically separate book spines": "جداسازی خودکار عطف کتاب‌ها",
-    "Hold still on one row until marked, then pan slowly. Stop the camera to review.": "دوربین را روی یک ردیف ثابت نگه دارید تا علامت‌ها ظاهر شوند، سپس آرام حرکت دهید. برای بازبینی دوربین را متوقف کنید."
+    "Hold still on one row until marked, then pan slowly. Stop the camera to review.": "دوربین را روی یک ردیف ثابت نگه دارید تا علامت‌ها ظاهر شوند، سپس آرام حرکت دهید. برای بازبینی دوربین را متوقف کنید.",
+    "Shelf map": "نقشهٔ قفسه‌ها",
+    "Save draft": "ذخیرهٔ پیش‌نویس",
+    "Finish inventory": "پایان موجودی‌گیری",
+    "Not observed": "مشاهده نشد",
+    "Possible move": "جابه‌جایی احتمالی",
+    "Titles and locations are saved locally without encryption or images. Check observed books before finishing.": "عنوان‌ها و مکان‌ها بدون رمزگذاری و تصویر روی دستگاه ذخیره می‌شوند. پیش از پایان، کتاب‌های دیده‌شده را علامت بزنید.",
+    "Room": "اتاق",
+    "Replace the open draft?": "پیش‌نویس باز جایگزین شود؟"
   }
 }

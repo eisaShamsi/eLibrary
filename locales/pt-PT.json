@@ -241,7 +241,7 @@
     "Bulk edit": "Edição em massa",
     "Bulk edit results": "Resultados de edição em massa",
     "CSV, Excel, JSON and HTML. Check screenshot text. Use public links only. Linked covers load on save.": "CSV, Excel, JSON e HTML. Verifique o texto da captura de tela. Use apenas links públicos. Capas ligadas carregam ao salvar.",
-    "Cabinet": "Gabinete",
+    "Cabinet": "Estante",
     "Cairo": "Cairo",
     "Call number": "Número de chamada",
     "Call number in use in this library. Save anyway?": "Número de chamada em uso nesta biblioteca. Salvar mesmo assim?",
@@ -1566,6 +1566,14 @@
     "Import from shelf photo": "Importar fotografia da estante",
     "Review before saving. Keep one title per line and remove incorrect lines.": "Verifique antes de guardar. Mantenha um título por linha e elimine as linhas incorretas.",
     "Automatically separate book spines": "Separar lombadas automaticamente",
-    "Hold still on one row until marked, then pan slowly. Stop the camera to review.": "Enquadre uma fila sem se mover até surgirem as marcas. Mova a câmara lentamente e pare para rever."
+    "Hold still on one row until marked, then pan slowly. Stop the camera to review.": "Enquadre uma fila sem se mover até surgirem as marcas. Mova a câmara lentamente e pare para rever.",
+    "Shelf map": "Mapa das prateleiras",
+    "Save draft": "Guardar rascunho",
+    "Finish inventory": "Concluir inventário",
+    "Not observed": "Não observado",
+    "Possible move": "Possível mudança",
+    "Titles and locations are saved locally without encryption or images. Check observed books before finishing.": "Os títulos e locais são guardados no dispositivo sem encriptação nem imagens. Assinale os livros observados antes de concluir.",
+    "Room": "Sala",
+    "Replace the open draft?": "Substituir o rascunho aberto?"
   }
 }

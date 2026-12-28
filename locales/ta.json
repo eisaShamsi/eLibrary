@@ -241,7 +241,7 @@
     "Bulk edit": "மொத்தத் தொகுப்பு",
     "Bulk edit results": "மொத்தத் திருத்த முடிவுகள்",
     "CSV, Excel, JSON and HTML. Check screenshot text. Use public links only. Linked covers load on save.": "CSV′ Excel′ JSON மற்றும் HTML . ஸ்கிரீன் ஷாட் உரையை சரிபார்க்கவும் . பொது இணைப்புகளை மட்டுமே பயன்படுத்தவும் . இணைக்கப்பட்ட கவர்கள் சேமிப்பில் ஏற்றப்படுகின்றன .",
-    "Cabinet": "அமைச்சரவை",
+    "Cabinet": "அலமாரி",
     "Cairo": "கெய்ரோ",
     "Call number": "அழைப்பு எண்",
     "Call number in use in this library. Save anyway?": "இந்த நூலகத்தில் பயன்பாட்டில் உள்ள அழைப்பு எண் . எப்படியும் சேமிக்கவும்",
@@ -1566,6 +1566,14 @@
     "Import from shelf photo": "அலமாரிப் படத்திலிருந்து இறக்குமதி",
     "Review before saving. Keep one title per line and remove incorrect lines.": "சேமிக்கும் முன் சரிபார்க்கவும். வரிக்கு ஒரு தலைப்பை மட்டும் வைத்து தவறான வரிகளை நீக்கவும்.",
     "Automatically separate book spines": "புத்தக முதுகுகளைத் தானாகப் பிரிக்கவும்",
-    "Hold still on one row until marked, then pan slowly. Stop the camera to review.": "குறிகள் தோன்றும் வரை ஒரு வரிசையை அசையாமல் காட்டி, பின் மெதுவாக நகர்த்தவும். சரிபார்க்க கேமராவை நிறுத்தவும்."
+    "Hold still on one row until marked, then pan slowly. Stop the camera to review.": "குறிகள் தோன்றும் வரை ஒரு வரிசையை அசையாமல் காட்டி, பின் மெதுவாக நகர்த்தவும். சரிபார்க்க கேமராவை நிறுத்தவும்.",
+    "Shelf map": "அலமாரி வரைபடம்",
+    "Save draft": "வரைவைச் சேமி",
+    "Finish inventory": "கணக்கெடுப்பை முடி",
+    "Not observed": "காணப்படவில்லை",
+    "Possible move": "இடம் மாறியிருக்கலாம்",
+    "Titles and locations are saved locally without encryption or images. Check observed books before finishing.": "தலைப்புகளும் இடங்களும் படங்கள் அல்லது குறியாக்கம் இல்லாமல் சாதனத்தில் சேமிக்கப்படும். முடிக்கும் முன் பார்த்த நூல்களைக் குறிக்கவும்.",
+    "Room": "அறை",
+    "Replace the open draft?": "திறந்த வரைவை மாற்றவா?"
   }
 }
