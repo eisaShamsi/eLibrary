@@ -32,7 +32,37 @@ assert.ok(
 );
 keys.add("Finished");
 const files = fs.readdirSync("locales").filter((f) => f.endsWith(".json"));
-const required = { fr: "ltr", es: "ltr", hi: "ltr", ur: "rtl" };
+const required = Object.fromEntries(
+  [
+    "bn",
+    "de",
+    "es",
+    "fa",
+    "fil",
+    "fr",
+    "he",
+    "hi",
+    "id",
+    "it",
+    "ja",
+    "ko",
+    "ml",
+    "ms",
+    "nl",
+    "pl",
+    "pt-BR",
+    "pt-PT",
+    "ru",
+    "sw",
+    "ta",
+    "th",
+    "tr",
+    "ur",
+    "vi",
+    "zh-Hans",
+    "zh-Hant",
+  ].map((tag) => [tag, ["ur", "he", "fa"].includes(tag) ? "rtl" : "ltr"]),
+);
 for (const tag of Object.keys(required))
   assert.ok(files.includes(tag + ".json"));
 const known = new Set(["ar", "en"]);
@@ -73,7 +103,8 @@ for (const file of files) {
     code,
     stage: pack.stage,
     direction: pack.direction,
-    translated: keys.size - missing.length,
+    present: keys.size - missing.length,
+    unchanged: [...keys].filter((k) => pack.messages[k] === k).length,
     missing,
     additional,
   });

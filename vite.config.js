@@ -1,7 +1,29 @@
 import { defineConfig } from "vite";
 import { randomUUID } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 
+// Bundle a small language menu, not every translation dictionary.
+const locales = new URL("./locales/", import.meta.url);
+const languages = Object.fromEntries(
+  readdirSync(locales)
+    .filter((file) => file.endsWith(".json"))
+    .map((file) => {
+      const { name, direction, stage, messages } = JSON.parse(
+        readFileSync(new URL(file, locales), "utf8"),
+      );
+      return [
+        file.slice(0, -5),
+        {
+          name,
+          direction,
+          stage,
+          note: messages[
+            "Machine-assisted translation. Missing text appears in English."
+          ],
+        },
+      ];
+    }),
+);
 const release = {
   version: JSON.parse(
     readFileSync(new URL("./package.json", import.meta.url), "utf8"),
@@ -11,7 +33,10 @@ const release = {
 };
 export default defineConfig({
   base: "./",
-  define: { __RIWAQ_RELEASE__: JSON.stringify(release) },
+  define: {
+    __RIWAQ_LANGUAGES__: JSON.stringify(languages),
+    __RIWAQ_RELEASE__: JSON.stringify(release),
+  },
   plugins: [
     {
       name: "riwaq-release",

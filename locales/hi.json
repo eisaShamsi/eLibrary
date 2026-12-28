@@ -1561,6 +1561,7 @@
     "Use range": "रेंज का उपयोग करें",
     "Range too long. Choose a shorter range to avoid omissions.": "सीमा बहुत लंबी है । चूक से बचने के लिए एक छोटी सीमा चुनें ।",
     "Find an item or ask a question": "किताब खोजें या सवाल पूछें",
-    "Print report": "रिपोर्ट प्रिंट करें"
+    "Print report": "रिपोर्ट प्रिंट करें",
+    "Cannot load language. Check your connection and try again.": "भाषा लोड नहीं हुई। कनेक्शन जाँचें और फिर प्रयास करें।"
   }
 }

@@ -90,6 +90,7 @@ try {
   await p.fill("#dateLocale", "de-DE");
   assert.ok((await p.innerText(".formatExample")).includes("27.12.2026"));
   await p.click(".localeOptions button");
+  await p.waitForSelector("html[lang=fr]");
   await p.reload();
   await p.waitForSelector("html[lang=fr][dir=ltr]");
   await p.click("#settings");
@@ -107,12 +108,15 @@ try {
   await p.fill("#dateLocale", "");
   await p.fill("#numberLocale", "");
   for (const [tag, dir, title] of [
+    ["fa", "rtl", "تعداد جلدها"],
+    ["bn", "ltr", "খণ্ডের সংখ্যা"],
     ["hi", "ltr", "खंडों की संख्या"],
     ["ur", "rtl", "جلدوں کی تعداد"],
   ]) {
     await p.selectOption("#interfaceLanguage", tag);
     assert.equal(await p.getAttribute(".languageNote", "dir"), dir);
     await p.click(".localeOptions button");
+    await p.waitForSelector("html[lang=" + tag + "]");
     await p.reload();
     await p.waitForSelector("html[lang=" + tag + "][dir=" + dir + "]");
     assert.match(await p.innerText("[data-tab='0'] b"), /^[0-9]+$/);

@@ -1,3 +1,4 @@
+import { foldScript } from "./script-search.js";
 import { matcher, searchKey } from "./passages.js";
 
 // An OR of clauses. Each clause must contain at least one positive term.
@@ -26,7 +27,7 @@ export function compileQuery(input, flexible, whole, advanced) {
     const raw = advanced && token.startsWith('"') ? token.slice(1, -1) : token;
     const find = matcher(raw, flexible, whole);
     if (!find) return null;
-    group.push({ find, neg, key: searchKey(raw).trim() });
+    group.push({ find, neg, key: foldScript(searchKey(raw)).trim() });
     need = neg = false;
   }
   if (need) return null;
@@ -49,10 +50,13 @@ export function compileQuery(input, flexible, whole, advanced) {
     yield* [...hits.values()].sort((a, b) => a.from - b.from);
   }
   // Negative and whole-word conditions must always be verified against original text.
-  matches.possible = (key) =>
-    !flexible ||
-    groups.some((group) =>
+  matches.possible = (key) => {
+    if (!flexible) return true;
+    // Apply the same folding to older cached page keys without rewriting them.
+    key = foldScript(key);
+    return groups.some((group) =>
       group.every((term) => term.neg || key.includes(term.key)),
     );
+  };
   return matches;
 }

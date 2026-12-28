@@ -4,24 +4,31 @@ export const packs = {
   ar: { name: "العربية", direction: "rtl" },
   en: { name: "English", direction: "ltr" },
 };
-for (const [path, data] of Object.entries(
-  import.meta.glob("./locales/*.json", { eager: true, import: "default" }),
-)) {
-  // An invalid optional locale must not prevent access to the library.
-  let tag;
+const load = import.meta.glob("./locales/*.json", { import: "default" });
+Object.assign(packs, __RIWAQ_LANGUAGES__);
+export async function prepareLanguage(tag) {
+  const pack = packs[tag];
+  if (!pack) return false;
+  if (!pack.stage || pack.messages) return true;
   try {
-    [tag] = Intl.getCanonicalLocales(path.split("/").pop().slice(0, -5));
+    const data = await load["./locales/" + tag + ".json"]();
+    if (!validPack(data) || data.direction !== pack.direction) return false;
+    pack.messages = data.messages;
+    return true;
   } catch {
-    continue;
+    return false;
   }
-  if (Object.hasOwn(packs, tag) || !validPack(data)) continue;
-  packs[tag] = data;
+}
+let unavailable;
+export async function prepareInterface() {
+  const tag = language();
+  if (!(await prepareLanguage(tag))) unavailable = tag;
 }
 const choice = "riwaq.localLanguage",
   numberKey = "riwaq.numberLocale";
 export function language() {
   const tag = localStorage.getItem(choice);
-  return Object.hasOwn(packs, tag)
+  return tag !== unavailable && Object.hasOwn(packs, tag)
     ? tag
     : localStorage.lang === "en"
       ? "en"
@@ -29,6 +36,7 @@ export function language() {
 }
 export function setLanguage(tag) {
   if (!Object.hasOwn(packs, tag)) return;
+  unavailable = undefined;
   if (packs[tag].messages) localStorage.setItem(choice, tag);
   else {
     localStorage.removeItem(choice);
@@ -88,6 +96,7 @@ export function localePanel(panel, t, rerender) {
   const names = new Intl.DisplayNames(language(), { type: "language" });
   for (const tag of new Set([
     ...navigator.languages,
+    ...Object.keys(packs),
     "ar-AE",
     "ar-EG",
     "ar-SA",
@@ -121,19 +130,13 @@ export function localePanel(panel, t, rerender) {
       );
   }
   function preview() {
-    const tag = select.value,
-      translate = translator(tag);
+    const tag = select.value;
     const note = box.querySelector(".languageNote");
     note.lang = select.lang = tag;
     note.dir = select.dir = packs[tag].direction;
     hint.lang = tag;
     hint.dir = packs[tag].direction;
-    note.textContent =
-      packs[tag].stage === "preview"
-        ? translate(
-            "ترجمة تجريبية بمساعدة آلية. تظهر النصوص غير المترجمة بالإنجليزية.|Machine-assisted translation. Missing text appears in English.",
-          )
-        : "";
+    note.textContent = packs[tag].stage === "preview" ? packs[tag].note : "";
     apply.disabled = false;
     hint.replaceChildren();
     for (const [type, input] of [
@@ -163,9 +166,24 @@ export function localePanel(panel, t, rerender) {
   }
   numbers.oninput = dates.oninput = select.onchange = preview;
   preview();
-  apply.onclick = () => {
+  apply.onclick = async () => {
     preview();
     if (apply.disabled) return;
+    const tag = select.value;
+    apply.disabled = select.disabled = numbers.disabled = dates.disabled = true;
+    const ok = await prepareLanguage(tag);
+    apply.disabled =
+      select.disabled =
+      numbers.disabled =
+      dates.disabled =
+        false;
+    if (!apply.closest("dialog[open]")) return;
+    if (!ok) {
+      hint.textContent = t(
+        "تعذّر تحميل اللغة. تحقق من الاتصال وأعد المحاولة.|Cannot load language. Check your connection and try again.",
+      );
+      return;
+    }
     localStorage.setItem(numberKey, numbers.value.trim());
     localStorage.setItem("riwaq.dateLocale", dates.value.trim());
     if (language() !== select.value) setLanguage(select.value);

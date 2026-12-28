@@ -1,6 +1,7 @@
+import { foldScript } from "./script-search.js";
 // Only derived page keys are cached. Never normalize the source record.
 const letters = /\p{Script=Latin}/u;
-function indexed(text, flexible) {
+function indexed(text, flexible, multilingual = false) {
   let value = "",
     offset = 0,
     latin = false;
@@ -20,6 +21,7 @@ function indexed(text, flexible) {
         if (/[٠-٩۰-۹]/.test(s)) s = String(s.charCodeAt(0) % 16);
         if (s === "ß") s = "ss";
         if (s === "ς") s = "σ";
+        if (multilingual && s.charCodeAt(0) > 127) s = foldScript(s);
       }
       if (/\s/u.test(s)) {
         if (value.endsWith(" ")) continue;
@@ -34,14 +36,14 @@ function indexed(text, flexible) {
 }
 export const searchKey = (text) => indexed(text, true).value;
 export function matcher(query, flexible, whole = false) {
-  const needle = indexed(query, flexible).value.trim();
+  const needle = indexed(query, flexible, true).value.trim();
   if (!needle) return null;
   const segmenter =
     whole && typeof Intl.Segmenter === "function"
       ? new Intl.Segmenter(undefined, { granularity: "word" })
       : null;
   return function* matches(text) {
-    const { value, offsets } = indexed(text, flexible);
+    const { value, offsets } = indexed(text, flexible, true);
     let boundaries;
     for (
       let pos = value.indexOf(needle);

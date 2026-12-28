@@ -2,9 +2,15 @@ import { brand, brandName } from "./brand.js";
 import "./style.css";
 import "./prefs.css";
 import { monitor } from "./monitor.js";
-import { translator, language as currentLanguage, packs } from "./locale.js";
+import {
+  prepareLanguage,
+  translator,
+  language as currentLanguage,
+  packs,
+} from "./locale.js";
 const requested = new URLSearchParams(location.search).get("lang");
-const tag = Object.hasOwn(packs, requested) ? requested : currentLanguage();
+const chosen = Object.hasOwn(packs, requested) ? requested : currentLanguage();
+const tag = (await prepareLanguage(chosen)) ? chosen : "en";
 const en = tag !== "ar";
 const t = translator(tag);
 document.documentElement.dir = packs[tag].direction;

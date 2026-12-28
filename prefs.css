@@ -1,3 +1,8 @@
+@import '@fontsource-variable/noto-sans-bengali';
+@import '@fontsource-variable/noto-sans-hebrew';
+@import '@fontsource-variable/noto-sans-malayalam';
+@import '@fontsource-variable/noto-sans-tamil';
+@import '@fontsource-variable/noto-sans-thai';
 :root {
   font-size: calc(15px * var(--scale, 1));
   --surface: white;
@@ -474,3 +479,10 @@ footer button {
   overflow-wrap: anywhere;
   letter-spacing: normal;
 }
+:root:lang(bn), .localeOptions :lang(bn) { font-family: "Noto Sans Bengali Variable",sans-serif; }
+:root:lang(ta), .localeOptions :lang(ta) { font-family: "Noto Sans Tamil Variable",sans-serif; }
+:root:lang(ml), .localeOptions :lang(ml) { font-family: "Noto Sans Malayalam Variable",sans-serif; }
+:root:lang(th), .localeOptions :lang(th) { font-family: "Noto Sans Thai Variable",sans-serif; }
+:root:lang(he), .localeOptions :lang(he) { font-family: "Noto Sans Hebrew Variable",sans-serif; }
+:root:not(:lang(ar),:lang(en)) :is(h1,h2,h3,button,label,summary) { overflow-wrap:anywhere; letter-spacing:normal; }
+.localeOptions select { max-width:100%; }

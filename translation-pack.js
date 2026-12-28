@@ -1,12 +1,5 @@
 // Only interface strings belong here. Never normalize stored book data.
-export function interfaceDigits(text) {
-  return text.replace(/[٠-٩۰-۹०-९]/g, (digit) =>
-    String(
-      digit.charCodeAt(0) -
-        (digit >= "०" ? 0x966 : digit >= "۰" ? 0x6f0 : 0x660),
-    ),
-  );
-}
+export { westernDigits as interfaceDigits } from "./script-search.js";
 export function validTranslation(value) {
   return (
     typeof value === "string" &&

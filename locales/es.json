@@ -1561,6 +1561,7 @@
     "Use range": "Usar intervalo",
     "Range too long. Choose a shorter range to avoid omissions.": "Intervalo demasiado largo. Elige uno más corto para evitar omisiones.",
     "Find an item or ask a question": "Busca un título o haz una pregunta",
-    "Print report": "Imprimir informe"
+    "Print report": "Imprimir informe",
+    "Cannot load language. Check your connection and try again.": "No se pudo cargar el idioma. Comprueba la conexión e inténtalo de nuevo."
   }
 }

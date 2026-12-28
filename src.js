@@ -1,3 +1,4 @@
+import {catalogKey} from "./script-search.js";
 import {followUp} from "./dialogue.js";
 import {inferSearch} from "./search-intent.js";
 import { installNavigation, announceResults, requestUnlock } from "./access.js";
@@ -197,12 +198,14 @@ import {
   language,
   translator,
   applyLocale,
+  prepareInterface,
   localePanel,
   setLanguage,
 } from "./locale.js";
 import { juniorHeader, youngShelf } from "./junior.js";
 import { archivePanel } from "./archive.js";
 import { applyCard } from "./title.js";
+await prepareInterface();
 let en = language() !== "ar",
   items = await loadLibrary(true),
   tab = 0,
@@ -822,7 +825,7 @@ let typingCache;
 function searchText(b) {
   const cached = typingCache?.get(b);
   if (cached !== undefined) return cached;
-  const value = norm(
+  const value = catalogKey(
     [
       b.title,
       b.author,
@@ -948,7 +951,7 @@ function show(keepPage = false, typing = false) {
           counts[btn.dataset.tab],
         )),
     );
-  const term = norm(query.normalize("NFC")),
+  const term = catalogKey(query),
     code = clean(query);
   let rows = pool.filter(
     (b) =>
@@ -971,7 +974,7 @@ function show(keepPage = false, typing = false) {
       (!term ||
         (scope
           ? (scope === "isbn" && code && clean(b.isbn) === code) ||
-            norm(String(b[scope] ?? "").normalize("NFC")).includes(term)
+            catalogKey(scope==="author"?[b.author,b.authority].join(" "):b[scope]).includes(term)
           : (!!code && [b.isbn, b.barcode].some((v) => clean(v) === code)) ||
             searchText(b).includes(term))),
   );

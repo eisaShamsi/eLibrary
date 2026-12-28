@@ -8,7 +8,7 @@ Keep separate libraries for home and work. Search both at once, link translation
 
 ## RIWAQ 2.0 beta · Version and build
 
-Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.23` identifies the twenty-third beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
+Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.24` identifies the twenty-fourth beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
 
 - Young reader shows up to four covers per page. Pick **My books**, **Read** or **Listen**, then tap a cover. The gear lets you return to the full interface. This layout does not enforce parental controls.
 
@@ -24,10 +24,13 @@ Settings and About show the app version, build ID and UTC build date. The suffix
 
 Interface counts and dates use Western digits `0–9` across all languages. Date order, calendar and number separators follow the chosen locale. Titles and imported text keep their original digits.
 
-1. Open **Settings → Interface language**. Choose Arabic, English, French, Spanish, Hindi or Urdu. The four preview packs use locally generated machine translations with selected terminology reviewed. Untranslated labels fall back to English.
+1. Open **Settings → Interface language**. Choose from 29 options covering Arabic, English, French, Spanish, Hindi, Urdu, Persian, Bengali, Portuguese (Brazil or Portugal), German, Italian, Russian, Turkish, Chinese (Simplified or Traditional), Japanese, Korean, Hebrew, Indonesian, Malay, Vietnamese, Thai, Filipino, Malayalam, Tamil, Swahili, Dutch and Polish. Except for Arabic and English, these are machine-translated previews with selected corrections. Some instructions and warnings remain in English. Check the wording before confirming irreversible actions.
 2. Choose number and date formats independently. For example, select `ar-EG` for Egyptian number formatting and `en-GB` for British dates. You can type a browser-supported BCP 47 locale. Try `ar-SA-u-ca-islamic-umalqura` for the Umm al-Qura calendar where supported.
 3. Review the examples and choose **Apply language**. Clear either format to follow the interface. Regional settings and preview languages are browser-local. Arabic and English retain their existing sync behavior.
 4. These preferences affect display, including library counts, valuation, loan dates and recovery timestamps. Identifiers, stored values, date inputs and calendar exports stay canonical. Native controls may use device settings. Tabular exports in preview languages retain English field names and choice labels for reliable reimport.
+
+Catalog and flexible page search match variants such as کتاب ۱۲۳ and كتاب 123, or Łódź and lodz. The assistant links selected concepts such as history across languages. Original strings and record keys are preserved. No text goes to a translation service. OCR languages are unchanged.
+
 
 
 - Developers can add a trusted UTF-8 JSON pack under `locales/<BCP-47 tag>.json` following `fr.json`. Provide the native name, direction (`rtl` or `ltr`) a review stage (start with `preview`) and messages keyed by English text. Run `npm run --silent i18n:report` for coverage. Set `reviewed` only after language and library terminology review. Review interpolated strings as application code. The build discovers packs automatically. The Hindi and Urdu drafts were generated locally with IndicTrans2 and edited for key workflows. Runtime translation uses bundled strings without uploading user text.

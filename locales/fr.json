@@ -1561,6 +1561,7 @@
     "Use range": "Utiliser cette plage",
     "Range too long. Choose a shorter range to avoid omissions.": "Plage trop longue. Réduisez-la pour éviter les omissions.",
     "Find an item or ask a question": "Trouvez un document ou posez une question",
-    "Print report": "Imprimer le rapport"
+    "Print report": "Imprimer le rapport",
+    "Cannot load language. Check your connection and try again.": "Chargement de la langue impossible. Vérifiez votre connexion et réessayez."
   }
 }
