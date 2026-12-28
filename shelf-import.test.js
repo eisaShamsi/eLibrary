@@ -8,7 +8,7 @@ assert.deepEqual(
 );
 import { detectSpines } from "./spine-detection.js";
 // Same-colour spines with thin dark seams, modest skew and interrupted edges.
-for (const slope of [-0.04, 0, 0.04]) {
+for (const slope of [-0.12, -0.04, 0, 0.04, 0.12]) {
   const width = 480,
     height = 320,
     data = new Uint8ClampedArray(width * height * 4);
@@ -151,15 +151,15 @@ try {
 
   const spineRows = p.locator(".spineRow");
   assert.equal(await spineRows.count(), 6);
-  assert.equal(await spineRows.first().getAttribute("data-state"), "repeat");
-  assert.equal(await spineRows.nth(2).getAttribute("data-state"), "repeat");
+  assert.equal(await spineRows.first().getAttribute("data-state"), "owned");
+  assert.equal(await spineRows.nth(2).getAttribute("data-state"), "owned");
   await p.click(".spineFrame button:nth-of-type(2)");
   assert.equal(
     await p.evaluate(() => document.activeElement.value),
     "Marine Biology",
   );
   await spineRows.nth(1).locator("input[type=text]").fill("Global History");
-  assert.equal(await spineRows.nth(1).getAttribute("data-state"), "repeat");
+  assert.equal(await spineRows.nth(1).getAttribute("data-state"), "owned");
   await spineRows.nth(1).locator("input[type=text]").fill("Ocean Life");
   assert.equal(await spineRows.nth(1).getAttribute("data-state"), "new");
   await spineRows.nth(1).locator("input[type=checkbox]").uncheck();
@@ -167,6 +167,51 @@ try {
   await p.click("#close");
   await p.waitForSelector(".spineRow", { state: "detached" });
   assert.equal(await p.locator(".card:has-text('World Atlas')").count(), 0);
+  await open();
+  await p.selectOption("#spineLang select >> nth=0", "ara");
+  await p.selectOption("#spineLang select >> nth=1", "");
+  const stack = await p.evaluate(async () => {
+    await document.fonts.ready;
+    const c = document.createElement("canvas");
+    c.width = 1000;
+    c.height = 600;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "black";
+    ctx.fillRect(0, 0, 1000, 600);
+    ["تاريخ العرب", "علم النفس", "الحضارة العربية"].forEach((title, i) => {
+      ctx.fillStyle = ["#f3dfab", "#203943", "#e7edd2"][i];
+      ctx.fillRect(0, i * 200 + 3, 1000, 194);
+      ctx.fillStyle = i === 1 ? "white" : "black";
+      ctx.font = 'bold 68px "Noto Sans Arabic Variable", sans-serif';
+      ctx.direction = "rtl";
+      ctx.textAlign = "center";
+      ctx.fillText(title, 500, 200 * i + 120);
+    });
+    return c.toDataURL().split(",")[1];
+  });
+  await p.setInputFiles("#shelfUpload", {
+    name: "stack.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(stack, "base64"),
+  });
+  await p.waitForSelector("#spineTitles:enabled", { timeout: 90000 });
+  const observed = await p
+    .locator(".spineRow input[type=text]")
+    .evaluateAll((nodes) => nodes.map((n) => n.value));
+
+  assert.equal(observed.length, 3);
+  assert.ok(observed.some((title) => title.includes("العرب")));
+  assert.ok(await p.locator("#visualInventory").isVisible());
+  const wait = p.waitForEvent("download");
+  await p.click("#visualInventory button");
+  const download = await wait;
+  const report = await (
+    await import("node:fs/promises")
+  ).readFile(await download.path(), "utf8");
+  assert.ok(report.includes(observed.find((title) => title.includes("العرب"))));
+  assert.ok(!report.includes("data:image"));
+  await p.click("#close");
+  assert.equal(await p.locator(".card:has-text('تاريخ العرب')").count(), 0);
   await p.fill("#q", "ما الكتب التي تتناول التخطيط الوطني الاستراتيجي؟");
   await p.click("#runSearch");
   await p.waitForSelector(

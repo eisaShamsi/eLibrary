@@ -213,3 +213,38 @@ try {
   await browser.close();
   server.httpServer.close();
 }
+
+import { inventory, mergeReadings, clearReading } from "./shelf-inventory.js";
+import { duplicationIndex } from "./shelf-catalog.js";
+import { sameSpine } from "./live-shelf.js";
+const old = [
+  { title: "كِتاب", confidence: 47 },
+  { title: isbn, confidence: 86 },
+];
+const fresh = [{ title: "كتاب", confidence: 95 }];
+assert.equal(clearReading(old), false);
+assert.equal(clearReading(mergeReadings(old, fresh)), true);
+const scan = { print: [12, 40], lines: old };
+assert.ok(sameSpine(scan, [15, 39], fresh));
+assert.ok(!sameSpine(scan, [126, 70], fresh));
+assert.ok(!sameSpine(scan, [15, 39], [...fresh, { title: other }]));
+const drafts = [
+  { title: "كتاب" },
+  { title: "كتاب", isbn: other },
+  { title: "タイトル" },
+  { title: "タイトル" },
+  { title: "abc" },
+].map((book, i) => ({ book, checked: i !== 4, uncertain: i === 4 }));
+const result = inventory(drafts, duplicationIndex([saved]), true);
+assert.deepEqual(
+  result.map((r) => r.state),
+  ["owned", "new", "new", "repeat", "review"],
+);
+assert.deepEqual(
+  result.filter((r) => r.included).map((r) => r.book),
+  reviewBooks(
+    drafts.slice(0, 4).map((d) => d.book),
+    [saved],
+    true,
+  ).books,
+);

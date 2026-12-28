@@ -530,3 +530,10 @@ footer button {
 .editionOption img {max-width:95px;max-height:135px;object-fit:contain}
 .editionFields {font-size:.93em;overflow-wrap:anywhere}
 .editionFields strong,.editionFields small {display:block}
+#visualInventory:not([hidden]) {display:grid;gap:.7rem}
+.inventoryCounts {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:.5rem}
+.inventoryCounts span {padding:.35rem .55rem;font-weight:600}
+#spineGroups [data-state=owned] {--mark:#89d4ff}
+#spineGroups [data-state=repeat] {--mark:#e4baff}
+#spineGroups .spineRow {border-inline-start:5px solid var(--inventory)}
+#shelfImport input[type=file][hidden] { display:none }

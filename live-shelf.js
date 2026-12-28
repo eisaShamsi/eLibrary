@@ -1,4 +1,6 @@
-import { detectSpines, cropSpine } from "./spine-detection.js";
+import { states, clearReading, mergeReadings } from "./shelf-inventory.js";
+import { isbnOf } from "./shelf-catalog.js";
+import { shelfLayout, cropSpine } from "./spine-detection.js";
 import { startOCR } from "./ocr-languages.js";
 import { catalogKey } from "./script-search.js";
 
@@ -65,6 +67,17 @@ export function followSpines(previous, frame, boxes) {
   });
 }
 
+// A matching title alone cannot distinguish different editions or bindings.
+export function sameSpine(previous, print, lines) {
+  const key = catalogKey(lines[0]?.title);
+  if (!key || key !== catalogKey(previous.lines[0]?.title)) return false;
+  const ids = (rows) => rows.map((l) => isbnOf(l.title)).filter(Boolean);
+  const a = ids(previous.lines),
+    b = ids(lines);
+  if (a.length && b.length && !a.some((id) => b.includes(id))) return false;
+  return distance(previous.print, print) < 12;
+}
+
 export function liveShelf({
   root,
   t,
@@ -103,6 +116,10 @@ export function liveShelf({
     toggle.setAttribute("aria-pressed", "false");
     if (!signal.aborted) {
       run.flush?.();
+      for (const { rows, thumb } of run.groups) {
+        commit(rows, thumb);
+        thumb.width = 0;
+      }
       lock(false);
       status.textContent = message || t("مراجعة|Review") + " · " + run.count;
     }
@@ -119,6 +136,8 @@ export function liveShelf({
   function draw(run) {
     const ctx = overlay.getContext("2d");
     ctx.clearRect(0, 0, overlay.width, overlay.height);
+    ctx.save();
+    if (run.stacked) ctx.setTransform(0, -1, 1, 0, 0, overlay.height);
     ctx.lineWidth = 4;
     ctx.font = "bold 21px sans-serif";
     ctx.textAlign = "center";
@@ -131,17 +150,18 @@ export function liveShelf({
       ctx.beginPath();
       ctx.moveTo(top[0], 3);
       ctx.lineTo(top[1], 3);
-      ctx.lineTo(bottom[1], overlay.height - 3);
-      ctx.lineTo(bottom[0], overlay.height - 3);
+      ctx.lineTo(bottom[1], run.height - 3);
+      ctx.lineTo(bottom[0], run.height - 3);
       ctx.closePath();
       ctx.stroke();
       ctx.fillStyle = ctx.strokeStyle;
       ctx.beginPath();
-      ctx.arc(x * overlay.width, 25, 19, 0, Math.PI * 2);
+      ctx.arc(x * run.width, 25, 19, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = "#092824";
-      ctx.fillText(id.symbol || "…", x * overlay.width, 32);
+      ctx.fillText(id.symbol || "…", x * run.width, 32);
     }
+    ctx.restore();
   }
   async function process(run, targets) {
     run.reading = true;
@@ -152,17 +172,36 @@ export function liveShelf({
     );
     snap.width = Math.round(video.videoWidth * scale);
     snap.height = Math.round(video.videoHeight * scale);
-    snap.getContext("2d").drawImage(video, 0, 0, snap.width, snap.height);
-    const ratio = snap.width / run.frame.width;
+    if (run.stacked) {
+      const w = snap.width;
+      snap.width = snap.height;
+      snap.height = w;
+      const ctx = snap.getContext("2d");
+      ctx.setTransform(0, 1, -1, 0, snap.width, 0);
+      ctx.drawImage(video, 0, 0, w, snap.width);
+    } else
+      snap.getContext("2d").drawImage(video, 0, 0, snap.width, snap.height);
+    const ratio = snap.width / run.width;
     const rows = [];
-    const earlier = new Set(run.names);
+    const earlier = new Set(run.books);
+    for (const track of run.tracks) earlier.delete(track.id.book);
     run.flush = () => {
-      if (rows.length) commit(rows, snap);
+      if (rows.length) {
+        const thumb = document.createElement("canvas");
+        thumb.width = Math.min(900, snap.width);
+        const factor = thumb.width / snap.width;
+        thumb.height = Math.max(1, Math.round(snap.height * factor));
+        thumb.getContext("2d").drawImage(snap, 0, 0, thumb.width, thumb.height);
+        for (const row of rows)
+          for (const edge of ["top", "bottom"])
+            row.box[edge] = row.box[edge].map((v) => v * factor);
+        run.groups.push({ rows, thumb });
+      }
       snap.width = 0;
       run.flush = null;
     };
     try {
-      for (const { box, id } of targets) {
+      for (const { box, id, print } of targets) {
         if (session !== run) return;
         const resize = (n) => Math.round(n * ratio);
         const region = {
@@ -177,23 +216,31 @@ export function liveShelf({
         const title = lines[0]?.title || "",
           key = catalogKey(title);
         id.done = true;
-        // Reappearing titles from earlier frames reuse the first suggestion.
-        // Keep identical neighbours from the same shot for duplicate review.
-        if (key && earlier.delete(key)) {
-          id.symbol = "≡";
-          id.color = "#89d4ff";
-          continue;
+        const prior = [...earlier].find((book) =>
+          sameSpine(book, print, lines),
+        );
+        if (prior) {
+          earlier.delete(prior);
+          prior.lines = mergeReadings(prior.lines, lines);
+          prior.reads++;
+          id.book = prior;
+        } else {
+          id.book = { box: region, lines, print, reads: 1 };
+          rows.push(id.book);
+          run.books.push(id.book);
+          run.count++;
         }
-        rows.push({ box: region, lines });
-        run.count++;
-        const duplicate = key && (existing.has(key) || run.names.has(key));
-        const clear =
-          lines[0]?.confidence >= 65 &&
-          !lines
-            .slice(1)
-            .some((l) => l.confidence >= 65 && catalogKey(l.title) !== key);
-        id.symbol = duplicate ? "≡" : clear ? "✓" : "?";
-        id.color = duplicate ? "#89d4ff" : clear ? "#6af2ae" : "#ffd06b";
+        const state = prior
+          ? prior.state
+          : !clearReading(id.book.lines)
+            ? "review"
+            : existing.has(key)
+              ? "owned"
+              : run.names.has(key)
+                ? "repeat"
+                : "new";
+        id.book.state = state;
+        [id.symbol, id.color] = states[state];
         if (key) run.names.add(key);
         latest.textContent = id.symbol + " " + (title || t("مراجعة|Review"));
       }
@@ -232,8 +279,12 @@ export function liveShelf({
         const w = run.frame.width,
           h = run.frame.height;
         run.ctx.drawImage(video, 0, 0, w, h);
-        const pixels = run.ctx.getImageData(0, 0, w, h);
-        run.tracks = followSpines(run.tracks, pixels, detectSpines(pixels));
+        const { frame, boxes, stacked } = shelfLayout(run.frame, run.rotated);
+        if (stacked !== run.stacked) run.tracks = [];
+        run.stacked = stacked;
+        run.width = frame.width;
+        run.height = frame.height;
+        run.tracks = followSpines(run.tracks, frame, boxes);
         draw(run);
         const targets = run.tracks.filter(
           (track) => track.stable >= 3 && !track.id.done,
@@ -266,6 +317,9 @@ export function liveShelf({
       abort: new AbortController(),
       frame: document.createElement("canvas"),
       tracks: [],
+      groups: [],
+      books: [],
+      rotated: document.createElement("canvas"),
       names: new Set(),
       count: 0,
     });

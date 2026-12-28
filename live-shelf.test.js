@@ -127,6 +127,11 @@ try {
     .evaluateAll((inputs) => inputs.map((i) => i.value));
   console.log(actual);
   assert.equal(actual.length, 5);
+  assert.match(await p.innerText("#visualInventory [data-category=new]"), /5$/);
+  assert.match(
+    await rows.nth(2).locator(":scope > small").innerText(),
+    /×[23]/,
+  );
   assert.equal(new Set(actual).size, 5);
   assert.ok(await p.isEnabled("#saveShelf"));
   for (let i = 0; i < 5; i++)

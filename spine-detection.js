@@ -20,7 +20,7 @@ export function detectSpines({ width: w, height: h, data }) {
   }
   const minWidth = Math.max(9, Math.round(h * 0.028), Math.round(w / 45));
   const candidates = [];
-  for (let delta = -12; delta <= 12; delta++) {
+  for (let delta = -22; delta <= 22; delta++) {
     const lean = delta * radius;
     const shifts = Array.from({ length: rows }, (_, i) =>
       Math.round(lean * ((0.8 * i) / rows - 0.4)),
@@ -104,4 +104,32 @@ export function cropSpine(source, box) {
     );
   }
   return crop;
+}
+
+// Rotate a horizontal stack into the same coordinate system as upright books.
+// Keep the original canvas untouched when both attempts fail.
+export function shelfLayout(source, rotated) {
+  const pixels = (canvas) =>
+    canvas
+      .getContext("2d", { willReadFrequently: true })
+      .getImageData(0, 0, canvas.width, canvas.height);
+  let frame = pixels(source),
+    boxes = detectSpines(frame);
+  if (!boxes.length) {
+    rotateShelf(rotated, source);
+    const other = pixels(rotated);
+    boxes = detectSpines(other);
+    if (boxes.length)
+      return { frame: other, boxes, stacked: true, source: rotated };
+  }
+  return { frame, boxes, stacked: false, source };
+}
+function rotateShelf(canvas, source) {
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+
+  canvas.width = source.height;
+  canvas.height = source.width;
+  ctx.setTransform(0, 1, -1, 0, canvas.width, 0);
+  ctx.drawImage(source, 0, 0);
+  ctx.resetTransform();
 }

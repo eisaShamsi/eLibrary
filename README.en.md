@@ -8,7 +8,7 @@ Keep separate libraries for home and work. Search both at once, link translation
 
 ## RIWAQ 2.0 beta · Version and build
 
-Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.28` identifies the twenty-eighth beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
+Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.29` identifies the twenty-ninth beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
 
 - Young reader shows up to four covers per page. Pick **My books**, **Read** or **Listen**, then tap a cover. The gear lets you return to the full interface. This layout does not enforce parental controls.
 
@@ -284,3 +284,16 @@ Open the camera beside search, choose **Import from shelf photo**, select one or
 4. Compare author, publisher, date and identifier against your copy before choosing **Apply**. Title similarity alone cannot establish an edition. Undo the selection or edit the title to clear suggested fields. Review duplicates before adding books.
 
 Equivalent ISBNs flag possible duplicates even across different titles. Different valid ISBNs allow same-title editions. Missing identifiers fall back to normalized title comparison. Import only adds records and leaves notes, loans and reading progress behind. Normal maintenance and sync settings apply after saving.
+
+### RIWAQ Vision shelf inventory in Beta 29
+
+Scan one row or horizontal stack at a time, or select a photo. Choose the text language and an optional second language. Hold still until marks appear, then pan with some overlap. Stop before moving to another shelf. When upright separation fails, Vision tries horizontal separation and may rotate the review thumbnail. For unclear boundaries, try a closer photo or edit the text manually.
+
+- **✓ Green** appears new based on available data.
+- **● Blue** matches the current library by ISBN or, without a reliable identifier, title. Verify the edition.
+- **≡ Purple** possible duplicate within this batch. Compare copies before changing the skip option.
+- **? Amber** requires review. Correct the title and check the items to add.
+
+Live scanning combines compatible observations by title and spine appearance, keeping alternative readings. ×2 counts observations, not copies. Similar copies in different frames may merge, and changing light can create duplicates. Adjacent copies in a single frame remain separate. Unclear spines receive an enlarged contrast pass with extra attention to Arabic dots.
+
+After stopping, review the entries and choose **Shelf inventory · TXT** to download a local snapshot of categories and included or excluded titles before saving. It reports observed items only and cannot establish which books are missing. Keep the file private as it can contain library and shelf names and titles. Downloading adds nothing and sends neither report nor images to external services. Existing records stay intact. Online lookup and final import require separate actions.

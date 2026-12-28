@@ -1,5 +1,12 @@
+import {
+  states,
+  clearReading,
+  mergeReadings,
+  inventory,
+  inventoryPanel,
+} from "./shelf-inventory.js";
 import { liveShelf } from "./live-shelf.js";
-import { detectSpines, cropSpine } from "./spine-detection.js";
+import { shelfLayout, cropSpine } from "./spine-detection.js";
 import { languagePicker, startOCR } from "./ocr-languages.js";
 import { catalogKey } from "./script-search.js";
 
@@ -61,7 +68,14 @@ function spineContrast(ctx, w, h) {
   }
   ctx.putImageData(image, 0, 0);
 }
-async function readLines(image, worker, signal, progress, spine = false) {
+async function readLines(
+  image,
+  worker,
+  signal,
+  progress,
+  spine = false,
+  retry = false,
+) {
   const w = image.width,
     h = image.height;
   const canvas = document.createElement("canvas"),
@@ -77,7 +91,7 @@ async function readLines(image, worker, signal, progress, spine = false) {
     ctx.translate(canvas.width / 2, canvas.height / 2);
     ctx.rotate((turn * Math.PI) / 2);
     ctx.drawImage(image, -w / 2, -h / 2, w, h);
-    if (turn) spineContrast(ctx, canvas.width, canvas.height);
+    if (turn && !retry) spineContrast(ctx, canvas.width, canvas.height);
     const { data } = await worker.recognize(
       canvas,
       {},
@@ -111,8 +125,38 @@ async function readLines(image, worker, signal, progress, spine = false) {
   }
   return result;
 }
-async function readSpine(crop, worker, signal, progress = () => {}) {
-  const lines = await readLines(crop, worker, signal, progress, true);
+async function readSpine(
+  crop,
+  worker,
+  signal,
+  progress = () => {},
+  arabic = false,
+) {
+  let lines = await readLines(crop, worker, signal, progress, true);
+  // Preserve small Arabic dots and ligatures with an enlarged, padded pass
+  // that does not suppress low contrast strokes.
+  if (!clearReading(lines) || (arabic && lines[0]?.confidence < 85)) {
+    const enhanced = document.createElement("canvas");
+    const scale = Math.min(2, 2300 / crop.height);
+    enhanced.width = Math.ceil(crop.width * scale) + 32;
+    enhanced.height = Math.ceil(crop.height * scale) + 32;
+    const ctx = enhanced.getContext("2d");
+    ctx.fillStyle = "white";
+    ctx.fillRect(0, 0, enhanced.width, enhanced.height);
+    ctx.filter = "grayscale(1) contrast(135%)";
+    ctx.drawImage(crop, 16, 16, crop.width * scale, crop.height * scale);
+    const extra = await readLines(
+      enhanced,
+      worker,
+      signal,
+      () => {},
+      true,
+      true,
+    );
+    for (const line of extra) line.box = line.box.map((v) => (v - 16) / scale);
+    lines = mergeReadings(lines, extra);
+    enhanced.width = 0;
+  }
   // Use the most legible substantial line, retaining alternatives for review.
   const rank = (l) =>
     isbnOf(l.title)
@@ -147,7 +191,9 @@ async function recognise(
     ctx.fillRect(0, 0, w, h);
     ctx.drawImage(image, 0, 0, w, h);
     preview.hidden = false;
-    const boxes = split ? detectSpines(ctx.getImageData(0, 0, w, h)) : [];
+    const { boxes, source } = split
+      ? shelfLayout(preview, document.createElement("canvas"))
+      : { boxes: [] };
     worker = await startOCR(languages);
     signal.throwIfAborted();
     await worker.setParameters({ tessedit_pageseg_mode: "11" });
@@ -155,15 +201,19 @@ async function recognise(
       const results = [];
       for (const [i, box] of boxes.entries()) {
         signal.throwIfAborted();
-        const crop = cropSpine(preview, box);
-        const lines = await readSpine(crop, worker, signal, (n) =>
-          progress(3 * i + n, boxes.length * 3),
+        const crop = cropSpine(source, box);
+        const lines = await readSpine(
+          crop,
+          worker,
+          signal,
+          (n) => progress(3 * i + n, boxes.length * 3),
+          languages.includes("ara"),
         );
         results.push({ box, lines });
         crop.width = 0;
       }
       signal.throwIfAborted();
-      render(results);
+      render(results, source);
       preview.hidden = true;
       return { count: results.filter((r) => r.lines.length).length };
     }
@@ -188,7 +238,7 @@ export function shelfImport(panel, t, library, existing, save, options = {}) {
  <section id="liveReader" hidden>
  <div class="liveFrame"><video id="shelfVideo" muted playsinline></video><canvas id="liveBoxes" aria-hidden="true"></canvas></div>
  <small>${t("ثبّت الهاتف أمام صف واحد حتى تظهر العلامات، ثم تحرّك ببطء. أوقف الكاميرا لمراجعة النتائج.|Hold still on one row until marked, then pan slowly. Stop the camera to review.")}</small>
- <b id="liveTitle" dir="auto"></b>
+ <small class="inventoryKey"></small><b id="liveTitle" dir="auto"></b>
  </section><small id="liveStatus" role="status"></small>
  <label><input type="checkbox" id="splitSpines" checked> ${t("فصل كعوب الكتب تلقائيًا|Automatically separate book spines")}</label>
  <div class="pair">
@@ -199,7 +249,7 @@ export function shelfImport(panel, t, library, existing, save, options = {}) {
  <input hidden multiple id="shelfUpload" type="file" accept="image/*">
  <small id="stillStatus" role="status"></small>
  <canvas id="stillPreview" hidden></canvas>
- <div id="spineGroups"></div>
+ <section id="visualInventory" hidden></section><div id="spineGroups"></div>
  <label>${t("راجع المقترحات قبل الحفظ. اكتب عنوانًا واحدًا في كل سطر واحذف الأسطر الخاطئة.|Review before saving. Keep one title per line and remove incorrect lines.")}
  <textarea dir="auto" rows="6" maxlength="30000" id="spineTitles"></textarea></label>
  <button id="prepareTitles">${t("مراجعة المطابقات|Review matches")}</button>
@@ -212,6 +262,9 @@ export function shelfImport(panel, t, library, existing, save, options = {}) {
   const root = document.querySelector("#shelfImport"),
     find = (s) => root.querySelector(s);
   find("strong").textContent = library;
+  find(".inventoryKey").textContent = Object.values(states)
+    .map(([symbol, , label]) => symbol + " " + t(label))
+    .join("  ·  ");
   find("#shelfCamera").onclick = () => find("#takeShelf").click();
   find("#shelfChoose").onclick = () => find("#shelfUpload").click();
   const languages = languagePicker(find("#spineLang"), t);
@@ -235,6 +288,7 @@ export function shelfImport(panel, t, library, existing, save, options = {}) {
   let busy = false;
   const entries = [];
   const base = duplicationIndex(existing);
+  const report = inventoryPanel(find("#visualInventory"), t, library);
   const known = new Set(existing.map((b) => catalogKey(b.title)));
   function selected() {
     return [
@@ -263,7 +317,7 @@ export function shelfImport(panel, t, library, existing, save, options = {}) {
       frame.append(photo);
       group.append(frame);
     }
-    results.forEach(({ box, lines }) => {
+    results.forEach(({ box, lines, reads = 1 }) => {
       const n = String(entries.length + 1),
         label = t("العنوان|Title") + " " + n;
       const flag = document.createElement("button");
@@ -277,15 +331,7 @@ export function shelfImport(panel, t, library, existing, save, options = {}) {
       row.className = "spineRow";
       const pick = document.createElement("input");
       pick.type = "checkbox";
-      pick.checked =
-        (lines[0]?.confidence || 0) >= 65 &&
-        !lines
-          .slice(1)
-          .some(
-            (l) =>
-              l.confidence >= 65 &&
-              catalogKey(l.title) !== catalogKey(lines[0].title),
-          );
+      pick.checked = clearReading(lines);
       pick.setAttribute(
         "aria-label",
         t("إضافة إلى مكتبتي|Add to library") + " " + n,
@@ -325,11 +371,23 @@ export function shelfImport(panel, t, library, existing, save, options = {}) {
         input.scrollIntoView({ block: "center" });
       };
       input.oninput = () => {
+        entry.uncertain = false;
         pick.checked = !!input.value.trim();
         update();
       };
-      pick.onchange = update;
-      const entry = { input, pick, badge, row, flag };
+      pick.onchange = () => {
+        if (pick.checked) entry.uncertain = false;
+        update();
+      };
+      const entry = {
+        input,
+        pick,
+        badge,
+        row,
+        flag,
+        reads,
+        uncertain: !pick.checked,
+      };
       entries.push(entry);
       editionPanel(entry, lines, {
         t,
@@ -356,22 +414,36 @@ export function shelfImport(panel, t, library, existing, save, options = {}) {
     find("#spineGroups").append(group);
   }
   function update() {
-    const seen = duplicationIndex([], base);
-    for (const { input, pick, badge, row, flag, record } of entries) {
-      const key = catalogKey(input.value);
-      const draft = record || { title: input.value.trim() };
-      const repeated = key && seen.has(draft);
-      const state =
-        !key || !pick.checked ? "review" : repeated ? "repeat" : "new";
-      if (key && pick.checked) seen.remember(draft);
+    const rows = inventory(
+      [
+        ...entries.map((e) => ({
+          book: e.record || { title: e.input.value.trim() },
+          checked: e.pick.checked,
+          uncertain: e.uncertain && !e.record,
+          reads: e.reads,
+        })),
+        ...manualRows(text.value).map((book) => ({ book, checked: true })),
+      ],
+      base,
+      skip.checked,
+    );
+    report(rows, find("#spinePlace").value);
+    entries.forEach(({ row, flag, badge, reads }, i) => {
+      const { state, included } = rows[i];
+      const [symbol, color, label] = states[state];
       row.dataset.state = flag.dataset.state = state;
+      row.style.setProperty("--inventory", color);
       badge.textContent =
-        state === "repeat"
-          ? t("تكرارات محتملة|Possible duplicates")
-          : state === "review"
-            ? t("مراجعة|Review")
-            : t("جديد|New");
-    }
+        symbol +
+        " " +
+        t(label) +
+        (reads > 1 ? " ×" + reads : "") +
+        (included ? "" : " · " + t("مستبعد|Excluded"));
+      flag.setAttribute(
+        "aria-label",
+        t("العنوان|Title") + " " + (i + 1) + " · " + badge.textContent,
+      );
+    });
     const { books, duplicates } = reviewBooks(
       selected(),
       [],
@@ -408,7 +480,8 @@ export function shelfImport(panel, t, library, existing, save, options = {}) {
     t,
     languages,
     signal: controller.signal,
-    read: readSpine,
+    read: (crop, worker, signal) =>
+      readSpine(crop, worker, signal, undefined, languages().includes("ara")),
     existing: known,
     commit(rows, snapshot) {
       render(rows, snapshot);
@@ -431,7 +504,7 @@ export function shelfImport(panel, t, library, existing, save, options = {}) {
     update();
     entries.at(-rows.length).row.scrollIntoView({ block: "center" });
   };
-  text.oninput = skip.onchange = update;
+  find("#spinePlace").oninput = text.oninput = skip.onchange = update;
   update();
   for (const input of root.querySelectorAll("[type=file]"))
     input.onchange = async () => {
