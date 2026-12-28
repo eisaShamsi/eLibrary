@@ -1,1 +1,0 @@
-export{i as manageResearch,o as startBatch}from"./research-mY_RjK9e.js";
