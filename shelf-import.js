@@ -3,22 +3,17 @@ import { detectSpines, cropSpine } from "./spine-detection.js";
 import { languagePicker, startOCR } from "./ocr-languages.js";
 import { catalogKey } from "./script-search.js";
 
+import { isbnOf, duplicationIndex, reviewBooks } from "./shelf-catalog.js";
+import { editionPanel } from "./shelf-review.js";
+export { reviewBooks };
+const manualRows = (text) =>
+  text
+    .split(/\r?\n/)
+    .map((line) => ({ title: line.trim() }))
+    .filter((b) => b.title);
 export function reviewTitles(text, existing, skip) {
-  const seen = new Set(existing.map((b) => catalogKey(b.title)));
-  const titles = [],
-    duplicates = [];
-  for (const line of text.split(/\r?\n/)) {
-    const title = line.trim(),
-      key = catalogKey(title);
-    if (!key) continue;
-    if (seen.has(key)) {
-      duplicates.push(title);
-      if (skip) continue;
-    }
-    seen.add(key);
-    titles.push(title);
-  }
-  return { titles, duplicates };
+  const { books, duplicates } = reviewBooks(manualRows(text), existing, skip);
+  return { titles: books.map((b) => b.title), duplicates };
 }
 
 // Map each OCR box back to the unrotated canvas before comparing passes.
@@ -66,7 +61,7 @@ function spineContrast(ctx, w, h) {
   }
   ctx.putImageData(image, 0, 0);
 }
-async function readLines(image, worker, signal, progress) {
+async function readLines(image, worker, signal, progress, spine = false) {
   const w = image.width,
     h = image.height;
   const canvas = document.createElement("canvas"),
@@ -94,7 +89,7 @@ async function readLines(image, worker, signal, progress) {
           const title = line.text.trim().replace(/\s+/gu, " ");
           if (
             line.confidence >= 45 &&
-            /\p{L}/u.test(title) &&
+            (/\p{L}/u.test(title) || (spine && isbnOf(title))) &&
             title.length >= 2
           )
             lines.push({
@@ -117,15 +112,17 @@ async function readLines(image, worker, signal, progress) {
   return result;
 }
 async function readSpine(crop, worker, signal, progress = () => {}) {
-  const lines = await readLines(crop, worker, signal, progress);
+  const lines = await readLines(crop, worker, signal, progress, true);
   // Use the most legible substantial line, retaining alternatives for review.
   const rank = (l) =>
-    l.confidence +
-    Math.min(15, l.title.length) +
-    Math.min(
-      15,
-      ((l.box[3] - l.box[1] + l.box[2] - l.box[0]) / crop.height) * 18,
-    );
+    isbnOf(l.title)
+      ? 0
+      : l.confidence +
+        Math.min(15, l.title.length) +
+        Math.min(
+          15,
+          ((l.box[3] - l.box[1] + l.box[2] - l.box[0]) / crop.height) * 18,
+        );
   lines.sort((a, b) => rank(b) - rank(a));
   return lines;
 }
@@ -181,7 +178,7 @@ async function recognise(
   }
 }
 
-export function shelfImport(panel, t, library, existing, save) {
+export function shelfImport(panel, t, library, existing, save, options = {}) {
   panel(
     t("استيراد من صورة رف|Import from shelf photo"),
     `
@@ -205,6 +202,7 @@ export function shelfImport(panel, t, library, existing, save) {
  <div id="spineGroups"></div>
  <label>${t("راجع المقترحات قبل الحفظ. اكتب عنوانًا واحدًا في كل سطر واحذف الأسطر الخاطئة.|Review before saving. Keep one title per line and remove incorrect lines.")}
  <textarea dir="auto" rows="6" maxlength="30000" id="spineTitles"></textarea></label>
+ <button id="prepareTitles">${t("مراجعة المطابقات|Review matches")}</button>
  <label>${t("المكان والرف|Location and shelf")}<input dir="auto" id="spinePlace"></label>
  <label><input type="checkbox" id="skipShelf" checked>${t("تخطي التكرار المحتمل|Skip possible duplicates")}</label>
  <details hidden><summary></summary><ul></ul></details>
@@ -236,29 +234,35 @@ export function shelfImport(panel, t, library, existing, save) {
   );
   let busy = false;
   const entries = [];
+  const base = duplicationIndex(existing);
   const known = new Set(existing.map((b) => catalogKey(b.title)));
   function selected() {
     return [
-      ...entries.filter((e) => e.pick.checked).map((e) => e.input.value),
-      text.value,
-    ].join("\n");
+      ...entries
+        .filter((e) => e.pick.checked)
+        .map((e) => e.record || { title: e.input.value.trim() }),
+      ...manualRows(text.value),
+    ];
   }
   function render(results, original = find("#stillPreview")) {
     const group = document.createElement("section");
     group.className = "spineGroup";
 
-    const photo = document.createElement("canvas");
-    photo.width = Math.min(original.width, 900);
-    photo.height = Math.max(
-      1,
-      Math.round((original.height * photo.width) / original.width),
-    );
-    const ctx = photo.getContext("2d");
-    ctx.drawImage(original, 0, 0, photo.width, photo.height);
-    const frame = document.createElement("div");
-    frame.className = "spineFrame";
-    frame.append(photo);
-    group.append(frame);
+    let frame, photo, ctx;
+    if (original) {
+      photo = document.createElement("canvas");
+      photo.width = Math.min(original.width, 900);
+      photo.height = Math.max(
+        1,
+        Math.round((original.height * photo.width) / original.width),
+      );
+      ctx = photo.getContext("2d");
+      ctx.drawImage(original, 0, 0, photo.width, photo.height);
+      frame = document.createElement("div");
+      frame.className = "spineFrame";
+      frame.append(photo);
+      group.append(frame);
+    }
     results.forEach(({ box, lines }) => {
       const n = String(entries.length + 1),
         label = t("العنوان|Title") + " " + n;
@@ -266,7 +270,9 @@ export function shelfImport(panel, t, library, existing, save) {
       flag.type = "button";
       flag.textContent = n;
       flag.setAttribute("aria-label", label);
-      flag.style.left = ((box.top[0] + box.top[1]) * 50) / original.width + "%";
+      if (box)
+        flag.style.left =
+          ((box.top[0] + box.top[1]) * 50) / original.width + "%";
       const row = document.createElement("div");
       row.className = "spineRow";
       const pick = document.createElement("input");
@@ -295,19 +301,19 @@ export function shelfImport(panel, t, library, existing, save) {
       const index = document.createElement("b");
       index.textContent = n;
       row.append(index, pick, input, badge);
-      const options = [...new Set(lines.map((l) => l.title))];
-      if (options.length > 1) {
+      const readings = [...new Set(lines.map((l) => l.title))];
+      if (readings.length > 1) {
         const alternatives = document.createElement("details");
         const summary = document.createElement("summary");
-        summary.textContent = t("مراجعة|Review") + " (" + options.length + ")";
+        summary.textContent = t("مراجعة|Review") + " (" + readings.length + ")";
         alternatives.append(summary);
-        for (const option of options) {
+        for (const option of readings) {
           const btn = document.createElement("button");
           btn.textContent = option;
           btn.dir = "auto";
           btn.onclick = () => {
             input.value = option;
-            input.oninput();
+            input.dispatchEvent(new Event("input"));
             alternatives.open = false;
           };
           alternatives.append(btn);
@@ -323,30 +329,41 @@ export function shelfImport(panel, t, library, existing, save) {
         update();
       };
       pick.onchange = update;
-      entries.push({ input, pick, badge, row, flag });
-      const ratio = photo.width / original.width;
-      ctx.beginPath();
-      ctx.moveTo(box.top[0] * ratio, 0);
-      ctx.lineTo(box.top[1] * ratio, 0);
-      ctx.lineTo(box.bottom[1] * ratio, photo.height);
-      ctx.lineTo(box.bottom[0] * ratio, photo.height);
-      ctx.closePath();
-      ctx.strokeStyle = "#f9de87";
-      ctx.lineWidth = 3;
-      ctx.stroke();
-      frame.append(flag);
+      const entry = { input, pick, badge, row, flag };
+      entries.push(entry);
+      editionPanel(entry, lines, {
+        t,
+        existing,
+        signal: controller.signal,
+        options,
+        update,
+      });
+      if (box) {
+        const ratio = photo.width / original.width;
+        ctx.beginPath();
+        ctx.moveTo(box.top[0] * ratio, 0);
+        ctx.lineTo(box.top[1] * ratio, 0);
+        ctx.lineTo(box.bottom[1] * ratio, photo.height);
+        ctx.lineTo(box.bottom[0] * ratio, photo.height);
+        ctx.closePath();
+        ctx.strokeStyle = "#f9de87";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        frame.append(flag);
+      }
       group.append(row);
     });
     find("#spineGroups").append(group);
   }
   function update() {
-    const seen = new Set(known);
-    for (const { input, pick, badge, row, flag } of entries) {
+    const seen = duplicationIndex([], base);
+    for (const { input, pick, badge, row, flag, record } of entries) {
       const key = catalogKey(input.value);
-      const repeated = key && seen.has(key);
+      const draft = record || { title: input.value.trim() };
+      const repeated = key && seen.has(draft);
       const state =
         !key || !pick.checked ? "review" : repeated ? "repeat" : "new";
-      if (key && pick.checked) seen.add(key);
+      if (key && pick.checked) seen.remember(draft);
       row.dataset.state = flag.dataset.state = state;
       badge.textContent =
         state === "repeat"
@@ -355,11 +372,13 @@ export function shelfImport(panel, t, library, existing, save) {
             ? t("مراجعة|Review")
             : t("جديد|New");
     }
-    const { titles, duplicates } = reviewTitles(
+    const { books, duplicates } = reviewBooks(
       selected(),
-      existing,
+      [],
       skip.checked,
+      base,
     );
+    find("#prepareTitles").hidden = !text.value.trim();
     detail.hidden = !duplicates.length;
     detail.querySelector("summary").textContent =
       t("مراجعة التكرار المحتمل|Review possible duplicates") +
@@ -374,8 +393,8 @@ export function shelfImport(panel, t, library, existing, save) {
       }),
     );
     add.textContent =
-      t("إضافة إلى مكتبتي|Add to library") + " (" + titles.length + ")";
-    add.disabled = busy || !titles.length;
+      t("إضافة إلى مكتبتي|Add to library") + " (" + books.length + ")";
+    add.disabled = busy || !books.length;
   }
   function lock(value) {
     busy = value;
@@ -401,6 +420,17 @@ export function shelfImport(panel, t, library, existing, save) {
       if (value) status.textContent = "";
     },
   });
+  find("#prepareTitles").onclick = () => {
+    const rows = manualRows(text.value);
+    if (!rows.length || busy) return;
+    render(
+      rows.map((b) => ({ lines: [{ title: b.title, confidence: 100 }] })),
+      null,
+    );
+    text.value = "";
+    update();
+    entries.at(-rows.length).row.scrollIntoView({ block: "center" });
+  };
   text.oninput = skip.onchange = update;
   update();
   for (const input of root.querySelectorAll("[type=file]"))

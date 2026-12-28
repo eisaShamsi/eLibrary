@@ -506,7 +506,7 @@ footer button {
 #shelfImport .spineFrame button {position:absolute;top:4%;transform:translateX(-50%);min-width:0;min-height:0;width:clamp(18px,7%,32px);padding:0;aspect-ratio:1;border-radius:50%;background:var(--mark) !important;color:#072825;border:1px solid white;font-size:13px}
 .spineRow {display:grid;align-items:center;gap:6px;grid-template-columns:2ch auto minmax(0,1fr);padding:8px;border:1px solid var(--border);border-inline-start:5px solid var(--mark);border-radius:12px}
 .spineRow input[type=text]{min-width:0;width:100%}
-.spineRow small,.spineRow details {grid-column:3}
+.spineRow > small,.spineRow > details {grid-column:3}
 .spineRow details button{display:block;width:100%;white-space:normal}
 #spineGroups [data-state=new] {--mark:#62dcab}
 #spineGroups [data-state=review] {--mark:#ffc462}
@@ -520,3 +520,13 @@ footer button {
 #shelfImport .liveFrame canvas {position:absolute;inset:0;height:100%;pointer-events:none}
 #shelfImport #shelfLive[aria-pressed=true] {background:#933326;color:white}
 #liveTitle {text-align:center}
+
+.spineRow .shelfEditions, .spineRow .chosenEdition { grid-column:1/-1; min-width:0; }
+.chosenEdition:empty {display:none}
+.shelfEditions > div,.editionOption,.chosenEdition {display:grid;grid-template-columns:minmax(0,1fr);gap:.55rem}
+.shelfEditions > div {margin-top:.75rem}
+.shelfEditions :is(select,input) {width:100%;min-width:0}
+.editionOption,.chosenEdition {border:1px solid var(--border);border-radius:12px;padding:.75rem;margin:.45rem 0}
+.editionOption img {max-width:95px;max-height:135px;object-fit:contain}
+.editionFields {font-size:.93em;overflow-wrap:anywhere}
+.editionFields strong,.editionFields small {display:block}

@@ -1,3 +1,4 @@
+import { isbnKey as editionNumber } from "./growth-match.js";
 import { norm } from "./formats.js";
 export const clean = (s) => norm(s).toUpperCase().replace(/[\s-]/g, "");
 const isbnPattern = /^(\d{9}[X0-9]|\d{13})$/;
@@ -254,11 +255,19 @@ async function get(path, signal) {
   if (!res.ok) throw Error(String(res.status));
   return res.json();
 }
-async function openLibrary(isbn, title, author, signal) {
+async function openLibrary(isbn, title, author, signal, editions = false) {
   if (isbn) {
     if (!isbnPattern.test(isbn)) return [];
     const b = await get("isbn/" + isbn + ".json", signal);
     if (!b?.title) return [];
+    if (editions) {
+      const ids = [b.isbn_13, b.isbn_10]
+        .flat()
+        .filter((v) => typeof v === "string")
+        .map((v) => editionNumber(clean(v)))
+        .filter(Boolean);
+      if (ids.length && !ids.includes(isbn)) return [];
+    }
     const name = b.authors?.[0]?.key;
     return [
       {
@@ -266,9 +275,11 @@ async function openLibrary(isbn, title, author, signal) {
         title: b.title,
         ddc: first(b.dewey_decimal_class),
         lcc: first(b.lc_classifications),
-        author: name
-          ? (await get(name.slice(1) + ".json", signal).catch(() => null))?.name
-          : "",
+        author:
+          name && (!editions || /^\/authors\/OL\d+A$/.test(name))
+            ? (await get(name.slice(1) + ".json", signal).catch(() => null))
+                ?.name
+            : "",
         publisher: b.publishers?.[0],
         edition: b.edition_name,
         year: b.publish_date,
@@ -286,26 +297,36 @@ async function openLibrary(isbn, title, author, signal) {
   });
   if (author) params.set("author", author);
   const data = await get("search.json?" + params, signal);
-  return (data?.docs || []).map((d) => {
-    const ed = d.editions?.docs?.[0] || {};
-    const authors = d.author_name || [];
-    const date = first(ed.publish_date);
-    const numbers = [ed.isbn].flat().filter((n) => isbnPattern.test(clean(n)));
-    return {
-      key: ed.key,
-      title: ed.title || d.title,
-      author: authors.join(", "),
-      authors,
-      multiple: d.editions?.numFound > 1,
-      year: year(date) ? date : "",
-      publisher: first(ed.publisher),
-      isbn: numbers.find((n) => clean(n).length === 13) || numbers[0],
-      pages: first(ed.number_of_pages),
-      edition: first(ed.edition_name),
-      language: languages[first(ed.language)],
-      cover: byId(ed.cover_i) || byId(d.cover_i),
-    };
+  return (data?.docs || []).flatMap((d) => {
+    const entries = d.editions?.docs?.length ? d.editions.docs : [{}];
+    return entries.slice(0, editions ? 8 : 1).map((ed) => {
+      const authors = d.author_name || [];
+      const date = first(ed.publish_date);
+      const numbers = [ed.isbn]
+        .flat()
+        .filter((n) => isbnPattern.test(clean(n)));
+      return {
+        key: ed.key,
+        title: ed.title || d.title,
+        author: authors.join(", "),
+        authors,
+        multiple: d.editions?.numFound > 1,
+        year: year(date) ? date : "",
+        publisher: first(ed.publisher),
+        isbn: numbers.find((n) => clean(n).length === 13) || numbers[0],
+        pages: first(ed.number_of_pages),
+        edition: first(ed.edition_name),
+        language:
+          languages[first(ed.language)] ||
+          (editions ? first(ed.language) : undefined),
+        cover: byId(first(ed.cover_i)) || (editions ? "" : byId(d.cover_i)),
+      };
+    });
   });
+}
+export async function shelfEditions(isbn, title, signal) {
+  const rows = await openLibrary(isbn, title, "", signal, true);
+  return isbn ? rows.map((row) => ({ ...row, isbn })) : rows;
 }
 export async function editionDetails(candidate, book, signal) {
   if (

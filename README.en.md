@@ -8,7 +8,7 @@ Keep separate libraries for home and work. Search both at once, link translation
 
 ## RIWAQ 2.0 beta · Version and build
 
-Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.27` identifies the twenty-seventh beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
+Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.28` identifies the twenty-eighth beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
 
 - Young reader shows up to four covers per page. Pick **My books**, **Read** or **Listen**, then tap a cover. The gear lets you return to the full interface. This layout does not enforce parental controls.
 
@@ -275,3 +275,12 @@ Select only the titles you intend to add. Use the text area for missed books. Th
 Open the camera beside search, choose **Import from shelf photo**, select one or two text languages, then **Scan with camera**. Allow camera access. Frame several upright spines on a single evenly lit shelf. Hold still until the outlines show results, then pan slowly with some overlap. A check mark means a new suggestion, ≡ a possible repeat and ? a reading to review. Stop before moving to another shelf.
 
 **Stop camera** keeps completed suggestions for review. Correct titles, select the books and save. Closing discards the unsaved draft. Hiding the page stops capture. The browser samples frames locally without recording video or requesting audio. Language data may download on first use. Thumbnails stay in the draft and saved records follow normal sync and lookup settings. OCR variation can produce repeats, and a matching title in a later frame may be treated as the same book. Verify editions and copy counts manually. Still images remain available when access is denied or separation fails.
+
+### RIWAQ Vision edition matching in Beta 28
+
+1. Stop the live scan or choose a photo. Open **Review matches** under a book. If OCR leaves plain text, put one title per line and convert the lines to review rows.
+2. Check suggestions from the current library and, if enabled, the bundled Shamela catalog. Correct the query or enter an ISBN and use **Search library**. Equivalent valid ISBN-10 and ISBN-13 numbers match across digit styles. Title ranking considers character similarity and author names observed on the spine.
+3. Optionally select Open Library or Google Books (if enabled) and choose **Search online**. The source receives the displayed query or ISBN. Cover previews may contact the cover host. Shelf images and library lists stay local.
+4. Compare author, publisher, date and identifier against your copy before choosing **Apply**. Title similarity alone cannot establish an edition. Undo the selection or edit the title to clear suggested fields. Review duplicates before adding books.
+
+Equivalent ISBNs flag possible duplicates even across different titles. Different valid ISBNs allow same-title editions. Missing identifiers fall back to normalized title comparison. Import only adds records and leaves notes, loans and reading progress behind. Normal maintenance and sync settings apply after saving.

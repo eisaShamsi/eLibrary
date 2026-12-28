@@ -1233,23 +1233,23 @@ function mappingPanel(tables, preview, update) {
 
 async function importShelf(){
  const destination=currentLibrary(), trigger=$("#importShelf");
- const {shelfImport,reviewTitles}=await import("./shelf-import.js");
+ const {shelfImport,reviewBooks}=await import("./shelf-import.js");
  if(destination!==currentLibrary()||!dialog.open||!trigger.isConnected)return;
- shelfImport(openPanel,t,libraryLabel(destination),items,async(text,skip,location,signal)=>{
+ shelfImport(openPanel,t,libraryLabel(destination),items,async(drafts,skip,location,signal)=>{
   if(destination!==currentLibrary())throw Error();
   if(items.length)await checkpoint(db,destination,"import");
   const records=await db.transaction("rw",db.copies,async()=>{
     const current=(await db.copies.toArray()).filter(b=>bookLibrary(b)===destination);
-    const {titles}=reviewTitles(text,current,skip);
-    if(!titles.length||signal.aborted||currentLibrary()!==destination)throw Error();
-    const rows=titles.reverse().map(title=>stamp(inLibrary({title,location,type:"0"},destination)));
+    const {books}=reviewBooks(drafts,current,skip);
+    if(!books.length||signal.aborted||currentLibrary()!==destination)throw Error();
+    const rows=books.reverse().map(book=>stamp(inLibrary({...book,location,type:"0"},destination)));
     await db.copies.bulkAdd(rows);
     return rows;
   });
   records.forEach(sync.publish);
   await refresh();
   notify(t("تم الاستيراد|Imported")+" · "+records.length);
- });
+ },{google:prefs.google,shamela:prefs.shamela});
 }
 function transfer() {
   openPanel(

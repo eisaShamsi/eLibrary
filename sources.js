@@ -99,7 +99,13 @@ export async function archive(isbn, title, author, signal) {
       link: "https://archive.org/details/" + encodeURIComponent(d.identifier),
     }));
 }
-export async function google(isbn, title, author, signal) {
+export async function google(
+  isbn,
+  title,
+  author,
+  signal,
+  allLanguages = false,
+) {
   const url = new URL("https://www.googleapis.com/books/v1/volumes");
   const q = isbn
     ? "isbn:" + isbn
@@ -114,7 +120,9 @@ export async function google(isbn, title, author, signal) {
     publisher: d.publisher,
     year: d.publishedDate,
     pages: d.pageCount,
-    language: { ar: "العربية", en: "English" }[d.language],
+    language:
+      { ar: "العربية", en: "English" }[d.language] ||
+      (allLanguages ? d.language : undefined),
     isbn: number(d.industryIdentifiers?.map((e) => e.identifier)),
     cover: d.imageLinks?.thumbnail?.replace(/^http:/, "https:"),
     link: "https://books.google.com/books?id=" + encodeURIComponent(id),

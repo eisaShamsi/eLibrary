@@ -134,6 +134,36 @@ try {
       .nth(i)
       .locator("input[type=checkbox]")
       .setChecked(i === 0 || i === 3);
+  await p.route("https://openlibrary.org/search.json**", (r) =>
+    r.fulfill({
+      json: {
+        docs: [
+          {
+            title: "World Atlas",
+            author_name: ["Test Author"],
+            editions: {
+              docs: [
+                {
+                  title: "World Atlas",
+                  publisher: ["Example Press"],
+                  isbn: ["9780306406157"],
+                },
+              ],
+            },
+          },
+        ],
+      },
+    }),
+  );
+  const atlas = rows.nth(actual.indexOf("World Atlas"));
+  assert.equal(actual[3], "World Atlas");
+  await atlas.locator(".shelfEditions summary").click();
+  await atlas.locator(".shelfEditions > div > button").last().click();
+  await atlas.locator(".editionOption button").first().click();
+  assert.match(
+    await atlas.locator(".chosenEdition").innerText(),
+    /Example Press/,
+  );
   await rows.first().locator("input[type=text]").fill("Checked History");
   assert.match(await p.innerText("#saveShelf"), /\(2\)/);
   await p.click("#saveShelf");
