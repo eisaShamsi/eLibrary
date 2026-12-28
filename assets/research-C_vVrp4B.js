@@ -1,0 +1,1 @@
+export{i as manageResearch,o as startBatch}from"./research-BEt3dhw9.js";
