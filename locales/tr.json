@@ -1565,6 +1565,7 @@
     "Cannot load language. Check your connection and try again.": "Dil yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.",
     "Import from shelf photo": "Raf fotoğrafından içe aktar",
     "Review before saving. Keep one title per line and remove incorrect lines.": "Kaydetmeden önce kontrol edin. Her satırda bir başlık bırakın ve hatalı satırları silin.",
-    "Automatically separate book spines": "Kitap sırtlarını otomatik ayır"
+    "Automatically separate book spines": "Kitap sırtlarını otomatik ayır",
+    "Hold still on one row until marked, then pan slowly. Stop the camera to review.": "İşaretler görünene kadar kamerayı bir sırada sabit tutun, sonra yavaşça kaydırın. İncelemek için kamerayı durdurun."
   }
 }

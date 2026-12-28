@@ -1565,6 +1565,7 @@
     "Cannot load language. Check your connection and try again.": "Taal laden mislukt. Controleer de verbinding en probeer het opnieuw.",
     "Import from shelf photo": "Importeren uit een foto van de boekenplank",
     "Review before saving. Keep one title per line and remove incorrect lines.": "Controleer voor het opslaan. Laat één titel per regel staan en verwijder onjuiste regels.",
-    "Automatically separate book spines": "Boekruggen automatisch scheiden"
+    "Automatically separate book spines": "Boekruggen automatisch scheiden",
+    "Hold still on one row until marked, then pan slowly. Stop the camera to review.": "Houd de camera op één rij tot de markeringen verschijnen. Beweeg dan langzaam opzij. Stop de camera om te controleren."
   }
 }

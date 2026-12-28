@@ -511,3 +511,12 @@ footer button {
 #spineGroups [data-state=new] {--mark:#62dcab}
 #spineGroups [data-state=review] {--mark:#ffc462}
 #spineGroups [data-state=repeat] {--mark:#8ad6ff}
+
+#shelfImport.scanningShelf > :not(#shelfLive,#liveReader,#liveStatus,strong),
+#liveReader[hidden], #liveStatus:empty {display:none}
+#liveReader {display:grid;gap:.7rem;min-width:0}
+.liveFrame {position:relative;direction:ltr;background:#102620;border-radius:14px;overflow:hidden;display:grid;justify-items:center}
+#shelfImport .liveFrame :is(video,canvas) {grid-area:1/1;width:100%;max-height:47vh;object-fit:contain;display:block}
+#shelfImport .liveFrame canvas {position:absolute;inset:0;height:100%;pointer-events:none}
+#shelfImport #shelfLive[aria-pressed=true] {background:#933326;color:white}
+#liveTitle {text-align:center}

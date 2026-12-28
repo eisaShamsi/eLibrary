@@ -1565,6 +1565,7 @@
     "Cannot load language. Check your connection and try again.": "Nie udało się załadować języka. Sprawdź połączenie i spróbuj ponownie.",
     "Import from shelf photo": "Importuj ze zdjęcia półki",
     "Review before saving. Keep one title per line and remove incorrect lines.": "Sprawdź przed zapisaniem. Zostaw jeden tytuł w każdym wierszu i usuń błędne wiersze.",
-    "Automatically separate book spines": "Automatycznie rozdziel grzbiety książek"
+    "Automatically separate book spines": "Automatycznie rozdziel grzbiety książek",
+    "Hold still on one row until marked, then pan slowly. Stop the camera to review.": "Trzymaj aparat nieruchomo przed jednym rzędem, aż pojawią się oznaczenia. Przesuwaj powoli. Zatrzymaj aparat, aby sprawdzić wyniki."
   }
 }

@@ -1565,6 +1565,7 @@
     "Cannot load language. Check your connection and try again.": "无法加载语言。请检查网络连接后重试。",
     "Import from shelf photo": "从书架照片导入",
     "Review before saving. Keep one title per line and remove incorrect lines.": "保存前请核对。每行只保留一个书名，删除错误的行。",
-    "Automatically separate book spines": "自动分隔书脊"
+    "Automatically separate book spines": "自动分隔书脊",
+    "Hold still on one row until marked, then pan slowly. Stop the camera to review.": "对准一排书，保持不动直至出现标记，然后缓慢平移。停止相机以核对结果。"
   }
 }

@@ -1565,6 +1565,7 @@
     "Cannot load language. Check your connection and try again.": "Imeshindikana kupakia lugha. Angalia muunganisho na ujaribu tena.",
     "Import from shelf photo": "Leta kutoka picha ya rafu",
     "Review before saving. Keep one title per line and remove incorrect lines.": "Kagua kabla ya kuhifadhi. Acha kichwa kimoja kwa kila mstari na ufute mistari isiyo sahihi.",
-    "Automatically separate book spines": "Tenganisha migongo ya vitabu kiotomatiki"
+    "Automatically separate book spines": "Tenganisha migongo ya vitabu kiotomatiki",
+    "Hold still on one row until marked, then pan slowly. Stop the camera to review.": "Shikilia kamera mbele ya safu moja hadi alama zionekane, kisha isogeze polepole. Simamisha kamera ili kukagua."
   }
 }

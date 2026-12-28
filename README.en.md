@@ -8,7 +8,7 @@ Keep separate libraries for home and work. Search both at once, link translation
 
 ## RIWAQ 2.0 beta · Version and build
 
-Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.26` identifies the twenty-sixth beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
+Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.27` identifies the twenty-seventh beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
 
 - Young reader shows up to four covers per page. Pick **My books**, **Read** or **Listen**, then tap a cover. The gear lets you return to the full interface. This layout does not enforce parental controls.
 
@@ -268,4 +268,10 @@ Ask which books discuss national strategic planning. Related terms appear alongs
 
 Photograph one upright row head-on with **Automatically separate book spines** enabled. Long colour transitions suggest boundaries. The app corrects modest tilt and reads each crop locally in three orientations. Tap a number to edit its title. Green indicates a new candidate, blue a potential duplicate and amber an unchecked or uncertain reading. Check alternate lines and correct mistakes. Colours do not verify bibliographic identity.
 
-Select only the titles you intend to add. Use the text area for missed books. The full-image reader remains the fallback when boundaries are unclear. If the split is wrong, discard the draft and retry closer or disable separation before choosing the photo. This version processes still images.
+Select only the titles you intend to add. Use the text area for missed books. The full-image reader remains the fallback when boundaries are unclear. If the split is wrong, discard the draft and retry closer or disable separation before choosing the photo.
+
+### RIWAQ Vision live scanning in Beta 27
+
+Open the camera beside search, choose **Import from shelf photo**, select one or two text languages, then **Scan with camera**. Allow camera access. Frame several upright spines on a single evenly lit shelf. Hold still until the outlines show results, then pan slowly with some overlap. A check mark means a new suggestion, ≡ a possible repeat and ? a reading to review. Stop before moving to another shelf.
+
+**Stop camera** keeps completed suggestions for review. Correct titles, select the books and save. Closing discards the unsaved draft. Hiding the page stops capture. The browser samples frames locally without recording video or requesting audio. Language data may download on first use. Thumbnails stay in the draft and saved records follow normal sync and lookup settings. OCR variation can produce repeats, and a matching title in a later frame may be treated as the same book. Verify editions and copy counts manually. Still images remain available when access is denied or separation fails.

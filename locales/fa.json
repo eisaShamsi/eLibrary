@@ -1565,6 +1565,7 @@
     "Cannot load language. Check your connection and try again.": "زبان بارگیری نشد. اتصال را بررسی و دوباره تلاش کنید.",
     "Import from shelf photo": "ورود از عکس قفسه",
     "Review before saving. Keep one title per line and remove incorrect lines.": "پیش از ذخیره بررسی کنید. در هر سطر یک عنوان بگذارید و سطرهای اشتباه را حذف کنید.",
-    "Automatically separate book spines": "جداسازی خودکار عطف کتاب‌ها"
+    "Automatically separate book spines": "جداسازی خودکار عطف کتاب‌ها",
+    "Hold still on one row until marked, then pan slowly. Stop the camera to review.": "دوربین را روی یک ردیف ثابت نگه دارید تا علامت‌ها ظاهر شوند، سپس آرام حرکت دهید. برای بازبینی دوربین را متوقف کنید."
   }
 }

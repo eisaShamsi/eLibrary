@@ -1565,6 +1565,7 @@
     "Cannot load language. Check your connection and try again.": "Не удалось загрузить язык. Проверьте соединение и повторите попытку.",
     "Import from shelf photo": "Импорт с фотографии полки",
     "Review before saving. Keep one title per line and remove incorrect lines.": "Проверьте перед сохранением. Оставьте по одному названию на строку и удалите ошибочные строки.",
-    "Automatically separate book spines": "Автоматически разделять корешки книг"
+    "Automatically separate book spines": "Автоматически разделять корешки книг",
+    "Hold still on one row until marked, then pan slowly. Stop the camera to review.": "Держите камеру неподвижно перед одним рядом до появления отметок. Медленно ведите её вдоль полки. Для проверки остановите камеру."
   }
 }

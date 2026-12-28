@@ -1565,6 +1565,7 @@
     "Cannot load language. Check your connection and try again.": "โหลดภาษาไม่ได้ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
     "Import from shelf photo": "นำเข้าจากรูปชั้นหนังสือ",
     "Review before saving. Keep one title per line and remove incorrect lines.": "ตรวจสอบก่อนบันทึก ให้เหลือบรรทัดละหนึ่งชื่อเรื่องและลบบรรทัดที่ไม่ถูกต้อง",
-    "Automatically separate book spines": "แยกสันหนังสืออัตโนมัติ"
+    "Automatically separate book spines": "แยกสันหนังสืออัตโนมัติ",
+    "Hold still on one row until marked, then pan slowly. Stop the camera to review.": "จับกล้องให้นิ่งหน้าหนังสือหนึ่งแถวจนมีเครื่องหมาย จากนั้นเลื่อนช้า ๆ หยุดกล้องเพื่อตรวจสอบ"
   }
 }

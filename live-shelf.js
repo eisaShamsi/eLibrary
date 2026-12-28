@@ -1,0 +1,332 @@
+import { detectSpines, cropSpine } from "./spine-detection.js";
+import { startOCR } from "./ocr-languages.js";
+import { catalogKey } from "./script-search.js";
+
+// A small colour grid in spine coordinates follows a moving book without
+// retaining a video history. Two adjacent copies can never share one track.
+function signature(frame, box) {
+  const values = [];
+  for (let j = 0; j < 16; j++) {
+    const v = (j + 0.5) / 16;
+    const [left, right] = box.top.map((x, i) => x + (box.bottom[i] - x) * v);
+    for (let k = 0; k < 4; k++) {
+      const sum = [0, 0, 0];
+      for (let a = 0; a < 3; a++)
+        for (let b = 0; b < 3; b++) {
+          const x = Math.floor(
+            left + (right - left) * (0.1 + 0.2 * (k + (a + 0.5) / 3)),
+          );
+          const y = Math.floor(frame.height * (v + (b - 1) / 54));
+          const at = 4 * (y * frame.width + x);
+          for (let c = 0; c < 3; c++) sum[c] += frame.data[at + c];
+        }
+      values.push(...sum.map((n) => Math.round(n / 9)));
+    }
+  }
+  return values;
+}
+function distance(a, b) {
+  let sum = 0;
+  for (let i = 0; i < a.length; i++) sum += Math.abs(a[i] - b[i]);
+  return sum / a.length;
+}
+export function followSpines(previous, frame, boxes) {
+  const unused = new Set(previous);
+  return boxes.map((box) => {
+    const print = signature(frame, box),
+      x = (box.top[0] + box.top[1]) / 2 / frame.width;
+    const width = box.width / frame.width;
+    let best,
+      cost = 25;
+    for (const candidate of unused) {
+      const dx = Math.abs(candidate.x - x);
+      if (
+        dx > Math.max(0.15, width * 1.25) ||
+        Math.abs(candidate.width - width) > width * 0.32
+      )
+        continue;
+      const score = distance(print, candidate.print) + dx * 40;
+      if (score < cost) {
+        best = candidate;
+        cost = score;
+      }
+    }
+    unused.delete(best);
+    const still =
+      best && Math.abs(best.x - x) < Math.min(0.014, width * 0.15) && cost < 14;
+    return {
+      box,
+      print,
+      x,
+      width,
+      stable: still ? best.stable + 1 : 1,
+      id: best?.id || {},
+    };
+  });
+}
+
+export function liveShelf({
+  root,
+  t,
+  languages,
+  signal,
+  read,
+  commit,
+  lock,
+  existing,
+}) {
+  const get = (id) => root.querySelector("#" + id);
+  const toggle = get("shelfLive"),
+    panel = get("liveReader"),
+    video = get("shelfVideo"),
+    overlay = get("liveBoxes"),
+    status = get("liveStatus"),
+    latest = get("liveTitle");
+  const startLabel = toggle.textContent;
+  let session;
+  const tracksOff = (stream) =>
+    stream?.getTracks().forEach((track) => track.stop());
+  function stop(message = "") {
+    const run = session;
+    if (!run) return;
+    session = null;
+    run.abort.abort();
+    clearTimeout(run.timer);
+    tracksOff(run.stream);
+    video.srcObject = null;
+    panel.hidden = true;
+    overlay.width = 0;
+    run.worker?.terminate();
+    run.frame.width = 0;
+    latest.textContent = "";
+    toggle.textContent = startLabel;
+    toggle.setAttribute("aria-pressed", "false");
+    if (!signal.aborted) {
+      run.flush?.();
+      lock(false);
+      status.textContent = message || t("مراجعة|Review") + " · " + run.count;
+    }
+  }
+  signal.addEventListener("abort", () => stop(), { once: true });
+  document.addEventListener(
+    "visibilitychange",
+    () => {
+      if (document.hidden) stop();
+    },
+    { signal },
+  );
+  window.addEventListener("pagehide", () => stop(), { signal });
+  function draw(run) {
+    const ctx = overlay.getContext("2d");
+    ctx.clearRect(0, 0, overlay.width, overlay.height);
+    ctx.lineWidth = 4;
+    ctx.font = "bold 21px sans-serif";
+    ctx.textAlign = "center";
+    for (const {
+      box: { top, bottom },
+      id,
+      x,
+    } of run.tracks) {
+      ctx.strokeStyle = id.color || "#ffd06b";
+      ctx.beginPath();
+      ctx.moveTo(top[0], 3);
+      ctx.lineTo(top[1], 3);
+      ctx.lineTo(bottom[1], overlay.height - 3);
+      ctx.lineTo(bottom[0], overlay.height - 3);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.fillStyle = ctx.strokeStyle;
+      ctx.beginPath();
+      ctx.arc(x * overlay.width, 25, 19, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#092824";
+      ctx.fillText(id.symbol || "…", x * overlay.width, 32);
+    }
+  }
+  async function process(run, targets) {
+    run.reading = true;
+    const snap = document.createElement("canvas");
+    const scale = Math.min(
+      1,
+      2200 / Math.max(video.videoWidth, video.videoHeight),
+    );
+    snap.width = Math.round(video.videoWidth * scale);
+    snap.height = Math.round(video.videoHeight * scale);
+    snap.getContext("2d").drawImage(video, 0, 0, snap.width, snap.height);
+    const ratio = snap.width / run.frame.width;
+    const rows = [];
+    const earlier = new Set(run.names);
+    run.flush = () => {
+      if (rows.length) commit(rows, snap);
+      snap.width = 0;
+      run.flush = null;
+    };
+    try {
+      for (const { box, id } of targets) {
+        if (session !== run) return;
+        const resize = (n) => Math.round(n * ratio);
+        const region = {
+          width: resize(box.width),
+          top: box.top.map(resize),
+          bottom: box.bottom.map(resize),
+        };
+        const crop = cropSpine(snap, region);
+        const lines = await read(crop, run.worker, run.abort.signal);
+        crop.width = 0;
+        if (session !== run) return;
+        const title = lines[0]?.title || "",
+          key = catalogKey(title);
+        id.done = true;
+        // Reappearing titles from earlier frames reuse the first suggestion.
+        // Keep identical neighbours from the same shot for duplicate review.
+        if (key && earlier.delete(key)) {
+          id.symbol = "≡";
+          id.color = "#89d4ff";
+          continue;
+        }
+        rows.push({ box: region, lines });
+        run.count++;
+        const duplicate = key && (existing.has(key) || run.names.has(key));
+        const clear =
+          lines[0]?.confidence >= 65 &&
+          !lines
+            .slice(1)
+            .some((l) => l.confidence >= 65 && catalogKey(l.title) !== key);
+        id.symbol = duplicate ? "≡" : clear ? "✓" : "?";
+        id.color = duplicate ? "#89d4ff" : clear ? "#6af2ae" : "#ffd06b";
+        if (key) run.names.add(key);
+        latest.textContent = id.symbol + " " + (title || t("مراجعة|Review"));
+      }
+      run.flush();
+      run.reading = false;
+    } catch {
+      if (session === run) stop(t("لم تُقرأ عناوين واضحة|No readable titles"));
+    }
+  }
+  function tick(run) {
+    if (run !== session) return;
+    if (!root.isConnected || !root.closest("dialog[open]") || document.hidden) {
+      stop();
+      return;
+    }
+    try {
+      if (video.readyState >= 2 && video.videoWidth) {
+        if (
+          run.videoWidth !== video.videoWidth ||
+          run.videoHeight !== video.videoHeight
+        ) {
+          run.videoWidth = video.videoWidth;
+          run.videoHeight = video.videoHeight;
+          const scale = Math.min(
+            1,
+            640 / Math.max(video.videoWidth, video.videoHeight),
+          );
+          overlay.width = run.frame.width = Math.round(
+            video.videoWidth * scale,
+          );
+          overlay.height = run.frame.height = Math.round(
+            video.videoHeight * scale,
+          );
+          run.tracks = [];
+        }
+        const w = run.frame.width,
+          h = run.frame.height;
+        run.ctx.drawImage(video, 0, 0, w, h);
+        const pixels = run.ctx.getImageData(0, 0, w, h);
+        run.tracks = followSpines(run.tracks, pixels, detectSpines(pixels));
+        draw(run);
+        const targets = run.tracks.filter(
+          (track) => track.stable >= 3 && !track.id.done,
+        );
+        if (run.ready && !run.reading && targets.length)
+          void process(run, targets);
+        const label =
+          (!run.ready || run.reading
+            ? t("قراءة محلية…|Reading locally…")
+            : run.tracks.length
+              ? startLabel
+              : t("لم تُقرأ عناوين واضحة|No readable titles")) +
+          " · " +
+          t("مراجعة|Review") +
+          " " +
+          run.count;
+        if (status.textContent !== label) status.textContent = label;
+      }
+      run.timer = setTimeout(() => tick(run), 240);
+    } catch {
+      stop(t("الكاميرا غير متاحة · إعادة المحاولة|Camera unavailable · Retry"));
+    }
+  }
+  toggle.onclick = async () => {
+    if (session) {
+      stop();
+      return;
+    }
+    const run = (session = {
+      abort: new AbortController(),
+      frame: document.createElement("canvas"),
+      tracks: [],
+      names: new Set(),
+      count: 0,
+    });
+    lock(true);
+    toggle.disabled = false;
+    toggle.textContent = t("إيقاف الكاميرا|Stop camera");
+    toggle.setAttribute("aria-pressed", "true");
+    status.textContent = t("مسح بالكاميرا|Scan with camera") + "…";
+    let acquired = false;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: {
+          facingMode: { ideal: "environment" },
+          width: { ideal: 1920 },
+          height: { ideal: 1080 },
+        },
+      });
+      if (session !== run) {
+        tracksOff(stream);
+        return;
+      }
+      if (!root.closest("dialog[open]") || document.hidden) {
+        tracksOff(stream);
+        stop();
+        return;
+      }
+      acquired = true;
+      run.stream = stream;
+      for (const track of stream.getVideoTracks())
+        track.addEventListener(
+          "ended",
+          () => {
+            if (session === run) stop();
+          },
+          { signal: run.abort.signal },
+        );
+      panel.hidden = false;
+      video.srcObject = stream;
+      await video.play();
+      if (session !== run) return;
+      run.ctx = run.frame.getContext("2d", { willReadFrequently: true });
+      tick(run);
+      if (session !== run) return;
+      const worker = await startOCR(languages());
+      if (session !== run) {
+        await worker.terminate();
+        return;
+      }
+      run.worker = worker;
+      await worker.setParameters({ tessedit_pageseg_mode: "11" });
+      run.ready = true;
+    } catch {
+      if (session === run)
+        stop(
+          acquired
+            ? t("لم تُقرأ عناوين واضحة|No readable titles")
+            : t(
+                "الكاميرا غير متاحة · إعادة المحاولة|Camera unavailable · Retry",
+              ),
+        );
+    }
+  };
+}

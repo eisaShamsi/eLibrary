@@ -1565,6 +1565,7 @@
     "Cannot load language. Check your connection and try again.": "ভাষা লোড করা যায়নি। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।",
     "Import from shelf photo": "তাকের ছবি থেকে আমদানি",
     "Review before saving. Keep one title per line and remove incorrect lines.": "সংরক্ষণের আগে যাচাই করুন। প্রতি লাইনে একটি শিরোনাম রাখুন এবং ভুল লাইন মুছুন।",
-    "Automatically separate book spines": "বইয়ের মলাটের পিঠ স্বয়ংক্রিয়ভাবে আলাদা করুন"
+    "Automatically separate book spines": "বইয়ের মলাটের পিঠ স্বয়ংক্রিয়ভাবে আলাদা করুন",
+    "Hold still on one row until marked, then pan slowly. Stop the camera to review.": "চিহ্ন দেখা পর্যন্ত একটি সারিতে ক্যামেরা স্থির রাখুন, তারপর ধীরে সরান। যাচাই করতে ক্যামেরা বন্ধ করুন।"
   }
 }

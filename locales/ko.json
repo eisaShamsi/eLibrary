@@ -1565,6 +1565,7 @@
     "Cannot load language. Check your connection and try again.": "언어를 불러올 수 없습니다. 연결을 확인하고 다시 시도하세요.",
     "Import from shelf photo": "책장 사진에서 가져오기",
     "Review before saving. Keep one title per line and remove incorrect lines.": "저장하기 전에 확인하세요. 한 줄에 제목 하나만 남기고 잘못된 줄을 삭제하세요.",
-    "Automatically separate book spines": "책등 자동 분리"
+    "Automatically separate book spines": "책등 자동 분리",
+    "Hold still on one row until marked, then pan slowly. Stop the camera to review.": "표시가 나타날 때까지 한 줄을 비춘 뒤 천천히 이동하세요. 확인하려면 카메라를 중지하세요."
   }
 }

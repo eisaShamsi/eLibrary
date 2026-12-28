@@ -1565,6 +1565,7 @@
     "Cannot load language. Check your connection and try again.": "زبان لوڈ نہیں ہوئی۔ رابطہ جانچ کر دوبارہ کوشش کریں۔",
     "Import from shelf photo": "شیلف کی تصویر سے درآمد کریں",
     "Review before saving. Keep one title per line and remove incorrect lines.": "محفوظ کرنے سے پہلے جانچیں۔ ہر سطر میں ایک عنوان رکھیں اور غلط سطریں حذف کریں۔",
-    "Automatically separate book spines": "کتابوں کی پشتیں خودکار طور پر الگ کریں"
+    "Automatically separate book spines": "کتابوں کی پشتیں خودکار طور پر الگ کریں",
+    "Hold still on one row until marked, then pan slowly. Stop the camera to review.": "نشان ظاہر ہونے تک کیمرہ ایک قطار کے سامنے ساکن رکھیں، پھر آہستہ حرکت دیں۔ جائزے کے لیے کیمرہ بند کریں۔"
   }
 }

@@ -1565,6 +1565,7 @@
     "Cannot load language. Check your connection and try again.": "மொழியை ஏற்ற முடியவில்லை. இணைப்பைச் சரிபார்த்து மீண்டும் முயலவும்.",
     "Import from shelf photo": "அலமாரிப் படத்திலிருந்து இறக்குமதி",
     "Review before saving. Keep one title per line and remove incorrect lines.": "சேமிக்கும் முன் சரிபார்க்கவும். வரிக்கு ஒரு தலைப்பை மட்டும் வைத்து தவறான வரிகளை நீக்கவும்.",
-    "Automatically separate book spines": "புத்தக முதுகுகளைத் தானாகப் பிரிக்கவும்"
+    "Automatically separate book spines": "புத்தக முதுகுகளைத் தானாகப் பிரிக்கவும்",
+    "Hold still on one row until marked, then pan slowly. Stop the camera to review.": "குறிகள் தோன்றும் வரை ஒரு வரிசையை அசையாமல் காட்டி, பின் மெதுவாக நகர்த்தவும். சரிபார்க்க கேமராவை நிறுத்தவும்."
   }
 }

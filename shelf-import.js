@@ -1,3 +1,4 @@
+import { liveShelf } from "./live-shelf.js";
 import { detectSpines, cropSpine } from "./spine-detection.js";
 import { languagePicker, startOCR } from "./ocr-languages.js";
 import { catalogKey } from "./script-search.js";
@@ -115,6 +116,19 @@ async function readLines(image, worker, signal, progress) {
   }
   return result;
 }
+async function readSpine(crop, worker, signal, progress = () => {}) {
+  const lines = await readLines(crop, worker, signal, progress);
+  // Use the most legible substantial line, retaining alternatives for review.
+  const rank = (l) =>
+    l.confidence +
+    Math.min(15, l.title.length) +
+    Math.min(
+      15,
+      ((l.box[3] - l.box[1] + l.box[2] - l.box[0]) / crop.height) * 18,
+    );
+  lines.sort((a, b) => rank(b) - rank(a));
+  return lines;
+}
 async function recognise(
   file,
   languages,
@@ -145,18 +159,9 @@ async function recognise(
       for (const [i, box] of boxes.entries()) {
         signal.throwIfAborted();
         const crop = cropSpine(preview, box);
-        const lines = await readLines(crop, worker, signal, (n) =>
+        const lines = await readSpine(crop, worker, signal, (n) =>
           progress(3 * i + n, boxes.length * 3),
         );
-        // Use the most legible substantial line, retaining alternatives for review.
-        const rank = (l) =>
-          l.confidence +
-          Math.min(15, l.title.length) +
-          Math.min(
-            15,
-            ((l.box[3] - l.box[1] + l.box[2] - l.box[0]) / crop.height) * 18,
-          );
-        lines.sort((a, b) => rank(b) - rank(a));
         results.push({ box, lines });
         crop.width = 0;
       }
@@ -182,6 +187,12 @@ export function shelfImport(panel, t, library, existing, save) {
     `
  <div id="shelfImport">
  <strong dir="auto"></strong><div id="spineLang"></div>
+ <button id="shelfLive" class="primary" aria-pressed="false">${t("مسح بالكاميرا|Scan with camera")}</button>
+ <section id="liveReader" hidden>
+ <div class="liveFrame"><video id="shelfVideo" muted playsinline></video><canvas id="liveBoxes" aria-hidden="true"></canvas></div>
+ <small>${t("ثبّت الهاتف أمام صف واحد حتى تظهر العلامات، ثم تحرّك ببطء. أوقف الكاميرا لمراجعة النتائج.|Hold still on one row until marked, then pan slowly. Stop the camera to review.")}</small>
+ <b id="liveTitle" dir="auto"></b>
+ </section><small id="liveStatus" role="status"></small>
  <label><input type="checkbox" id="splitSpines" checked> ${t("فصل كعوب الكتب تلقائيًا|Automatically separate book spines")}</label>
  <div class="pair">
  <button class="primary" id="shelfCamera">${t("التقاط صورة|Take a photo")}</button>
@@ -189,8 +200,8 @@ export function shelfImport(panel, t, library, existing, save) {
  </div>
  <input hidden id="takeShelf" type="file" accept="image/*" capture="environment">
  <input hidden multiple id="shelfUpload" type="file" accept="image/*">
- <small role="status"></small>
- <canvas hidden></canvas>
+ <small id="stillStatus" role="status"></small>
+ <canvas id="stillPreview" hidden></canvas>
  <div id="spineGroups"></div>
  <label>${t("راجع المقترحات قبل الحفظ. اكتب عنوانًا واحدًا في كل سطر واحذف الأسطر الخاطئة.|Review before saving. Keep one title per line and remove incorrect lines.")}
  <textarea dir="auto" rows="6" maxlength="30000" id="spineTitles"></textarea></label>
@@ -208,7 +219,7 @@ export function shelfImport(panel, t, library, existing, save) {
   const languages = languagePicker(find("#spineLang"), t);
   const text = find("textarea"),
     skip = find("#skipShelf"),
-    status = find("small[role]"),
+    status = find("#stillStatus"),
     add = find("#saveShelf"),
     detail = find("details");
   const controller = new AbortController();
@@ -217,7 +228,7 @@ export function shelfImport(panel, t, library, existing, save) {
     "close",
     () => {
       controller.abort();
-      find("canvas").width = 0;
+      find("#stillPreview").width = 0;
       entries.length = 0;
       root.replaceChildren();
     },
@@ -232,10 +243,10 @@ export function shelfImport(panel, t, library, existing, save) {
       text.value,
     ].join("\n");
   }
-  function render(results) {
+  function render(results, original = find("#stillPreview")) {
     const group = document.createElement("section");
     group.className = "spineGroup";
-    const original = find("canvas");
+
     const photo = document.createElement("canvas");
     photo.width = Math.min(original.width, 900);
     photo.height = Math.max(
@@ -373,13 +384,30 @@ export function shelfImport(panel, t, library, existing, save) {
       .forEach((el) => (el.disabled = value));
     update();
   }
+  liveShelf({
+    root,
+    t,
+    languages,
+    signal: controller.signal,
+    read: readSpine,
+    existing: known,
+    commit(rows, snapshot) {
+      render(rows, snapshot);
+      update();
+    },
+    lock(value) {
+      lock(value);
+      root.classList.toggle("scanningShelf", value);
+      if (value) status.textContent = "";
+    },
+  });
   text.oninput = skip.onchange = update;
   update();
   for (const input of root.querySelectorAll("[type=file]"))
     input.onchange = async () => {
       const files = Array.from(input.files);
       if (!files.length || busy) return;
-      find("canvas").hidden = true;
+      find("#stillPreview").hidden = true;
       input.value = "";
       lock(true);
       let total = 0,
@@ -405,7 +433,7 @@ export function shelfImport(panel, t, library, existing, save) {
               languages(),
               controller.signal,
               progress,
-              find("canvas"),
+              find("#stillPreview"),
               find("#splitSpines").checked,
               render,
             );

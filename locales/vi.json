@@ -1565,6 +1565,7 @@
     "Cannot load language. Check your connection and try again.": "Không thể tải ngôn ngữ. Kiểm tra kết nối và thử lại.",
     "Import from shelf photo": "Nhập từ ảnh kệ sách",
     "Review before saving. Keep one title per line and remove incorrect lines.": "Kiểm tra trước khi lưu. Giữ một tiêu đề trên mỗi dòng và xóa các dòng sai.",
-    "Automatically separate book spines": "Tự động tách gáy sách"
+    "Automatically separate book spines": "Tự động tách gáy sách",
+    "Hold still on one row until marked, then pan slowly. Stop the camera to review.": "Giữ yên máy ảnh trước một hàng cho đến khi có dấu, sau đó di chuyển chậm. Dừng máy ảnh để kiểm tra."
   }
 }

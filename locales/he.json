@@ -1565,6 +1565,7 @@
     "Cannot load language. Check your connection and try again.": "לא ניתן לטעון את השפה. יש לבדוק את החיבור ולנסות שוב.",
     "Import from shelf photo": "ייבוא מתמונת מדף",
     "Review before saving. Keep one title per line and remove incorrect lines.": "לפני השמירה יש לבדוק את הרשימה, להשאיר כותר אחד בכל שורה ולמחוק שורות שגויות.",
-    "Automatically separate book spines": "הפרדה אוטומטית של שדרות הספרים"
+    "Automatically separate book spines": "הפרדה אוטומטית של שדרות הספרים",
+    "Hold still on one row until marked, then pan slowly. Stop the camera to review.": "יש להחזיק את המצלמה מול שורה אחת עד שיופיעו סימונים, ואז להזיז אותה לאט. לבדיקה יש לעצור את המצלמה."
   }
 }
