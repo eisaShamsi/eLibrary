@@ -1562,6 +1562,8 @@
     "Range too long. Choose a shorter range to avoid omissions.": "範圍太長 。 選擇更短的範圍以避免忽略 。",
     "Find an item or ask a question": "找到項目或問問",
     "Print report": "列印報告",
-    "Cannot load language. Check your connection and try again.": "無法載入語言。請檢查網路連線後再試一次。"
+    "Cannot load language. Check your connection and try again.": "無法載入語言。請檢查網路連線後再試一次。",
+    "Import from shelf photo": "從書架照片匯入",
+    "Review before saving. Keep one title per line and remove incorrect lines.": "儲存前請核對。每行只保留一個書名，刪除錯誤的行。"
   }
 }

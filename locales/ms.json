@@ -1562,6 +1562,8 @@
     "Range too long. Choose a shorter range to avoid omissions.": "Jangkauan jarak terlalu panjang. Pilih jarak yang lebih pendek untuk menghindari kelonggaran.",
     "Find an item or ask a question": "Cari item atau tanya pertanyaan",
     "Print report": "Laporan cetakan",
-    "Cannot load language. Check your connection and try again.": "Bahasa tidak dapat dimuatkan. Semak sambungan dan cuba lagi."
+    "Cannot load language. Check your connection and try again.": "Bahasa tidak dapat dimuatkan. Semak sambungan dan cuba lagi.",
+    "Import from shelf photo": "Import daripada foto rak",
+    "Review before saving. Keep one title per line and remove incorrect lines.": "Semak sebelum menyimpan. Kekalkan satu tajuk setiap baris dan buang baris yang salah."
   }
 }

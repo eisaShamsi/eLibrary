@@ -1562,6 +1562,8 @@
     "Range too long. Choose a shorter range to avoid omissions.": "Hãy chọn phạm vi ngắn hơn để tránh bị bỏ sót.",
     "Find an item or ask a question": "Tìm mục hoặc hỏi",
     "Print report": "Báo cáo in",
-    "Cannot load language. Check your connection and try again.": "Không thể tải ngôn ngữ. Kiểm tra kết nối và thử lại."
+    "Cannot load language. Check your connection and try again.": "Không thể tải ngôn ngữ. Kiểm tra kết nối và thử lại.",
+    "Import from shelf photo": "Nhập từ ảnh kệ sách",
+    "Review before saving. Keep one title per line and remove incorrect lines.": "Kiểm tra trước khi lưu. Giữ một tiêu đề trên mỗi dòng và xóa các dòng sai."
   }
 }

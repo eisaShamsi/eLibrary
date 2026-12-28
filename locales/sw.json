@@ -1562,6 +1562,8 @@
     "Range too long. Choose a shorter range to avoid omissions.": "Tumia muda mrefu sana, chagua safu fupi ili kuepukaunk.",
     "Find an item or ask a question": "Kupata kitu au kuuliza swali",
     "Print report": "Ripoti ya kuchapishwa",
-    "Cannot load language. Check your connection and try again.": "Imeshindikana kupakia lugha. Angalia muunganisho na ujaribu tena."
+    "Cannot load language. Check your connection and try again.": "Imeshindikana kupakia lugha. Angalia muunganisho na ujaribu tena.",
+    "Import from shelf photo": "Leta kutoka picha ya rafu",
+    "Review before saving. Keep one title per line and remove incorrect lines.": "Kagua kabla ya kuhifadhi. Acha kichwa kimoja kwa kila mstari na ufute mistari isiyo sahihi."
   }
 }

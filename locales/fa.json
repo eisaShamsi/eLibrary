@@ -1562,6 +1562,8 @@
     "Range too long. Choose a shorter range to avoid omissions.": "بیش از حد طولانی است.یک محدوده کوتاه تر برای جلوگیری از حذف را انتخاب کنید.",
     "Find an item or ask a question": "جستجو کنید یا پرسشی بپرسید",
     "Print report": "گزارش چاپ",
-    "Cannot load language. Check your connection and try again.": "زبان بارگیری نشد. اتصال را بررسی و دوباره تلاش کنید."
+    "Cannot load language. Check your connection and try again.": "زبان بارگیری نشد. اتصال را بررسی و دوباره تلاش کنید.",
+    "Import from shelf photo": "ورود از عکس قفسه",
+    "Review before saving. Keep one title per line and remove incorrect lines.": "پیش از ذخیره بررسی کنید. در هر سطر یک عنوان بگذارید و سطرهای اشتباه را حذف کنید."
   }
 }

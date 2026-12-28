@@ -1562,6 +1562,8 @@
     "Range too long. Choose a shorter range to avoid omissions.": "טווח ארוך מדי, בחר טווח קצר יותר כדי למנוע הרשאות.",
     "Find an item or ask a question": "מצא פריט או שאל שאלה",
     "Print report": "דוח הדפסה",
-    "Cannot load language. Check your connection and try again.": "לא ניתן לטעון את השפה. יש לבדוק את החיבור ולנסות שוב."
+    "Cannot load language. Check your connection and try again.": "לא ניתן לטעון את השפה. יש לבדוק את החיבור ולנסות שוב.",
+    "Import from shelf photo": "ייבוא מתמונת מדף",
+    "Review before saving. Keep one title per line and remove incorrect lines.": "לפני השמירה יש לבדוק את הרשימה, להשאיר כותר אחד בכל שורה ולמחוק שורות שגויות."
   }
 }

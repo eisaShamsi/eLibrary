@@ -1562,6 +1562,8 @@
     "Range too long. Choose a shorter range to avoid omissions.": "மிக நீண்ட வரம்பு . குறைபாடுகளைத் தவிர்க்குறுகிய வரம்பைத் தேர்ந்தெடுக்கவும் .",
     "Find an item or ask a question": "ஒரு பொருளைக் கண்டறியவும் அல்லது ஒரு கேள்வியைக் கேட்கவும்",
     "Print report": "அச்சிட்டு அறிக்கை",
-    "Cannot load language. Check your connection and try again.": "மொழியை ஏற்ற முடியவில்லை. இணைப்பைச் சரிபார்த்து மீண்டும் முயலவும்."
+    "Cannot load language. Check your connection and try again.": "மொழியை ஏற்ற முடியவில்லை. இணைப்பைச் சரிபார்த்து மீண்டும் முயலவும்.",
+    "Import from shelf photo": "அலமாரிப் படத்திலிருந்து இறக்குமதி",
+    "Review before saving. Keep one title per line and remove incorrect lines.": "சேமிக்கும் முன் சரிபார்க்கவும். வரிக்கு ஒரு தலைப்பை மட்டும் வைத்து தவறான வரிகளை நீக்கவும்."
   }
 }

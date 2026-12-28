@@ -486,3 +486,17 @@ footer button {
 :root:lang(he), .localeOptions :lang(he) { font-family: "Noto Sans Hebrew Variable",sans-serif; }
 :root:not(:lang(ar),:lang(en)) :is(h1,h2,h3,button,label,summary) { overflow-wrap:anywhere; letter-spacing:normal; }
 .localeOptions select { max-width:100%; }
+
+#shelfImport {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+#shelfImport canvas {
+  max-width: 100%;
+  max-height: 35vh;
+  object-fit: contain;
+}
+#shelfImport input[type=file], #shelfImport textarea {max-width: 100%;}
+#spineTitles {width:100%; unicode-bidi:plaintext;}

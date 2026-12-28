@@ -767,13 +767,15 @@ function photoSearch() {
   activeSearch?.abort();
   openPanel(
     t("البحث بالصورة|Search by image"),
-    `<form id="photoSearch">
+    `<button class="primary" id="importShelf">${icon("camera")}${t("استيراد من صورة رف|Import from shelf photo")}</button>
+ <form id="photoSearch">
  <div id="scanner"></div>
  <label>${t("العنوان أو المؤلف أو الرقم الدولي|Title, author or ISBN")}<input id="photoQuery" dir="auto" type="search" required></label>
  <div class="actions"><button class="primary" id="findLocal">${t("بحث في المكتبة|Search library")}</button>
  <button type="button" id="findOnline">${t("بحث عبر الإنترنت|Search online")}</button></div>
  <small>${t("البحث عبر الإنترنت يرسل النص المعروض فقط إلى مصادر الكتب.|Online lookup sends only the displayed text to book sources.")}</small></form>`,
   );
+  $("#importShelf").onclick=importShelf;
   const form = $("#photoSearch"),
     input = $("#photoQuery");
   attachScanner({
@@ -1229,10 +1231,31 @@ function mappingPanel(tables, preview, update) {
   update();
 }
 
+async function importShelf(){
+ const destination=currentLibrary(), trigger=$("#importShelf");
+ const {shelfImport,reviewTitles}=await import("./shelf-import.js");
+ if(destination!==currentLibrary()||!dialog.open||!trigger.isConnected)return;
+ shelfImport(openPanel,t,libraryLabel(destination),items,async(text,skip,location,signal)=>{
+  if(destination!==currentLibrary())throw Error();
+  if(items.length)await checkpoint(db,destination,"import");
+  const records=await db.transaction("rw",db.copies,async()=>{
+    const current=(await db.copies.toArray()).filter(b=>bookLibrary(b)===destination);
+    const {titles}=reviewTitles(text,current,skip);
+    if(!titles.length||signal.aborted||currentLibrary()!==destination)throw Error();
+    const rows=titles.reverse().map(title=>stamp(inLibrary({title,location,type:"0"},destination)));
+    await db.copies.bulkAdd(rows);
+    return rows;
+  });
+  records.forEach(sync.publish);
+  await refresh();
+  notify(t("تم الاستيراد|Imported")+" · "+records.length);
+ });
+}
 function transfer() {
   openPanel(
     t("استيراد متعدد الأوراق|Multi-sheet import"),
     `<p>${t("اختر ملفًا لاكتشاف الحقول في كل جدول، ثم راجع الربط قبل الإضافة.|Choose a file to detect fields in each table, then review the mapping.")}</p>
+ <button id="importShelf">${icon("camera")}${t("استيراد من صورة رف|Import from shelf photo")}</button>
  <input type="file" id="import" accept=".csv,.xlsx,.docx,.json"><div id="preview"></div><hr>
  <p>${t("تصدير مكتبتي|Export my library")} (${countText(items.length)})</p>
  <div class="formats">${["xlsx", "docx", "csv", "json"].map((f, i) => `<button data-format="${f}">${icon("download")}${["Excel", "Word", "CSV", "JSON"][i]}</button>`).join("")}</div><p>${t("يتضمن JSON صورك المرفوعة. صدّر ملف Excel فارغًا للحصول على نموذج الأعمدة.|JSON includes uploaded images. Export an empty Excel file for a template.")}</p>`,
@@ -1247,6 +1270,7 @@ function transfer() {
             () => (error.textContent = t("تعذّر التصدير|Export failed")),
           )),
     );
+  $("#importShelf").onclick=importShelf;
   $("#import").onchange = async (e) => {
     const preview = $("#preview");
     preview.parentElement.querySelector(".mapping")?.parentElement.remove();

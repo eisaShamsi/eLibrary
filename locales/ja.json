@@ -1562,6 +1562,8 @@
     "Range too long. Choose a shorter range to avoid omissions.": "範囲が長い。 省略を避けるためにより短い範囲を選択します。",
     "Find an item or ask a question": "資料を検索、または質問を入力",
     "Print report": "プリントレポート",
-    "Cannot load language. Check your connection and try again.": "言語を読み込めません。接続を確認してもう一度お試しください。"
+    "Cannot load language. Check your connection and try again.": "言語を読み込めません。接続を確認してもう一度お試しください。",
+    "Import from shelf photo": "本棚の写真から取り込む",
+    "Review before saving. Keep one title per line and remove incorrect lines.": "保存前に確認してください。一行に一タイトルを残し、誤った行を削除します。"
   }
 }

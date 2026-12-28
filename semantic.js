@@ -5,9 +5,9 @@ const families = `عقلانية rationalism rationalisme racionalismo
 واقعية realism realisme realismo
 مثالية idealism idealisme idealismo
 وجودية existentialism existentialisme existencialismo
-تخطيط تخطيطية planning planification planificación planeamiento 計画 规划 برنامه‌ریزی পরিকল্পনা योजना Planung pianificazione planejamento планирование planlama 規劃 계획 תכנון perancangan perencanaan ആസൂത്രണം திட்டமிடல் pagpaplano การวางแผน mipango planning planowanie
-استراتيجي إستراتيجية استراتيجية استراتيجيات strategic strategy strategies stratégique stratégie estratégico estratégica estrategia 戦略 战略 راهبرد استراتژی কৌশল रणनीति Strategie strategia estratégia стратегия strateji 戰略 전략 אסטרטגיה strategi തന്ത്രം உத்தி estratehiya กลยุทธ์ mkakati strategie
-وطني وطنية national nationale nacional
+تخطيط تخطيطية تخطيطا planificación planificação планирования 計劃 计划 planning planification planificación planeamiento 計画 规划 برنامه‌ریزی পরিকল্পনা योजना Planung pianificazione planejamento планирование planlama 規劃 계획 תכנון perancangan perencanaan ആസൂത്രണം திட்டமிடல் pagpaplano การวางแผน mipango planning planowanie
+استراتيجي استراتيجيا راهبردی استراتژیک কৌশলগত रणनीतिक strategisch strategische strategischen strategico strategica стратегическое стратегического stratejik strategis strategik אסטרטגי 전략적 strategiczne στρατηγικός estratégico إستراتيجية استراتيجية استراتيجيات strategic strategy strategies stratégique stratégie estratégico estratégica estrategia 戦略 战略 راهبرد استراتژی কৌশল रणनीति Strategie strategia estratégia стратегия strateji 戰略 전략 אסטרטגיה strategi തന്ത്രം உத்தி estratehiya กลยุทธ์ mkakati strategie
+وطني وطنية وطنيا قومي قومية national nationale nationales nationalen nacional nazionale nacionais государственное национальное национального ملی জাতীয় राष्ट्रीय 国家 國家 국가 לאומי nasional ulusal millî milli pambansa ദേശീയ தேசிய แห่งชาติ kitaifa krajowe narodowe
 الأندلس أندلسي أندلسية andalusia andalus andalousie andalucia
 تاريخ تاريخية history historical histoire historia 歴史 历史 इतिहास تاریخ تاریخچه ইতিহাস इतिहास Geschichte storia história sejarah история tarih 歷史 历史 歴史 역사 היסטוריה ചരിത്രം வரலாறு kasaysayan ประวัติศาสตร์ historia geschiedenis dzieje
 حضارة حضارات civilization civilisation civilizacion 文明
@@ -25,14 +25,15 @@ const families = `عقلانية rationalism rationalisme racionalismo
 طب طبية medicine medical medecine medicina 医学 پزشکی চিকিৎসা चिकित्सा Medizin medicina медицина tıp 醫學 医学 의학 רפואה perubatan kedokteran വൈദ്യശാസ്ത്രം மருத்துவம் medisina การแพทย์ tiba geneeskunde medycyna
 صحة صحية health sante salud
 بيئة بيئية ecology environment environnement ecologie ambiente ecologia
-مناخ climate climat clima 気候
-طاقة energy energie energia
+مناخ climate climat clima 気候 气候 氣候 기후 Klima klimaat климат klimat জলবায়ু जलवायु اقلیم iklim مناخی
+تغير تغيرات تغيير change changes changement changements cambio cambios 変動 变化 變化 변화 изменение পরিবর্তন परिवर्तन تغییر
+طاقة energy energie energia energía énergie Energie энергия 能源 エネルギー 에너지 শক্তি ऊर्जा انرژی energi
 زراعة زراعية farming agriculture agricultura
-مياه ماء water eau agua
+مياه ماء water eau agua acqua água wasser вода 水 물 জল পানি पानी آب woda
 فضاء كون فلك نجوم astronomy astronomie astronomia cosmos universe 宇宙
 رياضيات حساب mathematics math mathematiques matematicas 数学 ریاضیات গণিত गणित Mathematik matematica matemática математика matematik 數學 수학 מתמטיקה matematika ഗണിതം கணிதம் คณิตศาสตร์ hisabati wiskunde matematyka
-ذكاء intelligence inteligencia
-اصطناعي صناعي artificial artificielle
+ذكاء intelligence inteligencia Intelligenz интеллект বুদ্ধিমত্তা هوش बुद्धिमत्ता 智能 知能
+اصطناعي صناعي artificial artificielle künstliche искусственный কৃত্রিম مصنوعی कृत्रिम 人工
 حاسوب كمبيوتر حوسبة computing computer informatique computacion
 برمجة programming programmation programacion
 فلسفة فلسفي فلسفية philosophy philosophie filosofia 哲学 فلسفه দর্শন दर्शन Philosophie filosofia философия felsefe 哲學 哲学 철학 פילוסופיה falsafah filsafat തത്ത്വചിന്ത தத்துவம் pilosopiya ปรัชญา falsafa filosofie filozofia
@@ -73,11 +74,12 @@ const fold = (s) =>
 const stem = (s) => fold(s).replace(/^(?:وال|ال)(?=\p{Script=Arabic}{3})/u, "");
 const concepts = new Map();
 for (const line of families.split("\n")) {
-  const words = line.split(" ").map(stem);
+  const words = [...new Set(line.trim().split(/\s+/).map(stem))];
   for (const word of words) concepts.set(word, words);
 }
 const stop = new Set(
   `ما ماذا هل اين اي علم من التي الذي عن في على الى بين و كيف اريد لدي عندي املك املكها مكتبي مكتبتي ابحث اعرض لي اهم افضل تتناول تتحدث حول موضوع يخص هذا هذه كتاب كتب مراجع مصادر اعمال بحث لبحث بحثي قائمة مراجع اقترح تنصحني بقراءتها قارن مقارنة
+کتاب‌های کتابهایی زمینه کدامند دربارهٔ behandeln besprechen আলোচনা বিষয় নিয়ে গুলি
 احصر حصرا اعرض حدد اجمع تناقش يناقش موضوع مدار تتحدث تتضمن تتعلق تتناول list identify discussing address dealing recense recenser traitent abordent enumera enumere tratan abordan اسباب سبب causes cause causa causas raison razones فضلك يمكنك لخص تلخيص ملخص خلاصة قارن مقارنة اوجه فرق فروق اختلاف شبه اشرح وضح لماذا متى بماذا ناقش يتناول تتناول تحدث اعطني مصادر مراجع حول احدث لي
 please why how when where who can could you explain summarize summarise summary discuss difference differences between versus vs contrast with to tell give
 ocurre con quelles quelle quel pourquoi comment quand qui explique expliquez comparez comparer comparaison entre resume resumer por favor como cuando donde explica compara comparar resumen diferencias diferencia
@@ -96,6 +98,23 @@ const tokens = (s) =>
   Array.from(s.replace(/[\u200c\u200d]/g, "").matchAll(words), (m) =>
     stem(m[0]),
   );
+// Split only fully understood compounds. Unknown names must survive intact.
+const compounds = [...concepts.keys()]
+  .filter((w) => /[\p{Script=Han}\p{Script=Thai}]/u.test(w))
+  .sort((a, b) => b.length - a.length);
+function splitCompound(word) {
+  if (concepts.has(word) || !/[\p{Script=Han}\p{Script=Thai}]/u.test(word))
+    return [word];
+  const parts = [];
+  let rest = word;
+  while (rest) {
+    const part = compounds.find((k) => rest.startsWith(k));
+    if (!part) return [word];
+    parts.push(part);
+    rest = rest.slice(part.length);
+  }
+  return parts;
+}
 export function question(input, semantic = true, custom = "") {
   const topic = semantic
     ? input
@@ -105,9 +124,9 @@ export function question(input, semantic = true, custom = "") {
           "",
         )
     : input;
-  const raw = tokens(topic).filter(
-    (w) => w !== "ai" || !/ai[- ]je/i.test(input),
-  );
+  const raw = (
+    semantic ? tokens(topic).flatMap(splitCompound) : tokens(topic)
+  ).filter((w) => w !== "ai" || !/ai[- ]je/i.test(input));
   const terms = [
     ...new Set(
       raw
@@ -122,7 +141,22 @@ export function question(input, semantic = true, custom = "") {
         ),
     ),
   ];
-  const keys = terms.length ? terms : [...new Set(raw.filter(Boolean))];
+  const unique = terms.length ? terms : [...new Set(raw.filter(Boolean))];
+  // A bilingual question must not require the same concept twice.
+  const familiesSeen = new Set();
+  const keys = unique.filter((k) => {
+    const group = semantic && concepts.get(k);
+    if (
+      !group ||
+      !["تخطيط", "استراتيجي", "وطني", "تاريخ", "مناخ", "مياه", "طاقة"].includes(
+        group[0],
+      )
+    )
+      return true;
+    if (familiesSeen.has(group)) return false;
+    familiesSeen.add(group);
+    return true;
+  });
   const lookup = new Map(),
     expanded = new Set();
   function add(word, key) {
@@ -140,7 +174,9 @@ export function question(input, semantic = true, custom = "") {
     keys,
     lookup,
     expanded: [...expanded],
-    cjk: [...lookup.keys()].filter((w) => /\p{Script=Han}/u.test(w)),
+    cjk: [...lookup.keys()].filter((w) =>
+      /[\p{Script=Han}\p{Script=Thai}]/u.test(w),
+    ),
   };
 }
 export function evidence(q) {
@@ -162,22 +198,28 @@ export function evidence(q) {
         word = word.slice(1);
       const candidates = q.lookup.has(word)
         ? [word]
-        : q.cjk.length && /\p{Script=Han}/u.test(word)
-          ? q.cjk.filter((k) => word.includes(k))
+        : q.cjk.length && /[\p{Script=Han}\p{Script=Thai}]/u.test(word)
+          ? q.cjk
+              .filter((k) => word.includes(k))
+              .sort((a, b) => word.indexOf(a) - word.indexOf(b))
           : [];
       for (const token of candidates) {
         const key = q.lookup.get(token),
           direct = token === key,
           value = weight + (direct ? 5 : 0);
 
+        // Keep UTF-16 offsets into the source, even for a concept within a compound.
+        const offset = token === word ? -1 : match[0].indexOf(token);
         const proof = {
           key,
           text: String(text),
           field,
           page,
           ocr,
-          from: match.index,
-          to: match.index + match[0].length,
+          from: match.index + Math.max(0, offset),
+          to:
+            match.index +
+            (offset < 0 ? match[0].length : offset + token.length),
           value,
           direct,
         };

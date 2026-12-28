@@ -1562,6 +1562,8 @@
     "Range too long. Choose a shorter range to avoid omissions.": "വളരെ ദൈർഘ്യമേറിയ റേഞ്ച് . ഒഴിവാക്കലുകൾ ഒഴിവാക്കാൻ ഒരു ചെറിയ റേഞ്ച് തിരഞ്ഞെടുക്കുക .",
     "Find an item or ask a question": "ഒരു ഇനം കണ്ടെത്തുക അല്ലെങ്കിൽ ഒരു ചോദ്യം ചോദിക്കുക",
     "Print report": "പ്രിന്റ് റിപ്പോർട്ട്",
-    "Cannot load language. Check your connection and try again.": "ഭാഷ ലോഡ് ചെയ്യാനായില്ല. കണക്ഷൻ പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക."
+    "Cannot load language. Check your connection and try again.": "ഭാഷ ലോഡ് ചെയ്യാനായില്ല. കണക്ഷൻ പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.",
+    "Import from shelf photo": "ഷെൽഫിന്റെ ചിത്രത്തിൽ നിന്ന് ഇറക്കുമതി ചെയ്യുക",
+    "Review before saving. Keep one title per line and remove incorrect lines.": "സൂക്ഷിക്കുന്നതിന് മുമ്പ് പരിശോധിക്കുക. ഓരോ വരിയിലും ഒരു ശീർഷകം മാത്രം വയ്ക്കുക. തെറ്റായ വരികൾ നീക്കുക."
   }
 }

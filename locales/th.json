@@ -1562,6 +1562,8 @@
     "Range too long. Choose a shorter range to avoid omissions.": "ระยะ ทาง ยาว เกิน ไป.",
     "Find an item or ask a question": "ค้นหารายการหรือถามคําถาม",
     "Print report": "รายงานการพิมพ์",
-    "Cannot load language. Check your connection and try again.": "โหลดภาษาไม่ได้ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
+    "Cannot load language. Check your connection and try again.": "โหลดภาษาไม่ได้ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+    "Import from shelf photo": "นำเข้าจากรูปชั้นหนังสือ",
+    "Review before saving. Keep one title per line and remove incorrect lines.": "ตรวจสอบก่อนบันทึก ให้เหลือบรรทัดละหนึ่งชื่อเรื่องและลบบรรทัดที่ไม่ถูกต้อง"
   }
 }

@@ -1562,6 +1562,8 @@
     "Range too long. Choose a shorter range to avoid omissions.": "Выберите более короткий диапазон, чтобы избежать упущений.",
     "Find an item or ask a question": "Найдите предмет или задайте вопрос",
     "Print report": "Печатный отчет",
-    "Cannot load language. Check your connection and try again.": "Не удалось загрузить язык. Проверьте соединение и повторите попытку."
+    "Cannot load language. Check your connection and try again.": "Не удалось загрузить язык. Проверьте соединение и повторите попытку.",
+    "Import from shelf photo": "Импорт с фотографии полки",
+    "Review before saving. Keep one title per line and remove incorrect lines.": "Проверьте перед сохранением. Оставьте по одному названию на строку и удалите ошибочные строки."
   }
 }

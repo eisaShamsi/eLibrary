@@ -8,7 +8,7 @@ Keep separate libraries for home and work. Search both at once, link translation
 
 ## RIWAQ 2.0 beta · Version and build
 
-Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.24` identifies the twenty-fourth beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
+Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.25` identifies the twenty-fourth beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
 
 - Young reader shows up to four covers per page. Pick **My books**, **Read** or **Listen**, then tap a cover. The gear lets you return to the full interface. This layout does not enforce parental controls.
 
@@ -253,3 +253,13 @@ Serve the contents of `dist/` over HTTPS. A self-hosted deployment needs its own
 [Cloud account setup](CLOUD.ar.md) · [Reading files and positions](DIGITAL-CLOUD.ar.md) · [Optional maintenance worker](service/README.md) · [Implementation notes](README.md)
 
 [License](LICENSE)
+
+### Import books from a shelf photo
+
+Open the destination library. Tap the camera beside search or choose **Import & export → Import from shelf photo**. Choose one or two text languages, then use the camera or select one or more shelf photos. Photograph one shelf straight on in even light. Recognition runs locally in three orientations. First use may download language data. More photos append to the draft.
+
+The count reflects candidate lines. Join split titles, remove author or publisher lines, add missed books and keep one title per line. Set the optional shelf location. Review possible duplicates within the draft and current library. Matching titles are skipped by default. Confirm **Add to library** to save. The image is discarded. Existing sync and metadata lookup settings apply to saved books. Close before saving to cancel. Shelf inventory remains available for verifying existing books.
+
+### Cross-language retrieval
+
+Ask which books discuss national strategic planning. Related terms appear alongside the original evidence. Page numbers require indexed passages. The local dictionary is limited. Optional vectors can extend retrieval. Local generation requests the interface language and quality varies. Check original quotations before citing.

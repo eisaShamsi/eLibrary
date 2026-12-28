@@ -715,6 +715,19 @@ export function assistant({
           open.append(spine, desc);
           card.append(open, tag, snippet(h));
         } else card.append(title, meta, tag, snippet(h));
+        const equivalents = h.proofs
+          .filter((p) => !p.direct && !p.vector && p.text)
+          .map((p) => p.key + " ↔ " + p.text.slice(p.from, p.to));
+        if (equivalents.length) {
+          const reason = node(
+            "small",
+            t("مفهوم مرتبط|Related concept") +
+              " · " +
+              [...new Set(equivalents)].join(" · "),
+          );
+          reason.dir = "auto";
+          card.append(reason);
+        }
         const pick = node("input");
         pick.type = "checkbox";
         pick.onchange = () => {

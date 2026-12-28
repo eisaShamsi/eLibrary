@@ -1562,6 +1562,8 @@
     "Range too long. Choose a shorter range to avoid omissions.": "Pumili ng mas maikling range para maiwasan ang mga outlast.",
     "Find an item or ask a question": "Maghanap ng isang bagay o magtanong",
     "Print report": "Nakalimbag na ulat",
-    "Cannot load language. Check your connection and try again.": "Hindi ma-load ang wika. Suriin ang koneksyon at subukang muli."
+    "Cannot load language. Check your connection and try again.": "Hindi ma-load ang wika. Suriin ang koneksyon at subukang muli.",
+    "Import from shelf photo": "Mag-import mula sa larawan ng istante",
+    "Review before saving. Keep one title per line and remove incorrect lines.": "Suriin bago i-save. Mag-iwan ng isang pamagat bawat linya at alisin ang mga maling linya."
   }
 }

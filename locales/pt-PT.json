@@ -1562,6 +1562,8 @@
     "Range too long. Choose a shorter range to avoid omissions.": "Intervalo demasiado longo. Escolha um intervalo mais curto para evitar omissões.",
     "Find an item or ask a question": "Encontrar um item ou fazer uma pergunta",
     "Print report": "Imprimir relatório",
-    "Cannot load language. Check your connection and try again.": "Não foi possível carregar o idioma. Verifique a ligação e tente novamente."
+    "Cannot load language. Check your connection and try again.": "Não foi possível carregar o idioma. Verifique a ligação e tente novamente.",
+    "Import from shelf photo": "Importar fotografia da estante",
+    "Review before saving. Keep one title per line and remove incorrect lines.": "Verifique antes de guardar. Mantenha um título por linha e elimine as linhas incorretas."
   }
 }

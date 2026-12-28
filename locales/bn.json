@@ -1562,6 +1562,8 @@
     "Range too long. Choose a shorter range to avoid omissions.": "খুব দীর্ঘ পরিসর । বাদ পড়া এড়াতে একটি ছোট পরিসর বেছে নিন ।",
     "Find an item or ask a question": "খুঁজুন বা প্রশ্ন করুন",
     "Print report": "প্রতিবেদনটি প্রিন্ট করুন",
-    "Cannot load language. Check your connection and try again.": "ভাষা লোড করা যায়নি। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।"
+    "Cannot load language. Check your connection and try again.": "ভাষা লোড করা যায়নি। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।",
+    "Import from shelf photo": "তাকের ছবি থেকে আমদানি",
+    "Review before saving. Keep one title per line and remove incorrect lines.": "সংরক্ষণের আগে যাচাই করুন। প্রতি লাইনে একটি শিরোনাম রাখুন এবং ভুল লাইন মুছুন।"
   }
 }

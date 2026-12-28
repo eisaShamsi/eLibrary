@@ -1562,6 +1562,8 @@
     "Range too long. Choose a shorter range to avoid omissions.": "Bereik te lang. Kies een kortere afstand om omissies te voorkomen.",
     "Find an item or ask a question": "Zoek een item of stel een vraag",
     "Print report": "Rapport afdrukken",
-    "Cannot load language. Check your connection and try again.": "Taal laden mislukt. Controleer de verbinding en probeer het opnieuw."
+    "Cannot load language. Check your connection and try again.": "Taal laden mislukt. Controleer de verbinding en probeer het opnieuw.",
+    "Import from shelf photo": "Importeren uit een foto van de boekenplank",
+    "Review before saving. Keep one title per line and remove incorrect lines.": "Controleer voor het opslaan. Laat één titel per regel staan en verwijder onjuiste regels."
   }
 }

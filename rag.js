@@ -118,9 +118,9 @@ export function reportPanel({
           passages: sources.map((s) => s.text),
           mode: mode.value,
           language:
-            { ar: "Arabic", en: "English", fr: "French", es: "Spanish" }[
-              document.documentElement.lang
-            ] || "English",
+            new Intl.DisplayNames(["en"], { type: "language" }).of(
+              document.documentElement.lang,
+            ) || "English",
         });
       } catch {
         failed();

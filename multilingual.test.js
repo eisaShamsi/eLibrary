@@ -39,3 +39,31 @@ for (const text of ["کدام کتاب", "কোন বই", "vì sao"]) {
   assert.equal(inferSearch(text, [], true), true);
   assert.equal(inferSearch(text, [{ title: text }], true), false);
 }
+
+const planning = question("ما الكتب التي تتناول التخطيط الوطني الاستراتيجي؟");
+for (const text of [
+  "国家战略规划",
+  "國家戰略規劃",
+  "برنامه‌ریزی راهبردی ملی",
+  "জাতীয় কৌশলগত পরিকল্পনা",
+  "Nationale strategische Planung",
+  "National strategic planning",
+]) {
+  for (const [topic, original] of [
+    [planning, text],
+    [question(text), "التخطيط الوطني الاستراتيجي"],
+  ]) {
+    const probe = evidence(topic);
+    probe.scan("📚 " + original, "page", 9, 12, true);
+    const hit = probe.result();
+    assert.equal(hit.support.coverage, 3, text);
+    assert.equal(hit.support.page, 12);
+    assert.equal(
+      hit.support.text.slice(hit.support.from, hit.support.end),
+      original,
+    );
+  }
+}
+assert.equal(question("التخطيط planning").keys.length, 1);
+assert.equal(question("التخطيط planning", false).keys.length, 2);
+assert.equal(question("国家战略规划", false).keys.length, 1);
