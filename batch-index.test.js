@@ -194,10 +194,82 @@ try {
     await p.innerText(".indexAudit strong"),
     /غير متاح وله فهرس محلي 1/,
   );
+  const choose = async (selector, files) => {
+    const picker = p.waitForEvent("filechooser");
+    await p.click(selector);
+    await (await picker).setFiles(files);
+  };
+  await choose("#keepIndex", [
+    { ...original, buffer: Buffer.alloc(original.buffer.length, 65) },
+    { ...original, name: "renamed.txt" },
+  ]);
+  await p.waitForSelector('.indexAudit [aria-live]:has-text("1 / 2")');
+  assert.equal(await count("riwaq-local-files", "parts"), 1);
+  const checkAgain = async () => {
+    await p.reload();
+    await p.click("[data-kind=digital]");
+    await p.click("#indexLibrary");
+    await p.click("#auditIndex");
+    await p.waitForSelector("#readyIndex:enabled");
+  };
+  await checkAgain();
+  assert.match(await p.innerText(".indexAudit strong"), /متاح 13.*غير متاح 0/);
+  await p.click("#close");
+  await p.click("#digitalAdd");
+  await p.uncheck("#digitalCopy");
+  await p.setInputFiles("#digitalFiles", {
+    ...original,
+    name: "session.txt",
+    buffer: Buffer.from("New session file also survives a reload"),
+  });
+  await p.click("#digitalDone");
+  await p.waitForSelector(".card:nth-child(14)");
+  await p.click("#indexLibrary");
+  await p.click("#auditIndex");
+  await p.click("#saveSession");
+  await p.waitForSelector('.indexAudit [aria-live]:has-text("1 / 1")');
+  await checkAgain();
+  assert.match(await p.innerText(".indexAudit strong"), /متاح 14.*غير متاح 0/);
+  assert.equal(await count("riwaq-local-files", "parts"), 2);
+  // Use a real browser file handle, replacing only the native chooser.
+  await p.click("#close");
+  await p.click("#digitalAdd");
+  await p.uncheck("#digitalCopy");
+  const linked = "Test handle stays linked across reloads";
+  await p.setInputFiles("#digitalFiles", {
+    ...original,
+    name: "linked.txt",
+    buffer: Buffer.from(linked),
+  });
+  await p.click("#digitalDone");
+  await p.waitForSelector(".card:nth-child(15)");
+  const writeOriginal = (text) =>
+    p.evaluate(async (value) => {
+      const dir = await navigator.storage.getDirectory();
+      const handle = await dir.getFileHandle("linked.txt", { create: true });
+      const writer = await handle.createWritable();
+      await writer.write(value);
+      await writer.close();
+      window.showOpenFilePicker = async () => [handle];
+    }, text);
+  await p.reload();
+  await writeOriginal(linked);
+  await p.click("[data-kind=digital]");
+  await p.click("#indexLibrary");
+  await p.click("#auditIndex");
+  await p.click("#linkIndex");
+  await p.waitForSelector('.indexAudit [aria-live]:has-text("1 / 1")');
+  await checkAgain();
+  assert.match(await p.innerText(".indexAudit strong"), /متاح 15.*غير متاح 0/);
+  assert.equal(await count("riwaq-local-files", "parts"), 2);
+  await writeOriginal("X" + linked.slice(1));
+  await checkAgain();
+  assert.match(await p.innerText(".indexAudit strong"), /متاح 14.*غير متاح 1/);
+  assert.match(await p.textContent(".indexAudit ol"), /تغيّر المحتوى/);
   assert.deepEqual(errors, []);
   assert.deepEqual(leaks, []);
   console.log(
-    "Batch limits, language routing, resume after reload, isolated checkpoints and safe clear passed",
+    "Persistent copies, session promotion, changed handles, batch limits, language routing, resume after reload, isolated checkpoints and safe clear passed",
   );
 } finally {
   await browser.close();

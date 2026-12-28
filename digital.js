@@ -23,13 +23,16 @@ local.version(2).stores({ parts: "[hash+index],hash" });
 const session = new Map();
 // Some WebKit profiles cannot persist File objects. Keep binary chunks in
 // the same transaction as their manifest so partial copies never appear.
-async function saveChunks(file, hash, name) {
+async function saveChunks(file, hash, name, signal) {
   const size = 4 * 1024 * 1024;
   await local.transaction("rw", local.files, local.parts, async () => {
+    await local.parts.where("hash").equals(hash).delete();
     for (let i = 0; i < file.size; i += size) {
+      signal?.throwIfAborted();
       const bytes = await Dexie.waitFor(file.slice(i, i + size).arrayBuffer());
       await local.parts.put({ hash, index: i / size, bytes });
     }
+    signal?.throwIfAborted();
     await local.files.put({ hash, name, chunked: true });
   });
 }
@@ -46,7 +49,7 @@ async function localFile(item) {
 async function link(file, handle, hash, copy) {
   const name = file.webkitRelativePath || file.name;
   const old = await local.files.get(hash);
-  if (old?.file || old?.chunked) return;
+  if (old?.file || old?.chunked) return false;
   if (copy || handle) {
     try {
       await local.files.put(
@@ -59,6 +62,7 @@ async function link(file, handle, hash, copy) {
     }
     session.delete(hash);
   } else session.set(hash, file);
+  return true;
 }
 async function* walk(dir) {
   for await (const entry of dir.values()) {
@@ -409,7 +413,19 @@ export function digitalAccess(b, t, area, references, readingOnly = false) {
           "اختر الملف الأصلي على هذا الجهاز|Select the original file on this device",
         );
   });
+  const keep = document.createElement("button");
+  keep.type = "button";
+  keep.id = "keepOriginal";
+  keep.textContent = t("حفظ نسخة محلية|Save local copy");
+  area.querySelector(".digitalActions").append(keep);
+  let copyNext = false;
+  keep.onclick = () => {
+    if (!confirm(copyNotice(t))) return;
+    copyNext = true;
+    input.click();
+  };
   area.querySelector("#digitalRelink").onclick = async () => {
+    copyNext = false;
     if (!window.showOpenFilePicker) return input.click();
     try {
       const [handle] = await window.showOpenFilePicker();
@@ -419,21 +435,29 @@ export function digitalAccess(b, t, area, references, readingOnly = false) {
     }
   };
   input.onchange = () => {
-    relink(input.files[0]);
+    relink(input.files[0], null, copyNext);
+    copyNext = false;
     input.value = "";
   };
-  async function relink(file, handle) {
+  async function relink(file, handle, copy) {
     if (!file) return;
     try {
-      if ((await digest(file)) !== d.hash) {
+      if (file.size !== d.bytes || (await digest(file)) !== d.hash) {
         status.textContent = t("محتوى الملف مختلف|File contents differ");
         return;
       }
-      await link(file, handle, d.hash, false);
+      if (copy) await keepCopy(file, d.hash, controller.signal);
+      else await link(file, handle, d.hash, false);
       stored = local.files.get(d.hash).catch(() => null);
       forget.hidden = false;
-      status.textContent = file.name;
+      status.textContent = copy
+        ? t("حُفظت نسخة محلية|Local copy saved")
+        : file.name;
     } catch {
+      if (copy) {
+        status.textContent = copyFailure(t);
+        return;
+      }
       status.textContent = t("تعذرت القراءة|Read failed");
     }
   }
@@ -600,11 +624,32 @@ export async function checkFile(d, signal) {
   }
 }
 
-// Never persist a replacement or infer identity from a filename.
-export async function relinkForSession(file, missing, signal) {
+export const copyNotice = (t) =>
+  t(
+    "تُحفظ نسخة غير مشفّرة في هذا المتصفح دون مزامنة تلقائية. استخدم جهازًا موثوقًا. مسح بيانات الموقع يزيلها. هل تريد المتابعة؟|Save an unencrypted copy in this browser without automatic sync? Use a trusted device. Clearing site data removes it.",
+  );
+export const copyFailure = (t) =>
+  t(
+    "تعذّر الحفظ. تحقق من المساحة وأذونات المتصفح.|Cannot save. Check storage and browser permissions.",
+  );
+export const temporaryFile = (hash) => session.get(hash);
+async function keepCopy(file, hash, signal) {
+  // Commit a self-contained snapshot, never a reference to the selected path.
+  await saveChunks(file, hash, file.name, signal);
+  session.delete(hash);
+}
+export async function relinkOriginal(entry, targets, signal, mode) {
+  const file = mode === "handle" ? await entry.getFile() : entry;
   const hash = await digest(file, signal);
   signal.throwIfAborted();
-  if (missing.get(hash)?.digital.bytes !== file.size) return;
-  session.set(hash, file);
+  if (targets.get(hash)?.digital.bytes !== file.size) return;
+  if (mode === "copy") await keepCopy(file, hash, signal);
+  else if (mode === "handle") {
+    if (
+      !(await link(file, entry, hash, false)) &&
+      (await checkFile(targets.get(hash).digital, signal)) !== "ok"
+    )
+      throw Error("unavailable");
+  } else session.set(hash, file);
   return hash;
 }

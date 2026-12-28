@@ -1,4 +1,10 @@
-import { checkFile, relinkForSession } from "./digital.js";
+import {
+  checkFile,
+  relinkOriginal,
+  temporaryFile,
+  copyNotice,
+  copyFailure,
+} from "./digital.js";
 import { researchDB as db } from "./quotation-store.js";
 
 export function indexAudit(t, number, selection, task, run) {
@@ -8,10 +14,15 @@ export function indexAudit(t, number, selection, task, run) {
  <small>${t("فحص اختياري يقرأ الملفات محليًا للتحقق من محتواها. قد يستغرق وقتًا.|This optional check reads files locally to verify their contents. It can take time.")}</small>
  <small aria-live="polite"></small>
  <div hidden><strong></strong><details><summary>${t("حالة كل ملف|File details")}</summary><ol></ol><button type="button">${t("عرض المزيد|Show more")}</button></details>
- <div><small>${t("اختر الملفات الأصلية من جهازك. يُعاد ربط المحتوى المطابق لهذه الجلسة فقط، حتى لو تغيّر اسم الملف.|Choose originals on this device. Matching content is linked for this session only, even if renamed.")}</small>
- <input hidden multiple type="file" accept=".txt,.pdf,.epub" id="auditFiles"><button type="button" id="relinkIndex">${t("إعادة ربط الملفات|Relink files")}</button></div>
+ <div><small>${t("تطابق رِواق محتوى الملفات حتى لو تغيّرت أسماؤها. قد يطلب المتصفح تجديد إذن قراءة الأصل.|Riwaq matches content even after renaming. Your browser may ask to renew read access.")}</small>
+ <input hidden multiple type="file" accept=".txt,.pdf,.epub" id="auditFiles">
+ <button type="button" id="keepIndex">${t("إعادة الربط وحفظ نسخ محلية|Relink and save local copies")}</button>
+ <button type="button" id="linkIndex">${t("ربط الأصول دون نسخ|Link originals without copying")}</button>
+ <button type="button" id="relinkIndex">${t("ربط لهذه الجلسة فقط|Link for this session only")}</button></div>
+ <button type="button" id="saveSession">${t("حفظ نسخ من ملفات الجلسة|Save copies of session files")}</button>
  <button type="button" id="readyIndex">${t("فهرسة الملفات المتاحة فقط|Index available files only")}</button></div>`;
-  const [check, more, relink, ready] = ui.querySelectorAll("button"),
+  const [check, more, keep, handles, relink, promote, ready] =
+      ui.querySelectorAll("button"),
     picker = ui.querySelector("input"),
     msg = ui.querySelector("[aria-live]"),
     result = ui.querySelector("div"),
@@ -46,9 +57,10 @@ export function indexAudit(t, number, selection, task, run) {
     }
     more.hidden = list.childElementCount >= rows.length;
   };
-  const scan = async (signal, originals) => {
+  const scan = async (signal, originals, mode, targets = missing) => {
     const files = selection();
-    let matched = 0;
+    let matched = 0,
+      errors = 0;
     const progress = (i, n) =>
       (msg.textContent = number(i) + " / " + number(n));
     try {
@@ -57,14 +69,17 @@ export function indexAudit(t, number, selection, task, run) {
           signal.throwIfAborted();
           progress(i + 1, originals.length);
           try {
-            const hash = await relinkForSession(file, missing, signal);
+            const hash = await relinkOriginal(file, targets, signal, mode);
             if (hash) {
+              targets.delete(hash);
               missing.delete(hash);
               good.add(hash);
               matched++;
             }
-          } catch {
+          } catch (e) {
             signal.throwIfAborted();
+            errors++;
+            if (e.name === "QuotaExceededError") break;
           }
         }
       } else {
@@ -89,7 +104,9 @@ export function indexAudit(t, number, selection, task, run) {
         [
           title,
           d.format,
-          labels[good.has(d.hash) ? "ok" : bState.get(d.hash)],
+          good.has(d.hash) && temporaryFile(d.hash)
+            ? t("لهذه الجلسة فقط|Session only")
+            : labels[good.has(d.hash) ? "ok" : bState.get(d.hash)],
           keys.has(d.hash)
             ? t("له فهرس محلي|Local index present")
             : t("بلا فهرس محلي|Without a local index"),
@@ -105,12 +122,36 @@ export function indexAudit(t, number, selection, task, run) {
           number([...missing.keys()].filter((h) => keys.has(h)).length),
       ].join(" · ");
       msg.textContent = originals
-        ? t("أُعيد ربطه|Relinked") +
+        ? (mode === "copy"
+            ? t("حُفظت نسخ محلية|Local copies saved")
+            : t("أُعيد ربطه|Relinked")) +
           " " +
           number(matched) +
           " / " +
           number(originals.length)
         : "";
+      if (errors)
+        msg.textContent +=
+          " · " + (mode === "copy" ? copyFailure(t) : labels.unavailable);
+      const temps = new Map(
+        files
+          .filter(
+            (b) => good.has(b.digital.hash) && temporaryFile(b.digital.hash),
+          )
+          .map((b) => [b.digital.hash, b]),
+      );
+      promote.hidden = !temps.size;
+      promote.onclick = () => {
+        if (confirm(copyNotice(t)))
+          task((signal) =>
+            scan(
+              signal,
+              Array.from(temps.keys(), temporaryFile),
+              "copy",
+              temps,
+            ),
+          );
+      };
       result.hidden = false;
       relink.parentElement.hidden = !missing.size;
       ready.hidden = !good.size;
@@ -126,11 +167,31 @@ export function indexAudit(t, number, selection, task, run) {
     bState.clear();
     task((signal) => scan(signal));
   };
-  relink.onclick = () => picker.click();
+  handles.hidden = typeof window.showOpenFilePicker !== "function";
+  handles.onclick = async () => {
+    try {
+      const entries = await window.showOpenFilePicker({ multiple: true });
+      if (ui.isConnected && entries.length)
+        task((signal) => scan(signal, entries, "handle"));
+    } catch (e) {
+      if (e.name !== "AbortError") msg.textContent = labels.unavailable;
+    }
+  };
+  let choice;
+  keep.onclick = () => {
+    choice = "copy";
+    picker.click();
+  };
+  relink.onclick = () => {
+    choice = "session";
+    picker.click();
+  };
   picker.onchange = () => {
     const files = Array.from(picker.files);
     picker.value = "";
-    if (files.length) task((signal) => scan(signal, files));
+    const mode = choice;
+    if (files.length && (mode !== "copy" || confirm(copyNotice(t))))
+      task((signal) => scan(signal, files, mode));
   };
   ready.onclick = () => run(new Set(good));
   return { ui, reset };
