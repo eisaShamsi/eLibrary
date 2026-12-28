@@ -605,3 +605,10 @@ footer button {
 #shelfImport #twinHost .liveLocator button{color:#093c38;background:white;font-weight:700}
 #twinHost .liveLocator canvas{width:100%;height:auto;display:block}
 #shelfImport #twinHost .liveLocator .verifyTitle{background:#ffdc78;color:#23170d}
+#roundHost,#roundWork:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr);gap:.55rem}
+#roundHost{padding:.75rem;background:var(--bg);border:1px solid var(--border);border-radius:12px}
+#shelfImport .roundOff,#roundHost [hidden],#roundLive[hidden],#roundStatus:empty{display:none!important}
+#roundReport pre{font:inherit;font-size:.9rem;white-space:pre-wrap;overflow-wrap:anywhere;max-height:19rem;overflow:auto}
+#shelfImport #roundLive,#shelfImport #roundFinish{background:#095752;color:white}
+#roundHost summary{cursor:pointer;text-decoration:underline;padding:.5rem}
+#roundCounts:empty{display:none}

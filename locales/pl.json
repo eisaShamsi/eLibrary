@@ -1587,6 +1587,9 @@
     "Book thickness": "Grubość książki",
     "Verify title": "Sprawdź tytuł",
     "Match score": "Wynik dopasowania",
-    "No unique match": "Brak jednoznacznego dopasowania"
+    "No unique match": "Brak jednoznacznego dopasowania",
+    "Continuous inventory": "Ciągła inwentaryzacja",
+    "Next shelf": "Następna półka",
+    "Local autosave of text without photos or encryption": "Automatyczny zapis tekstu na urządzeniu bez zdjęć i szyfrowania"
   }
 }

@@ -1587,6 +1587,9 @@
     "Book thickness": "Unene wa kitabu",
     "Verify title": "Thibitisha kichwa",
     "Match score": "Alama ya ulinganifu",
-    "No unique match": "Hakuna ulinganifu wa kipekee"
+    "No unique match": "Hakuna ulinganifu wa kipekee",
+    "Continuous inventory": "Ukaguzi endelevu",
+    "Next shelf": "Rafu inayofuata",
+    "Local autosave of text without photos or encryption": "Maandishi huhifadhiwa kiotomatiki kwenye kifaa bila picha au usimbaji fiche"
   }
 }

@@ -1587,6 +1587,9 @@
     "Book thickness": "本の厚さ",
     "Verify title": "書名を確認",
     "Match score": "一致度",
-    "No unique match": "候補を特定できません"
+    "No unique match": "候補を特定できません",
+    "Continuous inventory": "連続蔵書点検",
+    "Next shelf": "次の棚",
+    "Local autosave of text without photos or encryption": "写真を含めず、テキストを暗号化せずに端末に自動保存"
   }
 }

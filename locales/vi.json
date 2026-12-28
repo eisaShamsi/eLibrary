@@ -1587,6 +1587,9 @@
     "Book thickness": "Độ dày sách",
     "Verify title": "Xác minh tiêu đề",
     "Match score": "Điểm khớp",
-    "No unique match": "Không có kết quả khớp duy nhất"
+    "No unique match": "Không có kết quả khớp duy nhất",
+    "Continuous inventory": "Kiểm kê liên tục",
+    "Next shelf": "Kệ tiếp theo",
+    "Local autosave of text without photos or encryption": "Tự động lưu văn bản trên thiết bị, không kèm ảnh và không mã hóa"
   }
 }

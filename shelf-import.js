@@ -246,9 +246,10 @@ export function shelfImport(panel, t, library, existing, save, options = {}) {
  <section id="spatialPanel" hidden></section>
  <button id="shelfLive" class="primary" aria-pressed="false">${t("مسح بالكاميرا|Scan with camera")}</button>
  <section id="liveReader" hidden>
+ <button id="roundLive" hidden type="button"></button>
  <div class="liveFrame"><video id="shelfVideo" muted playsinline></video><canvas id="liveBoxes" aria-hidden="true"></canvas></div>
  <small>${t("ثبّت الهاتف أمام صف واحد حتى تظهر العلامات، ثم تحرّك ببطء. أوقف الكاميرا لمراجعة النتائج.|Hold still on one row until marked, then pan slowly. Stop the camera to review.")}</small>
- <small class="inventoryKey"></small><b id="liveTitle" dir="auto"></b>
+ <b id="roundCounts" dir="ltr"></b><small class="inventoryKey"></small><b id="liveTitle" dir="auto"></b>
  </section><small id="liveStatus" role="status"></small>
  <label><input type="checkbox" id="splitSpines" checked> ${t("فصل كعوب الكتب تلقائيًا|Automatically separate book spines")}</label>
  <div class="pair">
@@ -550,6 +551,7 @@ export function shelfImport(panel, t, library, existing, save, options = {}) {
     update();
   }
   liveShelf({
+    capture: space.capture,
     root,
     t,
     languages,

@@ -84,6 +84,7 @@ export function sameSpine(previous, print, lines) {
 }
 
 export function liveShelf({
+  capture,
   root,
   t,
   languages,
@@ -100,6 +101,7 @@ export function liveShelf({
     overlay = get("liveBoxes"),
     status = get("liveStatus"),
     latest = get("liveTitle");
+  const boundary = get("roundLive");
   const startLabel = toggle.textContent;
   let session;
   const tracksOff = (stream) =>
@@ -112,15 +114,18 @@ export function liveShelf({
     clearTimeout(run.timer);
     tracksOff(run.stream);
     video.srcObject = null;
+    boundary.hidden = true;
     panel.hidden = true;
     overlay.width = 0;
     run.worker?.terminate();
     run.frame.width = 0;
+    get("roundCounts").textContent = "";
     latest.textContent = "";
     toggle.textContent = startLabel;
     toggle.setAttribute("aria-pressed", "false");
+    run.flush?.();
     if (!signal.aborted) {
-      run.flush?.();
+      run.round?.stop();
       for (const { rows, thumb } of run.groups) {
         commit(rows, thumb);
         thumb.width = 0;
@@ -170,6 +175,7 @@ export function liveShelf({
   }
   async function process(run, targets) {
     run.reading = true;
+    boundary.disabled = true;
     const snap = document.createElement("canvas");
     const scale = Math.min(
       1,
@@ -191,7 +197,9 @@ export function liveShelf({
     const earlier = new Set(run.books);
     for (const track of run.tracks) earlier.delete(track.id.book);
     run.flush = () => {
-      if (rows.length) {
+      if (run.round) {
+        run.round.save(run.books);
+      } else if (rows.length) {
         const thumb = document.createElement("canvas");
         thumb.width = Math.min(900, snap.width);
         const factor = thumb.width / snap.width;
@@ -247,6 +255,13 @@ export function liveShelf({
         id.book.state = state;
         [id.symbol, id.color] = states[state];
         if (key) run.names.add(key);
+        if (run.round) {
+          const totals = { new: 0, owned: 0, review: 0, repeat: 0 };
+          for (const item of run.books) totals[item.state]++;
+          get("roundCounts").textContent = Object.entries(totals)
+            .map(([state, n]) => states[state][0] + " " + n)
+            .join("  ·  ");
+        }
         const best = id.book.lines[0];
         latest.textContent =
           id.symbol +
@@ -256,6 +271,7 @@ export function liveShelf({
       }
       run.flush();
       run.reading = false;
+      if (run.round) boundary.disabled = false;
     } catch {
       if (session === run) stop(t("لم تُقرأ عناوين واضحة|No readable titles"));
     }
@@ -264,6 +280,10 @@ export function liveShelf({
     if (run !== session) return;
     if (!root.isConnected || !root.closest("dialog[open]") || document.hidden) {
       stop();
+      return;
+    }
+    if (run.hold) {
+      run.timer = setTimeout(() => tick(run), 240);
       return;
     }
     try {
@@ -318,12 +338,32 @@ export function liveShelf({
       stop(t("الكاميرا غير متاحة · إعادة المحاولة|Camera unavailable · Retry"));
     }
   }
+  boundary.onclick = () => {
+    const run = session;
+    if (!run?.round || run.reading) return;
+    if (run.hold) {
+      run.hold = false;
+      run.round.refresh();
+      return;
+    }
+    if (!run.round.next()) return;
+    run.hold = true;
+    run.books = [];
+    run.count = 0;
+    run.names.clear();
+    run.tracks = [];
+    draw(run);
+    get("roundCounts").textContent = "";
+    latest.textContent = status.textContent = "";
+    boundary.textContent = t("استئناف|Resume") + " · " + boundary.textContent;
+  };
   toggle.onclick = async () => {
     if (session) {
       stop();
       return;
     }
     const run = (session = {
+      round: capture?.(),
       abort: new AbortController(),
       frame: document.createElement("canvas"),
       tracks: [],
@@ -333,7 +373,10 @@ export function liveShelf({
       names: new Set(),
       count: 0,
     });
+    if (run.round) run.names = new Set(run.round.names);
     lock(true);
+    boundary.hidden = !run.round;
+    boundary.disabled = !run.round;
     toggle.disabled = false;
     toggle.textContent = t("إيقاف الكاميرا|Stop camera");
     toggle.setAttribute("aria-pressed", "true");

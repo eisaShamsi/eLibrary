@@ -1587,6 +1587,9 @@
     "Book thickness": "书本厚度",
     "Verify title": "核对书名",
     "Match score": "匹配分数",
-    "No unique match": "无法确定唯一匹配项"
+    "No unique match": "无法确定唯一匹配项",
+    "Continuous inventory": "连续盘点",
+    "Next shelf": "下一层书架",
+    "Local autosave of text without photos or encryption": "在本机自动保存文字，不含照片，不加密"
   }
 }

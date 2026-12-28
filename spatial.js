@@ -1,3 +1,4 @@
+import { rounds } from "./rounds.js";
 import { storePhoto } from "./shelf-photo.js";
 import { twin } from "./twin.js";
 import { loadTwin } from "./twin-store.js";
@@ -125,6 +126,7 @@ const db = new Dexie("riwaq-shelf-sessions");
 db.version(1).stores({ sessions: "++id,library" });
 db.version(2).stores({ cabinets: "++id,library" });
 db.version(3).stores({ photos: "++id,[library+path],session" });
+db.version(4).stores({ rounds: "library" });
 function el(tag, text) {
   const n = document.createElement(tag);
   if (text) n.textContent = text;
@@ -160,6 +162,7 @@ export function spatial(
  <label>${t("الغرفة|Room")}<input id="sRoom" dir="auto" maxlength="100" list="rooms"></label>
  <label>${t("الخزانة|Cabinet")}<input id="sCase" dir="auto" maxlength="100" list="cases"></label></div>
  <datalist id="rooms"></datalist><datalist id="cases"></datalist><datalist id="shelves"></datalist>
+ <section id="roundHost"></section>
  <section id="twinHost"></section><small>${note}</small>
  <label id="keepWrap" hidden><input type="checkbox" id="keepPhoto"> ${t("صورة الرف|Shelf photo")} · ${local}</label>
  <div class="pair"><button id="draftShelf">${draft}</button><button id="finishShelf">${finish}</button></div>
@@ -192,7 +195,26 @@ export function spatial(
   });
   for (const field of fields.slice(0, 2))
     field.addEventListener("input", model.setup);
+  const round = rounds({
+    get,
+    t,
+    db,
+    library,
+    fields,
+    parts,
+    read,
+    resume,
+    clean,
+    books,
+    run,
+    signal,
+    history: () => shelves,
+    compare: compareShelf,
+  });
   function buttons() {
+    round.changed();
+    get("roundStart").disabled = loading || !ready || toggle.disabled;
+
     panel.setAttribute("aria-busy", String(loading));
     get("keepWrap").hidden = !scanPhoto();
     if (get("keepWrap").hidden) get("keepPhoto").checked = false;
@@ -326,6 +348,7 @@ export function spatial(
       const data = await loadTwin(db, library);
       sessions = data.sessions;
       if (signal.aborted) return;
+      await round.load();
       ready = true;
       refresh();
       model.update(data, shelves);
@@ -419,5 +442,5 @@ export function spatial(
       }),
     );
   };
-  return { buttons, location: () => path(parts()) };
+  return { buttons, capture: round.capture, location: () => path(parts()) };
 }

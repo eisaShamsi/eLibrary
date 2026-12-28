@@ -1587,6 +1587,9 @@
     "Book thickness": "Kapal ng aklat",
     "Verify title": "Suriin ang pamagat",
     "Match score": "Iskor ng pagtutugma",
-    "No unique match": "Walang natatanging tugma"
+    "No unique match": "Walang natatanging tugma",
+    "Continuous inventory": "Tuloy-tuloy na imbentaryo",
+    "Next shelf": "Susunod na istante",
+    "Local autosave of text without photos or encryption": "Awtomatikong sine-save ang teksto sa device nang walang larawan o encryption"
   }
 }

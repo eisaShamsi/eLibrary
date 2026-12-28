@@ -60,6 +60,8 @@ Gold outlines mark the controls used in each step. Screenshots show the English 
 
 - [Title verification · Beta 34](#ch25)
 
+- [Continuous inventory · Beta 35](#ch26)
+
 <a id="ch1"></a>
 
 ## Getting started
@@ -973,3 +975,47 @@ This view contains two identical spines. No unique match appears when the candid
 Choose Resume. Move closer, reduce glare and check the text language. Try a smaller group of books. For two similar copies, check the ISBN and edition yourself.
 
 > Stop the camera after review. Verification leaves stored titles and locations unchanged and never merges copies.
+
+<a id="ch26"></a>
+
+## Continuous inventory · Beta 35
+
+### 1. Start a cabinet inventory
+
+Select your library and open Import from shelf photo. Choose the spine language and enter the first shelf number. Expand Shelf map and enter the cabinet and, optionally, the room. Here we start at shelf 1 in cabinet A.
+
+![Start a cabinet inventory](https://riwaqelibrary.ae/guide/en/images/vision35-1.png)
+
+Choose Continuous inventory ＋ and then Scan with camera. Check any titles already on screen because they will join the first shelf. Each library can have one open draft in this browser.
+
+> The draft saves text locally without photos or additional encryption. Drafts for continuous inventory are excluded from backups and sync. Use a trusted device and work in one tab.
+
+### 2. Change shelves without closing the camera
+
+Frame one row. Wait for each batch to finish, then pan slowly with some overlap. The symbols mean new ✓, already catalogued ●, possible duplicate ≡ and needs review ?.
+
+![Change shelves without closing the camera](https://riwaqelibrary.ae/guide/en/images/vision35-2.png)
+
+At the end of a row, wait for Next shelf to become available. Choose it and enter a different shelf number. Reading pauses while the camera stays on. Frame the next row and choose Resume.
+
+> The count includes observations, which can include gaps or unreadable spines. Tracking reduces double counting. Similar books can be distinct copies. The example uses simulated video.
+
+### 3. Pause and return
+
+Choose Stop camera to end the video. Select each shelf from the list, correct the titles and check the books you actually saw, including catalogued books. Choose Pause and wait for the local save confirmation.
+
+![Pause and return](https://riwaqelibrary.ae/guide/en/images/vision35-3.png)
+
+Open the same library on the same site in the same browser. Open Shelf map and choose Resume beside the shelf path. Check the selected shelf before restarting the camera.
+
+> Completed batches are retained. Repeated titles may be unchecked after restarting a shelf. If saving fails, download the report before closing. Deleting the draft leaves completed inventories intact.
+
+### 4. Review differences and finish
+
+Expand the shelf and inclusion totals. The report lists each reading and whether it counts. A plus sign marks an addition against the last completed inventory at that location. Not observed means the book was absent from your current selections.
+
+![Review differences and finish](https://riwaqelibrary.ae/guide/en/images/vision35-4.png)
+
+Check discrepancies on the shelf. Use Continuous inventory · TXT to save the report privately. Check at least one book on each shelf, choose Finish inventory and confirm to save the shelves together in History.
+
+> Finishing leaves catalog cards unchanged. Adding books is a separate action. Completed records can later be included in an encrypted inventory transfer you initiate.

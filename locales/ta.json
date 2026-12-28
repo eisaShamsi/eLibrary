@@ -1587,6 +1587,9 @@
     "Book thickness": "புத்தகத்தின் தடிமன்",
     "Verify title": "தலைப்பைச் சரிபார்",
     "Match score": "பொருத்த மதிப்பெண்",
-    "No unique match": "தனித்த பொருத்தம் இல்லை"
+    "No unique match": "தனித்த பொருத்தம் இல்லை",
+    "Continuous inventory": "தொடர் இருப்புச் சரிபார்ப்பு",
+    "Next shelf": "அடுத்த தட்டு",
+    "Local autosave of text without photos or encryption": "படங்கள் அல்லது குறியாக்கம் இன்றி உரை சாதனத்தில் தானாகச் சேமிக்கப்படும்"
   }
 }
