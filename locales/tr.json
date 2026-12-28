@@ -1583,6 +1583,7 @@
     "Average book thickness": "Ortalama kitap kalınlığı",
     "Encrypted inventory merge only. Locally deleted sessions may return.": "Yalnızca şifrelenmiş envanter birleştirilir. Cihazda silinen oturumlar yeniden görünebilir.",
     "Photo covers the full shelf width": "Fotoğraf rafın tüm genişliğini gösteriyor",
-    "Possible changes": "Olası değişiklikler"
+    "Possible changes": "Olası değişiklikler",
+    "Book thickness": "Kitap kalınlığı"
   }
 }

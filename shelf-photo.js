@@ -1,3 +1,4 @@
+import { startGuide, gaps } from "./visual-guide.js";
 import { detectSpines } from "./spine-detection.js";
 
 // Normalized horizontal bounds are independent of display size, zoom and UI direction.
@@ -151,6 +152,9 @@ export function shelfPictures({
     status.textContent = t("تعذّر الحفظ|Save failed");
   }
   function draw() {
+    panel.querySelector(".liveLocator button")?.click();
+    level.plan = null;
+    level.jump?.querySelector("b")?.remove();
     serial++;
     stage.replaceChildren();
     tools.replaceChildren();
@@ -181,7 +185,27 @@ export function shelfPictures({
       return band;
     };
     const stats = el("small", "visualMeasure");
+    const locate = button(
+      t("بحث بالكاميرا|Scan with camera"),
+      () => {
+        startGuide({
+          panel,
+          signal,
+          t,
+          img,
+          span: data.spans[index],
+          title: books[index].title,
+        });
+      },
+      "findSpine",
+    );
     const focus = () => {
+      panel.querySelector(".liveLocator button")?.click();
+      locate.hidden =
+        !data?.spans[index] || (selected() === null && !hit(books[index]));
+      if (!locate.hidden)
+        locate.textContent =
+          t("بحث بالكاميرا|Scan with camera") + " · " + books[index].title;
       wrap
         .querySelectorAll(".spineFocus,.spineGuide")
         .forEach((n) => n.remove());
@@ -335,7 +359,29 @@ export function shelfPictures({
       tools.append(save, button(t("إلغاء|Cancel"), reload));
       return;
     }
-    tools.append(stats);
+    tools.append(stats, locate);
+    if (data?.calibrated && config) {
+      level.plan = () => {
+        wrap.querySelectorAll(".fitGap").forEach((n) => n.remove());
+        level.jump.querySelector("b")?.remove();
+        if (!level.need.validity.valid) return;
+        const fits = gaps(data.spans, config.width, level.need.valueAsNumber);
+        for (const gap of fits) mark(wrap, ...gap, "fitGap");
+        if (fits.length) {
+          const max = Math.max(
+            ...fits.map(([l, r]) => Math.floor(((r - l) * config.width) / 100)),
+          );
+          level.jump.append(
+            el(
+              "b",
+              null,
+              " ✓ " + t("المساحة المتبقية|Free space") + " ≈ " + max + " mm",
+            ),
+          );
+        }
+      };
+      level.plan();
+    }
     if (data)
       tools.append(
         button(

@@ -1583,6 +1583,7 @@
     "Average book thickness": "书籍平均厚度",
     "Encrypted inventory merge only. Locally deleted sessions may return.": "仅合并加密的盘点记录。本机删除的记录可能重新出现。",
     "Photo covers the full shelf width": "照片显示书架的完整宽度",
-    "Possible changes": "可能的变化"
+    "Possible changes": "可能的变化",
+    "Book thickness": "书本厚度"
   }
 }

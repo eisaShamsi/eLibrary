@@ -1583,6 +1583,7 @@
     "Average book thickness": "書籍平均厚度",
     "Encrypted inventory merge only. Locally deleted sessions may return.": "只合併加密的盤點紀錄。在本機刪除的紀錄可能重新出現。",
     "Photo covers the full shelf width": "照片顯示書架的完整寬度",
-    "Possible changes": "可能的變化"
+    "Possible changes": "可能的變化",
+    "Book thickness": "書本厚度"
   }
 }

@@ -1583,6 +1583,7 @@
     "Average book thickness": "Ketebalan rata-rata buku",
     "Encrypted inventory merge only. Locally deleted sessions may return.": "Hanya inventaris terenkripsi yang digabungkan. Sesi yang dihapus di perangkat dapat muncul kembali.",
     "Photo covers the full shelf width": "Foto mencakup seluruh lebar rak",
-    "Possible changes": "Kemungkinan perubahan"
+    "Possible changes": "Kemungkinan perubahan",
+    "Book thickness": "Ketebalan buku"
   }
 }

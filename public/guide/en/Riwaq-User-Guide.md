@@ -56,6 +56,8 @@ Gold outlines mark the controls used in each step. Screenshots show the English 
 
 - [Matching shelf photos · Beta 32](#ch23)
 
+- [Visual navigation · Beta 33](#ch24)
+
 <a id="ch1"></a>
 
 ## Getting started
@@ -881,3 +883,47 @@ Use Shelf photo to save another picture from the same angle. Choose Previous to 
 RIWAQ compares 32 vertical strips. The 4 in the example counts changed strips. Check the shelf yourself because lighting and camera angle can also cause differences. The inventory stays unchanged.
 
 > The browser retains the two latest pictures per shelf locally without additional encryption. Sync and backups exclude them. Remove shelf photo deletes both after confirmation and keeps the inventory.
+
+<a id="ch24"></a>
+
+## Visual navigation · Beta 33
+
+### 1. Find room for a new book
+
+Open Digital twin and expand Shelf map below Search. Clear the search to include all shelves. Enter the book thickness in millimetres. Select a room, cabinet and shelf entry to jump to it.
+
+![Find room for a new book](https://riwaqelibrary.ae/guide/en/images/vision33-1.png)
+
+A check mark identifies a potential fit. Green bands show usable gaps. Here a 25 mm book fits a 27 mm gap. The gaps total 35 mm, but no single gap is that wide.
+
+> First set the shelf width and mark every spine in a full-width photo as described in the previous chapter. Check height, depth and actual clearance in person.
+
+### 2. Choose the book before scanning
+
+Search for Astronomy in Digital twin. When several results match, select the digital spine you want. Check the title on the Scan with camera button.
+
+![Choose the book before scanning](https://riwaqelibrary.ae/guide/en/images/vision33-2.png)
+
+If the button is missing, select a book, attach a photo to the current inventory and mark both edges of its spine. Use Edit to adjust the edges and save before trying again.
+
+> The saved spine image provides the visual reference. These examples use a simulated shelf and camera feed.
+
+### 3. Align the live view
+
+Choose Scan with camera and allow camera access. Frame one row so the books fill the view as in the saved photo. Hold still briefly. Try landscape orientation for a wide shelf.
+
+![Align the live view](https://riwaqelibrary.ae/guide/en/images/vision33-3.png)
+
+The live view appears above the saved photo. A gold outline in the live view marks a likely match. Read the title to confirm. If the outline disappears, match the original angle and lighting more closely.
+
+> The device compares frames locally without recording or uploading the feed. Select Stop camera when finished.
+
+### 4. Check a possible move
+
+Astronomy appears second from the left in the saved picture and fifth in the simulated feed. When the spine shifts while the surrounding shelf remains similar, a Possible move notice appears.
+
+![Check a possible move](https://riwaqelibrary.ae/guide/en/images/vision33-4.png)
+
+Verify the title and edition on the shelf. Once confirmed, stop the camera, complete a new inventory and attach an updated picture. The comparison leaves inventory and catalog records unchanged.
+
+> Similar or narrow spines and reflections can hide the outline or produce an incorrect match. A missing outline does not establish that the book is gone.

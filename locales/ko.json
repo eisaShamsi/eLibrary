@@ -1583,6 +1583,7 @@
     "Average book thickness": "평균 책 두께",
     "Encrypted inventory merge only. Locally deleted sessions may return.": "암호화된 장서 점검 기록만 병합합니다. 기기에서 삭제한 세션이 다시 나타날 수 있습니다.",
     "Photo covers the full shelf width": "사진에 선반의 전체 너비가 보입니다",
-    "Possible changes": "변경 가능성이 있는 부분"
+    "Possible changes": "변경 가능성이 있는 부분",
+    "Book thickness": "책 두께"
   }
 }

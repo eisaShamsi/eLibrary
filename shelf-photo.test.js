@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { gaps } from "./visual-guide.js";
 import { preview } from "vite";
 import { chromium } from "playwright";
 import { boundsOf, estimate, difference } from "./shelf-photo.js";
@@ -32,6 +33,29 @@ const a = new Uint8Array(32 * 12 * 4),
 assert.deepEqual(difference(a, b2), []);
 for (let y = 0; y < 12; y++) b2[4 * (32 * y + 6)] = 250;
 assert.deepEqual(difference(a, b2), [6]);
+assert.deepEqual(
+  gaps(
+    [
+      [0, 200],
+      [300, 800],
+    ],
+    30,
+    50,
+  ),
+  [[800, 1000]],
+);
+assert.deepEqual(
+  gaps(
+    [
+      [0, 200],
+      [300, 800],
+    ],
+    30,
+    70,
+  ),
+  [],
+);
+assert.deepEqual(gaps([null], 30, 20), []);
 const server = await preview({
   base: "/eLibrary/",
   preview: { host: "127.0.0.1", port: 0 },
@@ -158,6 +182,79 @@ try {
     await p.click("#openTwin");
     await p.fill("#tQuery", titles[1]);
     await p.waitForSelector(".spineFocus");
+    await p.click("#tMap summary");
+    await p.fill("#tNeed", "35");
+    assert.equal(await p.locator(".fitGap").count(), 0);
+    await p.fill("#tNeed", "25");
+    await p.waitForSelector(".fitGap");
+    await p.click("#tJumps button");
+    assert.equal(
+      await p.evaluate(() =>
+        document.activeElement.classList.contains("tLevel"),
+      ),
+      true,
+    );
+    await p.fill("#tNeed", "");
+    await p.click("#tMap summary");
+    await p.evaluate(async () => {
+      const img = document.querySelector(".photoFrame img");
+      await img.decode();
+      const canvas = document.createElement("canvas");
+      canvas.width = 1000;
+      canvas.height = 540;
+      const ctx = canvas.getContext("2d");
+      window.paint = (mode) => {
+        window.mode = mode;
+        ctx.drawImage(img, 0, 0);
+        if (mode) ctx.drawImage(img, 160, 0, 147, 540, 610, 0, 147, 540);
+        if (mode === 1) ctx.drawImage(img, 610, 0, 147, 540, 160, 0, 147, 540);
+      };
+      window.paint(0);
+      setInterval(() => window.paint(window.mode), 80);
+      navigator.mediaDevices.getUserMedia = async () =>
+        (window.testStream = canvas.captureStream(10));
+    });
+    await p.click(".findSpine");
+    await p.waitForSelector(".liveLocator i:visible");
+    await p.evaluate(() => window.paint(1));
+    await p.waitForFunction(
+      () =>
+        parseFloat(document.querySelector(".liveLocator i").style.left) > 55 &&
+        !document.querySelector(".liveLocator i").hidden,
+    );
+    assert.match(
+      await p.innerText(".liveLocator small"),
+      /انتقال محتمل|Possible move/,
+    );
+    await p.evaluate(() => window.paint(2));
+    await p.waitForSelector(".liveLocator i", { state: "hidden" });
+    await p.click(".liveLocator button");
+    assert.equal(
+      await p.evaluate(() => window.testStream.getTracks()[0].readyState),
+      "ended",
+    );
+    await p.evaluate(
+      () =>
+        (navigator.mediaDevices.getUserMedia = async () => {
+          throw Error("denied");
+        }),
+    );
+    await p.click(".findSpine");
+    await p.waitForSelector(".photoStatus:not(:empty)");
+    await p.evaluate(() => {
+      navigator.mediaDevices.getUserMedia = () =>
+        new Promise((resolve) => (window.late = resolve));
+    });
+    await p.click(".findSpine");
+    await p.click(".liveLocator button");
+    await p.evaluate(() =>
+      window.late(
+        (window.testStream = document.createElement("canvas").captureStream(1)),
+      ),
+    );
+    await p.waitForFunction(
+      () => window.testStream.getTracks()[0].readyState === "ended",
+    );
     assert.equal(await p.innerText(".spineFocus"), "2");
     assert.match(await p.innerText(".visualMeasure"), /3\.5 cm/);
     await p.fill("#tQuery", "");

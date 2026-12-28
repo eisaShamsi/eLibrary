@@ -1583,6 +1583,7 @@
     "Average book thickness": "עובי ספר ממוצע",
     "Encrypted inventory merge only. Locally deleted sessions may return.": "מיזוג מוצפן של המלאי בלבד. מפגשים שנמחקו מקומית עשויים להופיע שוב.",
     "Photo covers the full shelf width": "התמונה מציגה את מלוא רוחב המדף",
-    "Possible changes": "שינויים אפשריים"
+    "Possible changes": "שינויים אפשריים",
+    "Book thickness": "עובי הספר"
   }
 }

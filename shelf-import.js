@@ -1,3 +1,4 @@
+import { stopGuide } from "./visual-guide.js";
 import { boundsOf, preparePhoto } from "./shelf-photo.js";
 import { spatial } from "./spatial.js";
 import {
@@ -260,7 +261,7 @@ export function shelfImport(panel, t, library, existing, save, options = {}) {
  <button id="prepareTitles">${t("مراجعة المطابقات|Review matches")}</button>
 
  <label><input type="checkbox" id="skipShelf" checked>${t("تخطي التكرار المحتمل|Skip possible duplicates")}</label>
- <details hidden><summary></summary><ul></ul></details>
+ <details id="shelfDuplicates" hidden><summary></summary><ul></ul></details>
  <button id="saveShelf" class="primary" disabled></button>
  </div>`,
   );
@@ -277,7 +278,7 @@ export function shelfImport(panel, t, library, existing, save, options = {}) {
     skip = find("#skipShelf"),
     status = find("#stillStatus"),
     add = find("#saveShelf"),
-    detail = find("details");
+    detail = find("#shelfDuplicates");
   const controller = new AbortController();
   const dialog = root.closest("dialog");
   dialog.addEventListener(
@@ -536,6 +537,7 @@ export function shelfImport(panel, t, library, existing, save, options = {}) {
     add.disabled = busy || !books.length;
   }
   function lock(value) {
+    if(value)stopGuide();
     busy = value;
     root
       .querySelectorAll("input,select,textarea,button")

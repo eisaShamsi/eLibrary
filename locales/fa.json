@@ -1583,6 +1583,7 @@
     "Average book thickness": "میانگین ضخامت کتاب",
     "Encrypted inventory merge only. Locally deleted sessions may return.": "فقط موجودی به‌صورت رمزگذاری‌شده ادغام می‌شود. جلسه‌های حذف‌شده از دستگاه ممکن است بازگردند.",
     "Photo covers the full shelf width": "تمام عرض قفسه در عکس دیده می‌شود",
-    "Possible changes": "تغییرات احتمالی"
+    "Possible changes": "تغییرات احتمالی",
+    "Book thickness": "ضخامت کتاب"
   }
 }

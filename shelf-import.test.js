@@ -82,7 +82,7 @@ try {
   assert.match(titles, /national strategic planning/i);
   assert.equal(titles.match(/global history/gi)?.length, 2);
   assert.equal(await p.getAttribute("#takeShelf", "capture"), "environment");
-  assert.ok(await p.locator("#shelfImport details").isVisible());
+  assert.ok(await p.locator("#shelfDuplicates").isVisible());
   assert.ok(
     await p.evaluate(
       () =>

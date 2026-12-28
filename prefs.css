@@ -593,3 +593,13 @@ footer button {
 #shelfImport .tLevel:has(.visualMeasure:not(:empty)) .tCapacity{display:none}
 #shelfImport .shelfPair:has(.photoFrame) .tRail{direction:ltr}
 #shelfImport .shelfPair:has(.photoFrame) .tBook bdi{unicode-bidi:plaintext}
+#tJumps{display:flex;flex-wrap:wrap;gap:.4rem;margin-block:.5rem}
+#tJumps b{display:block;color:#087165;background:#e1f5eb;padding:.25rem;border-radius:.3rem}
+#twinHost .tLevel:focus{outline:3px solid #ffca54;outline-offset:3px}
+#twinHost .fitGap{background:#00e9bb77;outline:2px dashed #80ffdf;outline-offset:-2px}
+#shelfImport #twinHost .findSpine{background:#ffdc78;color:#23170d;overflow-wrap:anywhere}
+.liveLocator{display:grid;gap:.4rem;grid-template-columns:minmax(0,1fr);padding:.55rem;background:#093c38;color:white;border-radius:.6rem}
+.liveLocator div{position:relative}
+.liveLocator video{width:100%;display:block}
+.liveLocator i{position:absolute;top:0;height:100%;box-shadow:inset 0 0 0 3px #ffdf59,0 0 12px #ffdf59;background:#ffe47b22}
+#shelfImport #twinHost .liveLocator button{color:#093c38;background:white;font-weight:700}

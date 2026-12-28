@@ -1583,6 +1583,7 @@
     "Average book thickness": "বইয়ের গড় পুরুত্ব",
     "Encrypted inventory merge only. Locally deleted sessions may return.": "শুধু তালিকা এনক্রিপ্ট করে একত্র করা হয়। স্থানীয়ভাবে মুছে ফেলা সেশন ফিরে আসতে পারে।",
     "Photo covers the full shelf width": "ছবিতে তাকের পুরো প্রস্থ দেখা যায়",
-    "Possible changes": "সম্ভাব্য পরিবর্তন"
+    "Possible changes": "সম্ভাব্য পরিবর্তন",
+    "Book thickness": "বইয়ের পুরুত্ব"
   }
 }

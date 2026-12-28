@@ -1583,6 +1583,7 @@
     "Average book thickness": "Средняя толщина книги",
     "Encrypted inventory merge only. Locally deleted sessions may return.": "Объединяется только зашифрованная опись. Удалённые на устройстве сеансы могут появиться снова.",
     "Photo covers the full shelf width": "На фото видна вся ширина полки",
-    "Possible changes": "Возможные изменения"
+    "Possible changes": "Возможные изменения",
+    "Book thickness": "Толщина книги"
   }
 }

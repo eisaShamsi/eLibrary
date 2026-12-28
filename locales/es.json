@@ -1583,6 +1583,7 @@
     "Average book thickness": "Grosor medio del libro",
     "Encrypted inventory merge only. Locally deleted sessions may return.": "Solo se combina el inventario cifrado. Las sesiones eliminadas localmente pueden reaparecer.",
     "Photo covers the full shelf width": "La foto cubre todo el ancho del estante",
-    "Possible changes": "Posibles cambios"
+    "Possible changes": "Posibles cambios",
+    "Book thickness": "Grosor del libro"
   }
 }

@@ -101,6 +101,9 @@ export function twin({
  <small role="status" id="tStatus"></small>
  <label>${t("بحث|Search")}<input id="tQuery" type="search" dir="auto"></label>
  <label><input type="checkbox" id="tCovers"> ${t("الأغلفة|Covers")}</label>
+ <details id="tMap"><summary>${t("خريطة الرفوف|Shelf map")}</summary>
+ <label>${t("سُمك الكتاب|Book thickness")} (mm)<input id="tNeed" type="number" min="1" max="1000" step="1" placeholder="25"></label>
+ <div id="tJumps"></div></details>
  <div id="tCases"></div></section>`;
   let cover;
   const inputs = {};
@@ -142,6 +145,12 @@ export function twin({
   function draw() {
     if (view.hidden) return;
     cases.replaceChildren();
+    const jumps = get("tJumps"),
+      need = get("tNeed");
+    jumps.replaceChildren();
+    need.oninput = () => {
+      for (const level of cases.querySelectorAll(".tLevel")) level.plan?.();
+    };
     const groups = new Map();
     for (const [k, c] of cabinets)
       groups.set(k, { config: c, rows: [], parts: c.parts });
@@ -233,6 +242,7 @@ export function twin({
               first ??= b;
             }
             b.onclick = () => {
+              cases.querySelector(".liveLocator button")?.click();
               chosen = i;
               level.refreshPhoto?.();
               for (const btn of rail.children)
@@ -269,6 +279,21 @@ export function twin({
             selected: () => chosen,
           });
         } else level.append(rail);
+        const jump = el(
+          "button",
+          [...shelf.parts.slice(0, 2), t("رف|Shelf") + " " + shelf.parts[2]]
+            .filter(Boolean)
+            .join(" › "),
+        );
+        jump.type = "button";
+        jump.onclick = () => {
+          level.tabIndex = -1;
+          level.focus({ preventScroll: true });
+          level.scrollIntoView({ block: "center" });
+        };
+        jumps.append(jump);
+        level.jump = jump;
+        level.need = need;
         cabinet.append(level);
       }
       if (cabinet.querySelector(".tLevel")) cases.append(cabinet);

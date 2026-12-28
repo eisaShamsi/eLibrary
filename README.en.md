@@ -8,7 +8,7 @@ Keep separate libraries for home and work. Search both at once, link translation
 
 ## RIWAQ 2.0 beta · Version and build
 
-Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.32` identifies the thirty-second beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
+Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.33` identifies the thirty-third beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
 
 - Young reader shows up to four covers per page. Pick **My books**, **Read** or **Listen**, then tap a cover. The gear lets you return to the full interface. This layout does not enforce parental controls.
 
@@ -325,3 +325,9 @@ Sync now requires explicit confirmation and a linked account or folder with item
 Open Shelf map, Digital twin, then Shelf photo. Check spine boundaries before saving. Search to highlight positions or use Previous to compare two views. Colour changes cannot establish that a book is missing. Thickness and free space estimates require a full-width image, a known shelf width and non-overlapping marks for every book.
 
 Photos are optional. The browser keeps the latest two per shelf without additional encryption. Sync and backups exclude them. Deleting a session removes its photos. [Illustrated guide, page 51](https://riwaqelibrary.ae/guide/en/Riwaq-User-Guide.pdf#page=51).
+
+### Visual navigation in Beta 33
+
+Search Digital twin and select a spine marked in the current inventory photo. Choose Scan with camera and align the shelf with the reference. RIWAQ compares spine colours and patterns on the device. It flags a possible move if the spine shifts against a similar background. Verify the title yourself. Live frames are discarded and records stay unchanged.
+
+Use Shelf map to navigate rooms, cabinets and shelves. Enter the book thickness in millimetres to highlight contiguous gaps in calibrated images. Verify width, height and depth in person. [Illustrated guide, page 55](https://riwaqelibrary.ae/guide/en/Riwaq-User-Guide.pdf#page=55).

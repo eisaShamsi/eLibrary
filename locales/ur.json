@@ -1583,6 +1583,7 @@
     "Average book thickness": "کتاب کی اوسط موٹائی",
     "Encrypted inventory merge only. Locally deleted sessions may return.": "صرف خفیہ کردہ فہرست یکجا ہوتی ہے۔ مقامی طور پر حذف کردہ سیشن واپس آ سکتے ہیں۔",
     "Photo covers the full shelf width": "تصویر میں شیلف کی پوری چوڑائی نظر آتی ہے",
-    "Possible changes": "ممکنہ تبدیلیاں"
+    "Possible changes": "ممکنہ تبدیلیاں",
+    "Book thickness": "کتاب کی موٹائی"
   }
 }
