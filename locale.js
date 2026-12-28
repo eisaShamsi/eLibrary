@@ -1,3 +1,4 @@
+import { interfaceDigits, validPack } from "./translation-pack.js";
 // Keep the existing ar/en sync protocol. Preview packs and regional formats stay local.
 export const packs = {
   ar: { name: "العربية", direction: "rtl" },
@@ -6,18 +7,14 @@ export const packs = {
 for (const [path, data] of Object.entries(
   import.meta.glob("./locales/*.json", { eager: true, import: "default" }),
 )) {
-  const tag = Intl.getCanonicalLocales(path.split("/").pop().slice(0, -5))[0];
-  if (
-    Object.hasOwn(packs, tag) ||
-    !["ltr", "rtl"].includes(data.direction) ||
-    !data.name ||
-    !data.messages ||
-    Object.values(data.messages).some(
-      (value) =>
-        typeof value !== "string" || !value.trim() || /[<>"|]/.test(value),
-    )
-  )
-    throw Error("Invalid language pack " + path);
+  // An invalid optional locale must not prevent access to the library.
+  let tag;
+  try {
+    [tag] = Intl.getCanonicalLocales(path.split("/").pop().slice(0, -5));
+  } catch {
+    continue;
+  }
+  if (Object.hasOwn(packs, tag) || !validPack(data)) continue;
   packs[tag] = data;
 }
 const choice = "riwaq.localLanguage",
@@ -39,18 +36,15 @@ export function setLanguage(tag) {
     window.dispatchEvent(new Event("settings-edited"));
   }
 }
-function westernText(label) {
-  return label.replace(/[٠-٩۰-۹]/g, (d) => String(d.charCodeAt(0) % 16));
-}
 export function translator(tag) {
   const pack = packs[tag] || packs.en;
   return (label) => {
     const [ar, en] = label.split("|");
-    if (tag === "ar") return westernText(ar);
+    if (tag === "ar") return interfaceDigits(ar);
     const key = en === "Read" && ar === "مقروء" ? "Finished" : en;
     return pack.messages && Object.hasOwn(pack.messages, key)
-      ? westernText(pack.messages[key])
-      : (en ?? ar);
+      ? interfaceDigits(pack.messages[key])
+      : interfaceDigits(en ?? ar);
   };
 }
 export function applyLocale() {
@@ -82,8 +76,12 @@ export function localePanel(panel, t, rerender) {
     dates = box.querySelector("#dateLocale"),
     hint = box.querySelector(".formatExample"),
     apply = box.querySelector("button");
-  for (const [tag, pack] of Object.entries(packs))
-    select.add(new Option(pack.name, tag));
+  for (const [tag, pack] of Object.entries(packs)) {
+    const option = new Option(pack.name, tag);
+    option.lang = tag;
+    option.dir = pack.direction;
+    select.add(option);
+  }
   select.value = language();
   numbers.value = localStorage.getItem(numberKey) || "";
   dates.value = localStorage.getItem("riwaq.dateLocale") || "";
@@ -110,6 +108,7 @@ export function localePanel(panel, t, rerender) {
     "th-TH",
     "tr-TR",
     "ur-PK",
+    "ur-IN",
   ])) {
     box
       .querySelector("datalist")
@@ -124,11 +123,17 @@ export function localePanel(panel, t, rerender) {
   function preview() {
     const tag = select.value,
       translate = translator(tag);
-    box.querySelector(".languageNote").textContent = packs[tag].messages
-      ? translate(
-          "ترجمة تجريبية بمساعدة آلية. تظهر النصوص غير المترجمة بالإنجليزية.|Machine-assisted translation. Missing text appears in English.",
-        )
-      : "";
+    const note = box.querySelector(".languageNote");
+    note.lang = select.lang = tag;
+    note.dir = select.dir = packs[tag].direction;
+    hint.lang = tag;
+    hint.dir = packs[tag].direction;
+    note.textContent =
+      packs[tag].stage === "preview"
+        ? translate(
+            "ترجمة تجريبية بمساعدة آلية. تظهر النصوص غير المترجمة بالإنجليزية.|Machine-assisted translation. Missing text appears in English.",
+          )
+        : "";
     apply.disabled = false;
     hint.replaceChildren();
     for (const [type, input] of [

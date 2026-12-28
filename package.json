@@ -1,8 +1,9 @@
 {
   "name": "elibrary",
-  "version": "2.0.0-beta.22",
+  "version": "2.0.0-beta.23",
   "description": "",
   "scripts": {
+    "i18n:report": "node locales.test.js --json",
     "dev": "vite",
     "build": "vite build && node offline.js",
     "preview": "vite preview",
@@ -25,6 +26,7 @@
   "dependencies": {
     "@fontsource-variable/cairo": "^5.3.1",
     "@fontsource-variable/noto-sans-arabic": "^5.3.1",
+    "@fontsource-variable/noto-sans-devanagari": "^6.0.0",
     "@fontsource/amiri": "^5.3.1",
     "@huggingface/tokenizers": "0.3.0",
     "@huggingface/transformers": "^3.8.1",

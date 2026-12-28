@@ -462,3 +462,15 @@ footer button {
   min-width: 0;
   width: 100%;
 }
+
+:root:lang(hi), #interfaceLanguage option:lang(hi), .localeOptions :lang(hi) {
+  font-family: "Noto Sans Devanagari Variable", "Noto Sans Arabic Variable", sans-serif;
+}
+:root:lang(ur) {
+  font-family: "Noto Sans Arabic Variable", sans-serif;
+  line-height: 1.85;
+}
+:root:is(:lang(hi), :lang(ur)) :is(h1,h2,h3,button,label,summary) {
+  overflow-wrap: anywhere;
+  letter-spacing: normal;
+}

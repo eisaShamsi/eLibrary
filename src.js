@@ -65,6 +65,7 @@ import {
   editionDetails,
 } from "./metadata.js";
 import "@fontsource-variable/noto-sans-arabic";
+import "@fontsource-variable/noto-sans-devanagari";
 import "./style.css";
 import { attachHistory } from "./history.js";
 import { prefs, settings, apply, about } from "./preferences.js";

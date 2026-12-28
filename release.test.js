@@ -13,8 +13,15 @@ assert.equal(dateText("2023-02-29"), "2023-02-29");
 assert.equal(dateText("2024-02-29"), "Feb 29, 2024");
 assert.throws(() => region("xx_YY", "date", "fr"));
 for (const tag of ["ar-EG-u-nu-arab", "fa-IR", "bn-BD", "fr-FR"]) {
-  assert.equal(new Intl.NumberFormat(region(tag, "number", "fr")).format(123), "123");
-  assert.equal(new Intl.DateTimeFormat(region(tag, "date", "ar")).resolvedOptions().numberingSystem, "latn");
+  assert.equal(
+    new Intl.NumberFormat(region(tag, "number", "fr")).format(123),
+    "123",
+  );
+  assert.equal(
+    new Intl.DateTimeFormat(region(tag, "date", "ar")).resolvedOptions()
+      .numberingSystem,
+    "latn",
+  );
 }
 const server = await preview({
   base: "/eLibrary/",
@@ -99,6 +106,22 @@ try {
   await p.click("#settings");
   await p.fill("#dateLocale", "");
   await p.fill("#numberLocale", "");
+  for (const [tag, dir, title] of [
+    ["hi", "ltr", "खंडों की संख्या"],
+    ["ur", "rtl", "جلدوں کی تعداد"],
+  ]) {
+    await p.selectOption("#interfaceLanguage", tag);
+    assert.equal(await p.getAttribute(".languageNote", "dir"), dir);
+    await p.click(".localeOptions button");
+    await p.reload();
+    await p.waitForSelector("html[lang=" + tag + "][dir=" + dir + "]");
+    assert.match(await p.innerText("[data-tab='0'] b"), /^[0-9]+$/);
+    await p.click("#add");
+    assert.ok((await p.innerText("form")).includes(title));
+    await p.click("#close");
+    assert.deepEqual(await records(), before);
+    await p.click("#settings");
+  }
   await p.selectOption("#interfaceLanguage", "ar");
   await p.click(".localeOptions button");
   await p.waitForSelector("html[lang=ar][dir=rtl]");

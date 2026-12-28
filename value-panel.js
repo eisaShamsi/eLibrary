@@ -57,7 +57,7 @@ export function valuePanel({ panel, t, esc, rows, openCopy, menu, fail }) {
  <fieldset id="valueTools" disabled>
  <label>${t("نطاق الطباعة والتصدير|Print and export scope")}
  <select id="valueScope"><option value="">${t("جميع المكتبات|All libraries")}</option></select></label>
- <div><button data-output="print">${t("طباعة|Print")}</button><button data-output="pdf">PDF</button><button data-output="xlsx">Excel</button></div>
+ <div><button data-output="print">${t("طباعة|Print report")}</button><button data-output="pdf">PDF</button><button data-output="xlsx">Excel</button></div>
  <small role="status"></small></fieldset>
  <div id="libraryValues"></div>
  <button id="retryRates" hidden>${t("إعادة محاولة التحويل|Retry conversions")}</button>
