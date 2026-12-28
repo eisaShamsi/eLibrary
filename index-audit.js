@@ -67,7 +67,7 @@ export function indexAudit(t, number, selection, task, run) {
       if (originals) {
         for (const [i, file] of originals.entries()) {
           signal.throwIfAborted();
-          progress(i + 1, originals.length);
+          progress(i, originals.length);
           try {
             const hash = await relinkOriginal(file, targets, signal, mode);
             if (hash) {
@@ -86,7 +86,7 @@ export function indexAudit(t, number, selection, task, run) {
         reset();
         for (const [i, b] of files.entries()) {
           signal.throwIfAborted();
-          progress(i + 1, files.length);
+          progress(i, files.length);
           const state = await checkFile(b.digital, signal);
           signal.throwIfAborted();
           if (state === "ok") good.add(b.digital.hash);

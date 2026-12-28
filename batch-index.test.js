@@ -177,7 +177,9 @@ try {
     ...original,
     buffer: Buffer.alloc(original.buffer.length, 65),
   });
-  await p.waitForSelector('.indexAudit [aria-live]:has-text("0 / 1")');
+  await p.waitForSelector(
+    '.indexAudit [aria-live]:has-text("أُعيد ربطه 0 / 1")',
+  );
   await p.setInputFiles("#auditFiles", { ...original, name: "renamed.txt" });
   await p.waitForSelector("#relinkIndex", { state: "hidden" });
   assert.match(await p.innerText(".indexAudit strong"), /متاح 13/);
@@ -203,7 +205,9 @@ try {
     { ...original, buffer: Buffer.alloc(original.buffer.length, 65) },
     { ...original, name: "renamed.txt" },
   ]);
-  await p.waitForSelector('.indexAudit [aria-live]:has-text("1 / 2")');
+  await p.waitForSelector(
+    '.indexAudit [aria-live]:has-text("حُفظت نسخ محلية 1 / 2")',
+  );
   assert.equal(await count("riwaq-local-files", "parts"), 1);
   const checkAgain = async () => {
     await p.reload();
@@ -227,7 +231,9 @@ try {
   await p.click("#indexLibrary");
   await p.click("#auditIndex");
   await p.click("#saveSession");
-  await p.waitForSelector('.indexAudit [aria-live]:has-text("1 / 1")');
+  await p.waitForSelector(
+    '.indexAudit [aria-live]:has-text("حُفظت نسخ محلية 1 / 1")',
+  );
   await checkAgain();
   assert.match(await p.innerText(".indexAudit strong"), /متاح 14.*غير متاح 0/);
   assert.equal(await count("riwaq-local-files", "parts"), 2);
@@ -258,7 +264,9 @@ try {
   await p.click("#indexLibrary");
   await p.click("#auditIndex");
   await p.click("#linkIndex");
-  await p.waitForSelector('.indexAudit [aria-live]:has-text("1 / 1")');
+  await p.waitForSelector(
+    '.indexAudit [aria-live]:has-text("أُعيد ربطه 1 / 1")',
+  );
   await checkAgain();
   assert.match(await p.innerText(".indexAudit strong"), /متاح 15.*غير متاح 0/);
   assert.equal(await count("riwaq-local-files", "parts"), 2);
