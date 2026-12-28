@@ -1,1 +1,0 @@
-export{r as indexDiscovered,a as manageResearch,s as startBatch}from"./research-B7qHjN3h.js";
