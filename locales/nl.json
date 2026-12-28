@@ -1574,6 +1574,13 @@
     "Possible move": "Mogelijk verplaatst",
     "Titles and locations are saved locally without encryption or images. Check observed books before finishing.": "Titels en locaties worden lokaal opgeslagen zonder versleuteling of afbeeldingen. Vink de waargenomen boeken aan voordat je afrondt.",
     "Room": "Ruimte",
-    "Replace the open draft?": "Open concept vervangen?"
+    "Replace the open draft?": "Open concept vervangen?",
+    "Digital twin": "Digitale tweeling",
+    "Usable shelf width": "Bruikbare plankbreedte",
+    "Height": "Hoogte",
+    "Depth": "Diepte",
+    "Shelf count": "Aantal planken",
+    "Average book thickness": "Gemiddelde boekdikte",
+    "Encrypted inventory merge only. Locally deleted sessions may return.": "Alleen de versleutelde inventaris wordt samengevoegd. Lokaal verwijderde sessies kunnen terugkomen."
   }
 }

@@ -1574,6 +1574,13 @@
     "Possible move": "संभावित स्थान परिवर्तन",
     "Titles and locations are saved locally without encryption or images. Check observed books before finishing.": "शीर्षक और स्थान बिना एन्क्रिप्शन और चित्रों के स्थानीय रूप से सहेजे जाते हैं। समाप्त करने से पहले देखी गई किताबें चिह्नित करें।",
     "Room": "कमरा",
-    "Replace the open draft?": "खुला मसौदा बदलें?"
+    "Replace the open draft?": "खुला मसौदा बदलें?",
+    "Digital twin": "डिजिटल प्रतिरूप",
+    "Usable shelf width": "शेल्फ़ की उपयोगी चौड़ाई",
+    "Height": "ऊँचाई",
+    "Depth": "गहराई",
+    "Shelf count": "शेल्फ़ की संख्या",
+    "Average book thickness": "किताब की औसत मोटाई",
+    "Encrypted inventory merge only. Locally deleted sessions may return.": "केवल सूची का एन्क्रिप्टेड विलय होता है। स्थानीय रूप से हटाए गए सत्र फिर दिख सकते हैं।"
   }
 }

@@ -1574,6 +1574,13 @@
     "Possible move": "جابه‌جایی احتمالی",
     "Titles and locations are saved locally without encryption or images. Check observed books before finishing.": "عنوان‌ها و مکان‌ها بدون رمزگذاری و تصویر روی دستگاه ذخیره می‌شوند. پیش از پایان، کتاب‌های دیده‌شده را علامت بزنید.",
     "Room": "اتاق",
-    "Replace the open draft?": "پیش‌نویس باز جایگزین شود؟"
+    "Replace the open draft?": "پیش‌نویس باز جایگزین شود؟",
+    "Digital twin": "همزاد دیجیتال",
+    "Usable shelf width": "عرض قابل استفادهٔ قفسه",
+    "Height": "ارتفاع",
+    "Depth": "عمق",
+    "Shelf count": "تعداد طبقات",
+    "Average book thickness": "میانگین ضخامت کتاب",
+    "Encrypted inventory merge only. Locally deleted sessions may return.": "فقط موجودی به‌صورت رمزگذاری‌شده ادغام می‌شود. جلسه‌های حذف‌شده از دستگاه ممکن است بازگردند."
   }
 }

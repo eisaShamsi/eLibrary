@@ -1574,6 +1574,13 @@
     "Possible move": "移動の可能性",
     "Titles and locations are saved locally without encryption or images. Check observed books before finishing.": "書名と場所を画像なしで端末に暗号化せず保存します。終了前に確認した本にチェックを入れてください。",
     "Room": "部屋",
-    "Replace the open draft?": "開いている下書きを置き換えますか？"
+    "Replace the open draft?": "開いている下書きを置き換えますか？",
+    "Digital twin": "デジタルツイン",
+    "Usable shelf width": "棚の有効幅",
+    "Height": "高さ",
+    "Depth": "奥行き",
+    "Shelf count": "棚の段数",
+    "Average book thickness": "本の平均の厚さ",
+    "Encrypted inventory merge only. Locally deleted sessions may return.": "暗号化された蔵書点検データのみ統合します。端末で削除した記録が再表示される場合があります。"
   }
 }

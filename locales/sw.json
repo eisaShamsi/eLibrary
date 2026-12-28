@@ -1574,6 +1574,13 @@
     "Possible move": "Huenda imehamishwa",
     "Titles and locations are saved locally without encryption or images. Check observed books before finishing.": "Majina na maeneo huhifadhiwa kwenye kifaa bila usimbaji fiche wala picha. Weka alama kwenye vitabu vilivyoonekana kabla ya kumaliza.",
     "Room": "Chumba",
-    "Replace the open draft?": "Badilisha rasimu iliyofunguliwa?"
+    "Replace the open draft?": "Badilisha rasimu iliyofunguliwa?",
+    "Digital twin": "Pacha wa kidijitali",
+    "Usable shelf width": "Upana wa rafu unaotumika",
+    "Height": "Kimo",
+    "Depth": "Kina",
+    "Shelf count": "Idadi ya rafu",
+    "Average book thickness": "Wastani wa unene wa kitabu",
+    "Encrypted inventory merge only. Locally deleted sessions may return.": "Orodha iliyosimbwa pekee itaunganishwa. Vipindi vilivyofutwa kwenye kifaa vinaweza kurudi."
   }
 }

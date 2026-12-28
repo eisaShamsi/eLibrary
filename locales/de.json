@@ -1574,6 +1574,13 @@
     "Possible move": "Möglicherweise umgestellt",
     "Titles and locations are saved locally without encryption or images. Check observed books before finishing.": "Titel und Standorte werden lokal ohne Verschlüsselung und ohne Bilder gespeichert. Erfasste Bücher vor dem Abschluss markieren.",
     "Room": "Raum",
-    "Replace the open draft?": "Offenen Entwurf ersetzen?"
+    "Replace the open draft?": "Offenen Entwurf ersetzen?",
+    "Digital twin": "Digitaler Zwilling",
+    "Usable shelf width": "Nutzbare Fachbreite",
+    "Height": "Höhe",
+    "Depth": "Tiefe",
+    "Shelf count": "Anzahl der Fächer",
+    "Average book thickness": "Mittlere Buchdicke",
+    "Encrypted inventory merge only. Locally deleted sessions may return.": "Nur das Inventar wird verschlüsselt abgeglichen. Lokal gelöschte Sitzungen können wieder erscheinen."
   }
 }

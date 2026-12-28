@@ -1574,6 +1574,13 @@
     "Possible move": "മാറ്റിയിരിക്കാം",
     "Titles and locations are saved locally without encryption or images. Check observed books before finishing.": "പേരുകളും സ്ഥാനങ്ങളും ചിത്രങ്ങളോ എൻക്രിപ്ഷനോ ഇല്ലാതെ ഉപകരണത്തിൽ സൂക്ഷിക്കും. പൂർത്തിയാക്കുന്നതിന് മുമ്പ് കണ്ട പുസ്തകങ്ങൾ അടയാളപ്പെടുത്തുക.",
     "Room": "മുറി",
-    "Replace the open draft?": "തുറന്ന കരട് മാറ്റണോ?"
+    "Replace the open draft?": "തുറന്ന കരട് മാറ്റണോ?",
+    "Digital twin": "ഡിജിറ്റൽ പകർപ്പ്",
+    "Usable shelf width": "ഉപയോഗിക്കാവുന്ന വീതി",
+    "Height": "ഉയരം",
+    "Depth": "ആഴം",
+    "Shelf count": "തട്ടുകളുടെ എണ്ണം",
+    "Average book thickness": "പുസ്തകത്തിന്റെ ശരാശരി കനം",
+    "Encrypted inventory merge only. Locally deleted sessions may return.": "എൻക്രിപ്റ്റ് ചെയ്ത കണക്കെടുപ്പ് മാത്രം ലയിപ്പിക്കും. ഉപകരണത്തിൽ നീക്കിയ സെഷനുകൾ വീണ്ടും വന്നേക്കാം."
   }
 }

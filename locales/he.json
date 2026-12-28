@@ -1574,6 +1574,13 @@
     "Possible move": "העברה אפשרית",
     "Titles and locations are saved locally without encryption or images. Check observed books before finishing.": "הכותרות והמיקומים נשמרים מקומית ללא הצפנה וללא תמונות. לפני הסיום יש לסמן את הספרים שנצפו.",
     "Room": "חדר",
-    "Replace the open draft?": "להחליף את הטיוטה הפתוחה?"
+    "Replace the open draft?": "להחליף את הטיוטה הפתוחה?",
+    "Digital twin": "תאום דיגיטלי",
+    "Usable shelf width": "רוחב מדף שימושי",
+    "Height": "גובה",
+    "Depth": "עומק",
+    "Shelf count": "מספר מדפים",
+    "Average book thickness": "עובי ספר ממוצע",
+    "Encrypted inventory merge only. Locally deleted sessions may return.": "מיזוג מוצפן של המלאי בלבד. מפגשים שנמחקו מקומית עשויים להופיע שוב."
   }
 }

@@ -1574,6 +1574,13 @@
     "Possible move": "Возможное перемещение",
     "Titles and locations are saved locally without encryption or images. Check observed books before finishing.": "Названия и места хранятся локально без шифрования и изображений. Перед завершением отметьте замеченные книги.",
     "Room": "Комната",
-    "Replace the open draft?": "Заменить открытый черновик?"
+    "Replace the open draft?": "Заменить открытый черновик?",
+    "Digital twin": "Цифровой двойник",
+    "Usable shelf width": "Полезная ширина полки",
+    "Height": "Высота",
+    "Depth": "Глубина",
+    "Shelf count": "Число полок",
+    "Average book thickness": "Средняя толщина книги",
+    "Encrypted inventory merge only. Locally deleted sessions may return.": "Объединяется только зашифрованная опись. Удалённые на устройстве сеансы могут появиться снова."
   }
 }

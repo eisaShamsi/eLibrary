@@ -1574,6 +1574,13 @@
     "Possible move": "Mungkin dipindahkan",
     "Titles and locations are saved locally without encryption or images. Check observed books before finishing.": "Judul dan lokasi disimpan secara lokal tanpa enkripsi atau gambar. Centang buku yang terlihat sebelum selesai.",
     "Room": "Ruangan",
-    "Replace the open draft?": "Ganti draf yang terbuka?"
+    "Replace the open draft?": "Ganti draf yang terbuka?",
+    "Digital twin": "Kembaran digital",
+    "Usable shelf width": "Lebar rak yang dapat dipakai",
+    "Height": "Tinggi",
+    "Depth": "Kedalaman",
+    "Shelf count": "Jumlah rak",
+    "Average book thickness": "Ketebalan rata-rata buku",
+    "Encrypted inventory merge only. Locally deleted sessions may return.": "Hanya inventaris terenkripsi yang digabungkan. Sesi yang dihapus di perangkat dapat muncul kembali."
   }
 }

@@ -595,6 +595,7 @@ export function syncLibrary(db, refresh, t) {
     }
   }
   return {
+    inventoryClient:cloud.inventoryClient,
     publish,
     publishCard,
     connected: () => new Set(live.values()),

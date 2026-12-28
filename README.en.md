@@ -8,7 +8,7 @@ Keep separate libraries for home and work. Search both at once, link translation
 
 ## RIWAQ 2.0 beta · Version and build
 
-Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.30` identifies the thirtieth beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
+Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.31` identifies the thirty-first beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
 
 - Young reader shows up to four covers per page. Pick **My books**, **Read** or **Listen**, then tap a cover. The gear lets you return to the full interface. This layout does not enforce parental controls.
 
@@ -307,3 +307,15 @@ After stopping, review the entries and choose **Shelf inventory · TXT** to down
 5. The map shows the latest completed inventory per shelf. Expand a shelf or search by title. Changes compare the last two completed inventories of the same shelf. Copies match by ISBN first, then by title where an identifier is absent. Review **Not observed** and **Possible move** manually. OCR errors or different copies can explain changes. Inventory never deletes or relocates catalog records.
 
 Opt-in sessions are stored unencrypted per library in this browser on this site. They are excluded from library sync and backup files. Delete individual sessions in History to recalculate comparisons. Clearing site data removes sessions. Normal sync settings apply separately to newly added catalog records.
+
+### RIWAQ Vision digital twin in Beta 31
+
+Open Import from shelf photo, Shelf map, then Digital twin. Each shelf reflects its latest completed session in inventory order. Enter a room and cabinet, open Cabinet settings, and specify usable shelf width, height and depth in centimetres, shelf count and mean book thickness in millimetres. Capacity uses shelf width, count of observed books and mean thickness. Unobserved shelves have unknown capacity. Reducing the shelf count keeps observed shelves visible.
+
+Search locally by title, author or ISBN where available. Gold outlines highlight matches. Select a spine to see details. Covers use uniquely matched local images only.
+
+Use Backups & restore inside Digital twin. Enter a strong password of at least 10 characters twice for each operation. The separate encrypted file contains inventory history, drafts and cabinet measurements without photos or catalog cards. Restore into the same library ID. Check the account and library carefully, particularly for the default library which shares an ID across devices.
+
+Sync now requires explicit confirmation and a linked account or folder with item sync enabled. Use the same password and sync one device at a time. Sessions and cabinet settings merge additively. Device timestamps determine the latest versions. Locally deleted sessions can return. Inventory is separate from the general archive. Local storage remains unencrypted. Maximum encrypted file size is 32 MiB, subject to lower provider limits. Keep an independent backup before syncing.
+
+[New illustrated chapter](https://riwaqelibrary.ae/guide/en/Riwaq-User-Guide.pdf#page=45)

@@ -1574,6 +1574,13 @@
     "Possible move": "Posibleng nailipat",
     "Titles and locations are saved locally without encryption or images. Check observed books before finishing.": "Lokal na sine-save ang mga pamagat at lokasyon nang walang encryption o larawan. Markahan ang mga nakitang aklat bago tapusin.",
     "Room": "Silid",
-    "Replace the open draft?": "Palitan ang bukas na draft?"
+    "Replace the open draft?": "Palitan ang bukas na draft?",
+    "Digital twin": "Digital na kambal",
+    "Usable shelf width": "Magagamit na lapad ng estante",
+    "Height": "Taas",
+    "Depth": "Lalim",
+    "Shelf count": "Bilang ng patungan",
+    "Average book thickness": "Karaniwang kapal ng libro",
+    "Encrypted inventory merge only. Locally deleted sessions may return.": "Naka-encrypt na imbentaryo lang ang pagsasamahin. Maaaring bumalik ang mga session na binura sa device."
   }
 }

@@ -1574,6 +1574,13 @@
     "Possible move": "Taşınmış olabilir",
     "Titles and locations are saved locally without encryption or images. Check observed books before finishing.": "Başlıklar ve konumlar cihazda şifrelenmeden ve görüntüsüz saklanır. Bitirmeden önce gördüğünüz kitapları işaretleyin.",
     "Room": "Oda",
-    "Replace the open draft?": "Açık taslak değiştirilsin mi?"
+    "Replace the open draft?": "Açık taslak değiştirilsin mi?",
+    "Digital twin": "Dijital ikiz",
+    "Usable shelf width": "Kullanılabilir raf genişliği",
+    "Height": "Yükseklik",
+    "Depth": "Derinlik",
+    "Shelf count": "Raf sayısı",
+    "Average book thickness": "Ortalama kitap kalınlığı",
+    "Encrypted inventory merge only. Locally deleted sessions may return.": "Yalnızca şifrelenmiş envanter birleştirilir. Cihazda silinen oturumlar yeniden görünebilir."
   }
 }

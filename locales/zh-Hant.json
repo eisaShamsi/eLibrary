@@ -1574,6 +1574,13 @@
     "Possible move": "可能已移動",
     "Titles and locations are saved locally without encryption or images. Check observed books before finishing.": "書名和位置以未加密方式儲存在本機，不含圖片。完成前請勾選看到的書。",
     "Room": "房間",
-    "Replace the open draft?": "取代目前的草稿？"
+    "Replace the open draft?": "取代目前的草稿？",
+    "Digital twin": "數位分身",
+    "Usable shelf width": "書架可用寬度",
+    "Height": "高度",
+    "Depth": "深度",
+    "Shelf count": "層數",
+    "Average book thickness": "書籍平均厚度",
+    "Encrypted inventory merge only. Locally deleted sessions may return.": "只合併加密的盤點紀錄。在本機刪除的紀錄可能重新出現。"
   }
 }

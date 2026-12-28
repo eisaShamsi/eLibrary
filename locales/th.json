@@ -1574,6 +1574,13 @@
     "Possible move": "อาจย้ายที่",
     "Titles and locations are saved locally without encryption or images. Check observed books before finishing.": "เก็บชื่อเรื่องและตำแหน่งไว้ในอุปกรณ์โดยไม่เข้ารหัสและไม่มีรูปภาพ ให้ทำเครื่องหมายหนังสือที่พบก่อนเสร็จสิ้น",
     "Room": "ห้อง",
-    "Replace the open draft?": "แทนที่ฉบับร่างที่เปิดอยู่หรือไม่"
+    "Replace the open draft?": "แทนที่ฉบับร่างที่เปิดอยู่หรือไม่",
+    "Digital twin": "คู่แฝดดิจิทัล",
+    "Usable shelf width": "ความกว้างที่ใช้ได้",
+    "Height": "ความสูง",
+    "Depth": "ความลึก",
+    "Shelf count": "จำนวนชั้น",
+    "Average book thickness": "ความหนาเฉลี่ยของหนังสือ",
+    "Encrypted inventory merge only. Locally deleted sessions may return.": "รวมเฉพาะข้อมูลตรวจนับที่เข้ารหัส เซสชันที่ลบในเครื่องอาจกลับมา"
   }
 }

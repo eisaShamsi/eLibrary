@@ -355,6 +355,7 @@ export function cloudStorage(db, merge, t) {
     };
   }
   return {
+    inventoryClient:()=>enabled("books")?(folder?(active?directory:null):accounts.reading()):null,
     panel,
     changed,
     reconfigure() {

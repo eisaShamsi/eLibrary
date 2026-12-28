@@ -329,6 +329,8 @@ export function shelfImport(panel, t, library, existing, save, options = {}) {
     },
     update,
     controller.signal,
+    existing,
+    options.inventoryClient,
   );
   function selected() {
     return [
@@ -548,7 +550,7 @@ export function shelfImport(panel, t, library, existing, save, options = {}) {
   };
   text.oninput = skip.onchange = update;
   update();
-  for (const input of root.querySelectorAll("[type=file]"))
+  for (const input of root.querySelectorAll("#takeShelf,#shelfUpload"))
     input.onchange = async () => {
       const files = Array.from(input.files);
       if (!files.length || busy) return;

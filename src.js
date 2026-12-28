@@ -1249,7 +1249,7 @@ async function importShelf(){
   records.forEach(sync.publish);
   await refresh();
   notify(t("تم الاستيراد|Imported")+" · "+records.length);
- },{libraryId:destination,google:prefs.google,shamela:prefs.shamela});
+ },{inventoryClient:sync.inventoryClient,libraryId:destination,google:prefs.google,shamela:prefs.shamela});
 }
 function transfer() {
   openPanel(

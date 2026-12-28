@@ -1574,6 +1574,13 @@
     "Possible move": "ممکنہ منتقلی",
     "Titles and locations are saved locally without encryption or images. Check observed books before finishing.": "عنوان اور مقام آلے پر تصاویر اور خفیہ کاری کے بغیر محفوظ ہوتے ہیں۔ مکمل کرنے سے پہلے دیکھی گئی کتابوں پر نشان لگائیں۔",
     "Room": "کمرہ",
-    "Replace the open draft?": "کھلا مسودہ بدلیں؟"
+    "Replace the open draft?": "کھلا مسودہ بدلیں؟",
+    "Digital twin": "ڈیجیٹل ہمزاد",
+    "Usable shelf width": "شیلف کی قابل استعمال چوڑائی",
+    "Height": "اونچائی",
+    "Depth": "گہرائی",
+    "Shelf count": "شیلف کی تعداد",
+    "Average book thickness": "کتاب کی اوسط موٹائی",
+    "Encrypted inventory merge only. Locally deleted sessions may return.": "صرف خفیہ کردہ فہرست یکجا ہوتی ہے۔ مقامی طور پر حذف کردہ سیشن واپس آ سکتے ہیں۔"
   }
 }

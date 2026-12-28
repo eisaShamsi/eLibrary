@@ -1,3 +1,5 @@
+import { twin } from "./twin.js";
+import { loadTwin } from "./twin-store.js";
 import Dexie from "dexie";
 import { catalogKey } from "./script-search.js";
 import { isbnOf, bibliography } from "./shelf-catalog.js";
@@ -95,7 +97,11 @@ export function possibleMoves(shelves) {
       const pool = new Set();
       for (const k of [catalogKey(book.title), isbnOf(book.isbn)]) {
         for (const target of candidates.get(k) || []) {
-          if (target.dest === shelf || target.dest.id <= shelf.prior.id)
+          if (
+            target.dest === shelf ||
+            (target.dest.time ?? target.dest.id) <=
+              (shelf.prior.time ?? shelf.prior.id)
+          )
             continue;
           if (!compareShelf([book], [target.book]).missing.length)
             pool.add(target);
@@ -116,12 +122,23 @@ export function possibleMoves(shelves) {
 }
 const db = new Dexie("riwaq-shelf-sessions");
 db.version(1).stores({ sessions: "++id,library" });
+db.version(2).stores({ cabinets: "++id,library" });
 function el(tag, text) {
   const n = document.createElement(tag);
   if (text) n.textContent = text;
   return n;
 }
-export function spatial(root, t, library, read, resume, update, signal) {
+export function spatial(
+  root,
+  t,
+  library,
+  read,
+  resume,
+  update,
+  signal,
+  books = [],
+  current,
+) {
   const get = (id) => root.querySelector("#" + id);
   const toggle = get("spatialToggle"),
     panel = get("spatialPanel"),
@@ -140,7 +157,7 @@ export function spatial(root, t, library, read, resume, update, signal) {
  <label>${t("الغرفة|Room")}<input id="sRoom" dir="auto" maxlength="100" list="rooms"></label>
  <label>${t("الخزانة|Cabinet")}<input id="sCase" dir="auto" maxlength="100" list="cases"></label></div>
  <datalist id="rooms"></datalist><datalist id="cases"></datalist><datalist id="shelves"></datalist>
- <small>${note}</small>
+ <section id="twinHost"></section><small>${note}</small>
  <div class="pair"><button id="draftShelf">${draft}</button><button id="finishShelf">${finish}</button></div>
  <button id="nextShelf" type="button">＋ ${t("رف|Shelf")}</button>
  <small role="status" id="spatialMsg"></small>
@@ -158,6 +175,19 @@ export function spatial(root, t, library, read, resume, update, signal) {
     moves = [],
     loading = false,
     ready = false;
+  const model = twin({
+    host: get("twinHost"),
+    t,
+    db,
+    library,
+    parts,
+    signal,
+    run,
+    current,
+    books,
+  });
+  for (const field of fields.slice(0, 2))
+    field.addEventListener("input", model.setup);
   function buttons() {
     panel.setAttribute("aria-busy", String(loading));
     const locked = loading || !ready || toggle.disabled;
@@ -287,13 +317,12 @@ export function spatial(root, t, library, read, resume, update, signal) {
     msg.textContent = "";
     try {
       await action();
-      sessions = await db.sessions
-        .where("library")
-        .equals(library)
-        .sortBy("id");
+      const data = await loadTwin(db, library);
+      sessions = data.sessions;
       if (signal.aborted) return;
       ready = true;
       refresh();
+      model.update(data, shelves);
     } catch {
       msg.textContent = t("تعذّر الحفظ|Save failed");
     } finally {
@@ -355,6 +384,7 @@ export function spatial(root, t, library, read, resume, update, signal) {
     )
       return;
     fields.forEach((f, i) => (f.value = s.parts[i]));
+    model.setup();
     resume(s.rows.map(clean));
     msg.textContent = t("استئناف|Resume") + " · " + displayPath(s.parts);
   };

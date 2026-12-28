@@ -1574,6 +1574,13 @@
     "Possible move": "Możliwe przeniesienie",
     "Titles and locations are saved locally without encryption or images. Check observed books before finishing.": "Tytuły i lokalizacje są zapisywane lokalnie bez szyfrowania i zdjęć. Przed zakończeniem zaznacz zauważone książki.",
     "Room": "Pomieszczenie",
-    "Replace the open draft?": "Zastąpić otwarty szkic?"
+    "Replace the open draft?": "Zastąpić otwarty szkic?",
+    "Digital twin": "Cyfrowy bliźniak",
+    "Usable shelf width": "Użyteczna szerokość półki",
+    "Height": "Wysokość",
+    "Depth": "Głębokość",
+    "Shelf count": "Liczba półek",
+    "Average book thickness": "Średnia grubość książki",
+    "Encrypted inventory merge only. Locally deleted sessions may return.": "Scalany jest tylko zaszyfrowany spis. Sesje usunięte lokalnie mogą powrócić."
   }
 }

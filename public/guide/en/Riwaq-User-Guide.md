@@ -52,6 +52,8 @@ Gold outlines mark the controls used in each step. Screenshots show the English 
 
 - [Troubleshooting and privacy](#ch21)
 
+- [RIWAQ Vision and the digital twin · Beta 31](#ch22)
+
 <a id="ch1"></a>
 
 ## Getting started
@@ -768,4 +770,68 @@ Find the last device with the correct records and back it up. Avoid repeating im
 
 Share the browser name, step and exact error. Hide email addresses, private titles, access tokens and codes from screenshots.
 
-> **Tip**  Keep sync files in private storage. RIWAQ relies on the provider’s protection and does not add a separate layer of file encryption.
+> **Tip**  Keep sync files in private storage. Regular sync relies on provider protection. The inventory file uses separate encryption.
+
+<a id="ch22"></a>
+
+## RIWAQ Vision and the digital twin · Beta 31
+
+### 1. Start with a physical shelf
+
+Select your library, open the camera and choose Import from shelf photo. Enter a shelf number under Location and shelf. Open Shelf map and enter the room and cabinet.
+
+![Start with a physical shelf](https://riwaqelibrary.ae/guide/en/images/twin-1.png)
+
+Use the same names each time. This example puts shelf 1 in cabinet A in the reading room. Scan one shelf per session.
+
+> Already have a completed inventory? Open Digital twin to browse your shelves immediately.
+
+### 2. Record what you saw
+
+Choose the text language. Scan one row or a horizontal stack, stop the camera and correct the titles. Check every book you saw, including catalogued copies. Each non-empty line in the text box counts as one book.
+
+![Record what you saw](https://riwaqelibrary.ae/guide/en/images/twin-2.png)
+
+Choose Save draft to pause. Select the session in History and choose Resume to continue. After checking the entire shelf, choose Finish inventory. Verify the location and count before confirming.
+
+> Only a completed session updates the map. Confirming zero records an empty shelf. Use Add to library separately before changing shelves if you want new catalog entries.
+
+### 3. Measure the cabinet
+
+Select a room and cabinet. Open Digital twin and choose Cabinet ⚙. Enter usable shelf width, height and depth in centimetres. Enter the shelf count and average book thickness in millimetres. Use whole numbers and choose Save now.
+
+![Measure the cabinet](https://riwaqelibrary.ae/guide/en/images/twin-3.png)
+
+To estimate thickness, measure ten books side by side. If they occupy 25 cm, their average thickness is 25 mm.
+
+> These settings apply to the selected cabinet. If the shelf count is lower than the number of observed shelves, all observed shelves remain visible.
+
+### 4. Read the space estimate
+
+The twin shows the latest completed inventory for each shelf. Shelf 1 holds eight books. Shelf 2 has not been observed, so its free space is unknown.
+
+![Read the space estimate](https://riwaqelibrary.ae/guide/en/images/twin-4.png)
+
+On a 60 cm shelf, eight books averaging 25 mm occupy about 20 cm. The remaining 40 cm can hold approximately 16 more books of that thickness.
+
+> The estimate uses width and average thickness. Check height and depth separately for oversized books. Spine colours and sizes are illustrative.
+
+### 5. Locate a book
+
+In the twin search box enter part of a title, an author or an ISBN when available. Try Astronomy. Its shelf stays visible and a gold outline marks the book.
+
+![Locate a book](https://riwaqelibrary.ae/guide/en/images/twin-5.png)
+
+Select a spine for its full title and available details. Scroll sideways to browse its neighbours. Turn on Covers to use a uniquely matched local image. Clear the query to see all cabinets.
+
+> Review Not observed and Possible move in Shelf map. Inventory changes never relocate catalog entries automatically.
+
+### 6. Protect and transfer your inventory
+
+Choose Backups & restore inside Digital twin. Enter a password of at least 10 characters twice. Download the encrypted backup. Store the password separately. It cannot be recovered.
+
+![Protect and transfer your inventory](https://riwaqelibrary.ae/guide/en/images/twin-6.png)
+
+To restore, open the same library, repeat the password twice, select the file and choose Restore. To sync, link an account or folder and enable item sync. Enter the password twice, choose Sync now, verify the destination and approve the merge. Repeat on the other device.
+
+> Sessions and measurements merge without images. Locally deleted sessions can return. Browser storage remains unencrypted. Back up before clearing site data.
