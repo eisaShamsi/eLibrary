@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>عين رِواق · تجربة مسح الرف</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #eef2ec;
+      color: #143e39;
+      font:
+        16px/1.6 system-ui,
+        sans-serif;
+    }
+    main {
+      max-width: 510px;
+      margin: 2vh auto;
+      padding: 18px;
+      background: #fffefa;
+      border-radius: 24px;
+      box-shadow: 0 15px 55px #16484415;
+    }
+    header,
+    .bar,
+    .row,
+    footer {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    header {
+      justify-content: space-between;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: 26px;
+    }
+    h2 {
+      font-size: 20px;
+    }
+    header span {
+      background: #f8ebcf;
+      color: #775217;
+      border-radius: 30px;
+      padding: 4px 12px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    small {
+      display: block;
+      color: #506b63;
+      font-size: 14px;
+      margin: 8px 0 14px;
+    }
+    button,
+    input {
+      font: inherit;
+    }
+    button {
+      cursor: pointer;
+      border: 1px solid #afc7bd;
+      color: #0d5047;
+      border-radius: 13px;
+      background: white;
+      font-weight: 700;
+      padding: 10px;
+    }
+    button:focus-visible,
+    input:focus-visible {
+      outline: 3px solid #2278df;
+      outline-offset: 2px;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    button.primary {
+      background: #084d46;
+      color: white;
+      border-color: #084d46;
+      flex: 1;
+    }
+    #view {
+      background: linear-gradient(
+        #071f20,
+        #263a34 88%,
+        #ad7950 88%,
+        #744629 92%,
+        #162824 92%
+      );
+      border-radius: 18px;
+      padding: 0 12px;
+      position: relative;
+      height: 315px;
+      overflow: hidden;
+    }
+    #books {
+      display: flex;
+      gap: 5px;
+      align-items: flex-end;
+      height: 88%;
+    }
+    .book {
+      position: relative;
+      min-width: 0;
+      flex: 1;
+      border-radius: 4px;
+      background:
+        linear-gradient(
+          90deg,
+          #0004,
+          transparent 12%,
+          #fff1 30%,
+          transparent 75%,
+          #0004
+        ),
+        var(--color);
+      color: #fff5cf;
+      text-shadow: 0 1px 3px #0006;
+      display: grid;
+      place-items: center;
+    }
+    .book:after,
+    .book:before {
+      content: "";
+      position: absolute;
+      width: 90%;
+      border-block: 2px solid #f3cf8b88;
+      height: 5px;
+      bottom: 10px;
+    }
+    .book:before {
+      top: 10px;
+    }
+    .book b {
+      position: absolute;
+      white-space: nowrap;
+      transform: rotate(-90deg);
+      font-size: 16px;
+    }
+    .book i {
+      position: absolute;
+      top: -14px;
+      background: var(--tone);
+      color: #102520;
+      font: bold 17px/27px system-ui;
+      border-radius: 50%;
+      width: 27px;
+      text-align: center;
+      display: none;
+    }
+    .scanned {
+      outline: 3px solid var(--tone);
+      outline-offset: -1px;
+    }
+    .scanned i {
+      display: block;
+    }
+    #beam {
+      background: #b7ffe4;
+      box-shadow: 0 0 14px 4px #78ffcf;
+      height: 100%;
+      width: 2px;
+      position: absolute;
+      top: 0;
+      right: 0;
+    }
+    .bar {
+      justify-content: space-around;
+      text-align: center;
+      margin: 14px 0;
+      gap: 5px;
+    }
+    .bar div {
+      flex: 1;
+      padding: 9px 0;
+      background: #f2f5ef;
+      border-radius: 12px;
+      font-size: 14px;
+    }
+    .bar strong {
+      display: block;
+      font-size: 22px;
+    }
+    #note {
+      margin: 12px 0;
+      font-size: 15px;
+    }
+    footer {
+      margin-top: 14px;
+    }
+    .row {
+      border-bottom: 1px solid #d8e4db;
+      padding: 11px 0;
+    }
+    .row small {
+      margin: 1px 0;
+    }
+    .row input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      accent-color: #09534b;
+    }
+    .row div {
+      flex: 1;
+    }
+    .row input[type="text"] {
+      border: 1px solid #ad7930;
+      padding: 6px;
+      width: 100%;
+      border-radius: 6px;
+    }
+    #done {
+      padding: 44px 8px;
+      text-align: center;
+    }
+    #done p {
+      margin: 14px 0;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    @media (max-width: 520px) {
+      main {
+        margin: 0;
+        min-height: 100dvh;
+        border-radius: 0;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <div class="bar">
+        <img src="logo.svg" width="42" height="42" alt="" />
+        <h1>عين رِواق</h1>
+      </div>
+      <span>نموذج تفاعلي</span>
+    </header>
+    <small
+      >رف افتراضي للتجربة. لا تُشغَّل الكاميرا ولا تُحفظ بيانات في مكتبتك.</small
+    >
+    <section id="scan">
+      <div id="view">
+        <div id="books"></div>
+        <div id="beam" hidden></div>
+      </div>
+      <div class="bar">
+        <div><strong id="fresh">0</strong>✓ جديد</div>
+        <div><strong id="known">0</strong>≡ موجود</div>
+        <div><strong id="unclear">0</strong>؟ للمراجعة</div>
+      </div>
+      <p role="status" id="note">
+        وجّه الكاميرا نحو رف واحد، ثم حرّك الهاتف ببطء.
+      </p>
+      <footer>
+        <button class="primary" id="start">جرّب مسح الرف</button
+        ><button id="review" disabled>مراجعة الكتب</button>
+      </footer>
+    </section>
+    <section id="list" hidden>
+      <h2>مراجعة العناوين</h2>
+      <small
+        >اختر ما تريد إضافته. يمكنك تصحيح العنوان غير الواضح، أو اختيار نسخة
+        أخرى من كتاب موجود.</small
+      >
+      <div id="rows"></div>
+      <footer>
+        <button id="confirm" class="primary">إضافة المحدّد</button
+        ><button id="back">عودة إلى الرف</button>
+      </footer>
+    </section>
+    <section id="done" hidden>
+      <h2>انتهت المحاكاة</h2>
+      <p id="result"></p>
+      <button id="reset">تجربة جديدة</button>
+    </section>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const titles = [
+      "مقدمة ابن خلدون",
+      "The Silk Road",
+      "تاريخ الأندلس",
+      "أطلس العالم",
+      "رحلات ابن بطوطة",
+      "علم الفلك",
+    ];
+    const kinds = [1, 0, 0, 2, 1, 0],
+      symbols = ["✓", "≡", "؟"],
+      colors = [
+        "#17544e",
+        "#853941",
+        "#244062",
+        "#735230",
+        "#315f76",
+        "#673756",
+      ];
+    let cursor = 0,
+      timer;
+    titles.forEach((title, i) => {
+      const k = kinds[i],
+        spine = document.createElement("div");
+      spine.className = "book";
+      spine.style.cssText =
+        "--color:" +
+        colors[i] +
+        ";height:" +
+        [82, 78, 86, 90, 80, 84][i] +
+        "%;--tone:" +
+        ["#68edb7", "#9ad9ff", "#ffcf75"][k];
+      spine.innerHTML = "<i>" + symbols[k] + "</i><b>" + title + "</b>";
+      $("books").append(spine);
+      const label = document.createElement("label");
+      label.className = "row";
+      label.innerHTML =
+        '<input type="checkbox" ' +
+        (k === 0 ? "checked" : "") +
+        '><div><span dir="auto">' +
+        title +
+        "</span><small>" +
+        ["جديد", "موجود في المكتبة", "قراءة غير مؤكدة"][k] +
+        "</small></div>";
+      if (k === 2) {
+        const edit = document.createElement("input");
+        edit.type = "text";
+        edit.value = "أطلس العا";
+        edit.setAttribute("aria-label", "تصحيح العنوان");
+        label.querySelector("span").replaceWith(edit);
+      }
+      $("rows").append(label);
+    });
+    function page(id) {
+      for (const key of ["scan", "list", "done"]) $(key).hidden = key !== id;
+    }
+    function select() {
+      return Array.from($("rows").children).filter(
+        (row) =>
+          row.querySelector("input").checked &&
+          (row.querySelector("input[type=text]")?.value.trim() ?? true),
+      );
+    }
+    function update() {
+      $("confirm").textContent = "إضافة المحدّد (" + select().length + ")";
+      $("confirm").disabled = !select().length;
+    }
+    $("start").onclick = () => {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+        $("start").textContent = "متابعة المسح";
+        $("beam").hidden = true;
+        return;
+      }
+      $("beam").hidden = false;
+      $("start").textContent = "إيقاف مؤقت";
+      $("note").textContent = "جارٍ التعرّف على العناوين…";
+      timer = setInterval(
+        () => {
+          const k = kinds[cursor];
+          $("books").children[cursor].classList.add("scanned");
+          const n = $(["fresh", "known", "unclear"][k]);
+          n.textContent = Number(n.textContent) + 1;
+          $("beam").style.right = (100 * ++cursor) / titles.length + "%";
+          if (cursor === titles.length) {
+            clearInterval(timer);
+            timer = null;
+            $("beam").hidden = true;
+            $("start").hidden = true;
+            $("note").textContent =
+              "6 كتب مرئية. راجع العنوان الرابع قبل اختياره.";
+            $("review").disabled = false;
+            $("review").className = "primary";
+            $("review").focus();
+          }
+        },
+        matchMedia("(prefers-reduced-motion: reduce)").matches ? 10 : 510,
+      );
+    };
+    $("review").onclick = () => {
+      page("list");
+      update();
+      $("rows").querySelector("input").focus();
+    };
+    $("rows").oninput = update;
+    $("back").onclick = () => page("scan");
+    $("confirm").onclick = () => {
+      $("result").textContent =
+        "عدد الكتب المختارة في التجربة " +
+        select().length +
+        ". لم تُعدّل مكتبتك.";
+      page("done");
+      $("reset").focus();
+    };
+    $("reset").onclick = () => location.reload();
+  </script>
+</html>
