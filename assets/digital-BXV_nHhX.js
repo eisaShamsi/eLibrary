@@ -1,0 +1,1 @@
+export{t as checkFile,i as digitalAccess,a as digitalImport,o as readingFile}from"./digital-CSR4ZhRA.js";

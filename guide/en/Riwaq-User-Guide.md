@@ -74,6 +74,8 @@ Gold outlines mark the controls used in each step. Screenshots show the English 
 
 - [Smart maps and reference manager · Beta 41](#ch32)
 
+- [Sources and academic writing · Beta 42](#ch33)
+
 <a id="ch1"></a>
 
 ## Getting started
@@ -1295,3 +1297,47 @@ Export selected references from Reference manager or all available references fr
 Check the counts and expand the duplicate list before adding. RIWAQ compares DOI values when present. Both records in this example are duplicates. Close the dialog to leave the library unchanged.
 
 > Only supported catalog fields transfer. Attachments and private notes stay out. Keep lookup unchecked to avoid sending titles to external sources. This can pause automatic enrichment for the library.
+
+<a id="ch33"></a>
+
+## Sources and academic writing · Beta 42
+
+### 1. Add a reference by ID or saved page
+
+From More, open Reading roadmaps, then Reference manager. Expand the reference lookup. Choose DOI for Crossref, ISBN for Open Library or PMID for Europe PMC.
+
+![Add a reference by ID or saved page](https://riwaqelibrary.ae/guide/en/images/roadmap42-1.png)
+
+Enter an identifier and choose Search online to send it to that provider. Review the result. Add item opens an editable record. Save when ready. The example uses demonstration data.
+
+> For local extraction, select a saved article page in HTML format up to 5 MB. RIWAQ reads available metadata. Check authors and dates before saving.
+
+### 2. Group sources for a paper
+
+Select references across searches. Expand Reference collection, enter a name and save. The collection appears as a separate roadmap linked to existing items.
+
+![Group sources for a paper](https://riwaqelibrary.ae/guide/en/images/roadmap42-2.png)
+
+Reopen the collection by name or choose Select all beside it to restore the selection in Reference manager. Open the collection and enter Personal research assistant to write.
+
+> If possible duplicates appear, review each field and choose Merge into a new copy. Check and save the resulting record. Original items and their attachments remain intact. Keep distinct editions separate.
+
+### 3. Highlight a passage and add a note
+
+In the source card, open Highlight and annotate. Use the linked local PDF or choose a file. Navigate to a page, select a passage in the extracted text below the image and press Highlight and annotate.
+
+![Highlight a passage and add a note](https://riwaqelibrary.ae/guide/en/images/roadmap42-3.png)
+
+The card receives the passage and PDF page number. Add a note and save the project. Check the text against the source, especially after OCR. Printed page numbers can differ.
+
+> The PDF is unchanged. Reopen the same page with the matching file to see the highlight. Scans may require indexing first. Use one card per passage.
+
+### 4. Write with live citations
+
+Write in Draft. Place the cursor where the citation belongs and choose Insert citation on a source card. A marker enters your text. Academic writing updates the preview and bibliography from the cited sources.
+
+![Write with live citations](https://riwaqelibrary.ae/guide/en/images/roadmap42-4.png)
+
+Choose one of five styles. This example shows a numbered citation with its page. Delete an entire marker to remove a citation. Resolve unavailable references before export.
+
+> Save the project to resume editing. Word · Draft exports static formatted text without card notes. The separate Word button in the research toolbar exports the evidence report with notes. Keep an encrypted project backup.
