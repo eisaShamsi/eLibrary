@@ -1045,7 +1045,7 @@
     "Save smart shelf": "Zapisz inteligentną półkę",
     "Save to library": "Zapisz do biblioteki",
     "Saved": "Uratowana",
-    "Saved locally": "Oszczędzane lokalnie",
+    "Saved locally": "Zapisano lokalnie",
     "Saved locally. Reconnect to sync.": "Uratowana lokalnie, do synchronizacji.",
     "Saved smart shelves": "Oszczędzane inteligentne półki",
     "Scan barcode from photo": "Skanuj kod kreskowy ze zdjęcia",
@@ -1680,6 +1680,13 @@
     "Welcome to RIWAQ": "Witamy w RIWAQ",
     "Choose your layout": "Wybierz układ",
     "Items with a location": "Pozycje z lokalizacją",
-    "Pick a book for me": "Wybierz dla mnie książkę"
+    "Pick a book for me": "Wybierz dla mnie książkę",
+    "I read today": "Dziś czytałem(-am)",
+    "What should I read today?": "Co dziś przeczytać?",
+    "My interests": "Moje zainteresowania",
+    "Pages read today": "Przeczytane dziś strony",
+    "Daily page goal": "Dzienny cel stron",
+    "Annual page goal": "Roczny cel stron",
+    "Open": "Otwórz"
   }
 }

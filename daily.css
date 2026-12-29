@@ -1,0 +1,222 @@
+#daily {
+  margin-block: 0.8rem;
+  border-radius: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+#daily summary {
+  cursor: pointer;
+  padding: 0.8rem 1rem;
+  min-height: 44px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+#daily summary small {
+  margin-inline-start: 0.8rem;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+#daily summary::marker {
+  color: var(--muted);
+}
+.readingDesk {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 1rem;
+  padding: 0 1rem 1rem;
+}
+#daily form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  align-items: end;
+}
+#daily form label {
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+}
+#daily input {
+  width: 100%;
+  min-width: 0;
+}
+#daily button {
+  min-height: 44px;
+  justify-content: center;
+  white-space: normal;
+}
+#daily form small {
+  grid-column: 1/-1;
+}
+#daily form [role="status"] {
+  align-self: center;
+}
+.dailyList {
+  padding: 0.8rem;
+  background: var(--soft);
+  border-radius: 0.9rem;
+  min-width: 0;
+}
+.dailyNav,
+.rackPreview {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.45rem;
+}
+.dailyNav button:disabled {
+  opacity: 0.6;
+}
+.dailyPick {
+  margin-block: 0.75rem;
+}
+#daily .dailyPick button {
+  width: 100%;
+  justify-content: flex-start;
+  gap: 1rem;
+  text-align: start;
+  padding: 0.85rem;
+  border-radius: 0.8rem;
+}
+.dailyPick strong {
+  display: block;
+  font-size: 1.15rem;
+  margin-block: 0.35rem;
+}
+.dailyJacket {
+  display: grid;
+  place-items: center;
+  flex: 0 0 4.8rem;
+  height: 7rem;
+  padding: 0.65rem;
+  font-family: serif;
+  overflow: hidden;
+  text-align: center;
+  background: linear-gradient(90deg, #103636, #265655 10%, #103636);
+  box-shadow: 0 4px 6px #1234;
+  outline: 3px double #edcb83;
+  outline-offset: -6px;
+  color: #fff2cb;
+  font-size: 0.8rem;
+}
+.dailyMeters {
+  display: grid;
+  gap: 0.6rem;
+}
+.dailyMeters label {
+  display: block;
+}
+.dailyMeters progress {
+  display: block;
+  width: 100%;
+  accent-color: #31836c;
+  height: 0.85rem;
+}
+.rackPreview {
+  background: var(--soft);
+  padding: 0.6rem 1rem;
+  margin-bottom: 0.7rem;
+  border-radius: 0.75rem;
+  overflow-wrap: anywhere;
+}
+.rackPreview button {
+  flex: none;
+}
+.rack .featuredCopy .cover {
+  outline: 3px solid #ffce72;
+  outline-offset: 1px;
+}
+:root main #results.grid > .card {
+  border-radius: 1.1rem;
+  box-shadow: 0 4px 12px #14231c0c;
+  overflow: hidden;
+}
+:root main #results.grid > .card .stage {
+  background-image: radial-gradient(
+    ellipse at 50% 105%,
+    #62482e27,
+    transparent 68%
+  );
+}
+:root main #results.grid > .card .cover {
+  border-radius: 3px 7px 7px 3px;
+  box-shadow:
+    -3px 0 #0003,
+    0 7px 12px #15180938;
+}
+:root main #results.grid > .card .meta {
+  padding-block: 0.8rem;
+}
+:root main #results.grid > .card .bottom small {
+  border-radius: 1rem;
+  padding: 0.22rem 0.6rem;
+  background: var(--soft);
+  color: inherit;
+}
+:root:not([data-still]) main #results :is(.grid > .card, .shelf .card) .cover {
+  transition: transform 0.2s;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :root:not([data-still])
+    main
+    #results
+    .card:is(:focus-visible, :hover)
+    .cover {
+    transform: translateY(-4px);
+  }
+}
+#dailyStar {
+  margin: 0.6rem auto;
+  display: block;
+  background: #ffdf76;
+  color: #352958;
+  border: 2px solid #ae7814;
+  min-height: 48px;
+  border-radius: 2rem;
+  opacity: 1;
+}
+@media (max-width: 720px) {
+  .readingDesk {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0.6rem;
+  }
+  #daily .dailyNav button {
+    padding-inline: 0.5rem;
+    min-width: 0;
+  }
+  #daily .dailyPick button {
+    gap: 0.7rem;
+    padding: 0.6rem;
+  }
+}
+#daily summary small {
+  display: inline-block;
+  margin-inline: 0.6rem;
+}
+.rackPreview {
+  flex-wrap: wrap;
+}
+.rackPreview bdi {
+  flex: 1 1 15rem;
+}
+.rackPreview button {
+  min-height: 44px;
+  flex: 1 1 auto;
+  white-space: normal;
+}
+:root .youngCard #dailyStar:disabled {
+  background: #fff2ad;
+  color: #392776;
+  box-shadow: 0 4px #f6af38;
+  border: 2px solid #de9634;
+  font-size: 1.2rem;
+}
+@media (max-width: 540px) {
+  .rackPreview bdi {
+    flex-basis: 100%;
+  }
+  .rackPreview button {
+    padding-inline: 0.45rem;
+  }
+}

@@ -764,7 +764,7 @@
     "Newer there": "Neuer dort",
     "Newest added": "Neueste hinzugefügt",
     "Newest publication": "Neueste Veröffentlichung",
-    "Next": "Nächster Artikel",
+    "Next": "Weiter",
     "Next 7 days": "Nächste 7 Tage",
     "Next version unavailable here. Check history.": "Die nächste Version ist hier nicht verfügbar.",
     "Nickname": "Spitzname",
@@ -887,7 +887,7 @@
     "Preparing…": "Vorbereitung...",
     "Preview list": "Vorschauliste",
     "Preview shelf": "Vorschau-Regal",
-    "Previous": "Vorherige",
+    "Previous": "Zurück",
     "Previous copy": "Vorherige Kopie",
     "Previous value unavailable here. Check recovery history.": "Früherer Wert ist hier nicht verfügbar.",
     "Print": "Gedruckt",
@@ -924,7 +924,7 @@
     "Read a scanned page": "Lesen Sie eine gescannte Seite",
     "Read failed": "Lesefehler",
     "Read page": "Leseseite",
-    "Reading": "In Arbeit",
+    "Reading": "In Lektüre",
     "Reading files": "Lesedateien",
     "Reading file…": "Lesedatei...",
     "Reading image locally…": "Bild vor Ort lesen...",
@@ -1680,6 +1680,13 @@
     "Welcome to RIWAQ": "Willkommen bei RIWAQ",
     "Choose your layout": "Layout wählen",
     "Items with a location": "Einträge mit Standort",
-    "Pick a book for me": "Wähle ein Buch für mich"
+    "Pick a book for me": "Wähle ein Buch für mich",
+    "I read today": "Heute gelesen",
+    "What should I read today?": "Was lese ich heute?",
+    "My interests": "Meine Interessen",
+    "Pages read today": "Heute gelesene Seiten",
+    "Daily page goal": "Seitenziel pro Tag",
+    "Annual page goal": "Seitenziel pro Jahr",
+    "Open": "Öffnen"
   }
 }

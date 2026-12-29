@@ -764,7 +764,7 @@
     "Newer there": "♪ Newer sana ♪",
     "Newest added": "Newest ditambahkan",
     "Newest publication": "Penerbitan publikasi Newest",
-    "Next": "Next",
+    "Next": "Seterusnya",
     "Next 7 days": "7 hari berikutnya",
     "Next version unavailable here. Check history.": "Versi berikutnya tidak tersedia di sini.",
     "Nickname": "Gelaran",
@@ -839,7 +839,7 @@
     "Page": "Halaman",
     "Page out of range": "Halaman di luar jangkauan",
     "Page unavailable": "TLS tidak Ada",
-    "Pages": "Halaman-Halaman",
+    "Pages": "Halaman",
     "Pages without accessible text": "Aplikasi ini tidak dapat mengakses teks",
     "Pair and enable": "Pasangan dan memungkinkan",
     "Palestine": "Palestina",
@@ -887,7 +887,7 @@
     "Preparing…": "Menyiapkan...",
     "Preview list": "Daftar pratilik",
     "Preview shelf": "Rak Pratonton",
-    "Previous": "Terdahulu",
+    "Previous": "Sebelumnya",
     "Previous copy": "Kejadian sebelumnya",
     "Previous value unavailable here. Check recovery history.": "Nilai sebelumnya tidak tersedia di sini Periksa riwayat pemulihan.",
     "Print": "Bercetak",
@@ -1680,6 +1680,13 @@
     "Welcome to RIWAQ": "Selamat datang ke RIWAQ",
     "Choose your layout": "Pilih susun atur",
     "Items with a location": "Item dengan lokasi",
-    "Pick a book for me": "Pilihkan buku untuk saya"
+    "Pick a book for me": "Pilihkan buku untuk saya",
+    "I read today": "Saya membaca hari ini",
+    "What should I read today?": "Apa yang patut saya baca hari ini?",
+    "My interests": "Minat saya",
+    "Pages read today": "Halaman dibaca hari ini",
+    "Daily page goal": "Sasaran halaman harian",
+    "Annual page goal": "Sasaran halaman tahunan",
+    "Open": "Buka"
   }
 }

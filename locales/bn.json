@@ -1680,6 +1680,13 @@
     "Welcome to RIWAQ": "RIWAQ-এ স্বাগতম",
     "Choose your layout": "বিন্যাস বেছে নিন",
     "Items with a location": "অবস্থান দেওয়া আছে এমন আইটেম",
-    "Pick a book for me": "আমার জন্য একটি বই বেছে নিন"
+    "Pick a book for me": "আমার জন্য একটি বই বেছে নিন",
+    "I read today": "আজ পড়েছি",
+    "What should I read today?": "আজ কী পড়ব?",
+    "My interests": "আমার আগ্রহ",
+    "Pages read today": "আজ পড়া পৃষ্ঠা",
+    "Daily page goal": "দৈনিক পৃষ্ঠার লক্ষ্য",
+    "Annual page goal": "বার্ষিক পৃষ্ঠার লক্ষ্য",
+    "Open": "খুলুন"
   }
 }

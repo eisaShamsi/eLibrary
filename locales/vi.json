@@ -1680,6 +1680,13 @@
     "Welcome to RIWAQ": "Chào mừng đến với RIWAQ",
     "Choose your layout": "Chọn bố cục",
     "Items with a location": "Mục có vị trí",
-    "Pick a book for me": "Chọn sách cho tôi"
+    "Pick a book for me": "Chọn sách cho tôi",
+    "I read today": "Hôm nay tôi đã đọc",
+    "What should I read today?": "Hôm nay đọc gì?",
+    "My interests": "Sở thích của tôi",
+    "Pages read today": "Số trang đã đọc hôm nay",
+    "Daily page goal": "Mục tiêu số trang mỗi ngày",
+    "Annual page goal": "Mục tiêu số trang mỗi năm",
+    "Open": "Mở"
   }
 }

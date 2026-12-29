@@ -764,7 +764,7 @@
     "Newer there": "Più recente là",
     "Newest added": "Più recente aggiunto",
     "Newest publication": "Pubblicazione più recente",
-    "Next": "Il prossimo",
+    "Next": "Avanti",
     "Next 7 days": "I prossimi 7 giorni",
     "Next version unavailable here. Check history.": "La prossima versione non disponibile qui.",
     "Nickname": "Nome del codice",
@@ -887,7 +887,7 @@
     "Preparing…": "Preparare...",
     "Preview list": "Lista delle anteprime",
     "Preview shelf": "Mensola di anteprima",
-    "Previous": "Precedente",
+    "Previous": "Indietro",
     "Previous copy": "Precedente copia",
     "Previous value unavailable here. Check recovery history.": "Valore precedente non disponibile qui. Controllare la cronologia di recupero.",
     "Print": "Cartaceo",
@@ -1045,7 +1045,7 @@
     "Save smart shelf": "Salvare mensola intelligente",
     "Save to library": "Salva in biblioteca",
     "Saved": "Salvataggio",
-    "Saved locally": "Salvataggio locale",
+    "Saved locally": "Salvato in locale",
     "Saved locally. Reconnect to sync.": "Risparmiato localmente. Ricollegarsi alla sincronizzazione.",
     "Saved smart shelves": "Ripiano intelligente salvato",
     "Scan barcode from photo": "Scansione codice a barre da foto",
@@ -1680,6 +1680,13 @@
     "Welcome to RIWAQ": "Ti diamo il benvenuto su RIWAQ",
     "Choose your layout": "Scegli la disposizione",
     "Items with a location": "Elementi con posizione",
-    "Pick a book for me": "Scegli un libro per me"
+    "Pick a book for me": "Scegli un libro per me",
+    "I read today": "Oggi ho letto",
+    "What should I read today?": "Cosa leggo oggi?",
+    "My interests": "I miei interessi",
+    "Pages read today": "Pagine lette oggi",
+    "Daily page goal": "Obiettivo giornaliero in pagine",
+    "Annual page goal": "Obiettivo annuale in pagine",
+    "Open": "Apri"
   }
 }

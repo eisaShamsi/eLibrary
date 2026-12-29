@@ -1,3 +1,5 @@
+import "./daily.css";
+import { mountDaily, reward } from "./daily.js";
 import { bindReferences, referenceKeys } from "./references.js";
 import {catalogKey} from "./script-search.js";
 import {followUp} from "./dialogue.js";
@@ -368,6 +370,7 @@ function youngCard(b) {
  <div id="youngAccess"></div><button id="goBack">${t("عودة إلى كتبي|Back to my books")}</button></section>`,
   );
   $("#goBack").onclick = () => dialog.close();
+  reward($("#goBack"), demo ? "demo" : currentLibrary(), t);
   const area = $("#youngAccess");
   if (b.digital?.hash && !b.digital.url)
     import("./digital.js").then(({ digitalAccess }) => {
@@ -470,6 +473,7 @@ function render() {
  <div class="bar"><div class="search">${icon("search")}<input id="q" autocomplete="off" aria-controls="recent" aria-expanded="false" value="${esc(query)}" type="search" placeholder="${t("ابحث بالعنوان، المؤلف، الرقم الدولي أو المكان…|Search title, author, ISBN or location…")}"><div id="recent" hidden></div></div>
  <button id="imageSearch" aria-label="${t("بحث بالصورة|Search by image")}" title="${t("بحث بالصورة|Search by image")}">${icon("camera")}</button><button class="primary" id="runSearch">${t("أبحث|Search")}</button></div>
  <div id="researchHost"></div>
+ ${junior?"":'<details id="daily"></details>'}
  <button id="searchBooks" hidden>${icon("search")}${t("بحث داخل الكتب والمراجع|Search inside books and references")}</button>
  <div class="bar tools"><div class="tabs">${["الكل|All", "كتب ورقية|Print books", "مجلات|Magazines", "مراجع|References"].map((s, i) => `<button data-kind="${i ? i - 1 : ""}">${t(s)}<small></small></button>`).join("")}<button data-kind="digital">${t("المكتبة الرقمية|Digital library")}<small></small></button><button data-kind="audio">${t("كتب مسموعة|Audiobooks")}<small></small></button></div>
  <button id="filters" >${icon("sliders-horizontal")}${t("تصفية|Filter")}</button>
@@ -483,6 +487,10 @@ function render() {
  <button id="digitalAdd" class="primary">${icon("plus")}${t("إضافة رقمية|Add digital")}</button></section>
  <div id="info"></div><div id="results"></div><footer>${t("تُحفظ مكتبتك في هذا المتصفح. احتفظ بنسخة احتياطية دورية.|Stored in this browser. Back up regularly.")} · <a href="https://openlibrary.org/">Open Library</a> · <a href="https://www.safahat.org/books/">صفحات</a> · <a href="./guide/${t("|en/")}Riwaq-User-Guide.pdf" target="_blank" rel="noopener">${t("دليل المستخدم|User guide")}</a><button id="about">${t("حول التطبيق|About")}</button></footer>`;
   setupHome(mode,t,demo,icon);
+  if (!junior) mountDaily({
+    id: demo ? "demo" : currentLibrary(),
+    t, books, normalize: catalogKey, open: openCopy, esc, status: choices.status,
+  });
   installNavigation(t);
   showTitle(t);
   $("#everywhere").onclick = () => {

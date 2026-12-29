@@ -84,5 +84,51 @@ export function layoutShelves(el, prefs, page, total, go, t) {
     next.onclick = () => go(page + 1);
     nav.append(prev, counter, next);
   }
-  el.prepend(nav, rack);
+  const preview = document.createElement("div");
+  preview.className = "rackPreview";
+  const title = document.createElement("bdi");
+  const jump = document.createElement("button");
+  jump.type = "button";
+  const previous = document.createElement("button"),
+    next = document.createElement("button");
+  previous.type = next.type = "button";
+  previous.textContent = t("السابق|Previous");
+  next.textContent = t("التالي|Next");
+  title.setAttribute("aria-live", "polite");
+  function select(card) {
+    const i = cards.indexOf(card);
+    previous.disabled = i === 0;
+    next.disabled = i === cards.length - 1;
+    previous.onclick = () => select(cards[i - 1]);
+    next.onclick = () => select(cards[i + 1]);
+    rack.querySelector(".featuredCopy")?.classList.remove("featuredCopy");
+    card.classList.add("featuredCopy");
+    title.textContent = card.getAttribute("aria-label");
+    jump.textContent = t("فتح|Open");
+    jump.onclick = () => card.click();
+  }
+  for (const [i, card] of cards.entries()) {
+    card.onfocus = card.onmouseenter = () => select(card);
+    card.onkeydown = (e) => {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      const step = getComputedStyle(rack).direction === "rtl" ? -1 : 1;
+      const delta = {
+        ArrowDown: columns,
+        ArrowUp: -columns,
+        ArrowLeft: -step,
+        ArrowRight: step,
+      }[e.key];
+      if (delta && cards[i + delta]) {
+        e.preventDefault();
+        cards[i + delta].focus();
+      }
+    };
+  }
+  if (cards.length) {
+    select(cards[0]);
+    preview.append(title);
+    if (cards.length > 1) preview.append(previous, next);
+    preview.append(jump);
+    el.prepend(nav, preview, rack);
+  } else el.prepend(nav, rack);
 }

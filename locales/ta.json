@@ -1680,6 +1680,13 @@
     "Welcome to RIWAQ": "RIWAQ உங்களை வரவேற்கிறது",
     "Choose your layout": "தளவமைப்பைத் தேர்ந்தெடுக்கவும்",
     "Items with a location": "இடம் குறிக்கப்பட்டவை",
-    "Pick a book for me": "எனக்கொரு புத்தகத்தைத் தேர்ந்தெடு"
+    "Pick a book for me": "எனக்கொரு புத்தகத்தைத் தேர்ந்தெடு",
+    "I read today": "இன்று படித்தேன்",
+    "What should I read today?": "இன்று என்ன படிக்கலாம்?",
+    "My interests": "எனது விருப்பங்கள்",
+    "Pages read today": "இன்று படித்த பக்கங்கள்",
+    "Daily page goal": "தினசரிப் பக்க இலக்கு",
+    "Annual page goal": "ஆண்டுப் பக்க இலக்கு",
+    "Open": "திற"
   }
 }

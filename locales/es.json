@@ -1680,6 +1680,13 @@
     "Welcome to RIWAQ": "Te damos la bienvenida a RIWAQ",
     "Choose your layout": "Elige tu diseño",
     "Items with a location": "Ejemplares con ubicación",
-    "Pick a book for me": "Elige un libro para mí"
+    "Pick a book for me": "Elige un libro para mí",
+    "I read today": "Hoy leí",
+    "What should I read today?": "¿Qué leo hoy?",
+    "My interests": "Mis intereses",
+    "Pages read today": "Páginas leídas hoy",
+    "Daily page goal": "Meta diaria de páginas",
+    "Annual page goal": "Meta anual de páginas",
+    "Open": "Abrir"
   }
 }

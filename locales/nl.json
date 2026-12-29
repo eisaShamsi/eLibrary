@@ -1680,6 +1680,13 @@
     "Welcome to RIWAQ": "Welkom bij RIWAQ",
     "Choose your layout": "Kies je indeling",
     "Items with a location": "Items met locatie",
-    "Pick a book for me": "Kies een boek voor mij"
+    "Pick a book for me": "Kies een boek voor mij",
+    "I read today": "Ik heb vandaag gelezen",
+    "What should I read today?": "Wat lees ik vandaag?",
+    "My interests": "Mijn interesses",
+    "Pages read today": "Vandaag gelezen pagina’s",
+    "Daily page goal": "Paginadoel per dag",
+    "Annual page goal": "Paginadoel per jaar",
+    "Open": "Openen"
   }
 }

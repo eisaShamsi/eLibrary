@@ -101,7 +101,7 @@ try {
   await p.selectOption("#interfaceLanguage", "es");
   await p.click(".localeOptions button");
   await p.click("#add");
-  assert.match(await p.innerText("form"), /Número de volúmenes/);
+  assert.match(await p.innerText("dialog[open] form"), /Número de volúmenes/);
   await p.click("#close");
   assert.deepEqual(await records(), before);
   await p.click("#settings");
@@ -121,7 +121,7 @@ try {
     await p.waitForSelector("html[lang=" + tag + "][dir=" + dir + "]");
     assert.match(await p.innerText("[data-tab='0'] b"), /^[0-9]+$/);
     await p.click("#add");
-    assert.ok((await p.innerText("form")).includes(title));
+    assert.ok((await p.innerText("dialog[open] form")).includes(title));
     await p.click("#close");
     assert.deepEqual(await records(), before);
     await p.click("#settings");

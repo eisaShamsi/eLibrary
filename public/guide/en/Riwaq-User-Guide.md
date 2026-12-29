@@ -84,6 +84,8 @@ Gold outlines mark the controls used in each step. Screenshots show the English 
 
 - [Seven home layouts · Beta 46](#ch37)
 
+- [Daily reading and shelves · Beta 47](#ch38)
+
 <a id="ch1"></a>
 
 ## Getting started
@@ -1585,3 +1587,57 @@ In Settings choose a layout and open Arrange and hide shortcuts. Use the arrows 
 Keep at least one shortcut. Review the preview and select Apply mode. To restore the original order, choose Reset and apply the change.
 
 > Reset affects the selected layout’s shortcuts in this browser. It leaves library records and sync settings intact.
+
+<a id="ch38"></a>
+
+## Daily reading and shelves · Beta 47
+
+### 1. Set a goal and log today’s pages
+
+Expand What should I read today? below search. Set daily and annual goals in pages. If you read 15 pages towards a daily goal of 20, enter 15 under Pages read today and select Save.
+
+![Set a goal and log today’s pages](https://riwaqelibrary.ae/guide/en/images/reading47-1.png)
+
+After another 5 pages, replace 15 with 20. Saving updates the daily total and adjusts the annual count. Leave a goal blank to hide its bar.
+
+> Each library keeps its own totals in this browser. The day follows your device date. The annual count starts over on January 1.
+
+### 2. Choose a reading interest
+
+Enter a phrase such as Gatsby in My interests and select Save. RIWAQ checks titles, authors, subjects, tags and series in the current library.
+
+![Choose a reading interest](https://riwaqelibrary.ae/guide/en/images/reading47-2.png)
+
+Use Previous and Next to browse up to 12 suggestions. Select a card to open the item. For no matches, shorten or clear the phrase and save again.
+
+> With no phrase, books in progress come first, followed by unread books. A specific interest can include completed books. The browser keeps the phrase until you change or clear it and save.
+
+### 3. Check a book card
+
+Select the grid view. Check the format on the cover, then read the title, author, reading status and location if visible.
+
+![Check a book card](https://riwaqelibrary.ae/guide/en/images/reading47-3.png)
+
+Select a card for its details. The text title remains available even if the book has no cover image.
+
+> Logging pages is independent of individual book status. Reaching a goal does not automatically mark a book as read.
+
+### 4. Browse a visual shelf
+
+Select Shelves. A border highlights the current book and its details appear above the shelf. Choose Next or Previous in the preview strip, then Open.
+
+![Browse a visual shelf](https://riwaqelibrary.ae/guide/en/images/reading47-4.png)
+
+On a computer, hover over a cover or tab to it and use the arrow keys. You can also select the cover directly to open the book.
+
+> Preview controls move between books on the current page. For other shelf pages use the navigation buttons beside the page number when available.
+
+### 5. Earn a young reader star
+
+In Young reader, open a book. After reading, select I read today to reveal a star. Select Back to my books to continue browsing.
+
+![Earn a young reader star](https://riwaqelibrary.ae/guide/en/images/reading47-5.png)
+
+Open another book in this library on the same day to see the same star. You can earn another star tomorrow.
+
+> RIWAQ stores the latest star date in this browser without a book title. The star does not log pages or change reading status.

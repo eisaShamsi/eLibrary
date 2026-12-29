@@ -1680,6 +1680,13 @@
     "Welcome to RIWAQ": "Bienvenue dans RIWAQ",
     "Choose your layout": "Choisissez votre interface",
     "Items with a location": "Documents localisés",
-    "Pick a book for me": "Choisis un livre pour moi"
+    "Pick a book for me": "Choisis un livre pour moi",
+    "I read today": "J’ai lu aujourd’hui",
+    "What should I read today?": "Que lire aujourd’hui ?",
+    "My interests": "Mes centres d’intérêt",
+    "Pages read today": "Pages lues aujourd’hui",
+    "Daily page goal": "Objectif quotidien en pages",
+    "Annual page goal": "Objectif annuel en pages",
+    "Open": "Ouvrir"
   }
 }
