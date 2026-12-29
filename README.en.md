@@ -8,7 +8,7 @@ Keep separate libraries for home and work. Search both at once, link translation
 
 ## RIWAQ 2.0 beta · Version and build
 
-Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.37` identifies the thirty-seventh beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
+Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.38` identifies the thirty-eighth beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
 
 - Young reader shows up to four covers per page. Pick **My books**, **Read** or **Listen**, then tap a cover. The gear lets you return to the full interface. This layout does not enforce parental controls.
 
@@ -353,3 +353,9 @@ Save a chapter, page range and research note for each step before moving on. TXT
 Open a reading roadmap and choose Smart planning. Review the topic and run the local search. Concept families, catalog fields, title cues and available indexed passages inform a three-stage outline. Levels and gaps are estimates. Check OCR against the source. Select books, refine the chapter headings and assignments, and create a separate plan or download draft APA, Chicago or MLA book references. Only the optional Open Library search sends the edited query to that service. Its suggestions exclude obvious title and ISBN duplicates.
 
 Encrypted roadmap backup covers plans and notes across all libraries. Keep the password. Restore adds distinct plans without replacing existing ones. Optional roadmap sync shares snapshots including notes through the chosen provider or sync file without additional file encryption. Changes appear as separate copies, deletions stay local and matching copy and library IDs are required. Books, local indexes and generated excerpts are not included in this scope. Keep a separate library backup.
+
+### Personal research assistant in Beta 38
+
+From More → Reading roadmaps, open a plan and select Personal research assistant. Start from the plan’s chapter labels and holdings or an editable three-chapter template. Write claims and drafts, search the current library and link passages. Catalog matches never create quotations. Check the original before classifying each source. The evidence matrix summarizes your labels. Counts use distinct author names or work titles and cannot assess credibility.
+
+Save explicitly. Reopen or delete local drafts from Reading roadmaps even after deleting a plan. Roadmap sync and encrypted plan backups exclude drafts. Clearing site data removes them. Word exports include private notes in an unencrypted document and cannot restore projects. Local citations use citeproc-js and the styles in [csl](csl/README.md). Separate authors with semicolons and use Family, Given for structured names. Verify metadata and publication formatting.

@@ -1608,6 +1608,19 @@
     "Possible gaps": "Khoảng trống có thể có",
     "Encrypted roadmap backup": "Sao lưu lộ trình được mã hóa",
     "Check file and password": "Kiểm tra tệp và mật khẩu",
-    "Reading roadmaps and notes · add copies only": "Lộ trình và ghi chú · chỉ thêm bản sao"
+    "Reading roadmaps and notes · add copies only": "Lộ trình và ghi chú · chỉ thêm bản sao",
+    "Personal research assistant": "Trợ lý nghiên cứu cá nhân",
+    "Evidence matrix": "Ma trận bằng chứng",
+    "Claim": "Luận điểm",
+    "Draft": "Bản nháp",
+    "Checked against original": "Đã đối chiếu bản gốc",
+    "Context": "Bối cảnh",
+    "Supports": "Ủng hộ",
+    "Challenges": "Phản bác",
+    "Needs evidence": "Cần bằng chứng",
+    "Single source": "Một nguồn",
+    "Multiple sources": "Nhiều nguồn",
+    "Discard changes?": "Bỏ thay đổi?",
+    "Catalog data": "Dữ liệu danh mục"
   }
 }

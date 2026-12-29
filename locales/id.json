@@ -1343,7 +1343,7 @@
     "Local storage unavailable": "Penyimpanan lokal tidak tersedia",
     "Delete quotation": "Hapus kutipan",
     "Save quotation and reference": "Simpan kutipan dan referensi",
-    "Quotation": "Kuotasi",
+    "Quotation": "Kutipan",
     "Save to notebook": "Simpan ke notebook",
     "Index and quotation notebook": "Buku catatan indeks dan kutipan",
     "Export references RIS": "Ekspor referensi RIS",
@@ -1608,6 +1608,19 @@
     "Possible gaps": "Kemungkinan kekurangan",
     "Encrypted roadmap backup": "Cadangan rencana terenkripsi",
     "Check file and password": "Periksa berkas dan kata sandi",
-    "Reading roadmaps and notes · add copies only": "Rencana baca dan catatan · hanya tambahkan salinan"
+    "Reading roadmaps and notes · add copies only": "Rencana baca dan catatan · hanya tambahkan salinan",
+    "Personal research assistant": "Asisten riset pribadi",
+    "Evidence matrix": "Matriks bukti",
+    "Claim": "Klaim",
+    "Draft": "Draf",
+    "Checked against original": "Diperiksa dengan sumber asli",
+    "Context": "Konteks",
+    "Supports": "Mendukung",
+    "Challenges": "Menyanggah",
+    "Needs evidence": "Perlu bukti",
+    "Single source": "Satu sumber",
+    "Multiple sources": "Beberapa sumber",
+    "Discard changes?": "Buang perubahan?",
+    "Catalog data": "Data katalog"
   }
 }

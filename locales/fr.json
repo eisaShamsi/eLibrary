@@ -1608,6 +1608,19 @@
     "Possible gaps": "Lacunes possibles",
     "Encrypted roadmap backup": "Sauvegarde chiffrée des parcours",
     "Check file and password": "Vérifiez le fichier et le mot de passe",
-    "Reading roadmaps and notes · add copies only": "Parcours et notes · ajout de copies uniquement"
+    "Reading roadmaps and notes · add copies only": "Parcours et notes · ajout de copies uniquement",
+    "Personal research assistant": "Assistant de recherche personnel",
+    "Evidence matrix": "Matrice des preuves",
+    "Claim": "Thèse",
+    "Draft": "Brouillon",
+    "Checked against original": "Vérifié sur l’original",
+    "Context": "Contexte",
+    "Supports": "Confirme",
+    "Challenges": "Conteste",
+    "Needs evidence": "Preuves nécessaires",
+    "Single source": "Une source",
+    "Multiple sources": "Plusieurs sources",
+    "Discard changes?": "Abandonner les modifications ?",
+    "Catalog data": "Données du catalogue"
   }
 }

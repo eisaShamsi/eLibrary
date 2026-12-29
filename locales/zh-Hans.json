@@ -1343,7 +1343,7 @@
     "Local storage unavailable": "本地存储不可用",
     "Delete quotation": "删除引文",
     "Save quotation and reference": "保存引文和引用",
-    "Quotation": "引言",
+    "Quotation": "引文",
     "Save to notebook": "保存到笔记本",
     "Index and quotation notebook": "索引和引号笔记本",
     "Export references RIS": "导出参考文献 RIS",
@@ -1608,6 +1608,19 @@
     "Possible gaps": "可能的缺口",
     "Encrypted roadmap backup": "阅读计划加密备份",
     "Check file and password": "检查文件和密码",
-    "Reading roadmaps and notes · add copies only": "阅读计划及笔记 · 仅添加副本"
+    "Reading roadmaps and notes · add copies only": "阅读计划及笔记 · 仅添加副本",
+    "Personal research assistant": "个人研究助手",
+    "Evidence matrix": "证据矩阵",
+    "Claim": "论点",
+    "Draft": "草稿",
+    "Checked against original": "已核对原文",
+    "Context": "背景",
+    "Supports": "支持",
+    "Challenges": "质疑",
+    "Needs evidence": "需要证据",
+    "Single source": "单一来源",
+    "Multiple sources": "多个来源",
+    "Discard changes?": "放弃更改？",
+    "Catalog data": "目录数据"
   }
 }

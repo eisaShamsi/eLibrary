@@ -1343,7 +1343,7 @@
     "Local storage unavailable": "本地儲存不可用",
     "Delete quotation": "刪除引文",
     "Save quotation and reference": "儲存引文和參考",
-    "Quotation": "引言",
+    "Quotation": "引文",
     "Save to notebook": "保存到筆記",
     "Index and quotation notebook": "索引和引文筆記",
     "Export references RIS": "匯出參考 RIS",
@@ -1608,6 +1608,19 @@
     "Possible gaps": "可能的缺口",
     "Encrypted roadmap backup": "閱讀計畫加密備份",
     "Check file and password": "檢查檔案及密碼",
-    "Reading roadmaps and notes · add copies only": "閱讀計畫與筆記 · 僅新增副本"
+    "Reading roadmaps and notes · add copies only": "閱讀計畫與筆記 · 僅新增副本",
+    "Personal research assistant": "個人研究助手",
+    "Evidence matrix": "證據矩陣",
+    "Claim": "論點",
+    "Draft": "草稿",
+    "Checked against original": "已核對原文",
+    "Context": "背景",
+    "Supports": "支持",
+    "Challenges": "質疑",
+    "Needs evidence": "需要證據",
+    "Single source": "單一來源",
+    "Multiple sources": "多個來源",
+    "Discard changes?": "放棄變更？",
+    "Catalog data": "目錄資料"
   }
 }

@@ -1343,7 +1343,7 @@
     "Local storage unavailable": "Yerel depolama mevcut değil",
     "Delete quotation": "Delete",
     "Save quotation and reference": "Alıntı ve referans",
-    "Quotation": "Kontasyon",
+    "Quotation": "Alıntı",
     "Save to notebook": "not defterine Kaydet",
     "Index and quotation notebook": "Index and quotationbook",
     "Export references RIS": "İhracat referansları RIS",
@@ -1608,6 +1608,19 @@
     "Possible gaps": "Olası eksikler",
     "Encrypted roadmap backup": "Şifreli plan yedeği",
     "Check file and password": "Dosya ve parolayı kontrol edin",
-    "Reading roadmaps and notes · add copies only": "Okuma planları ve notlar · yalnızca kopya ekle"
+    "Reading roadmaps and notes · add copies only": "Okuma planları ve notlar · yalnızca kopya ekle",
+    "Personal research assistant": "Kişisel araştırma asistanı",
+    "Evidence matrix": "Kanıt matrisi",
+    "Claim": "İddia",
+    "Draft": "Taslak",
+    "Checked against original": "Aslıyla karşılaştırıldı",
+    "Context": "Bağlam",
+    "Supports": "Destekliyor",
+    "Challenges": "Karşı çıkıyor",
+    "Needs evidence": "Kanıt gerekli",
+    "Single source": "Tek kaynak",
+    "Multiple sources": "Birden çok kaynak",
+    "Discard changes?": "Değişiklikler silinsin mi?",
+    "Catalog data": "Katalog bilgileri"
   }
 }

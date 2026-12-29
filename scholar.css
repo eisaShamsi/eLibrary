@@ -1,0 +1,34 @@
+#scArea,
+#scReport,
+.scholar .scGroup {
+  display: grid;
+  gap: 0.7rem;
+  min-width: 0;
+}
+#rm.scholar .rmRow label {
+  display: grid;
+  flex: 1 1 54%;
+  min-width: 0;
+}
+#rm.scholar .rmRow button {
+  flex: 1 1 auto;
+}
+.scholar h3,
+.scholar p {
+  margin: 0.25rem 0;
+}
+.scholar .scGroup,
+.scholar blockquote {
+  border-inline-start: 3px solid #bf9747;
+  margin: 0.5rem 0;
+  padding: 0.75rem;
+  background: #719d8414;
+}
+#rm.scholar .scCard input[type="checkbox"] {
+  width: 1.25rem;
+  margin-inline: 0.55rem;
+}
+#rm.scholar .scCard > div:not(:empty) {
+  max-height: 18rem;
+  overflow: auto;
+}

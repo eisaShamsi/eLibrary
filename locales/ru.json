@@ -1343,7 +1343,7 @@
     "Local storage unavailable": "Местное хранилище недоступно",
     "Delete quotation": "Исключить цитату",
     "Save quotation and reference": "Сохранить цитату и ссылку",
-    "Quotation": "цитата",
+    "Quotation": "Цитата",
     "Save to notebook": "Сохранить в тетради",
     "Index and quotation notebook": "Индекс и тетрадь котировок",
     "Export references RIS": "Экспортные ссылки RIS",
@@ -1608,6 +1608,19 @@
     "Possible gaps": "Возможные пробелы",
     "Encrypted roadmap backup": "Зашифрованная копия планов",
     "Check file and password": "Проверьте файл и пароль",
-    "Reading roadmaps and notes · add copies only": "Планы чтения и заметки · только добавление копий"
+    "Reading roadmaps and notes · add copies only": "Планы чтения и заметки · только добавление копий",
+    "Personal research assistant": "Личный помощник исследователя",
+    "Evidence matrix": "Матрица доказательств",
+    "Claim": "Тезис",
+    "Draft": "Черновик",
+    "Checked against original": "Сверено с оригиналом",
+    "Context": "Контекст",
+    "Supports": "Поддерживает",
+    "Challenges": "Оспаривает",
+    "Needs evidence": "Нужны доказательства",
+    "Single source": "Один источник",
+    "Multiple sources": "Несколько источников",
+    "Discard changes?": "Отменить изменения?",
+    "Catalog data": "Данные каталога"
   }
 }

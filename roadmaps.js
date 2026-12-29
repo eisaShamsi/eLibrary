@@ -214,6 +214,28 @@ export function roadmaps({
       },
       "rmBackup",
     );
+    button(
+      root,
+      t("المسودة|Draft") +
+        " · " +
+        t("الباحث العلمي الشخصي|Personal research assistant"),
+      async () => {
+        const { drafts } = await import("./scholar.js");
+        await drafts({
+          root: start(),
+          start,
+          t,
+          el,
+          button,
+          input,
+          books,
+          library,
+          home,
+          fail,
+        });
+      },
+      "scDrafts",
+    );
     const plans = await list(library);
     for (const plan of plans)
       button(
@@ -310,6 +332,25 @@ export function roadmaps({
         });
       },
       "rmSmart",
+    );
+    button(
+      nav,
+      t("الباحث العلمي الشخصي|Personal research assistant"),
+      async () => {
+        const { scholar } = await import("./scholar.js");
+        scholar({
+          root: start(),
+          t,
+          el,
+          button,
+          input,
+          books,
+          plan,
+          show,
+          fail,
+        });
+      },
+      "rmScholar",
     );
     el(header, "h3", plan.name, { dir: "auto" });
     el(header, "small", t(kinds[plan.kind]) + " · " + topic);

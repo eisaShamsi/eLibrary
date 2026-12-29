@@ -1608,6 +1608,19 @@
     "Possible gaps": "संभावित कमियाँ",
     "Encrypted roadmap backup": "पठन योजनाओं का एन्क्रिप्टेड बैकअप",
     "Check file and password": "फ़ाइल और पासवर्ड जाँचें",
-    "Reading roadmaps and notes · add copies only": "पठन योजनाएँ और नोट्स · केवल प्रतियाँ जोड़ें"
+    "Reading roadmaps and notes · add copies only": "पठन योजनाएँ और नोट्स · केवल प्रतियाँ जोड़ें",
+    "Personal research assistant": "निजी शोध सहायक",
+    "Evidence matrix": "साक्ष्य तालिका",
+    "Claim": "दावा",
+    "Draft": "मसौदा",
+    "Checked against original": "मूल से मिलाया",
+    "Context": "संदर्भ",
+    "Supports": "समर्थन",
+    "Challenges": "विरोध",
+    "Needs evidence": "साक्ष्य चाहिए",
+    "Single source": "एक स्रोत",
+    "Multiple sources": "कई स्रोत",
+    "Discard changes?": "बदलाव छोड़ें?",
+    "Catalog data": "सूची विवरण"
   }
 }

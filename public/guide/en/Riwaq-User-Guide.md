@@ -66,6 +66,8 @@ Gold outlines mark the controls used in each step. Screenshots show the English 
 
 - [Smart planning · Beta 37](#ch28)
 
+- [Personal research assistant · Beta 38](#ch29)
+
 <a id="ch1"></a>
 
 ## Getting started
@@ -1111,3 +1113,47 @@ Open Encrypted roadmap backup from the list. Choose a password of at least 12 ch
 For optional transfer, enable Reading roadmaps and notes in sync settings on both devices. Distinct snapshots become separate copies. Edits and deletions never replace the other device’s plan. Links need matching library and holding IDs.
 
 > Sync is separate from encrypted backup. It can include names, topics and notes without extra encryption. Book files and indexes are excluded. Clearing site data removes local plans.
+
+<a id="ch29"></a>
+
+## Personal research assistant · Beta 38
+
+### 1. Start a writing project
+
+Open More, Reading roadmaps, then a plan and Personal research assistant. The first visit groups sources by chapter and creates a section per source. Empty plans start with three suggested chapters.
+
+![Start a writing project](https://riwaqelibrary.ae/guide/en/images/roadmap38-1.png)
+
+Select a chapter and section. Edit the title and claim. Use ＋ to add chapters or sections and the arrows to reorder them. Write in Draft, choose Save and wait for the check mark. The example explores how trade affected cities.
+
+> The project is independent after creation. Save before closing. Removing a chapter removes its sections and cards from the draft when you save.
+
+### 2. Find evidence for a claim
+
+Select a section, enter keywords and choose Search. The search covers the current library, including holdings outside this plan. Check the indexed count and review catalog matches and available passages.
+
+![Find evidence for a claim](https://riwaqelibrary.ae/guide/en/images/roadmap38-2.png)
+
+Choose ＋ Source beside a result. A catalog match links the record with a blank quotation. Indexed text matches bring in a passage and page or section number. Original displays the surrounding indexed text when available.
+
+> For print books, add a source manually and find its card by title, author or ISBN. The illustrated titles and quotations are fictional teaching examples.
+
+### 3. Record an author’s position
+
+Check the actual book, especially for OCR text. Enter the locator, quotation and your notes. Under Agreements and differences choose Supports, Challenges or Context for this claim, then mark Checked against original.
+
+![Record an author’s position](https://riwaqelibrary.ae/guide/en/images/roadmap38-3.png)
+
+Repeat for a second source in the same section. Save and open Evidence matrix. Changing the claim clears all checks for that section. Changing a quotation or locator clears that card’s check.
+
+> Only reviewed cards with an available source, quotation and locator contribute to the position counts. Context cards do not count as support or opposition.
+
+### 4. Compare evidence and export to Word
+
+The matrix compares your position labels. Coverage uses distinct author names, falling back to work titles for unnamed authors. Counts cannot establish independence, reliability or truth.
+
+![Compare evidence and export to Word](https://riwaqelibrary.ae/guide/en/images/roadmap38-4.png)
+
+Choose APA 7, Chicago 18 author–date or MLA 9. Select Word to download text, notes, cards, citations and references. Verify names, editions and formatting. Protect the unencrypted file.
+
+> Use Draft in Reading roadmaps to reopen or delete a saved project. It stays local even after plan deletion. Roadmap sync and encrypted plan backups exclude drafts. Clearing site data removes them. Word files cannot restore projects.

@@ -1343,7 +1343,7 @@
     "Local storage unavailable": "Hindi na makuha ang lokal na imbakan",
     "Delete quotation": "Itapon ang mga quota",
     "Save quotation and reference": "Iligtas ang sinipi at reperensiya",
-    "Quotation": "Pagsipi",
+    "Quotation": "Sipi",
     "Save to notebook": "Mag - ipon ng kuwaderno",
     "Index and quotation notebook": "Indise at ang kuwadernong quota",
     "Export references RIS": "Mga Palabas na Tumutukoy",
@@ -1608,6 +1608,19 @@
     "Possible gaps": "Mga posibleng kakulangan",
     "Encrypted roadmap backup": "Naka-encrypt na backup ng mga plano",
     "Check file and password": "Suriin ang file at password",
-    "Reading roadmaps and notes · add copies only": "Mga plano at tala · magdagdag lamang ng kopya"
+    "Reading roadmaps and notes · add copies only": "Mga plano at tala · magdagdag lamang ng kopya",
+    "Personal research assistant": "Personal na katulong sa pananaliksik",
+    "Evidence matrix": "Talahanayan ng ebidensya",
+    "Claim": "Pahayag",
+    "Draft": "Burador",
+    "Checked against original": "Sinuri sa orihinal",
+    "Context": "Konteksto",
+    "Supports": "Sumusuporta",
+    "Challenges": "Sumasalungat",
+    "Needs evidence": "Kailangan ng ebidensya",
+    "Single source": "Isang sanggunian",
+    "Multiple sources": "Maraming sanggunian",
+    "Discard changes?": "Itapon ang mga pagbabago?",
+    "Catalog data": "Datos ng katalogo"
   }
 }

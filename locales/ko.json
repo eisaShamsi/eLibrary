@@ -1343,7 +1343,7 @@
     "Local storage unavailable": "현지 저장 가능",
     "Delete quotation": "견적 요청",
     "Save quotation and reference": "견적 및 참고",
-    "Quotation": "의논하기",
+    "Quotation": "인용문",
     "Save to notebook": "노트북에 저장",
     "Index and quotation notebook": "자료 및 인용 노트북",
     "Export references RIS": "수출 참고 RIS",
@@ -1608,6 +1608,19 @@
     "Possible gaps": "부족할 수 있는 분야",
     "Encrypted roadmap backup": "독서 계획 암호화 백업",
     "Check file and password": "파일과 비밀번호를 확인하세요",
-    "Reading roadmaps and notes · add copies only": "독서 계획 및 메모 · 사본만 추가"
+    "Reading roadmaps and notes · add copies only": "독서 계획 및 메모 · 사본만 추가",
+    "Personal research assistant": "개인 연구 도우미",
+    "Evidence matrix": "근거 표",
+    "Claim": "주장",
+    "Draft": "초안",
+    "Checked against original": "원문 대조 완료",
+    "Context": "맥락",
+    "Supports": "지지",
+    "Challenges": "반박",
+    "Needs evidence": "근거 필요",
+    "Single source": "단일 출처",
+    "Multiple sources": "여러 출처",
+    "Discard changes?": "변경 사항을 취소할까요?",
+    "Catalog data": "목록 정보"
   }
 }

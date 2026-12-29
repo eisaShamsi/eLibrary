@@ -1343,7 +1343,7 @@
     "Local storage unavailable": "ローカルストレージが利用できなくなった",
     "Delete quotation": "見積書の削除",
     "Save quotation and reference": "引用語句および参照を救いて下さい",
-    "Quotation": "見積り",
+    "Quotation": "引用",
     "Save to notebook": "ノートブックに保存",
     "Index and quotation notebook": "インデックスと見積書ノート",
     "Export references RIS": "輸出参照 RIS",
@@ -1608,6 +1608,19 @@
     "Possible gaps": "不足の可能性",
     "Encrypted roadmap backup": "読書計画の暗号化バックアップ",
     "Check file and password": "ファイルとパスワードを確認してください",
-    "Reading roadmaps and notes · add copies only": "読書計画とメモ・コピーの追加のみ"
+    "Reading roadmaps and notes · add copies only": "読書計画とメモ・コピーの追加のみ",
+    "Personal research assistant": "個人研究アシスタント",
+    "Evidence matrix": "根拠一覧",
+    "Claim": "主張",
+    "Draft": "下書き",
+    "Checked against original": "原文と照合済み",
+    "Context": "背景",
+    "Supports": "支持",
+    "Challenges": "反論",
+    "Needs evidence": "根拠が必要",
+    "Single source": "単一の出典",
+    "Multiple sources": "複数の出典",
+    "Discard changes?": "変更を破棄しますか？",
+    "Catalog data": "目録データ"
   }
 }

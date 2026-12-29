@@ -1343,7 +1343,7 @@
     "Local storage unavailable": "Lokale opslag is niet beschikbaar",
     "Delete quotation": "citaat verwijderen",
     "Save quotation and reference": "Aanhalingsteken en verwijzing opslaan",
-    "Quotation": "Notering",
+    "Quotation": "Citaat",
     "Save to notebook": "Opslaan in notebook",
     "Index and quotation notebook": "Index en offerte notitieboekje",
     "Export references RIS": "Exportreferenties RIS",
@@ -1608,6 +1608,19 @@
     "Possible gaps": "Mogelijke hiaten",
     "Encrypted roadmap backup": "Versleutelde back-up van leesroutes",
     "Check file and password": "Controleer bestand en wachtwoord",
-    "Reading roadmaps and notes · add copies only": "Leesroutes en notities · alleen kopieën toevoegen"
+    "Reading roadmaps and notes · add copies only": "Leesroutes en notities · alleen kopieën toevoegen",
+    "Personal research assistant": "Persoonlijke onderzoeksassistent",
+    "Evidence matrix": "Bewijsmatrix",
+    "Claim": "Stelling",
+    "Draft": "Concept",
+    "Checked against original": "Aan origineel getoetst",
+    "Context": "Context",
+    "Supports": "Ondersteunt",
+    "Challenges": "Betwist",
+    "Needs evidence": "Bewijs nodig",
+    "Single source": "Eén bron",
+    "Multiple sources": "Meerdere bronnen",
+    "Discard changes?": "Wijzigingen negeren?",
+    "Catalog data": "Catalogusgegevens"
   }
 }

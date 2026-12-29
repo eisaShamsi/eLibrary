@@ -1343,7 +1343,7 @@
     "Local storage unavailable": "ذخیره سازی محلی در دسترس نیست",
     "Delete quotation": "برچسب های حذفی",
     "Save quotation and reference": "صرفه جویی در نقل قول و مرجع",
-    "Quotation": "unk",
+    "Quotation": "نقل قول",
     "Save to notebook": "صرفه جویی در دفترچه",
     "Index and quotation notebook": "شاخص و دفترچه یادداشت نقل قول",
     "Export references RIS": "منابع صادرات RIS",
@@ -1608,6 +1608,19 @@
     "Possible gaps": "کمبودهای احتمالی",
     "Encrypted roadmap backup": "پشتیبان رمزگذاری‌شده مسیرها",
     "Check file and password": "پرونده و گذرواژه را بررسی کنید",
-    "Reading roadmaps and notes · add copies only": "مسیرهای مطالعه و یادداشت‌ها · فقط افزودن نسخه"
+    "Reading roadmaps and notes · add copies only": "مسیرهای مطالعه و یادداشت‌ها · فقط افزودن نسخه",
+    "Personal research assistant": "دستیار پژوهشی شخصی",
+    "Evidence matrix": "ماتریس شواهد",
+    "Claim": "ادعا",
+    "Draft": "پیش‌نویس",
+    "Checked against original": "با اصل بررسی شد",
+    "Context": "زمینه",
+    "Supports": "تأیید",
+    "Challenges": "مخالفت",
+    "Needs evidence": "نیاز به شواهد",
+    "Single source": "یک منبع",
+    "Multiple sources": "چند منبع",
+    "Discard changes?": "تغییرات کنار گذاشته شود؟",
+    "Catalog data": "داده‌های فهرست"
   }
 }

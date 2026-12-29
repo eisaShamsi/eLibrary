@@ -1608,6 +1608,19 @@
     "Possible gaps": "সম্ভাব্য ঘাটতি",
     "Encrypted roadmap backup": "পাঠ পরিকল্পনার এনক্রিপ্ট করা ব্যাকআপ",
     "Check file and password": "ফাইল ও পাসওয়ার্ড যাচাই করুন",
-    "Reading roadmaps and notes · add copies only": "পাঠ পরিকল্পনা ও নোট · শুধু অনুলিপি যোগ করুন"
+    "Reading roadmaps and notes · add copies only": "পাঠ পরিকল্পনা ও নোট · শুধু অনুলিপি যোগ করুন",
+    "Personal research assistant": "ব্যক্তিগত গবেষণা সহকারী",
+    "Evidence matrix": "প্রমাণ সারণি",
+    "Claim": "দাবি",
+    "Draft": "খসড়া",
+    "Checked against original": "মূলের সঙ্গে মিলিয়েছি",
+    "Context": "প্রসঙ্গ",
+    "Supports": "সমর্থন করে",
+    "Challenges": "বিরোধিতা করে",
+    "Needs evidence": "প্রমাণ প্রয়োজন",
+    "Single source": "একটি উৎস",
+    "Multiple sources": "একাধিক উৎস",
+    "Discard changes?": "পরিবর্তন বাতিল করবেন?",
+    "Catalog data": "ক্যাটালগ তথ্য"
   }
 }

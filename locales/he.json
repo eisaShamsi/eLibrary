@@ -1343,7 +1343,7 @@
     "Local storage unavailable": "אחסון מקומי לא זמין",
     "Delete quotation": "תגית: quotation",
     "Save quotation and reference": "לשמור את הציטוטים וההתייחסות",
-    "Quotation": "המונחים",
+    "Quotation": "ציטוט",
     "Save to notebook": "להציל את המחברת",
     "Index and quotation notebook": "אינדקס ומחברת המכסה",
     "Export references RIS": "המונחים: RIS",
@@ -1608,6 +1608,19 @@
     "Possible gaps": "פערים אפשריים",
     "Encrypted roadmap backup": "גיבוי מוצפן של המסלולים",
     "Check file and password": "בדיקת הקובץ והסיסמה",
-    "Reading roadmaps and notes · add copies only": "מסלולי קריאה והערות · הוספת עותקים בלבד"
+    "Reading roadmaps and notes · add copies only": "מסלולי קריאה והערות · הוספת עותקים בלבד",
+    "Personal research assistant": "עוזר מחקר אישי",
+    "Evidence matrix": "טבלת ראיות",
+    "Claim": "טענה",
+    "Draft": "טיוטה",
+    "Checked against original": "נבדק מול המקור",
+    "Context": "הקשר",
+    "Supports": "תומך",
+    "Challenges": "חולק",
+    "Needs evidence": "דרושות ראיות",
+    "Single source": "מקור יחיד",
+    "Multiple sources": "מספר מקורות",
+    "Discard changes?": "לבטל את השינויים?",
+    "Catalog data": "נתוני קטלוג"
   }
 }

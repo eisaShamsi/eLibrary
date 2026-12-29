@@ -1343,7 +1343,7 @@
     "Local storage unavailable": "Hifadhi ya Taifa ya Hifadhi ya Jamii Haipatikani",
     "Delete quotation": "Kuondoa nukuu",
     "Save quotation and reference": "Kuokoa nukuu na kumbukumbu",
-    "Quotation": "Sifa ya",
+    "Quotation": "Nukuu",
     "Save to notebook": "Hifadhi ya notebook",
     "Index and quotation notebook": "Index na Orodha ya Nukuu",
     "Export references RIS": "Maelezo ya Bidhaa RIS",
@@ -1608,6 +1608,19 @@
     "Possible gaps": "Mapungufu yanayowezekana",
     "Encrypted roadmap backup": "Nakala iliyosimbwa ya mipango",
     "Check file and password": "Angalia faili na nenosiri",
-    "Reading roadmaps and notes · add copies only": "Mipango ya kusoma na madokezo · ongeza nakala pekee"
+    "Reading roadmaps and notes · add copies only": "Mipango ya kusoma na madokezo · ongeza nakala pekee",
+    "Personal research assistant": "Msaidizi binafsi wa utafiti",
+    "Evidence matrix": "Jedwali la ushahidi",
+    "Claim": "Hoja",
+    "Draft": "Rasimu",
+    "Checked against original": "Imelinganishwa na asili",
+    "Context": "Muktadha",
+    "Supports": "Inaunga mkono",
+    "Challenges": "Inapinga",
+    "Needs evidence": "Ushahidi unahitajika",
+    "Single source": "Chanzo kimoja",
+    "Multiple sources": "Vyanzo vingi",
+    "Discard changes?": "Ondoa mabadiliko?",
+    "Catalog data": "Data ya katalogi"
   }
 }

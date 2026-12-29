@@ -1343,7 +1343,7 @@
     "Local storage unavailable": "ไม่มีที่เก็บข้อมูลภายในระบบ",
     "Delete quotation": "ลบข้อความ",
     "Save quotation and reference": "บันทึกหมายเหตุและอ้างอิง",
-    "Quotation": "การอ้างถึง",
+    "Quotation": "ข้อความอ้างอิง",
     "Save to notebook": "บันทึกลงสมุด",
     "Index and quotation notebook": "ดัชนี และ สมุด บันทึก",
     "Export references RIS": "ส่งออกเป็น ISH",
@@ -1608,6 +1608,19 @@
     "Possible gaps": "ช่องว่างที่อาจมี",
     "Encrypted roadmap backup": "สำรองแผนแบบเข้ารหัส",
     "Check file and password": "ตรวจสอบไฟล์และรหัสผ่าน",
-    "Reading roadmaps and notes · add copies only": "แผนการอ่านและบันทึก · เพิ่มเฉพาะสำเนา"
+    "Reading roadmaps and notes · add copies only": "แผนการอ่านและบันทึก · เพิ่มเฉพาะสำเนา",
+    "Personal research assistant": "ผู้ช่วยวิจัยส่วนตัว",
+    "Evidence matrix": "ตารางหลักฐาน",
+    "Claim": "ข้ออ้าง",
+    "Draft": "ฉบับร่าง",
+    "Checked against original": "ตรวจสอบกับต้นฉบับแล้ว",
+    "Context": "บริบท",
+    "Supports": "สนับสนุน",
+    "Challenges": "โต้แย้ง",
+    "Needs evidence": "ต้องการหลักฐาน",
+    "Single source": "แหล่งเดียว",
+    "Multiple sources": "หลายแหล่ง",
+    "Discard changes?": "ละทิ้งการเปลี่ยนแปลงหรือไม่",
+    "Catalog data": "ข้อมูลรายการ"
   }
 }

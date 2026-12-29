@@ -1608,6 +1608,19 @@
     "Possible gaps": "சாத்தியமான குறைபாடுகள்",
     "Encrypted roadmap backup": "மறையாக்கப்பட்ட திட்டக் காப்பு",
     "Check file and password": "கோப்பையும் கடவுச்சொல்லையும் சரிபார்க்கவும்",
-    "Reading roadmaps and notes · add copies only": "வாசிப்புத் திட்டங்கள் மற்றும் குறிப்புகள் · நகல்களை மட்டும் சேர்"
+    "Reading roadmaps and notes · add copies only": "வாசிப்புத் திட்டங்கள் மற்றும் குறிப்புகள் · நகல்களை மட்டும் சேர்",
+    "Personal research assistant": "தனிப்பட்ட ஆய்வு உதவியாளர்",
+    "Evidence matrix": "சான்று அட்டவணை",
+    "Claim": "கருத்து",
+    "Draft": "வரைவு",
+    "Checked against original": "மூலத்துடன் சரிபார்க்கப்பட்டது",
+    "Context": "சூழல்",
+    "Supports": "ஆதரிக்கிறது",
+    "Challenges": "எதிர்க்கிறது",
+    "Needs evidence": "சான்று தேவை",
+    "Single source": "ஒரு ஆதாரம்",
+    "Multiple sources": "பல ஆதாரங்கள்",
+    "Discard changes?": "மாற்றங்களைக் கைவிடவா?",
+    "Catalog data": "பட்டியல் தரவு"
   }
 }

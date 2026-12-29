@@ -1343,7 +1343,7 @@
     "Local storage unavailable": "Armazenamento local indisponível",
     "Delete quotation": "Apagar citação",
     "Save quotation and reference": "Salvar citação e referência",
-    "Quotation": "Cotação",
+    "Quotation": "Citação",
     "Save to notebook": "Gravar no caderno",
     "Index and quotation notebook": "Caderno de índice e citação",
     "Export references RIS": "Referências à exportação RIS",
@@ -1608,6 +1608,19 @@
     "Possible gaps": "Possíveis lacunas",
     "Encrypted roadmap backup": "Cópia cifrada dos percursos",
     "Check file and password": "Verifique o ficheiro e a palavra-passe",
-    "Reading roadmaps and notes · add copies only": "Percursos e notas · só adicionar cópias"
+    "Reading roadmaps and notes · add copies only": "Percursos e notas · só adicionar cópias",
+    "Personal research assistant": "Assistente pessoal de investigação",
+    "Evidence matrix": "Matriz de evidências",
+    "Claim": "Tese",
+    "Draft": "Rascunho",
+    "Checked against original": "Verificado com o original",
+    "Context": "Contexto",
+    "Supports": "Apoia",
+    "Challenges": "Contesta",
+    "Needs evidence": "Faltam provas",
+    "Single source": "Uma fonte",
+    "Multiple sources": "Várias fontes",
+    "Discard changes?": "Descartar alterações?",
+    "Catalog data": "Dados do catálogo"
   }
 }

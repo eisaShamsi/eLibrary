@@ -1608,6 +1608,19 @@
     "Possible gaps": "സാധ്യമായ കുറവുകൾ",
     "Encrypted roadmap backup": "പദ്ധതികളുടെ എൻക്രിപ്റ്റ് ചെയ്ത ബാക്കപ്പ്",
     "Check file and password": "ഫയലും പാസ്‌വേഡും പരിശോധിക്കുക",
-    "Reading roadmaps and notes · add copies only": "വായനാ പദ്ധതികളും കുറിപ്പുകളും · പകർപ്പുകൾ മാത്രം ചേർക്കുക"
+    "Reading roadmaps and notes · add copies only": "വായനാ പദ്ധതികളും കുറിപ്പുകളും · പകർപ്പുകൾ മാത്രം ചേർക്കുക",
+    "Personal research assistant": "വ്യക്തിഗത ഗവേഷണ സഹായി",
+    "Evidence matrix": "തെളിവ് പട്ടിക",
+    "Claim": "വാദം",
+    "Draft": "കരട്",
+    "Checked against original": "മൂലവുമായി പരിശോധിച്ചു",
+    "Context": "സന്ദർഭം",
+    "Supports": "അനുകൂലിക്കുന്നു",
+    "Challenges": "എതിർക്കുന്നു",
+    "Needs evidence": "തെളിവ് വേണം",
+    "Single source": "ഒരു ഉറവിടം",
+    "Multiple sources": "പല ഉറവിടങ്ങൾ",
+    "Discard changes?": "മാറ്റങ്ങൾ ഉപേക്ഷിക്കണോ?",
+    "Catalog data": "കാറ്റലോഗ് വിവരം"
   }
 }
