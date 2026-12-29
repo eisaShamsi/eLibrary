@@ -70,6 +70,9 @@ function clean(input) {
           return {
             title: str(s.title),
             text: str(s.text),
+            ...(s.synthesis === undefined
+              ? {}
+              : { synthesis: str(s.synthesis) }),
             cards: s.cards.map((c) => {
               check(
                 [0, 1, 2].includes(c.position) &&

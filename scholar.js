@@ -192,6 +192,9 @@ export async function scholar({
   function changed() {
     updatePaper();
     navigator?.refresh();
+    markDirty();
+  }
+  function markDirty() {
     dirty = true;
     status.textContent = "● " + t(draft);
     report.replaceChildren();
@@ -247,6 +250,7 @@ export async function scholar({
         input,
         button,
         stance,
+        markDirty,
         analyse,
         edited: () => {
           dirty = true;
@@ -278,6 +282,9 @@ export async function scholar({
   button(bar, "Word ↓", () => renderReport(true), "scWord");
   if (workspace)
     navigator = navigatorPanel({
+      markDirty,
+      analyse,
+      current: () => data.chapters[ci].sections[si],
       root,
       data,
       books,
@@ -638,6 +645,7 @@ export async function scholar({
         active,
         choose: (c) => (active = c),
       });
+    navigator?.refresh();
   }
   select(title, "المراجع|References", styles, data.style, (i) => {
     data.style = i;

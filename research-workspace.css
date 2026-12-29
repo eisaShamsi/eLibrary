@@ -182,3 +182,97 @@ dialog:has(#rm.workspace) {
     background: linear-gradient(#73a698, #73a698) center/2px 90% no-repeat;
   }
 }
+#rm .wsPanes,
+#rm .cmpBranches,
+#rm .cmpRow,
+#rm #cmpBody,
+#rm .cmpBranch,
+#rm #cmpCompose,
+#rm .cmpTree {
+  display: grid;
+  gap: 0.8rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#rm .wsPanes:empty {
+  display: none;
+}
+#rm .cmpRow,
+#rm .cmpBranch {
+  border: 1px solid #799f9259;
+  border-inline-start: 5px solid #a8884a;
+  border-radius: 0.7rem;
+  padding: 0.85rem;
+  align-items: start;
+}
+#rm .side1 {
+  border-inline-start-color: #349b82;
+}
+#rm .side2 {
+  border-inline-start-color: #d56b55;
+}
+#rm .side3 {
+  border-inline-start-color: #718aba;
+}
+#rm .cmpRow > * {
+  display: grid;
+  gap: 0.55rem;
+  min-width: 0;
+}
+#rm .cmpRow p {
+  margin: 0;
+  white-space: pre-wrap;
+  max-height: 14rem;
+  overflow: auto;
+}
+#rm .cmpRow label {
+  cursor: pointer;
+}
+#rm #cmpBody button,
+#rm #cmpCompose button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+#rm #cmpBody {
+  max-height: 55vh;
+  overflow: auto;
+  padding: 0.4rem;
+}
+#rm #cmpBody h3 {
+  margin: 0;
+  border-inline-start: 5px solid #509789;
+  padding-inline-start: 1rem;
+}
+#rm #cmpCompose textarea {
+  min-height: 6rem;
+}
+#rm #cmpInsert:enabled {
+  background: #10504b;
+  color: white;
+}
+#rm .cmpTree {
+  text-align: center;
+  padding: 0.5rem;
+}
+#rm .cmpTree > b {
+  border-bottom: 2px solid #76a698;
+  padding-bottom: 0.6rem;
+}
+#rm .cmpBranches {
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  align-items: start;
+}
+@media (min-width: 780px) {
+  #rm .cmpRow {
+    grid-template-columns: 1fr 1.3fr 1fr 0.85fr;
+  }
+  #rm.workspace #scArea.wsDual {
+    grid-template-areas: "reader reader" "notes draft" "search search";
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #rm .wsDual .wsPanes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}

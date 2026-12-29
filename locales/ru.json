@@ -1667,6 +1667,9 @@
     "Browser extension": "Расширение браузера",
     "Folder": "Папка",
     "Subfolder": "Вложенная папка",
-    "Research workspace": "Среда исследования"
+    "Research workspace": "Среда исследования",
+    "Parallel reading": "Параллельное чтение",
+    "Timeline": "Хронология",
+    "Comparative synthesis": "Сравнительное резюме"
   }
 }

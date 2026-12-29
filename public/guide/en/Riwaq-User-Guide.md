@@ -78,6 +78,8 @@ Gold outlines mark the controls used in each step. Screenshots show the English 
 
 - [Research workspace · Beta 43](#ch34)
 
+- [Comparative reading · Beta 44](#ch35)
+
 <a id="ch1"></a>
 
 ## Getting started
@@ -1387,3 +1389,47 @@ Open Citation review. In this example a sentence reports a 25% increase in trade
 Open source warnings and check authors, dates, pages and publication details. Replace broken citation markers by reinserting citations from their cards. Save the project and review the preview before exporting.
 
 > The local checks may miss claims or flag sentences that need no citation. Keep an encrypted project backup before switching devices.
+
+<a id="ch35"></a>
+
+## Comparative reading · Beta 44
+
+### 1. Read two sources on one claim
+
+Open Research workspace and choose a section. Define the claim before checking evidence. Use ＋ Source to add a second card to that section. Search by title on the card and select the correct item.
+
+![Read two sources on one claim](https://riwaqelibrary.ae/guide/en/images/roadmap44-1.png)
+
+Pick the first source under References and the second under Parallel reading. This selector appears when the section has two PDF readers. Open each matching PDF. On phones the readers stack vertically.
+
+> Select a passage and choose Highlight and annotate. Check the active card before adding a note. Your original PDFs stay unchanged.
+
+### 2. Build a literature review matrix
+
+Check each passage and its location against the original. Set Agreements and differences to Supports, Challenges or Context. Mark a card as checked only after verification. Highlight colours are independent of this choice.
+
+![Build a literature review matrix](https://riwaqelibrary.ae/guide/en/images/roadmap44-2.png)
+
+Open Compare evidence and choose Evidence matrix. Filter by claim or show all sources. Compare quotations with your notes. Select a title to revisit its card. Select at least two cards to prepare a synthesis.
+
+> Changing the claim filter keeps your selection. Review the cards below the matrix and use × to remove any you no longer need.
+
+### 3. Trace positions and evidence gaps
+
+Inside Compare evidence choose Concept map. Select a claim to open its draft or a source to visit its card. The branches group positions within each section and separate cards that still need review.
+
+![Trace positions and evidence gaps](https://riwaqelibrary.ae/guide/en/images/roadmap44-3.png)
+
+The researcher assigned opposite positions here. Connecting cities to markets does not prove that ports mattered more than land routes. Check whether the authors used comparable criteria before inferring disagreement.
+
+> Choose Possible gaps to find sections with no verified position, a single source or pending checks. These findings cover your project only.
+
+### 4. Write a synthesis with citations
+
+Choose Timeline to order sources by publication year. Undated items appear last. Compare evidence across years and check whether the dates refer to different editions.
+
+![Write a synthesis with citations](https://riwaqelibrary.ae/guide/en/images/roadmap44-4.png)
+
+Check the destination section beside Comparative synthesis. Write your conclusion and select at least two linked cards. Choose Insert citation to insert the synthesis and citations at the cursor in the draft. Review the citations and save the project.
+
+> Save keeps an uninserted synthesis in its section. Select the source cards again after reopening the project. Once inserted, the text belongs to the draft.

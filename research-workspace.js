@@ -1,3 +1,4 @@
+import { comparison } from "./comparison.js";
 import { review } from "./research-review.js";
 import "./research-workspace.css";
 
@@ -58,7 +59,20 @@ export function desk({ area, el, button, input, t, s, books, active, choose }) {
       { value: i },
     );
     const view = box.querySelector(".paperReader");
-    if (view) paper.append(view);
+    if (view) {
+      view.querySelector("summary").append(" · " + pick.options[i].textContent);
+      view.querySelector(":scope > button")?.addEventListener(
+        "click",
+        () => {
+          if (i !== pick.selectedIndex) {
+            pair.value = String(pick.selectedIndex);
+            display(i);
+          }
+        },
+        true,
+      );
+      paper.append(view);
+    }
     return view;
   });
   const notes = el(area, "section", null, { id: "wsNotes" });
@@ -68,14 +82,31 @@ export function desk({ area, el, button, input, t, s, books, active, choose }) {
     button(notes, "＋ " + t(source), () =>
       area.querySelector("#scAdd").click(),
     );
+  const pair = input(paper, "قراءة متوازية|Parallel reading", "", "select");
+  pair.id = "wsParallel";
+  pair.parentElement.hidden = readers.filter(Boolean).length < 2;
+  el(pair, "option", "—", { value: "" });
+  readers.forEach((r, n) => {
+    if (r)
+      el(pair, "option", pick.options[n].textContent, { value: String(n) });
+  });
+  const panes = el(paper, "div", null, { className: "wsPanes" });
+  for (const r of readers) if (r) panes.append(r);
+  pair.onchange = () => display(pick.selectedIndex);
   function display(i) {
+    for (const option of pair.options)
+      option.disabled = option.value === String(i);
+    if (pair.value === String(i) || !readers[i]) pair.value = "";
+    area.classList.toggle("wsDual", !!pair.value);
+    pair.disabled = !readers[i];
     pick.selectedIndex = i;
     choose(s.cards[i]);
     boxes.forEach((box, n) => (box.hidden = n !== i));
     readers.forEach((r, n) => {
       if (r) {
-        r.hidden = n !== i;
-        if (n === i) r.open = true;
+        r.hidden = n !== i && String(n) !== pair.value;
+        r.style.order = n === i ? "0" : "1";
+        if (!r.hidden) r.open = true;
       }
     });
     empty.hidden = !!readers[i];
@@ -87,15 +118,28 @@ export function desk({ area, el, button, input, t, s, books, active, choose }) {
     el(document.createDocumentFragment(), "h3", t("المسودة|Draft")),
   );
 }
-export function navigatorPanel({ root, data, books, t, el, button, go }) {
+export function navigatorPanel({
+  markDirty,
+  analyse,
+  current,
+  root,
+  data,
+  books,
+  t,
+  el,
+  button,
+  go,
+}) {
   const panel = el(root, "section", null, { id: "wsPanel" });
   const nav = el(panel, "div", null, { className: "rmRow" });
   const view = el(panel, "div", null, { id: "wsView" });
   let mode = -1;
+  const state = { selected: new Set() };
   const tabs = [
     folder,
     "خريطة المفاهيم|Concept map",
     "مراجعة الاستشهادات|Citation review",
+    "مقارنة الأدلة|Compare evidence",
   ];
   const buttons = tabs.map((label, i) =>
     button(
@@ -117,6 +161,27 @@ export function navigatorPanel({ root, data, books, t, el, button, go }) {
     view.hidden = mode < 0;
     if (mode < 0) return;
     const { entries, problems } = review(data, books, t);
+    if (mode === 3)
+      return comparison({
+        view,
+        root,
+        state,
+        entries,
+        data,
+        books,
+        markDirty,
+        analyse,
+        current,
+        t,
+        el,
+        button,
+        go,
+        draw,
+        close: () => {
+          mode = -1;
+          draw();
+        },
+      });
     if (mode === 2) {
       el(
         view,

@@ -8,7 +8,7 @@ Keep separate libraries for home and work. Search both at once, link translation
 
 ## RIWAQ 2.0 beta · Version and build
 
-Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.43` identifies the forty-third beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
+Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.44` identifies the forty-fourth beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
 
 - Young reader shows up to four covers per page. Pick **My books**, **Read** or **Listen**, then tap a cover. The gear lets you return to the full interface. This layout does not enforce parental controls.
 
@@ -391,3 +391,7 @@ Open a collection and enter Personal research assistant. Select text from a PDF 
 Open a roadmap or reference collection and choose Research workspace. Read PDFs alongside your notes and draft. Separate folder levels with /, colour the evidence and save your project. The concept map links sections to evidence. Local citation checks flag missing details and possible unsupported claims. Verify each claim against its source.
 
 The [optional browser extension](https://riwaqelibrary.ae/riwaq-clipper.zip) previews page metadata and saves CSL JSON or opens an import preview for confirmation. See the [illustrated guide](public/guide/en/Riwaq-User-Guide.md#ch34) for manual installation.
+
+### Comparative reading in Beta 44
+
+In Research workspace, use Parallel reading to view two PDFs in one section. Compare evidence brings quotations and notes into a matrix, timeline and interactive claim map. Possible agreement and disagreement reflect researcher-assigned positions on verified passages. Gaps only cover project evidence. Select two cards and insert a synthesis with citations. Saving the project keeps uninserted synthesis text in its section. [Illustrated guide](public/guide/en/Riwaq-User-Guide.md#ch35)

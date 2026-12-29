@@ -1667,6 +1667,9 @@
     "Browser extension": "Rozszerzenie przeglądarki",
     "Folder": "Folder",
     "Subfolder": "Podfolder",
-    "Research workspace": "Przestrzeń badawcza"
+    "Research workspace": "Przestrzeń badawcza",
+    "Parallel reading": "Czytanie równoległe",
+    "Timeline": "Oś czasu",
+    "Comparative synthesis": "Podsumowanie porównania"
   }
 }
