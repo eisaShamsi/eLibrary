@@ -72,6 +72,8 @@ Gold outlines mark the controls used in each step. Screenshots show the English 
 
 - [Reading map and references · Beta 40](#ch31)
 
+- [Smart maps and reference manager · Beta 41](#ch32)
+
 <a id="ch1"></a>
 
 ## Getting started
@@ -1249,3 +1251,47 @@ Read from the top, follow a branch and continue to the shared title at the botto
 Select a cover to open the item. Toggle Completed to update roadmap progress or undo that step. The total includes every branch.
 
 > The map uses embedded covers and creates a title design for other items. It leaves the original covers and catalog reading status unchanged.
+
+<a id="ch32"></a>
+
+## Smart maps and reference manager · Beta 41
+
+### 1. Start with a topic
+
+Under More, open Reading roadmaps and choose Smart reading map. Enter a topic such as “urban” and select Search. RIWAQ checks catalog records and locally indexed passages.
+
+![Start with a topic](https://riwaqelibrary.ae/guide/en/images/roadmap41-1.png)
+
+Expand the matching terms to inspect evidence. The suggested levels are Introduction, Intermediate, Advanced and Specialist studies. They reflect title clues and reference types. Branch names come from recurring series and title terms.
+
+> The first 12 hits are preselected. Adjust the selection, stages and branches before saving. A gap may reflect incomplete indexing.
+
+### 2. Save and share the map
+
+Optionally expand Search online. Review the query before sending it to Open Library. Select complementary titles and save. Suggestions appear in gold and do not count as holdings.
+
+![Save and share the map](https://riwaqelibrary.ae/guide/en/images/roadmap41-2.png)
+
+Saving creates a separate plan. Titles with the same branch name appear together. Higher levels without a branch form the closing stage. Use Arrange branches to revise the map later.
+
+> PDF and PNG posters include titles, embedded covers, progress and suggestions. Notes and reading locators are omitted. Long image exports come in a ZIP archive.
+
+### 3. Prepare references within RIWAQ
+
+Open Reference manager under Reading roadmaps. Search by title, author or DOI and filter by reference type. Select items. Selections persist across searches while this screen stays open.
+
+![Prepare references within RIWAQ](https://riwaqelibrary.ae/guide/en/images/roadmap41-3.png)
+
+Choose APA, Chicago or MLA and expand Citations to see in-text references. Review the bibliography and download it as a Word document. The preview covers the first 40 selections. Downloads include the full selection.
+
+> No external account is needed. Check each record first. Enter names as Family, Given and separate authors with semicolons. The Word bibliography is formatted static text.
+
+### 4. Transfer records and review duplicates
+
+Export selected references from Reference manager or all available references from a roadmap. Supported exchange formats are RIS, BibTeX and CSL JSON. To import, choose a file under Import / export.
+
+![Transfer records and review duplicates](https://riwaqelibrary.ae/guide/en/images/roadmap41-4.png)
+
+Check the counts and expand the duplicate list before adding. RIWAQ compares DOI values when present. Both records in this example are duplicates. Close the dialog to leave the library unchanged.
+
+> Only supported catalog fields transfer. Attachments and private notes stay out. Keep lookup unchecked to avoid sending titles to external sources. This can pause automatic enrichment for the library.
