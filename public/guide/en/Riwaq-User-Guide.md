@@ -82,6 +82,8 @@ Gold outlines mark the controls used in each step. Screenshots show the English 
 
 - [Layouts and research analysis · Beta 45](#ch36)
 
+- [Seven home layouts · Beta 46](#ch37)
+
 <a id="ch1"></a>
 
 ## Getting started
@@ -1479,3 +1481,107 @@ With two or more eligible works, choose the draft action in Research brief and c
 Check author names, locations and bibliography in the preview. Add your own analysis, distinguishing your conclusions from quoted material. Run Citation review before export and save the project.
 
 > The preview uses page or section locators recorded on the cards. Verify them against the edition you used. RIWAQ cannot establish that a claim is true or that its sources are independent.
+
+<a id="ch37"></a>
+
+## Seven home layouts · Beta 46
+
+### 1. Start with a task
+
+When you first open the sample library, select Choose your layout in the welcome strip. Dismiss it with × to continue in Full mode.
+
+![Start with a task](https://riwaqelibrary.ae/guide/en/images/home46-1.png)
+
+If you already have a library, open the mode badge in the banner or use the Settings gear.
+
+> Switch whenever your task changes. Your books and sync account stay in place.
+
+### 2. Preview a layout
+
+Under Interface mode, choose a card or use the dropdown. Read the description and review the shortcuts.
+
+![Preview a layout](https://riwaqelibrary.ae/guide/en/images/home46-2.png)
+
+Select Apply mode before moving to a different card. Try Student for a study session and switch back to Full for collection management.
+
+> Each browser keeps its own preferences. You can use a different layout on your phone and computer.
+
+### 3. Full collection controls
+
+Choose a library above the banner. Select Reading to see books in progress, then Total items to show the whole collection.
+
+![Full collection controls](https://riwaqelibrary.ae/guide/en/images/home46-3.png)
+
+Enter a title or question and select Search. Turn on All libraries to widen the search. Open More for additional tools.
+
+> You can arrange the five navigation shortcuts. The Settings gear remains available.
+
+### 4. Young reader picks a book
+
+Tap a cover to open its card. For a surprise, tap the star to pick a random book from the current selection.
+
+![Young reader picks a book](https://riwaqelibrary.ae/guide/en/images/home46-4.png)
+
+Try Read or Listen. Move between pages with the arrows and return to My books to see the collection again.
+
+> My books stays available. This layout simplifies browsing without restricting content. Choose an appropriate library before handing over the device.
+
+### 5. Find a title in Simple mode
+
+Select Search to focus the search field. Type part of a title or an author’s name and select Search beside the field.
+
+![Find a title in Simple mode](https://riwaqelibrary.ae/guide/en/images/home46-5.png)
+
+Clear the search and choose Unread to start a new book. Choose Reading to resume one you started earlier.
+
+> Maintenance tools are hidden here. Switch to Full in Settings to reach them without importing your collection again.
+
+### 6. Older readers resume a book
+
+Choose Reading to list books in progress. Select a title to open its card.
+
+![Older readers resume a book](https://riwaqelibrary.ae/guide/en/images/home46-6.png)
+
+To find another book, choose Total items, then Search. Enter the words you remember from the title.
+
+> Large controls make each action easier to target. You can also adjust accessibility preferences in Settings.
+
+### 7. Student reading progress
+
+The bar counts items marked Read against the collection total. Here, 3 out of 8 items have been read.
+
+![Student reading progress](https://riwaqelibrary.ae/guide/en/images/home46-7.png)
+
+Use Reading roadmaps to plan a sequence, Smart shelves to group titles by criteria or Reading to pick up a book in progress.
+
+> Progress reflects the reading status. Opening a card alone does not mark a book as read.
+
+### 8. Researcher search scope
+
+The meter counts items classified as digital. Choose Search in and select a field such as author or title before entering your query.
+
+![Researcher search scope](https://riwaqelibrary.ae/guide/en/images/home46-8.png)
+
+Open Index and quotation notebook to review passages. Switch back to All fields to widen the search.
+
+> A digital classification does not guarantee that a file is attached or indexed. Check the original before citing a passage.
+
+### 9. Library manager location review
+
+The bar compares records with a location against the total. A full bar means every record has a location entry.
+
+![Library manager location review](https://riwaqelibrary.ae/guide/en/images/home46-9.png)
+
+Open Shelf inventory to check physical holdings, Interlibrary loans to track loans or Catalog quality to review records.
+
+> Verify the shelf against the recorded location before editing. Opening this layout leaves inventory records unchanged.
+
+### 10. Arrange and restore shortcuts
+
+In Settings choose a layout and open Arrange and hide shortcuts. Use the arrows to move a shortcut. Clear its checkbox to hide it.
+
+![Arrange and restore shortcuts](https://riwaqelibrary.ae/guide/en/images/home46-10.png)
+
+Keep at least one shortcut. Review the preview and select Apply mode. To restore the original order, choose Reset and apply the change.
+
+> Reset affects the selected layout’s shortcuts in this browser. It leaves library records and sync settings intact.

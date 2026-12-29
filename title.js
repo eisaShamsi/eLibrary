@@ -123,6 +123,7 @@ function draw(el, card, t) {
   const [, dark, light, accent] = palettes[card.palette];
   el.querySelector(".libraryName").textContent = libraryName(card, t);
   el.dataset.design = card.photo ? "photo" : card.theme;
+  el.toggleAttribute("data-original-palette", !!card.palette || !!card.rev);
   el.style.setProperty("--ink", dark);
   el.style.setProperty("--tint", light);
   el.style.setProperty("--highlight", accent);

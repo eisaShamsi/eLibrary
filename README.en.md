@@ -8,7 +8,7 @@ Keep separate libraries for home and work. Search both at once, link translation
 
 ## RIWAQ 2.0 beta · Version and build
 
-Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.45` identifies the forty-fifth beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
+Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.46` identifies the forty-sixth beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
 
 - Young reader shows up to four covers per page. Pick **My books**, **Read** or **Listen**, then tap a cover. The gear lets you return to the full interface. This layout does not enforce parental controls.
 
@@ -399,3 +399,9 @@ In Research workspace, use Parallel reading to view two PDFs in one section. Com
 ### Research analysis and interface modes in Beta 45
 
 Choose Research analysis in a workspace to search project quotations and locally indexed sources. Cross-language matches depend on the available concept dictionary. Check passages and positions before citing. Each brief uses one checked excerpt per work, up to 12 works. Student and Library manager join the existing five interface modes. Choose a task layout in Settings on this device. Modes do not confer permissions. [Illustrated guide](public/guide/en/Riwaq-User-Guide.md#ch36).
+
+### Seven home layouts in Beta 46
+
+Open the mode badge on your library banner or go to Settings and choose Interface mode. Preview a layout, open Arrange and hide shortcuts and select Apply mode. Each layout keeps its own order in this browser. Students see reading progress, researchers see the digital share and managers see location coverage. The star picks a book from the young reader’s current selection.
+
+[Illustrated walkthrough](https://riwaqelibrary.ae/guide/en/Riwaq-User-Guide.pdf?v=46#page=107)

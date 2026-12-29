@@ -348,7 +348,8 @@ const desk = studio({
   visible: () => visibleRows,
   stop: () => activeSearch?.abort(),
 });
-import { taskBar, experience, modeControls, bindMode, scopes } from "./experience.js";
+import {fillMeter} from "./home.js";
+import { setupHome, taskBar, experience, modeControls, bindMode, scopes } from "./experience.js";
 import { directory } from "./public-libraries.js";
 let scope = "";
 function changeMode() {
@@ -481,6 +482,7 @@ function render() {
  <button id="indexLibrary" hidden>${t("فهرسة المكتبة الحالية|Index current library")}</button>
  <button id="digitalAdd" class="primary">${icon("plus")}${t("إضافة رقمية|Add digital")}</button></section>
  <div id="info"></div><div id="results"></div><footer>${t("تُحفظ مكتبتك في هذا المتصفح. احتفظ بنسخة احتياطية دورية.|Stored in this browser. Back up regularly.")} · <a href="https://openlibrary.org/">Open Library</a> · <a href="https://www.safahat.org/books/">صفحات</a> · <a href="./guide/${t("|en/")}Riwaq-User-Guide.pdf" target="_blank" rel="noopener">${t("دليل المستخدم|User guide")}</a><button id="about">${t("حول التطبيق|About")}</button></footer>`;
+  setupHome(mode,t,demo,icon);
   installNavigation(t);
   showTitle(t);
   $("#everywhere").onclick = () => {
@@ -956,6 +958,7 @@ function show(keepPage = false, typing = false) {
   }
   const counts = [pool.length, 0, 0, 0];
   for (const b of pool) counts[3 - Number(b.status || 0)]++;
+  fillMeter(mode,pool,counts,t);
   document
     .querySelectorAll("[data-tab]")
     .forEach(

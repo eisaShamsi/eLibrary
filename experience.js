@@ -1,3 +1,4 @@
+import { chooser, arrangeHome } from "./home.js";
 import "./experience.css";
 import { accessPanel } from "./access.js";
 const modes = {
@@ -26,9 +27,11 @@ const modes = {
 };
 const tasks = {
   standard: [
-    "اكتشف|Discover",
-    "إضافة مقتنى|Add item",
     "كل مكتباتي|All libraries",
+    "اكتشف|Discover",
+    "مكتبات الإمارات|UAE libraries",
+    "معرض الكتاب|Book fair",
+    "المزيد|More",
   ],
   junior: ["كتبي|My books", "أقرأ|Read", "أستمع|Listen"],
   simple: ["بحث|Search", "قيد القراءة|Reading", "غير مقروء|Unread"],
@@ -49,6 +52,9 @@ const tasks = {
     "جودة الفهرس|Catalog quality",
   ],
 };
+export function setupHome(mode, t, demo, icon) {
+  arrangeHome(mode, t, modes, tasks, demo, icon);
+}
 export function taskBar(mode, t) {
   const actions = {
     student: ["roadmaps", "smartDesk", 2],
@@ -81,7 +87,7 @@ export function experience() {
 }
 export function modeControls(t) {
   return `<fieldset class="ownership experience"><legend>${t("مستوى الواجهة · هذا الجهاز|Interface mode · This device")}</legend>
- <select id="interfaceMode" aria-label="${t("مستوى الواجهة|Interface mode")}">${Object.entries(
+ <div id="modeCards"></div><select id="interfaceMode" aria-label="${t("مستوى الواجهة|Interface mode")}">${Object.entries(
    modes,
  )
    .map(
@@ -89,25 +95,20 @@ export function modeControls(t) {
        `<option value="${id}" ${id === experience() ? "selected" : ""}>${t(label)}</option>`,
    )
    .join("")}</select>
- <small role="status"></small><div id="taskPreview"></div><button type="button" id="useMode" class="primary">${t("تطبيق الواجهة|Apply mode")}</button></fieldset>`;
+ <small role="status"></small><div id="taskPreview" aria-live="polite"></div><details id="shortcuts"><summary>${t("ترتيب الاختصارات وإخفاؤها|Arrange and hide shortcuts")}</summary><div id="shortcutList"></div><button type="button" id="shortcutReset">${t("إعادة ضبط|Reset")}</button></details><button type="button" id="useMode" class="primary">${t("تطبيق الواجهة|Apply mode")}</button></fieldset>`;
 }
 export function bindMode(panel, t, change) {
   accessPanel(panel, t);
   const pick = panel.querySelector("#interfaceMode"),
     button = panel.querySelector("#useMode");
+  const layout = chooser(panel, t, modes, tasks);
   pick.onchange = () => {
     pick.nextElementSibling.textContent = t(modes[pick.value][1]);
-    panel.querySelector("#taskPreview").replaceChildren(
-      ...tasks[pick.value].map((label) => {
-        const chip = document.createElement("span");
-        chip.textContent = t(label);
-        return chip;
-      }),
-    );
-    button.disabled = pick.value === experience();
+    layout.show(pick.value);
   };
   pick.onchange();
   button.onclick = () => {
+    layout.save();
     localStorage.setItem(key, pick.value);
     panel.closest("dialog").close();
     change();

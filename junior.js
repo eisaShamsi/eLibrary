@@ -21,7 +21,7 @@ const icons = [
   '<path d="M6 23V19a15 15 0 1 1 30 0v4" fill="none" stroke-width="4"/><rect fill="#ffc562" x="2" y="19" width="11" height="17" rx="5"/><rect fill="#ffc562" x="29" y="19" width="11" height="17" rx="5"/>',
 ];
 export function juniorHeader(t) {
-  return `<div class="juniorWelcome">${cat}<strong>${t("اختر كتاباً|Choose a book")}</strong></div>
+  return `<div class="juniorWelcome">${cat}<strong>${t("اختر كتاباً|Choose a book")}</strong><button id="storyStar" type="button" aria-label="${t("اختر لي كتابًا|Pick a book for me")}"><span aria-hidden="true">★</span></button></div>
  <div class="readingChoices">${[
    ["", "كتبي|My books"],
    ["digital", "أقرأ|Read"],
@@ -34,6 +34,12 @@ export function juniorHeader(t) {
    .join("")}</div>`;
 }
 export function youngShelf(el, rows, t, open, safeCover) {
+  const surprise = document.getElementById("storyStar");
+  surprise.disabled = !rows.length;
+  surprise.title = surprise.getAttribute("aria-label");
+  surprise.onclick = () => {
+    if (rows.length) open(rows[Math.floor(Math.random() * rows.length)]);
+  };
   let start = 0;
   function draw() {
     el.replaceChildren();
