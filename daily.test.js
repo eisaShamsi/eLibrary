@@ -43,7 +43,14 @@ try {
   const cards = () => p.locator("#results .card").allTextContents();
   await p.waitForSelector("#results .card");
   const before = await cards();
-  await p.click("#daily summary");
+  await p.evaluate(() => {
+    document.querySelector("#daily summary").click();
+    const input = document.querySelector("#daily [name=topic]");
+    input.value = "Gatsby";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await p.waitForSelector(".dailyPick button");
+  assert.equal(await p.inputValue("#daily [name=topic]"), "Gatsby");
   const save = () => p.click("#daily .primary");
   await p.fill("#daily [name=topic]", "Gatsby");
   await p.fill("#daily [name=daily]", "30");

@@ -151,7 +151,14 @@ export function mountDaily({ id, t, books, normalize, open, esc, status }) {
     message.textContent = "";
     if (host.open) draw();
   }
-  host.ontoggle = refresh;
+  // The toggle event can run after typing starts. Read saved values before
+  // the summary opens, and only render suggestions in the delayed callback.
+  host.querySelector("summary").addEventListener("click", () => {
+    if (!host.open) refresh();
+  });
+  host.ontoggle = () => {
+    if (host.open) draw();
+  };
   form.onsubmit = (e) => {
     e.preventDefault();
     if (
