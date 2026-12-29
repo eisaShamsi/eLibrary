@@ -1600,6 +1600,14 @@
     "Move up": "เลื่อนขึ้น",
     "Move down": "เลื่อนลง",
     "Add": "เพิ่ม",
-    "Save": "บันทึก"
+    "Save": "บันทึก",
+    "Smart planning": "การวางแผนอัจฉริยะ",
+    "Introduction": "บทนำ",
+    "Applications": "การประยุกต์",
+    "Specialist studies": "การศึกษาเฉพาะทาง",
+    "Possible gaps": "ช่องว่างที่อาจมี",
+    "Encrypted roadmap backup": "สำรองแผนแบบเข้ารหัส",
+    "Check file and password": "ตรวจสอบไฟล์และรหัสผ่าน",
+    "Reading roadmaps and notes · add copies only": "แผนการอ่านและบันทึก · เพิ่มเฉพาะสำเนา"
   }
 }

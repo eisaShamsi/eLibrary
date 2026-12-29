@@ -12,6 +12,8 @@ const labels = {
   ...deskScopes,
   identities:
     "الهويات المعتمدة · إضافة الناقص فقط، فك الربط محلي|Confirmed identities · additions only, unlink locally",
+  roadmaps:
+    "مسارات القراءة والملاحظات · إضافة نسخ فقط|Reading roadmaps and notes · add copies only",
   quotes:
     "دفتر الاقتباسات · السحابة وملف المزامنة، إضافات فقط دون الفهرس|Quotation notebook · cloud and sync file, additions only, no index",
   ...shelfLabels,
@@ -54,6 +56,7 @@ const keys = Object.keys(labels);
 const fields = keys.filter(
   (k) =>
     k !== "identities" &&
+    k !== "roadmaps" &&
     k !== "quotes" &&
     k !== "books" &&
     k !== "card" &&
@@ -209,5 +212,8 @@ export function optionsPanel(el, t, reconfigure) {
 export const syncKeys = () =>
   [...selected].filter(
     (k) =>
-      k !== "identities" && k !== "quotes" && !Object.hasOwn(deskScopes, k),
+      k !== "identities" &&
+      k !== "roadmaps" &&
+      k !== "quotes" &&
+      !Object.hasOwn(deskScopes, k),
   );

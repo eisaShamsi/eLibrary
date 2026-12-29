@@ -58,6 +58,9 @@ export function cloudStorage(db, merge, t) {
         "تعذّرت المزامنة. تحقق من الأذونات والملف والمساحة ثم أعد المحاولة.|Sync failed. Check permissions, file and space, then retry.",
       );
   }
+  window.addEventListener("roadmaps-edited", () => {
+    if (enabled("roadmaps")) changed();
+  });
   window.addEventListener("quotes-edited", () => {
     if (enabled("quotes")) changed();
   });
@@ -69,6 +72,9 @@ export function cloudStorage(db, merge, t) {
       ? await (
           await import("./identity-store.js")
         ).snapshotLinks(await db.copies.toArray())
+      : undefined;
+    const roadmaps = enabled("roadmaps")
+      ? await (await import("./roadmap-store.js")).planSnapshot()
       : undefined;
     const quotes = enabled("quotes")
       ? await (await import("./quotation-store.js")).quoteSnapshot()
@@ -96,6 +102,7 @@ export function cloudStorage(db, merge, t) {
                 ? (await db.cards.toArray()).filter((c) => c.id !== 1)
                 : undefined,
               identities: enabled("identities") ? identities : undefined,
+              roadmaps: enabled("roadmaps") ? roadmaps : undefined,
               quotes: enabled("quotes") ? quotes : undefined,
               preferences: snapshotSettings(),
               desk: await deskSnapshot(db, enabled),
@@ -114,6 +121,9 @@ export function cloudStorage(db, merge, t) {
     const data = JSON.parse(await file.text());
     if (data?.format !== "eLibrary-1" || !Array.isArray(data.rows))
       throw Error("Invalid snapshot");
+    const plans = enabled("roadmaps") && data.roadmaps
+      ? (await import("./roadmap-store.js")).validatePlans(data.roadmaps)
+      : null;
     const linkData =
       enabled("identities") && data.identities
         ? (await import("./identity-store.js")).validateLinks(data.identities)
@@ -127,6 +137,14 @@ export function cloudStorage(db, merge, t) {
       data.desk,
       data.device,
     );
+    if (plans && enabled("roadmaps") && check()) {
+      const { mergePlans } = await import("./roadmap-store.js");
+      const count = await mergePlans(plans, () => enabled("roadmaps") && check());
+      if (count) {
+        applied.length += count;
+        changed();
+      }
+    }
     if (enabled("quotes") && data.quotes && check()) {
       const { mergeQuotes } = await import("./quotation-store.js");
       const count = await mergeQuotes(

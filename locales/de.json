@@ -1600,6 +1600,14 @@
     "Move up": "Nach oben",
     "Move down": "Nach unten",
     "Add": "Hinzufügen",
-    "Save": "Speichern"
+    "Save": "Speichern",
+    "Smart planning": "Intelligente Planung",
+    "Introduction": "Einführung",
+    "Applications": "Anwendungen",
+    "Specialist studies": "Fachstudien",
+    "Possible gaps": "Mögliche Lücken",
+    "Encrypted roadmap backup": "Verschlüsselte Sicherung der Lesepläne",
+    "Check file and password": "Datei und Passwort prüfen",
+    "Reading roadmaps and notes · add copies only": "Lesepläne und Notizen · nur Kopien hinzufügen"
   }
 }

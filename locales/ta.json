@@ -1600,6 +1600,14 @@
     "Move up": "மேலே நகர்த்து",
     "Move down": "கீழே நகர்த்து",
     "Add": "சேர்",
-    "Save": "சேமி"
+    "Save": "சேமி",
+    "Smart planning": "திறன் திட்டமிடல்",
+    "Introduction": "அறிமுகம்",
+    "Applications": "பயன்பாடுகள்",
+    "Specialist studies": "சிறப்பு ஆய்வுகள்",
+    "Possible gaps": "சாத்தியமான குறைபாடுகள்",
+    "Encrypted roadmap backup": "மறையாக்கப்பட்ட திட்டக் காப்பு",
+    "Check file and password": "கோப்பையும் கடவுச்சொல்லையும் சரிபார்க்கவும்",
+    "Reading roadmaps and notes · add copies only": "வாசிப்புத் திட்டங்கள் மற்றும் குறிப்புகள் · நகல்களை மட்டும் சேர்"
   }
 }

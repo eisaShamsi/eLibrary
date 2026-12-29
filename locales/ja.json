@@ -1600,6 +1600,14 @@
     "Move up": "上へ移動",
     "Move down": "下へ移動",
     "Add": "追加",
-    "Save": "保存"
+    "Save": "保存",
+    "Smart planning": "スマートプランニング",
+    "Introduction": "入門",
+    "Applications": "応用",
+    "Specialist studies": "専門研究",
+    "Possible gaps": "不足の可能性",
+    "Encrypted roadmap backup": "読書計画の暗号化バックアップ",
+    "Check file and password": "ファイルとパスワードを確認してください",
+    "Reading roadmaps and notes · add copies only": "読書計画とメモ・コピーの追加のみ"
   }
 }

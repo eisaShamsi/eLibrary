@@ -1600,6 +1600,14 @@
     "Move up": "Itaas",
     "Move down": "Ibaba",
     "Add": "Idagdag",
-    "Save": "I-save"
+    "Save": "I-save",
+    "Smart planning": "Matalinong pagpaplano",
+    "Introduction": "Panimula",
+    "Applications": "Mga aplikasyon",
+    "Specialist studies": "Dalubhasang pag-aaral",
+    "Possible gaps": "Mga posibleng kakulangan",
+    "Encrypted roadmap backup": "Naka-encrypt na backup ng mga plano",
+    "Check file and password": "Suriin ang file at password",
+    "Reading roadmaps and notes · add copies only": "Mga plano at tala · magdagdag lamang ng kopya"
   }
 }

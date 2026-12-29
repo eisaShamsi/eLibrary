@@ -8,7 +8,7 @@ Keep separate libraries for home and work. Search both at once, link translation
 
 ## RIWAQ 2.0 beta · Version and build
 
-Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.36` identifies the thirty-sixth beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
+Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.37` identifies the thirty-seventh beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
 
 - Young reader shows up to four covers per page. Pick **My books**, **Read** or **Listen**, then tap a cover. The gear lets you return to the full interface. This layout does not enforce parental controls.
 
@@ -346,4 +346,10 @@ Each library has one local text draft without photos, extra encryption or sync. 
 
 Open More → Reading roadmaps → New in the active library. Choose Reading, Article, Research paper or Book. Use topic keywords to find candidates across title, author, series, contents, publisher and ISBN. A match is a lead to review, not evidence. Choose sources yourself, or attach a saved copy from its card. Move steps with the arrows, mark them done and open the next available copy. Create a copy preserves order and saved notes but starts progress over.
 
-Save a chapter, page range and research note for each step before moving on. TXT includes notes. RIS exports the available references and page notes in order. Check editions and missing fields before citing. Plans are local to this browser and site, outside library backups and sync. Clearing site data removes them. Exports are unencrypted reading copies, not restorable plan backups. Removing a step or deleting a plan never deletes a holding.
+Save a chapter, page range and research note for each step before moving on. TXT includes notes. RIS exports the available references and page notes in order. Check editions and missing fields before citing. Plans are local by default. See Beta 37 for encrypted backup and optional sync. Clearing site data removes them. Exports are unencrypted reading copies, not restorable plan backups. Removing a step or deleting a plan never deletes a holding.
+
+### Smart planning in Beta 37
+
+Open a reading roadmap and choose Smart planning. Review the topic and run the local search. Concept families, catalog fields, title cues and available indexed passages inform a three-stage outline. Levels and gaps are estimates. Check OCR against the source. Select books, refine the chapter headings and assignments, and create a separate plan or download draft APA, Chicago or MLA book references. Only the optional Open Library search sends the edited query to that service. Its suggestions exclude obvious title and ISBN duplicates.
+
+Encrypted roadmap backup covers plans and notes across all libraries. Keep the password. Restore adds distinct plans without replacing existing ones. Optional roadmap sync shares snapshots including notes through the chosen provider or sync file without additional file encryption. Changes appear as separate copies, deletions stay local and matching copy and library IDs are required. Books, local indexes and generated excerpts are not included in this scope. Keep a separate library backup.

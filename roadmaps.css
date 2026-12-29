@@ -70,3 +70,23 @@
   outline: 2px solid currentColor;
   outline-offset: 2px;
 }
+#rmOutput {
+  display: grid;
+  gap: 0.8rem;
+  min-width: 0;
+}
+#rm .rmEvidence > label:first-child {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: bold;
+}
+#rm .rmEvidence blockquote {
+  margin: 0;
+  padding: 0.7rem;
+  border-inline-start: 3px solid #c29245;
+  background: #739d8820;
+}
+#rm [hidden] {
+  display: none !important;
+}

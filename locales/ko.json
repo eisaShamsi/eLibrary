@@ -1600,6 +1600,14 @@
     "Move up": "위로 이동",
     "Move down": "아래로 이동",
     "Add": "추가",
-    "Save": "저장"
+    "Save": "저장",
+    "Smart planning": "스마트 계획",
+    "Introduction": "입문",
+    "Applications": "응용",
+    "Specialist studies": "전문 연구",
+    "Possible gaps": "부족할 수 있는 분야",
+    "Encrypted roadmap backup": "독서 계획 암호화 백업",
+    "Check file and password": "파일과 비밀번호를 확인하세요",
+    "Reading roadmaps and notes · add copies only": "독서 계획 및 메모 · 사본만 추가"
   }
 }

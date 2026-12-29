@@ -1600,6 +1600,14 @@
     "Move up": "Вверх",
     "Move down": "Вниз",
     "Add": "Добавить",
-    "Save": "Сохранить"
+    "Save": "Сохранить",
+    "Smart planning": "Умное планирование",
+    "Introduction": "Введение",
+    "Applications": "Применение",
+    "Specialist studies": "Специальные исследования",
+    "Possible gaps": "Возможные пробелы",
+    "Encrypted roadmap backup": "Зашифрованная копия планов",
+    "Check file and password": "Проверьте файл и пароль",
+    "Reading roadmaps and notes · add copies only": "Планы чтения и заметки · только добавление копий"
   }
 }

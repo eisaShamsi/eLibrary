@@ -1,11 +1,9 @@
-import Dexie from "dexie";
+import { list, addPlan, update } from "./roadmap-store.js";
+import { enabled } from "./sync-options.js";
 import { catalogKey } from "./script-search.js";
 import "./roadmaps.css";
 
 // Roadmaps reference stable copy IDs. No writes or migrations in the library DB.
-const storage = new Dexie("riwaq-roadmaps");
-storage.version(1).stores({ plans: "id, library" });
-const list = (library) => storage.plans.where({ library }).toArray();
 const heading = "مسارات القراءة|Reading roadmaps";
 const kinds = [
   "القراءة|Reading",
@@ -31,18 +29,6 @@ function create(library, name, kind = 0, topic = "", items = []) {
     id: crypto.randomUUID(),
     version: 1,
   };
-}
-async function update(plan, change) {
-  return storage.transaction("rw", storage.plans, async () => {
-    const latest = await storage.plans.get(plan.id);
-    if (latest?.version !== plan.version || latest.library !== plan.library)
-      throw Error("Stale roadmap");
-    if (!change) return storage.plans.delete(plan.id);
-    change(latest);
-    latest.version++;
-    await storage.plans.put(latest);
-    return latest;
-  });
 }
 function el(parent, tag, text, props = {}) {
   const node = document.createElement(tag);
@@ -91,7 +77,15 @@ export function linkRoadmap({ book, library, t, fail }) {
     root.append(body);
     try {
       const plans = await list(library);
-      el(body, "small", t(local));
+      el(
+        body,
+        "small",
+        t(
+          enabled("roadmaps")
+            ? "مسارات القراءة والملاحظات · إضافة نسخ فقط|Reading roadmaps and notes · add copies only"
+            : local,
+        ),
+      );
       const pick = input(body, heading, "", "select");
       pick.setAttribute("aria-label", t(heading));
       el(pick, "option", "+ " + t("جديد|New"), { value: "" });
@@ -112,9 +106,7 @@ export function linkRoadmap({ book, library, t, fail }) {
           if (plan) await update(plan, (p) => p.items.push(item));
           else {
             if (!name.value.trim()) return name.focus();
-            await storage.plans.add(
-              create(library, name.value.trim(), 0, "", [item]),
-            );
+            await addPlan(create(library, name.value.trim(), 0, "", [item]));
           }
           body.replaceChildren(status);
           status.textContent = "✓ " + (plan?.name || name.value.trim());
@@ -191,7 +183,17 @@ export function roadmaps({
   function start() {
     panel(heading, '<div id="rm"></div>');
     const root = document.querySelector("#rm");
-    el(root, "small", label + " · " + t(local));
+    el(
+      root,
+      "small",
+      label +
+        " · " +
+        t(
+          enabled("roadmaps")
+            ? "مسارات القراءة والملاحظات · إضافة نسخ فقط|Reading roadmaps and notes · add copies only"
+            : local,
+        ),
+    );
     return root;
   }
   const progress = (p) =>
@@ -203,6 +205,15 @@ export function roadmaps({
   async function home() {
     const root = start();
     button(root, "＋ " + t("جديد|New"), () => setup(), "newRoadmap");
+    button(
+      root,
+      t("نسخة مشفّرة للمسارات|Encrypted roadmap backup"),
+      async () => {
+        const { backup } = await import("./planning.js");
+        backup({ root: start(), t, el, button, input, home });
+      },
+      "rmBackup",
+    );
     const plans = await list(library);
     for (const plan of plans)
       button(
@@ -238,7 +249,7 @@ export function roadmaps({
             ...args,
             plan?.items.map((i) => ({ ...i, done: false })),
           );
-          await storage.plans.add(next);
+          await addPlan(next);
           show(next);
         } else
           show(
@@ -279,6 +290,26 @@ export function roadmaps({
       t("إنشاء نسخة|Create a copy"),
       () => setup(plan, true),
       "rmCopy",
+    );
+    button(
+      nav,
+      t("تخطيط ذكي|Smart planning"),
+      async () => {
+        const { planner } = await import("./planning.js");
+        planner({
+          root: start(),
+          t,
+          el,
+          button,
+          input,
+          books,
+          plan,
+          entry,
+          show,
+          download,
+        });
+      },
+      "rmSmart",
     );
     el(header, "h3", plan.name, { dir: "auto" });
     el(header, "small", t(kinds[plan.kind]) + " · " + topic);

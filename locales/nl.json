@@ -1600,6 +1600,14 @@
     "Move up": "Omhoog",
     "Move down": "Omlaag",
     "Add": "Toevoegen",
-    "Save": "Opslaan"
+    "Save": "Opslaan",
+    "Smart planning": "Slim plannen",
+    "Introduction": "Inleiding",
+    "Applications": "Toepassingen",
+    "Specialist studies": "Specialistische studies",
+    "Possible gaps": "Mogelijke hiaten",
+    "Encrypted roadmap backup": "Versleutelde back-up van leesroutes",
+    "Check file and password": "Controleer bestand en wachtwoord",
+    "Reading roadmaps and notes · add copies only": "Leesroutes en notities · alleen kopieën toevoegen"
   }
 }

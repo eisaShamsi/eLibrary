@@ -1600,6 +1600,14 @@
     "Move up": "Yukarı taşı",
     "Move down": "Aşağı taşı",
     "Add": "Ekle",
-    "Save": "Kaydet"
+    "Save": "Kaydet",
+    "Smart planning": "Akıllı planlama",
+    "Introduction": "Giriş",
+    "Applications": "Uygulamalar",
+    "Specialist studies": "Uzmanlık çalışmaları",
+    "Possible gaps": "Olası eksikler",
+    "Encrypted roadmap backup": "Şifreli plan yedeği",
+    "Check file and password": "Dosya ve parolayı kontrol edin",
+    "Reading roadmaps and notes · add copies only": "Okuma planları ve notlar · yalnızca kopya ekle"
   }
 }
