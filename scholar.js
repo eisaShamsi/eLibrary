@@ -1,3 +1,4 @@
+import { desk, navigatorPanel, organize } from "./research-workspace.js";
 import { liveDraft, insertSource } from "./manuscript.js";
 import { reader } from "./paper-reader.js";
 import { vault } from "./project-vault.js";
@@ -108,6 +109,7 @@ function download(blob, name) {
   setTimeout(() => URL.revokeObjectURL(a.href), 30000);
 }
 export async function scholar({
+  workspace = false,
   root,
   t,
   el,
@@ -123,6 +125,8 @@ export async function scholar({
   if (!root.isConnected) return;
   root.id = "rm";
   root.classList.add("scholar");
+  if (workspace) root.classList.add("workspace");
+  let active, navigator;
   let ci = 0,
     si = 0,
     dirty = false,
@@ -130,11 +134,18 @@ export async function scholar({
   data.name = plan.name;
   data.topic = plan.topic;
   const title = el(root, "section", null, { id: "scHead" });
-  el(title, "h3", t(assistant));
+  el(
+    title,
+    "h3",
+    workspace
+      ? t("مساحة البحث|Research workspace") + " · " + plan.name
+      : t(assistant),
+  );
   el(
     title,
     "small",
-    plan.name + " · " + t("على هذا الجهاز فقط|On this device only"),
+    (workspace ? "" : plan.name + " · ") +
+      t("على هذا الجهاز فقط|On this device only"),
   );
   const bar = el(title, "div", null, { className: "rmRow" });
   const status = el(title, "small", "", { role: "status" });
@@ -180,6 +191,7 @@ export async function scholar({
   observer.observe(dialog, { childList: true });
   function changed() {
     updatePaper();
+    navigator?.refresh();
     dirty = true;
     status.textContent = "● " + t(draft);
     report.replaceChildren();
@@ -219,6 +231,7 @@ export async function scholar({
       const jump = (i, j, k) => {
         ci = i;
         si = j;
+        active = data.chapters[i].sections[j].cards[k];
         render();
         const node = area.querySelectorAll(".scCard")[k] || area;
         node.scrollIntoView({ block: "center" });
@@ -263,11 +276,44 @@ export async function scholar({
     download,
   });
   button(bar, "Word ↓", () => renderReport(true), "scWord");
+  if (workspace)
+    navigator = navigatorPanel({
+      root,
+      data,
+      books,
+      t,
+      el,
+      button,
+      go({ i, j, k, offset }) {
+        const section = data.chapters[i].sections[j];
+        if (ci !== i || si !== j) {
+          ci = i;
+          si = j;
+          active = section.cards[k];
+          render();
+        } else if (k != null) {
+          const picker = area.querySelector("#wsPick");
+          picker.selectedIndex = k;
+          picker.onchange();
+        }
+        navigator.close();
+        const node =
+          offset != null
+            ? area.querySelector("#scText")
+            : area.querySelector(".scCard:not([hidden]) textarea");
+        if (node) {
+          node.focus();
+          if (offset != null) node.setSelectionRange(offset, offset);
+          node.scrollIntoView({ block: "center" });
+        }
+      },
+    });
   const area = el(root, "div", null, { id: "scArea" }),
     report = el(root, "div", null, { id: "scReport" });
   const row = (p) => el(p, "div", null, { className: "rmRow" });
   const updatePaper = liveDraft({
     root: title,
+    navigator,
     el,
     button,
     t,
@@ -385,6 +431,7 @@ export async function scholar({
     });
     function add(card) {
       s.cards.push(card);
+      active = card;
       changed();
       render();
       area
@@ -570,6 +617,7 @@ export async function scholar({
         c.checked = checked.checked;
         changed();
       };
+      if (workspace) organize({ box, card: c, input, el, button, changed, t });
       button(box, t("إزالة|Remove"), () => {
         if (confirm(t("إزالة|Remove") + "?")) {
           s.cards.splice(s.cards.indexOf(c), 1);
@@ -578,6 +626,18 @@ export async function scholar({
         }
       });
     }
+    if (workspace)
+      desk({
+        area,
+        el,
+        button,
+        input,
+        t,
+        s,
+        books,
+        active,
+        choose: (c) => (active = c),
+      });
   }
   select(title, "المراجع|References", styles, data.style, (i) => {
     data.style = i;

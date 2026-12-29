@@ -395,25 +395,29 @@ export function roadmaps({
       },
       "rmSmart",
     );
-    button(
-      nav,
-      t("الباحث العلمي الشخصي|Personal research assistant"),
-      async () => {
-        const { scholar } = await import("./scholar.js");
-        scholar({
-          root: start(),
-          t,
-          el,
-          button,
-          input,
-          books,
-          plan,
-          show,
-          fail,
-        });
-      },
-      "rmScholar",
-    );
+    for (const workspace of [true, false])
+      button(
+        nav,
+        workspace
+          ? t("مساحة البحث|Research workspace")
+          : t("الباحث العلمي الشخصي|Personal research assistant"),
+        async () => {
+          const { scholar } = await import("./scholar.js");
+          await scholar({
+            workspace,
+            root: start(),
+            t,
+            el,
+            button,
+            input,
+            books,
+            plan,
+            show,
+            fail,
+          });
+        },
+        workspace ? "rmWorkspace" : "rmScholar",
+      );
     el(header, "h3", plan.name, { dir: "auto" });
     el(header, "small", t(kinds[plan.kind]) + " · " + topic);
     el(header, "strong", t("التقدم|Progress") + " " + progress(plan));

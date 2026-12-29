@@ -22,6 +22,11 @@ export function manager({
   button(filters, "↩ " + t("مسارات القراءة|Reading roadmaps"), home);
   el(filters, "h3", t("إدارة المراجع|Reference manager"));
   const tools = el(filters, "div", null, { id: "academicTools" });
+  el(tools, "a", t("إضافة المتصفح|Browser extension") + " · Chrome / Edge ↓", {
+    href: new URL("./riwaq-clipper.zip", document.baseURI).href,
+    download: "riwaq-clipper.zip",
+    id: "clipperZip",
+  });
   sourceTools({ books, el, input, t, button, openCopy }, tools);
   const collection = "مجموعة مراجع|Reference collection";
   const folderLabel = t(collection);

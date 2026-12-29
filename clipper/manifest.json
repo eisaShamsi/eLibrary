@@ -1,0 +1,9 @@
+{
+  "manifest_version": 3,
+  "name": "RIWAQ · رِواق",
+  "version": "2.0.43",
+  "permissions": ["activeTab", "scripting"],
+  "optional_host_permissions": ["https://riwaqelibrary.ae/*"],
+  "action": { "default_popup": "popup.html", "default_title": "RIWAQ · رِواق" },
+  "background": { "service_worker": "worker.js" }
+}

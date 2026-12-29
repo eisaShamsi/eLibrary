@@ -1662,6 +1662,11 @@
     "Academic writing": "การเขียนเชิงวิชาการ",
     "Highlight and annotate": "เน้นและใส่คำอธิบาย",
     "Reference collection": "ชุดเอกสารอ้างอิง",
-    "Insert citation": "แทรกการอ้างอิง"
+    "Insert citation": "แทรกการอ้างอิง",
+    "Citation review": "ตรวจสอบการอ้างอิง",
+    "Browser extension": "ส่วนขยายเบราว์เซอร์",
+    "Folder": "โฟลเดอร์",
+    "Subfolder": "โฟลเดอร์ย่อย",
+    "Research workspace": "พื้นที่วิจัย"
   }
 }

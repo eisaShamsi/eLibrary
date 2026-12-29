@@ -1,0 +1,184 @@
+dialog:has(#rm.workspace) {
+  width: min(1520px, 97vw);
+  max-width: 97vw;
+  padding: clamp(0.65rem, 2vw, 1.4rem);
+}
+#rm.workspace [hidden] {
+  display: none !important;
+}
+#rm.workspace #scHead {
+  border: none;
+  padding: 0;
+}
+#rm.workspace #scHead h3 {
+  color: inherit;
+  font-size: 1.3rem;
+}
+#rm.workspace #scHead > .rmRow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(9.5rem, 100%), 1fr));
+}
+#rm.workspace #scHead > .rmRow button,
+#rm.workspace #wsPanel button {
+  justify-content: center;
+}
+#rm.workspace #scSave,
+#rm #rmWorkspace,
+#rm #wsPanel [aria-pressed="true"] {
+  background: #10504b;
+  color: white;
+}
+#rm.workspace #scArea {
+  grid-template-areas: "reader" "notes" "draft" "search";
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+#rm.workspace #scOutline {
+  grid-area: draft;
+}
+#rm.workspace #scSearch {
+  grid-area: search;
+}
+#rm.workspace #wsReader {
+  grid-area: reader;
+}
+#rm.workspace #wsNotes {
+  grid-area: notes;
+}
+#rm.workspace #scText {
+  line-height: 1.95;
+  min-height: 18rem;
+  padding: 1rem;
+}
+#rm.workspace #scOutline .rmRow label {
+  flex-basis: 100%;
+}
+#rm.workspace #scOutline .rmRow button {
+  flex-basis: 0;
+  justify-content: center;
+  padding: 0.42rem;
+}
+#rm.workspace .scCard {
+  padding: 0;
+  border: none;
+}
+#rm.workspace .scCard strong {
+  font: inherit;
+  font-weight: 700;
+  color: inherit;
+  letter-spacing: normal;
+}
+#rm.workspace .wsTools,
+#wsView {
+  display: grid;
+  gap: 0.6rem;
+}
+#rm.workspace .wsColors {
+  display: grid;
+  gap: 0.35rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#rm.workspace .wsColors button {
+  font-size: 0.87rem;
+  padding: 0.3rem 0.45rem;
+}
+#rm.workspace .wsColors button:before {
+  content: "";
+  background: var(--dot);
+  border-radius: 50%;
+  height: 0.8rem;
+  flex: 0 0 0.8rem;
+  border: 1px solid #3333;
+}
+#rm.workspace .wsColors button[aria-pressed="true"] {
+  background: var(--dot);
+  color: #163b36;
+  font-weight: bold;
+  box-shadow: inset 0 0 0 2px #164e49;
+}
+.workspace .paperText mark {
+  background: var(--tint);
+}
+.workspace .scCard label:has(textarea) {
+  border-inline-start: 5px solid var(--tint);
+  padding-inline-start: 0.6rem;
+}
+#rm.workspace #wsPanel {
+  background: #71a49112;
+  padding: 0.65rem;
+}
+#wsView {
+  max-height: 58vh;
+  overflow: auto;
+}
+#wsView details {
+  border-inline-start: 2px solid #c9a462;
+  padding-inline-start: 1rem;
+}
+#rm .wsIssue {
+  display: grid;
+  gap: 0.45rem;
+  text-align: start;
+  border-inline-start: 4px solid #cb8d35;
+}
+.wsIssue b {
+  font-size: 0.87em;
+}
+.wsLink {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr 1fr;
+  gap: 1.2rem;
+  align-items: center;
+  text-align: center;
+}
+.wsLink:not(.wsHeader) {
+  background: linear-gradient(#73a698, #73a698) center/90% 2px no-repeat;
+}
+#rm .wsLink button {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.75rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#rm .wsLink button:nth-child(2) {
+  background: var(--tint);
+  color: #143d38;
+}
+#rm .wsLink span {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+@media (min-width: 1020px) {
+  #rm.workspace #scArea {
+    grid-template-areas: "reader notes draft" "search search search";
+    grid-template-columns: 1.18fr 1fr 1fr;
+  }
+  #rm.workspace #scArea > section:not(#scSearch) {
+    max-height: 79vh;
+    overflow: auto;
+    align-content: start;
+  }
+  #rm.workspace #scHead {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+  }
+  #rm.workspace #scHead > :is(.rmRow, #liveDraft) {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 650px) {
+  #rm.workspace .wsHeader {
+    display: none;
+  }
+  .wsLink {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.85rem;
+    padding: 0.55rem;
+  }
+  .wsLink:not(.wsHeader) {
+    background: linear-gradient(#73a698, #73a698) center/2px 90% no-repeat;
+  }
+}

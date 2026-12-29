@@ -8,7 +8,7 @@ Keep separate libraries for home and work. Search both at once, link translation
 
 ## RIWAQ 2.0 beta · Version and build
 
-Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.42` identifies the forty-second beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
+Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.43` identifies the forty-third beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
 
 - Young reader shows up to four covers per page. Pick **My books**, **Read** or **Listen**, then tap a cover. The gear lets you return to the full interface. This layout does not enforce parental controls.
 
@@ -385,3 +385,9 @@ Reference manager runs locally without an external account. Select across search
 Open More → Reading roadmaps → Reference manager. Save selected sources as a collection. Optional online lookup sends the entered identifier to Crossref, Open Library or Europe PMC. Saved HTML files are parsed locally for metadata. Review before saving. Merge creates a new record from selected fields while keeping the originals and their attachments.
 
 Open a collection and enter Personal research assistant. Select text from a PDF page and add a comment to the card. Insert citations as you write. Academic writing previews written sections and the cited bibliography. IEEE and Nature join the three existing CSL styles. The Word button in this preview exports static text without private card notes. The evidence report includes notes. Save the project and keep an encrypted backup. Use Beta 42 or later when transferring new projects.
+
+### Research workspace in Beta 43
+
+Open a roadmap or reference collection and choose Research workspace. Read PDFs alongside your notes and draft. Separate folder levels with /, colour the evidence and save your project. The concept map links sections to evidence. Local citation checks flag missing details and possible unsupported claims. Verify each claim against its source.
+
+The [optional browser extension](https://riwaqelibrary.ae/riwaq-clipper.zip) previews page metadata and saves CSL JSON or opens an import preview for confirmation. See the [illustrated guide](public/guide/en/Riwaq-User-Guide.md#ch34) for manual installation.

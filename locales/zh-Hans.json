@@ -1662,6 +1662,11 @@
     "Academic writing": "学术写作",
     "Highlight and annotate": "高亮和批注",
     "Reference collection": "文献集合",
-    "Insert citation": "插入引用"
+    "Insert citation": "插入引用",
+    "Citation review": "引文检查",
+    "Browser extension": "浏览器扩展",
+    "Folder": "文件夹",
+    "Subfolder": "子文件夹",
+    "Research workspace": "研究工作区"
   }
 }

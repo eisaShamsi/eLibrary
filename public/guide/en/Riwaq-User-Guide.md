@@ -76,6 +76,8 @@ Gold outlines mark the controls used in each step. Screenshots show the English 
 
 - [Sources and academic writing · Beta 42](#ch33)
 
+- [Research workspace · Beta 43](#ch34)
+
 <a id="ch1"></a>
 
 ## Getting started
@@ -1341,3 +1343,47 @@ Write in Draft. Place the cursor where the citation belongs and choose Insert ci
 Choose one of five styles. This example shows a numbered citation with its page. Delete an entire marker to remove a citation. Resolve unavailable references before export.
 
 > Save the project to resume editing. Word · Draft exports static formatted text without card notes. The separate Word button in the research toolbar exports the evidence report with notes. Keep an encrypted project backup.
+
+<a id="ch34"></a>
+
+## Research workspace · Beta 43
+
+### 1. Capture a reference from the web
+
+Open More, Reading roadmaps, then Reference manager. Download and unzip the browser extension. In desktop Chrome or Edge, open Extensions, enable Developer mode and choose Load unpacked. Select the folder containing manifest.json.
+
+![Capture a reference from the web](https://riwaqelibrary.ae/guide/en/images/roadmap43-1.png)
+
+Open an article and click the extension. Check the title, authors and year. Save CSL JSON for later import or grant access to the RIWAQ site to open an import preview. Check the selected library before confirming.
+
+> The extension reads citation metadata on demand. It drops URL parameters and fragments. Check the remaining path for private information.
+
+### 2. Read, annotate and draft together
+
+Open a roadmap or save a reference collection. Choose Research workspace, select a source and open its PDF. Select a passage and add it to the quotation card. Check it against the original and record the page before marking it as checked.
+
+![Read, annotate and draft together](https://riwaqelibrary.ae/guide/en/images/roadmap43-2.png)
+
+Enter History / Maritime trade in Folder to create two levels. Choose a colour for the role of the evidence and add a note. Place the cursor in the draft, insert the citation from the card and save the project.
+
+> On a phone, scroll between panes. Folders and colours belong to the card. They do not move or edit your original file.
+
+### 3. Trace an idea to its source
+
+Open Concept map. Each row connects a section heading to a quotation or note and its source. A dash in the middle means the card has neither a quotation nor a note.
+
+![Trace an idea to its source](https://riwaqelibrary.ae/guide/en/images/roadmap43-3.png)
+
+Select the idea to jump to the draft. Select the quotation or source to open the card. Use Folder to browse the paths you entered. Press the same control again to collapse the view.
+
+> The map reflects how you organised your evidence. Read the original passage to decide whether it supports or challenges your argument.
+
+### 4. Review citations before export
+
+Open Citation review. In this example a sentence reports a 25% increase in trade without citing a source. Select the warning to jump to that sentence, then insert supporting evidence or revise the claim.
+
+![Review citations before export](https://riwaqelibrary.ae/guide/en/images/roadmap43-4.png)
+
+Open source warnings and check authors, dates, pages and publication details. Replace broken citation markers by reinserting citations from their cards. Save the project and review the preview before exporting.
+
+> The local checks may miss claims or flag sentences that need no citation. Keep an encrypted project backup before switching devices.

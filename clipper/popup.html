@@ -1,0 +1,44 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>RIWAQ</title>
+<style>
+  body {
+    margin: 0;
+    background: #f9f7ef;
+    width: 306px;
+    padding: 18px;
+    color: #153f3b;
+    font: 15px/1.6 system-ui;
+  }
+  h1 {
+    margin: 0;
+    font: bold 24px Georgia;
+    color: #104c47;
+  }
+  p {
+    overflow-wrap: anywhere;
+    max-height: 150px;
+    overflow: auto;
+  }
+  button {
+    width: 100%;
+    padding: 10px;
+    border-radius: 10px;
+    background: #104c47;
+    color: white;
+    font: inherit;
+    border: 1px solid #104c47;
+    cursor: pointer;
+  }
+  #file {
+    margin-top: 9px;
+    color: #104c47;
+    background: white;
+  }
+</style>
+<h1>رِواق · RIWAQ</h1>
+<p id="preview" dir="auto">…</p>
+<button id="send" hidden></button>
+<button id="file" hidden>CSL JSON ↓</button>
+<p id="status" role="status"></p>
+<script src="popup.js"></script>

@@ -83,6 +83,14 @@ function clean(input) {
                 position: c.position,
                 checked: c.checked,
               };
+              if (c.tint !== undefined) {
+                check([0, 1, 2, 3].includes(c.tint));
+                card.tint = c.tint;
+              }
+              if (c.path !== undefined) {
+                check(str(c.path).length <= 400);
+                card.path = c.path;
+              }
               if (c.anchor !== undefined) {
                 check(/^[a-f0-9]{12}$/.test(str(c.anchor)));
                 card.anchor = c.anchor;
