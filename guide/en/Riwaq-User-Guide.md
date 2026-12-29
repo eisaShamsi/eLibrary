@@ -80,6 +80,8 @@ Gold outlines mark the controls used in each step. Screenshots show the English 
 
 - [Comparative reading · Beta 44](#ch35)
 
+- [Layouts and research analysis · Beta 45](#ch36)
+
 <a id="ch1"></a>
 
 ## Getting started
@@ -1433,3 +1435,47 @@ Choose Timeline to order sources by publication year. Undated items appear last.
 Check the destination section beside Comparative synthesis. Write your conclusion and select at least two linked cards. Choose Insert citation to insert the synthesis and citations at the cursor in the draft. Review the citations and save the project.
 
 > Save keeps an uninserted synthesis in its section. Select the source cards again after reopening the project. Once inserted, the text belongs to the draft.
+
+<a id="ch36"></a>
+
+## Layouts and research analysis · Beta 45
+
+### 1. Choose a layout for your task
+
+Open Settings and select Interface mode. Preview the tasks, then choose Apply mode. The choice stays on this device. Switching modes preserves your books and catalog records.
+
+![Choose a layout for your task](https://riwaqelibrary.ae/guide/en/images/roadmap45-1.png)
+
+Choose Student for reading roadmaps and smart shelves, Library manager for inventory, loans and catalog quality, or Researcher for projects, the index and field search. Full keeps the general collection tools.
+
+> Young reader uses illustrated choices without filtering content by age. Try Simple for basic shortcuts or Older readers for a larger list. These layouts do not grant permissions.
+
+### 2. Find passages in project sources
+
+Open a project from Reading roadmaps. Choose Research workspace, then Research analysis. Enter a focused topic and select Analyze meaning locally. RIWAQ checks project quotations and locally indexed text from linked sources.
+
+![Find passages in project sources](https://riwaqelibrary.ae/guide/en/images/roadmap45-2.png)
+
+Choose a concept to filter or the topic to reset. The number by a concept counts matching works. Cross-language matches depend on the available concept dictionary.
+
+> For an indexed passage, open Original to inspect its context. Choose ＋ Quotation to add it to the current section. Check the location and any OCR text, record the position, mark it checked against the original and rerun the analysis.
+
+### 3. Test the inference
+
+Check how many reviewed passages have a position and how many works, authors and recorded languages they represent. A missing language may reflect an incomplete record. A high count alone does not establish reliability.
+
+![Test the inference](https://riwaqelibrary.ae/guide/en/images/roadmap45-3.png)
+
+RIWAQ compares positions from distinct author names on a shared concept in one section. It may also flag identical wording or a difference in negation for review. Check context, dates and criteria. Use the suggested question for further research.
+
+> Open Research brief to inspect each passage and citation. The brief includes one checked passage per work, up to 12 works. Unreviewed automatic matches stay out of the draft.
+
+### 4. Append a brief with citations
+
+With two or more eligible works, choose the draft action in Research brief and confirm. RIWAQ appends the passages to the current section with an individual citation after each one.
+
+![Append a brief with citations](https://riwaqelibrary.ae/guide/en/images/roadmap45-4.png)
+
+Check author names, locations and bibliography in the preview. Add your own analysis, distinguishing your conclusions from quoted material. Run Citation review before export and save the project.
+
+> The preview uses page or section locators recorded on the cards. Verify them against the edition you used. RIWAQ cannot establish that a claim is true or that its sources are independent.
