@@ -70,6 +70,8 @@ Gold outlines mark the controls used in each step. Screenshots show the English 
 
 - [Critical review · Beta 39](#ch30)
 
+- [Reading map and references · Beta 40](#ch31)
+
 <a id="ch1"></a>
 
 ## Getting started
@@ -1203,3 +1205,47 @@ Expand Encrypted projects in the editor. Choose a password of at least 12 charac
 For two devices, enable Encrypted projects in sync options on both. Choose Sync · Create a copy for your project and run sync. On the other device, find the snapshot code under Draft, preview and restore.
 
 > Each transfer is a separate snapshot. Edits do not merge or replace local work. Links require matching library and book IDs. Files and indexes are separate. Local deletion does not erase cloud copies.
+
+<a id="ch31"></a>
+
+## Reading map and references · Beta 40
+
+### 1. Set the reference type
+
+Open an item and expand Reference type. For a journal article, enter the journal name under Source, then the volume and page range. Use the existing issue field for the issue number. Save the item.
+
+![Set the reference type](https://riwaqelibrary.ae/guide/en/images/roadmap40-1.png)
+
+For a chapter, use the book title as Source and fill in the editor and pages. Leave the type on Automatic if unsure. The item’s medium is independent of its reference type.
+
+> Check the URL before exporting. Avoid private links or links containing access tokens.
+
+### 2. Open a reading map
+
+In More, choose Reading roadmaps. Create a roadmap or open an existing one. Add items in reading order and select Reading map.
+
+![Open a reading map](https://riwaqelibrary.ae/guide/en/images/roadmap40-2.png)
+
+The first view is a single path. Return to the list to change the order or add a note explaining why each title belongs in the plan.
+
+> To reuse the references in Zotero, download either RIS or CSL JSON and import it once. Only available items are included. RIS also includes recorded reading locators.
+
+### 3. Create branches
+
+Choose Arrange branches. Keep introductory titles at Start here. Choose Branch for specialist titles and enter the same name for items that belong together.
+
+![Create branches](https://riwaqelibrary.ae/guide/en/images/roadmap40-3.png)
+
+In this example, caravan routes and desert markets form the Overland branch. Coastal cities and pearl trading form Maritime. Set the final book to Advanced and save.
+
+> Each branch follows list order. To remove a branch, reassign its titles and save.
+
+### 4. Follow the route
+
+Read from the top, follow a branch and continue to the shared title at the bottom. On a narrow screen, swipe across the branches to see more routes.
+
+![Follow the route](https://riwaqelibrary.ae/guide/en/images/roadmap40-4.png)
+
+Select a cover to open the item. Toggle Completed to update roadmap progress or undo that step. The total includes every branch.
+
+> The map uses embedded covers and creates a title design for other items. It leaves the original covers and catalog reading status unchanged.
