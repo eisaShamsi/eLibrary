@@ -62,3 +62,15 @@
   padding: 0.5rem;
   border-radius: 0.7rem;
 }
+#liveDraft,.paperReader {padding:.7rem;border:1px solid #74938e88;border-radius:.8rem}
+#liveDraft summary,.paperReader summary {font-weight:700;cursor:pointer}
+#liveText {background:#fffef8;color:#183c38;line-height:1.8;padding:1rem;max-height:50vh;overflow:auto;border-inline-start:4px solid #d3a65f}
+#liveText p,.paperText{white-space:pre-wrap;overflow-wrap:anywhere}
+#liveText h4{margin:.75em 0 .25em}
+#liveText h4:first-child{margin-top:0;font-size:1.25em}
+#rm #paperWord,#rm .insertCite{background:#114e49;color:white}
+.paperPage{max-height:50vh;overflow:auto}
+.paperPage canvas{width:100%;height:auto}
+.paperText{user-select:text;-webkit-user-select:text;line-height:1.95;max-height:35vh;overflow:auto}
+.paperText:not(:empty){padding:1rem;background:#fffdf6;color:#163f3b}
+.paperText mark{color:#382f20;background:#ffe49e}

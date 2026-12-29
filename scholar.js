@@ -1,3 +1,5 @@
+import { liveDraft, insertSource } from "./manuscript.js";
+import { reader } from "./paper-reader.js";
 import { vault } from "./project-vault.js";
 import Dexie from "dexie";
 import { cached } from "./research.js";
@@ -27,7 +29,7 @@ const assistant = "الباحث العلمي الشخصي|Personal research assi
     "مصدر واحد|Single source",
     "مصادر متعددة|Multiple sources",
   ];
-const styles = ["APA 7", "Chicago 18 · Author–Date", "MLA 9"];
+const styles = ["APA 7", "Chicago 18 · Author–Date", "MLA 9", "IEEE", "Nature"];
 function initial(plan, books, t) {
   const chapters = [];
   for (const item of plan.items) {
@@ -78,7 +80,9 @@ function analyse(s, books) {
       c.quote.trim() &&
       c.locator.trim() &&
       books.has(c.ref) &&
-      (!c.hash || books.get(c.ref).digital?.hash === c.hash),
+      (!c.hash ||
+        (c.pdf && !books.get(c.ref).digital?.hash) ||
+        books.get(c.ref).digital?.hash === c.hash),
   );
   const distinct = (list) =>
     new Set(
@@ -175,6 +179,7 @@ export async function scholar({
   });
   observer.observe(dialog, { childList: true });
   function changed() {
+    updatePaper();
     dirty = true;
     status.textContent = "● " + t(draft);
     report.replaceChildren();
@@ -261,6 +266,15 @@ export async function scholar({
   const area = el(root, "div", null, { id: "scArea" }),
     report = el(root, "div", null, { id: "scReport" });
   const row = (p) => el(p, "div", null, { className: "rmRow" });
+  const updatePaper = liveDraft({
+    root: title,
+    el,
+    button,
+    t,
+    books,
+    data,
+    download,
+  });
   function text(p, label, obj, k, tag = "input") {
     const field = input(p, label, obj[k], tag);
     field.oninput = () => {
@@ -356,7 +370,8 @@ export async function scholar({
     const ch = data.chapters[ci];
     structure(outline, section, ch.sections, si, (i) => (si = i), empty);
     const s = ch.sections[si];
-    text(outline, draft, s, "text", "textarea").id = "scText";
+    const editor = text(outline, draft, s, "text", "textarea");
+    editor.id = "scText";
     const search = el(area, "section", null, { id: "scSearch" });
     const q = input(search, "بحث|Search", plan.topic || s.title);
     const actions = row(search);
@@ -452,6 +467,11 @@ export async function scholar({
           ? [book.title, book.author].filter(Boolean).join(" · ")
           : t(unavailable),
       );
+      if (book)
+        button(box, t("إدراج استشهاد|Insert citation"), () => {
+          insertSource(editor, c);
+          updatePaper(true);
+        }).className = "insertCite";
       const picker = input(
         box,
         "البحث بالعنوان أو المؤلف أو الرقم الدولي|Search by title, author or ISBN",
@@ -480,6 +500,7 @@ export async function scholar({
                 return;
               if (c.ref !== b.syncId) {
                 Object.assign(c, manual(), { ref: b.syncId, note: c.note });
+                delete c.pdf;
                 delete c.hash;
                 delete c.page;
                 delete c.ocr;
@@ -491,7 +512,7 @@ export async function scholar({
           if (++count === 12) break;
         }
       };
-      if (c.hash) {
+      if (c.hash && !c.pdf) {
         const full = el(box, "div");
         button(
           box,
@@ -505,13 +526,26 @@ export async function scholar({
       }
       const locator = text(
         box,
-        c.hash && book?.digital?.format !== "PDF"
+        c.hash && !c.pdf && book?.digital?.format !== "PDF"
           ? "القسم|Section"
           : "الصفحة|Page",
         c,
         "locator",
       );
       const excerpt = text(box, quote, c, "quote", "textarea");
+      if (book && (!book.digital?.hash || book.digital.format === "PDF"))
+        reader({
+          box,
+          el,
+          input,
+          button,
+          t,
+          card: c,
+          book,
+          locator,
+          quote: excerpt,
+          changed,
+        });
       text(box, note, c, "note", "textarea");
       select(
         box,

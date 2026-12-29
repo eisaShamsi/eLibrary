@@ -20,55 +20,58 @@ function string(value, limit = 100000) {
 }
 export function validatePlans(data) {
   check(Array.isArray(data) && data.length <= 10000);
-  return data.map(({ library, name, topic, kind, items, suggestions }) => {
-    check(
-      library === 1 ||
-        /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(
-          string(library, 36),
-        ),
-    );
-    check(
-      Number.isInteger(kind) &&
-        kind >= 0 &&
-        kind <= 3 &&
-        string(name).trim() &&
-        Array.isArray(items) &&
-        items.length <= 50000,
-    );
-    if (suggestions !== undefined)
-      check(Array.isArray(suggestions) && suggestions.length <= 5);
-    const refs = new Set();
-    return {
-      library,
-      name,
-      ...(suggestions
-        ? { suggestions: suggestions.map((v) => string(v, 500)) }
-        : {}),
-      topic: string(topic),
-      kind,
-      items: items.map(({ ref, done, section, locator, note, route }) => {
-        check(
-          string(ref, 512).trim() &&
-            !refs.has(ref) &&
-            typeof done === "boolean",
-        );
-        if (route !== undefined)
+  return data.map(
+    ({ library, name, topic, kind, items, suggestions, folder }) => {
+      check(
+        library === 1 ||
+          /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(
+            string(library, 36),
+          ),
+      );
+      check(
+        Number.isInteger(kind) &&
+          kind >= 0 &&
+          kind <= 3 &&
+          string(name).trim() &&
+          Array.isArray(items) &&
+          items.length <= 50000,
+      );
+      if (suggestions !== undefined)
+        check(Array.isArray(suggestions) && suggestions.length <= 5);
+      const refs = new Set();
+      return {
+        library,
+        name,
+        ...(folder === true ? { folder: true } : {}),
+        ...(suggestions
+          ? { suggestions: suggestions.map((v) => string(v, 500)) }
+          : {}),
+        topic: string(topic),
+        kind,
+        items: items.map(({ ref, done, section, locator, note, route }) => {
           check(
-            route === "+" ||
-              (string(route, 121).startsWith("/") && route.slice(1).trim()),
+            string(ref, 512).trim() &&
+              !refs.has(ref) &&
+              typeof done === "boolean",
           );
-        refs.add(ref);
-        return {
-          ref,
-          done,
-          section: string(section),
-          locator: string(locator),
-          note: string(note, 1000000),
-          ...(route === undefined ? {} : { route: string(route, 121) }),
-        };
-      }),
-    };
-  });
+          if (route !== undefined)
+            check(
+              route === "+" ||
+                (string(route, 121).startsWith("/") && route.slice(1).trim()),
+            );
+          refs.add(ref);
+          return {
+            ref,
+            done,
+            section: string(section),
+            locator: string(locator),
+            note: string(note, 1000000),
+            ...(route === undefined ? {} : { route: string(route, 121) }),
+          };
+        }),
+      };
+    },
+  );
 }
 const signature = (p) =>
   bytesToHex(

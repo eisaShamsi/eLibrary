@@ -234,7 +234,18 @@ export function roadmaps({
       t("إدارة المراجع|Reference manager"),
       async () => {
         const { manager } = await import("./reference-manager.js");
+        const folders = (await list(library)).filter((p) => p.folder);
         manager({
+          folders,
+          show,
+          async saveFolder(name, refs) {
+            const folder = {
+              ...create(library, name, 2, "", refs.map(entry)),
+              folder: true,
+            };
+            await addPlan(folder);
+            show(folder);
+          },
           root: start(),
           el,
           t,
@@ -284,7 +295,13 @@ export function roadmaps({
     for (const plan of plans)
       button(
         root,
-        [plan.name, t(kinds[plan.kind]), progress(plan)].join(" · "),
+        [
+          plan.name,
+          plan.folder
+            ? t("مجموعة مراجع|Reference collection")
+            : t(kinds[plan.kind]),
+          progress(plan),
+        ].join(" · "),
         () => show(plan),
       ).className = "rmPlan";
     button(root, t("المزيد|More"), menu);
@@ -315,6 +332,7 @@ export function roadmaps({
             ...args,
             plan?.items.map((i) => ({ ...i, done: false })),
           );
+          if (plan?.folder) next.folder = true;
           await addPlan(next);
           show(next);
         } else

@@ -1,13 +1,13 @@
 {
   "name": "elibrary",
-  "version": "2.0.0-beta.41",
+  "version": "2.0.0-beta.42",
   "description": "",
   "scripts": {
     "i18n:report": "node locales.test.js --json",
     "dev": "vite",
     "build": "vite build && node offline.js",
     "preview": "vite preview",
-    "test": "node locales.test.js && node multilingual.test.js && node import.test.js && npm run build && node smoke.js && node shelf-photo.test.js && node twin.test.js && node spatial.test.js && node shelf-catalog.test.js && node shelf-import.test.js && node live-shelf.test.js && node pathways.test.js && node atlas.test.js && node critical.test.js && node scholar.test.js && node planning.test.js && node roadmap.test.js && node rounds.test.js && node covers.test.js && node web-covers.test.js && node devices.test.js && node accounts.test.js && node studio.test.js && node background.test.js && node service.test.js && node health.test.js && node valuation.test.js && node batch-index.test.js && node folder-watch.test.js && node digital.test.js && node platforms.test.js && node reading.test.js && node reading-providers.test.js && node medium.test.js && node experience.test.js && node knowledge.test.js && node identities.test.js && node profile.test.js && node growth.test.js && node insights.test.js && node assistant.test.js && node vectors.test.js && node rag.test.js && node release.test.js",
+    "test": "node locales.test.js && node multilingual.test.js && node import.test.js && npm run build && node smoke.js && node shelf-photo.test.js && node twin.test.js && node spatial.test.js && node shelf-catalog.test.js && node shelf-import.test.js && node live-shelf.test.js && node academic.test.js && node pathways.test.js && node atlas.test.js && node critical.test.js && node scholar.test.js && node planning.test.js && node roadmap.test.js && node rounds.test.js && node covers.test.js && node web-covers.test.js && node devices.test.js && node accounts.test.js && node studio.test.js && node background.test.js && node service.test.js && node health.test.js && node valuation.test.js && node batch-index.test.js && node folder-watch.test.js && node digital.test.js && node platforms.test.js && node reading.test.js && node reading-providers.test.js && node medium.test.js && node experience.test.js && node knowledge.test.js && node identities.test.js && node profile.test.js && node growth.test.js && node insights.test.js && node assistant.test.js && node vectors.test.js && node rag.test.js && node release.test.js",
     "predev": "node scan-assets.js",
     "prebuild": "node scan-assets.js"
   },

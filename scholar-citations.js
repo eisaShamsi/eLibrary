@@ -1,3 +1,5 @@
+import ieee from "./csl/ieee.csl?raw";
+import nature from "./csl/nature.csl?raw";
 import { reference } from "./references.js";
 import CSL from "citeproc";
 import apa from "./csl/apa.csl?raw";
@@ -50,7 +52,7 @@ export function citations(cards, books, style, inline = true) {
       retrieveItem: (id) => sources.get(id),
       retrieveLocale: (locale) => (locale.startsWith("ar") ? ar : en),
     },
-    [apa, chicago, mla][style],
+    [apa, chicago, mla, ieee, nature][style],
     document.documentElement.lang === "ar" ? "ar" : "en-US",
     true,
   );
@@ -64,7 +66,7 @@ export function citations(cards, books, style, inline = true) {
     if (c.locator) {
       item.locator = c.locator;
       item.label =
-        c.hash && books.get(c.ref).digital?.format !== "PDF"
+        c.hash && !c.pdf && books.get(c.ref).digital?.format !== "PDF"
           ? "section"
           : "page";
     }

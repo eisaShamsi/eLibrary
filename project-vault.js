@@ -50,7 +50,7 @@ function str(value) {
 function clean(input) {
   const { name, topic, style, chapters } = input;
   check(
-    [0, 1, 2].includes(style) &&
+    [0, 1, 2, 3, 4].includes(style) &&
       Array.isArray(chapters) &&
       chapters.length > 0 &&
       chapters.length <= 2000,
@@ -83,10 +83,15 @@ function clean(input) {
                 position: c.position,
                 checked: c.checked,
               };
+              if (c.anchor !== undefined) {
+                check(/^[a-f0-9]{12}$/.test(str(c.anchor)));
+                card.anchor = c.anchor;
+              }
               if (c.hash) {
                 check(Number.isSafeInteger(c.page) && c.page > 0);
                 Object.assign(card, {
                   hash: str(c.hash),
+                  ...(c.pdf === true ? { pdf: true } : {}),
                   page: c.page,
                   ocr: !!c.ocr,
                 });

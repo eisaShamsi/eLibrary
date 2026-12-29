@@ -1,3 +1,4 @@
+import { sourceTools } from "./academic-sources.js";
 import { reference, types } from "./references.js";
 import { catalogKey } from "./script-search.js";
 import { citations, record, documentFile } from "./scholar-citations.js";
@@ -13,10 +14,44 @@ export function manager({
   books,
   download,
   openCopy,
+  folders,
+  show,
+  saveFolder,
 }) {
   const filters = el(root, "section", null, { id: "refFilter" });
   button(filters, "↩ " + t("مسارات القراءة|Reading roadmaps"), home);
   el(filters, "h3", t("إدارة المراجع|Reference manager"));
+  const tools = el(filters, "div", null, { id: "academicTools" });
+  sourceTools({ books, el, input, t, button, openCopy }, tools);
+  const collection = "مجموعة مراجع|Reference collection";
+  const folderLabel = t(collection);
+  const folder = el(tools, "details", null, { id: "refFolders" });
+  el(folder, "summary", folderLabel + " · " + folders.length);
+  const name = input(folder, "الاسم|Name");
+  const saveFolderButton = button(
+    folder,
+    t("حفظ|Save"),
+    async () => {
+      if (!name.value.trim()) return name.focus();
+      if (selected.size)
+        await saveFolder(
+          name.value.trim(),
+          [...selected].map((b) => b.syncId),
+        );
+    },
+    "saveCollection",
+  );
+  for (const f of folders) {
+    const line = el(folder, "div", null, { className: "rmRow" });
+    button(line, f.name + " · " + f.items.length, () => show(f));
+    button(line, t("تحديد الكل|Select all"), () => {
+      selected.clear();
+      for (const i of f.items)
+        if (books.has(i.ref)) selected.add(books.get(i.ref));
+      query.value = type.value = "";
+      filter();
+    });
+  }
   const query = input(filters, "بحث|Search");
   query.id = "refQuery";
   const pair = el(filters, "div", null, { className: "pair" });
@@ -47,7 +82,8 @@ export function manager({
       value: kind,
     });
   const style = input(pair, "نمط الاستشهاد|Citation style", "", "select");
-  for (const v of ["APA", "Chicago", "MLA"]) el(style, "option", v);
+  for (const v of ["APA", "Chicago", "MLA", "IEEE", "Nature"])
+    el(style, "option", v);
   const selected = new Set();
   const bar = el(filters, "div", null, { className: "rmRow" });
   const status = el(filters, "small", null, { role: "status" });
@@ -82,6 +118,9 @@ export function manager({
   function refresh() {
     panel.replaceChildren();
     panel.hidden = !selected.size;
+    saveFolderButton.disabled = !selected.size;
+    saveFolderButton.textContent =
+      t("حفظ|Save") + " · " + folderLabel + " (" + selected.size + ")";
     status.textContent =
       t("بحث|Search") +
       " · " +

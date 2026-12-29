@@ -29,7 +29,7 @@ function names(list) {
     : text(list);
 }
 // Only copy public catalog metadata. Never restore IDs, attachments or account fields.
-function convert(r) {
+export function convert(r) {
   const row = {
     type: "2",
     title: text(r.title),

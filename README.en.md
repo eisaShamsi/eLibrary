@@ -8,7 +8,7 @@ Keep separate libraries for home and work. Search both at once, link translation
 
 ## RIWAQ 2.0 beta · Version and build
 
-Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.41` identifies the forty-first beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
+Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.42` identifies the forty-second beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
 
 - Young reader shows up to four covers per page. Pick **My books**, **Read** or **Listen**, then tap a cover. The gear lets you return to the full interface. This layout does not enforce parental controls.
 
@@ -379,3 +379,9 @@ The item editor offers 12 optional reference types. Type-specific fields feed ci
 Under More → Reading roadmaps, Smart reading map searches the current catalog and local text indexes. Suggested levels use title clues and reference types. Repeated series and terms suggest branches. Review choices before saving a new plan. Optional Open Library searches send the displayed query. Suggested additions stay separate from holdings. PDF and PNG posters omit notes and reading locators.
 
 Reference manager runs locally without an external account. Select across searches, preview APA, Chicago or MLA citations and bibliographies, and download a static Word bibliography. The preview covers the first 40 selections. Downloads include the full selection. Import and export RIS, BibTeX and CSL JSON. Review metadata and duplicates before adding. Exchange covers supported bibliographic fields only. Keep a separate backup for complete records and attachments.
+
+### Sources and academic writing in Beta 42
+
+Open More → Reading roadmaps → Reference manager. Save selected sources as a collection. Optional online lookup sends the entered identifier to Crossref, Open Library or Europe PMC. Saved HTML files are parsed locally for metadata. Review before saving. Merge creates a new record from selected fields while keeping the originals and their attachments.
+
+Open a collection and enter Personal research assistant. Select text from a PDF page and add a comment to the card. Insert citations as you write. Academic writing previews written sections and the cited bibliography. IEEE and Nature join the three existing CSL styles. The Word button in this preview exports static text without private card notes. The evidence report includes notes. Save the project and keep an encrypted backup. Use Beta 42 or later when transferring new projects.

@@ -1657,6 +1657,11 @@
     "Bibliography": "บรรณานุกรม",
     "Citations": "การอ้างอิง",
     "Smart reading map": "แผนที่การอ่านอัจฉริยะ",
-    "Intermediate": "ระดับกลาง"
+    "Intermediate": "ระดับกลาง",
+    "Merge into a new copy": "รวมเป็นสำเนาใหม่",
+    "Academic writing": "การเขียนเชิงวิชาการ",
+    "Highlight and annotate": "เน้นและใส่คำอธิบาย",
+    "Reference collection": "ชุดเอกสารอ้างอิง",
+    "Insert citation": "แทรกการอ้างอิง"
   }
 }

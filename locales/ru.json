@@ -1657,6 +1657,11 @@
     "Bibliography": "Список литературы",
     "Citations": "Цитаты",
     "Smart reading map": "Умная карта чтения",
-    "Intermediate": "Средний"
+    "Intermediate": "Средний",
+    "Merge into a new copy": "Объединить в новой копии",
+    "Academic writing": "Академическое письмо",
+    "Highlight and annotate": "Выделить и добавить заметку",
+    "Reference collection": "Коллекция источников",
+    "Insert citation": "Вставить цитату"
   }
 }

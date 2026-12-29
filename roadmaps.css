@@ -100,3 +100,8 @@
 #rm #refList .rmRow{border-bottom:1px solid #80998b55;padding-block:.45rem}
 #rm #refList .smartTitle{flex:1 1 65%}
 #rm #refResults[hidden],#rm #smartResults button[hidden]{display:none}
+#academicTools{display:grid;gap:.4rem;min-width:0}
+#academicTools details{border:1px solid #84988f75;border-radius:.8rem;padding:.35rem .65rem}
+#academicTools summary{font-weight:650}
+#sourcePreview:not(:empty),#refDuplicates>div{display:grid;gap:.65rem;padding:.75rem}
+#rm #saveCollection:not(:disabled),#rm #sourceAdd,#rm #refMerge{background:#10504b;color:white}
