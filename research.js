@@ -538,7 +538,7 @@ export function citation(b, locator) {
     .filter(Boolean)
     .join(". ");
 }
-function ris(q) {
+export function ris(q) {
   // Keep user text on one line per RIS field.
   return (
     Object.entries({ ...q.fields, N1: q.reference, N2: q.quote })

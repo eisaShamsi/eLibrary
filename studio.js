@@ -1,3 +1,4 @@
+import { roadmaps, linkRoadmap } from "./roadmaps.js";
 import {collectionIndex,isbnKey,wishItem} from "./growth-match.js";
 import {dateLocale,countText} from "./regional.js";
 import { copyLabel } from "./copy-medium.js";
@@ -189,6 +190,7 @@ export function studio({
   const format = (b) => copyLabel(b, t);
   function bind(book) {
     if (book.id) {
+      if (book.syncId) linkRoadmap({ book, library: bookLibrary(book), t, fail });
       const box = document.createElement("details");
       box.className = "more";
       box.id = "relatedCopies";
@@ -1532,6 +1534,7 @@ export function studio({
       "اسأل أمين المكتبة · رفوف ذكية|Ask the librarian · Smart shelves",
       librarian,
     );
+    action("roadmaps", "مسارات القراءة|Reading roadmaps", () => roadmaps({ panel, t, current, openCopy, library: currentLibrary(), label: libraryLabel(currentLibrary()), menu, fail }));
     action("collectionValue", "قيمة المقتنيات|Collection value", () =>
       valuePanel({ panel, t, esc, rows, openCopy, menu, fail }),
     );

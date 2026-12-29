@@ -1590,6 +1590,16 @@
     "No unique match": "Tidak ada kecocokan unik",
     "Continuous inventory": "Inventaris berkelanjutan",
     "Next shelf": "Rak berikutnya",
-    "Local autosave of text without photos or encryption": "Teks disimpan otomatis di perangkat tanpa foto atau enkripsi"
+    "Local autosave of text without photos or encryption": "Teks disimpan otomatis di perangkat tanpa foto atau enkripsi",
+    "Reading roadmaps": "Rencana membaca",
+    "Article": "Artikel",
+    "Research paper": "Makalah penelitian",
+    "Chapter": "Bab",
+    "Create a copy": "Buat salinan",
+    "Name": "Nama",
+    "Move up": "Pindah ke atas",
+    "Move down": "Pindah ke bawah",
+    "Add": "Tambah",
+    "Save": "Simpan"
   }
 }

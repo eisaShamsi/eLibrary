@@ -1590,6 +1590,16 @@
     "No unique match": "एक विशिष्ट मिलान नहीं मिला",
     "Continuous inventory": "निरंतर सूची जाँच",
     "Next shelf": "अगली शेल्फ़",
-    "Local autosave of text without photos or encryption": "पाठ बिना चित्र और एन्क्रिप्शन के डिवाइस पर अपने आप सहेजा जाता है"
+    "Local autosave of text without photos or encryption": "पाठ बिना चित्र और एन्क्रिप्शन के डिवाइस पर अपने आप सहेजा जाता है",
+    "Reading roadmaps": "पठन योजनाएँ",
+    "Article": "लेख",
+    "Research paper": "शोधपत्र",
+    "Chapter": "अध्याय",
+    "Create a copy": "प्रतिलिपि बनाएँ",
+    "Name": "नाम",
+    "Move up": "ऊपर ले जाएँ",
+    "Move down": "नीचे ले जाएँ",
+    "Add": "जोड़ें",
+    "Save": "सहेजें"
   }
 }

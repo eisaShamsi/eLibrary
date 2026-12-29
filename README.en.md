@@ -8,7 +8,7 @@ Keep separate libraries for home and work. Search both at once, link translation
 
 ## RIWAQ 2.0 beta · Version and build
 
-Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.35` identifies the thirty-fifth beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
+Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.36` identifies the thirty-sixth beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
 
 - Young reader shows up to four covers per page. Pick **My books**, **Read** or **Listen**, then tap a cover. The gear lets you return to the full interface. This layout does not enforce parental controls.
 
@@ -341,3 +341,9 @@ Select the spine language in Import from shelf photo. Find a mapped book in Digi
 In Import from shelf photo, enter a shelf and cabinet in Shelf map and choose Continuous inventory ＋. Scan one row at a time. After a batch, select Next shelf, enter its number, aim at the new row and choose Resume. The camera stays on during the transition until you stop it.
 
 Each library has one local text draft without photos, extra encryption or sync. Review selections on every shelf before finishing. Download the TXT report to compare observations with the last completed inventory at that location. Finishing appends all shelf records together and leaves catalog cards unchanged. An unobserved title may still be present. [Illustrated guide, page 63](https://riwaqelibrary.ae/guide/en/Riwaq-User-Guide.pdf#page=63).
+
+### Reading roadmaps and writing projects in Beta 36
+
+Open More → Reading roadmaps → New in the active library. Choose Reading, Article, Research paper or Book. Use topic keywords to find candidates across title, author, series, contents, publisher and ISBN. A match is a lead to review, not evidence. Choose sources yourself, or attach a saved copy from its card. Move steps with the arrows, mark them done and open the next available copy. Create a copy preserves order and saved notes but starts progress over.
+
+Save a chapter, page range and research note for each step before moving on. TXT includes notes. RIS exports the available references and page notes in order. Check editions and missing fields before citing. Plans are local to this browser and site, outside library backups and sync. Clearing site data removes them. Exports are unencrypted reading copies, not restorable plan backups. Removing a step or deleting a plan never deletes a holding.

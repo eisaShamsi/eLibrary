@@ -62,6 +62,8 @@ Gold outlines mark the controls used in each step. Screenshots show the English 
 
 - [Continuous inventory · Beta 35](#ch26)
 
+- [Reading roadmaps and references · Beta 36](#ch27)
+
 <a id="ch1"></a>
 
 ## Getting started
@@ -1019,3 +1021,47 @@ Expand the shelf and inclusion totals. The report lists each reading and whether
 Check discrepancies on the shelf. Use Continuous inventory · TXT to save the report privately. Check at least one book on each shelf, choose Finish inventory and confirm to save the shelves together in History.
 
 > Finishing leaves catalog cards unchanged. Adding books is a separate action. Completed records can later be included in an encrypted inventory transfer you initiate.
+
+<a id="ch27"></a>
+
+## Reading roadmaps and references · Beta 36
+
+### 1. Choose a reading or writing goal
+
+Select the library that holds your sources. Open More, choose Reading roadmaps and select New. Give the plan a name that describes what you want to learn, such as “The origins of cities”.
+
+![Choose a reading or writing goal](https://riwaqelibrary.ae/guide/en/images/roadmap36-1.png)
+
+Choose Reading for a reading plan, or Article, Research paper or Book for a writing project. Enter a topic keyword such as “history” and save. Leave the topic blank to browse all available holdings.
+
+> Plans stay in this browser on this site. Library backups and sync do not include them. Clearing site data removes them.
+
+### 2. Select sources from your collection
+
+Expand Current library. The search starts with your topic. Try other spellings or keywords in the language of the book. The number counts matches you have yet to add.
+
+![Select sources from your collection](https://riwaqelibrary.ae/guide/en/images/roadmap36-2.png)
+
+Any keyword can match the title, author, series, contents, publisher or ISBN. Title hits carry more weight. Check the matching field under a result, then choose Add beside the relevant copy.
+
+> Matches come from catalog data. Check the passage itself before citing it. If you find no matches, clear the search and browse the list.
+
+### 3. Link a card and order your steps
+
+Open a saved card and expand Reading roadmaps. Pick a plan and choose Add. To create a plan here, choose New and enter a name. A copy can appear once in each of several plans.
+
+![Link a card and order your steps](https://riwaqelibrary.ae/guide/en/images/roadmap36-3.png)
+
+Return via More and open your plan. Collapse Current library to see the steps. Use the arrows to put an introduction before a specialist study. Mark a step Done. Next opens the first unfinished card still available.
+
+> Progress is separate from reading status. Moved or deleted copies may appear as Unavailable. Removing a step or deleting a plan via Edit leaves your holdings intact.
+
+### 4. Turn a plan into a research project
+
+Choose Create a copy, change its name and type, then save. The new project keeps the order and notes but resets progress. Expand Notes on a source. Enter your chapter, the source pages and a finding. Save before moving on.
+
+![Turn a plan into a research project](https://riwaqelibrary.ae/guide/en/images/roadmap36-4.png)
+
+Export TXT for the outline and notes. RIS sends available references to a citation manager with page details in a note, excluding your private commentary. Check the reference count, editions and dates before citing.
+
+> Both files are unencrypted. Keep them safe. Neither file can restore a plan in RIWAQ.

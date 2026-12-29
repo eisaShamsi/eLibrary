@@ -1590,6 +1590,16 @@
     "No unique match": "একক মিল পাওয়া যায়নি",
     "Continuous inventory": "ধারাবাহিক গণনা",
     "Next shelf": "পরবর্তী তাক",
-    "Local autosave of text without photos or encryption": "ছবি বা এনক্রিপশন ছাড়া লেখা স্থানীয়ভাবে স্বয়ংক্রিয়ভাবে সংরক্ষিত হয়"
+    "Local autosave of text without photos or encryption": "ছবি বা এনক্রিপশন ছাড়া লেখা স্থানীয়ভাবে স্বয়ংক্রিয়ভাবে সংরক্ষিত হয়",
+    "Reading roadmaps": "পাঠ পরিকল্পনা",
+    "Article": "নিবন্ধ",
+    "Research paper": "গবেষণাপত্র",
+    "Chapter": "অধ্যায়",
+    "Create a copy": "অনুলিপি তৈরি করুন",
+    "Name": "নাম",
+    "Move up": "উপরে নিন",
+    "Move down": "নিচে নিন",
+    "Add": "যোগ করুন",
+    "Save": "সংরক্ষণ করুন"
   }
 }

@@ -1590,6 +1590,16 @@
     "No unique match": "候補を特定できません",
     "Continuous inventory": "連続蔵書点検",
     "Next shelf": "次の棚",
-    "Local autosave of text without photos or encryption": "写真を含めず、テキストを暗号化せずに端末に自動保存"
+    "Local autosave of text without photos or encryption": "写真を含めず、テキストを暗号化せずに端末に自動保存",
+    "Reading roadmaps": "読書計画",
+    "Article": "記事",
+    "Research paper": "研究論文",
+    "Chapter": "章",
+    "Create a copy": "コピーを作成",
+    "Name": "名前",
+    "Move up": "上へ移動",
+    "Move down": "下へ移動",
+    "Add": "追加",
+    "Save": "保存"
   }
 }

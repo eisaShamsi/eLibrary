@@ -1590,6 +1590,16 @@
     "No unique match": "منفرد مطابقت نہیں ملی",
     "Continuous inventory": "مسلسل گنتی",
     "Next shelf": "اگلی شیلف",
-    "Local autosave of text without photos or encryption": "متن تصاویر اور خفیہ کاری کے بغیر آلے پر خودکار محفوظ ہوتا ہے"
+    "Local autosave of text without photos or encryption": "متن تصاویر اور خفیہ کاری کے بغیر آلے پر خودکار محفوظ ہوتا ہے",
+    "Reading roadmaps": "مطالعے کے منصوبے",
+    "Article": "مضمون",
+    "Research paper": "تحقیقی مقالہ",
+    "Chapter": "باب",
+    "Create a copy": "نقل بنائیں",
+    "Name": "نام",
+    "Move up": "اوپر کریں",
+    "Move down": "نیچے کریں",
+    "Add": "شامل کریں",
+    "Save": "محفوظ کریں"
   }
 }

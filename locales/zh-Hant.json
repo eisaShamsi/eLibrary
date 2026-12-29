@@ -1590,6 +1590,16 @@
     "No unique match": "無法確定唯一相符項目",
     "Continuous inventory": "連續盤點",
     "Next shelf": "下一層書架",
-    "Local autosave of text without photos or encryption": "在本機自動儲存文字，不含照片，不加密"
+    "Local autosave of text without photos or encryption": "在本機自動儲存文字，不含照片，不加密",
+    "Reading roadmaps": "閱讀計畫",
+    "Article": "文章",
+    "Research paper": "研究論文",
+    "Chapter": "章節",
+    "Create a copy": "建立副本",
+    "Name": "名稱",
+    "Move up": "上移",
+    "Move down": "下移",
+    "Add": "新增",
+    "Save": "儲存"
   }
 }

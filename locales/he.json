@@ -1590,6 +1590,16 @@
     "No unique match": "אין התאמה יחידה",
     "Continuous inventory": "ספירת מלאי רציפה",
     "Next shelf": "המדף הבא",
-    "Local autosave of text without photos or encryption": "שמירה אוטומטית של טקסט במכשיר ללא תמונות או הצפנה"
+    "Local autosave of text without photos or encryption": "שמירה אוטומטית של טקסט במכשיר ללא תמונות או הצפנה",
+    "Reading roadmaps": "מסלולי קריאה",
+    "Article": "מאמר",
+    "Research paper": "עבודת מחקר",
+    "Chapter": "פרק",
+    "Create a copy": "יצירת עותק",
+    "Name": "שם",
+    "Move up": "העברה למעלה",
+    "Move down": "העברה למטה",
+    "Add": "הוספה",
+    "Save": "שמירה"
   }
 }

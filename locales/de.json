@@ -1590,6 +1590,16 @@
     "No unique match": "Keine eindeutige Übereinstimmung",
     "Continuous inventory": "Fortlaufende Inventur",
     "Next shelf": "Nächstes Regalbrett",
-    "Local autosave of text without photos or encryption": "Text wird lokal automatisch ohne Bilder und ohne Verschlüsselung gespeichert"
+    "Local autosave of text without photos or encryption": "Text wird lokal automatisch ohne Bilder und ohne Verschlüsselung gespeichert",
+    "Reading roadmaps": "Lesepläne",
+    "Article": "Artikel",
+    "Research paper": "Forschungsarbeit",
+    "Chapter": "Kapitel",
+    "Create a copy": "Kopie erstellen",
+    "Name": "Name",
+    "Move up": "Nach oben",
+    "Move down": "Nach unten",
+    "Add": "Hinzufügen",
+    "Save": "Speichern"
   }
 }

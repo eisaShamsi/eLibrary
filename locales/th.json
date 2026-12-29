@@ -1590,6 +1590,16 @@
     "No unique match": "ไม่พบรายการที่ตรงกันเพียงรายการเดียว",
     "Continuous inventory": "ตรวจนับต่อเนื่อง",
     "Next shelf": "ชั้นถัดไป",
-    "Local autosave of text without photos or encryption": "บันทึกข้อความในอุปกรณ์อัตโนมัติโดยไม่มีภาพและไม่เข้ารหัส"
+    "Local autosave of text without photos or encryption": "บันทึกข้อความในอุปกรณ์อัตโนมัติโดยไม่มีภาพและไม่เข้ารหัส",
+    "Reading roadmaps": "แผนการอ่าน",
+    "Article": "บทความ",
+    "Research paper": "บทความวิจัย",
+    "Chapter": "บท",
+    "Create a copy": "สร้างสำเนา",
+    "Name": "ชื่อ",
+    "Move up": "เลื่อนขึ้น",
+    "Move down": "เลื่อนลง",
+    "Add": "เพิ่ม",
+    "Save": "บันทึก"
   }
 }

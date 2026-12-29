@@ -1590,6 +1590,16 @@
     "No unique match": "Hakuna ulinganifu wa kipekee",
     "Continuous inventory": "Ukaguzi endelevu",
     "Next shelf": "Rafu inayofuata",
-    "Local autosave of text without photos or encryption": "Maandishi huhifadhiwa kiotomatiki kwenye kifaa bila picha au usimbaji fiche"
+    "Local autosave of text without photos or encryption": "Maandishi huhifadhiwa kiotomatiki kwenye kifaa bila picha au usimbaji fiche",
+    "Reading roadmaps": "Mipango ya kusoma",
+    "Article": "Makala",
+    "Research paper": "Makala ya utafiti",
+    "Chapter": "Sura",
+    "Create a copy": "Unda nakala",
+    "Name": "Jina",
+    "Move up": "Sogeza juu",
+    "Move down": "Sogeza chini",
+    "Add": "Ongeza",
+    "Save": "Hifadhi"
   }
 }

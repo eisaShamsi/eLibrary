@@ -1,0 +1,72 @@
+#rm,
+#rm section,
+#rm details[open],
+#rmList,
+#rmPicker > div,
+.rmMatch,
+#linkRoadmap > div {
+  display: grid;
+  gap: 0.65rem;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+#rm section,
+.rmMatch,
+#rmPicker {
+  padding: 0.85rem;
+  border: 1px solid #84988f75;
+  border-radius: 1rem;
+}
+#rm button,
+#rm progress,
+#rm label,
+#rm input:not([type="checkbox"]),
+#rm textarea,
+#rm select {
+  width: 100%;
+  min-width: 0;
+  white-space: normal;
+}
+#rm button {
+  height: auto;
+  min-height: 44px;
+}
+#rm h3 {
+  margin: 0;
+}
+#rm progress {
+  accent-color: #198575;
+}
+#rm .rmRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+#rm .rmRow > * {
+  width: auto;
+  flex: 1 0 auto;
+  max-width: 100%;
+}
+#rm .rmRow label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+#rm summary {
+  cursor: pointer;
+  padding: 0.5rem;
+}
+#rm textarea {
+  min-height: 6rem;
+}
+#linkRoadmap label[hidden] {
+  display: none !important;
+}
+#rm strong {
+  unicode-bidi: plaintext;
+}
+#rm .rmItem:focus {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}

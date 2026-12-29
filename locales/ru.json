@@ -1590,6 +1590,16 @@
     "No unique match": "Нет однозначного совпадения",
     "Continuous inventory": "Непрерывная инвентаризация",
     "Next shelf": "Следующая полка",
-    "Local autosave of text without photos or encryption": "Автосохранение текста на устройстве без фото и шифрования"
+    "Local autosave of text without photos or encryption": "Автосохранение текста на устройстве без фото и шифрования",
+    "Reading roadmaps": "Планы чтения",
+    "Article": "Статья",
+    "Research paper": "Научная работа",
+    "Chapter": "Глава",
+    "Create a copy": "Создать копию",
+    "Name": "Название",
+    "Move up": "Вверх",
+    "Move down": "Вниз",
+    "Add": "Добавить",
+    "Save": "Сохранить"
   }
 }

@@ -1590,6 +1590,16 @@
     "No unique match": "일치 항목을 특정할 수 없음",
     "Continuous inventory": "연속 장서 점검",
     "Next shelf": "다음 선반",
-    "Local autosave of text without photos or encryption": "사진 없이 텍스트를 암호화하지 않고 기기에 자동 저장"
+    "Local autosave of text without photos or encryption": "사진 없이 텍스트를 암호화하지 않고 기기에 자동 저장",
+    "Reading roadmaps": "독서 계획",
+    "Article": "기사",
+    "Research paper": "연구 논문",
+    "Chapter": "장",
+    "Create a copy": "사본 만들기",
+    "Name": "이름",
+    "Move up": "위로 이동",
+    "Move down": "아래로 이동",
+    "Add": "추가",
+    "Save": "저장"
   }
 }

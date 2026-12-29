@@ -1590,6 +1590,16 @@
     "No unique match": "தனித்த பொருத்தம் இல்லை",
     "Continuous inventory": "தொடர் இருப்புச் சரிபார்ப்பு",
     "Next shelf": "அடுத்த தட்டு",
-    "Local autosave of text without photos or encryption": "படங்கள் அல்லது குறியாக்கம் இன்றி உரை சாதனத்தில் தானாகச் சேமிக்கப்படும்"
+    "Local autosave of text without photos or encryption": "படங்கள் அல்லது குறியாக்கம் இன்றி உரை சாதனத்தில் தானாகச் சேமிக்கப்படும்",
+    "Reading roadmaps": "வாசிப்புத் திட்டங்கள்",
+    "Article": "கட்டுரை",
+    "Research paper": "ஆய்வுக் கட்டுரை",
+    "Chapter": "அத்தியாயம்",
+    "Create a copy": "நகலை உருவாக்கு",
+    "Name": "பெயர்",
+    "Move up": "மேலே நகர்த்து",
+    "Move down": "கீழே நகர்த்து",
+    "Add": "சேர்",
+    "Save": "சேமி"
   }
 }

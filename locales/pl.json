@@ -1590,6 +1590,16 @@
     "No unique match": "Brak jednoznacznego dopasowania",
     "Continuous inventory": "Ciągła inwentaryzacja",
     "Next shelf": "Następna półka",
-    "Local autosave of text without photos or encryption": "Automatyczny zapis tekstu na urządzeniu bez zdjęć i szyfrowania"
+    "Local autosave of text without photos or encryption": "Automatyczny zapis tekstu na urządzeniu bez zdjęć i szyfrowania",
+    "Reading roadmaps": "Ścieżki czytania",
+    "Article": "Artykuł",
+    "Research paper": "Praca badawcza",
+    "Chapter": "Rozdział",
+    "Create a copy": "Utwórz kopię",
+    "Name": "Nazwa",
+    "Move up": "Przenieś w górę",
+    "Move down": "Przenieś w dół",
+    "Add": "Dodaj",
+    "Save": "Zapisz"
   }
 }

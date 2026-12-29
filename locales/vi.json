@@ -1590,6 +1590,16 @@
     "No unique match": "Không có kết quả khớp duy nhất",
     "Continuous inventory": "Kiểm kê liên tục",
     "Next shelf": "Kệ tiếp theo",
-    "Local autosave of text without photos or encryption": "Tự động lưu văn bản trên thiết bị, không kèm ảnh và không mã hóa"
+    "Local autosave of text without photos or encryption": "Tự động lưu văn bản trên thiết bị, không kèm ảnh và không mã hóa",
+    "Reading roadmaps": "Lộ trình đọc",
+    "Article": "Bài viết",
+    "Research paper": "Bài nghiên cứu",
+    "Chapter": "Chương",
+    "Create a copy": "Tạo bản sao",
+    "Name": "Tên",
+    "Move up": "Di chuyển lên",
+    "Move down": "Di chuyển xuống",
+    "Add": "Thêm",
+    "Save": "Lưu"
   }
 }

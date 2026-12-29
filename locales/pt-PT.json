@@ -1590,6 +1590,16 @@
     "No unique match": "Sem correspondência única",
     "Continuous inventory": "Inventário contínuo",
     "Next shelf": "Próxima prateleira",
-    "Local autosave of text without photos or encryption": "Texto guardado automaticamente no dispositivo sem fotografias nem encriptação"
+    "Local autosave of text without photos or encryption": "Texto guardado automaticamente no dispositivo sem fotografias nem encriptação",
+    "Reading roadmaps": "Percursos de leitura",
+    "Article": "Artigo",
+    "Research paper": "Trabalho de investigação",
+    "Chapter": "Capítulo",
+    "Create a copy": "Criar uma cópia",
+    "Name": "Nome",
+    "Move up": "Mover para cima",
+    "Move down": "Mover para baixo",
+    "Add": "Adicionar",
+    "Save": "Guardar"
   }
 }

@@ -1590,6 +1590,16 @@
     "No unique match": "Geen unieke overeenkomst",
     "Continuous inventory": "Doorlopende inventarisatie",
     "Next shelf": "Volgende plank",
-    "Local autosave of text without photos or encryption": "Tekst wordt automatisch lokaal opgeslagen zonder foto’s of versleuteling"
+    "Local autosave of text without photos or encryption": "Tekst wordt automatisch lokaal opgeslagen zonder foto’s of versleuteling",
+    "Reading roadmaps": "Leesroutes",
+    "Article": "Artikel",
+    "Research paper": "Onderzoeksverslag",
+    "Chapter": "Hoofdstuk",
+    "Create a copy": "Kopie maken",
+    "Name": "Naam",
+    "Move up": "Omhoog",
+    "Move down": "Omlaag",
+    "Add": "Toevoegen",
+    "Save": "Opslaan"
   }
 }

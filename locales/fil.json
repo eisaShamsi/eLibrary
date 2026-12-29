@@ -1590,6 +1590,16 @@
     "No unique match": "Walang natatanging tugma",
     "Continuous inventory": "Tuloy-tuloy na imbentaryo",
     "Next shelf": "Susunod na istante",
-    "Local autosave of text without photos or encryption": "Awtomatikong sine-save ang teksto sa device nang walang larawan o encryption"
+    "Local autosave of text without photos or encryption": "Awtomatikong sine-save ang teksto sa device nang walang larawan o encryption",
+    "Reading roadmaps": "Mga plano sa pagbabasa",
+    "Article": "Artikulo",
+    "Research paper": "Papel-pananaliksik",
+    "Chapter": "Kabanata",
+    "Create a copy": "Gumawa ng kopya",
+    "Name": "Pangalan",
+    "Move up": "Itaas",
+    "Move down": "Ibaba",
+    "Add": "Idagdag",
+    "Save": "I-save"
   }
 }

@@ -1590,6 +1590,16 @@
     "No unique match": "تطابق یکتا پیدا نشد",
     "Continuous inventory": "موجودی‌گیری پیوسته",
     "Next shelf": "طبقه بعدی",
-    "Local autosave of text without photos or encryption": "ذخیره خودکار متن روی دستگاه بدون عکس یا رمزگذاری"
+    "Local autosave of text without photos or encryption": "ذخیره خودکار متن روی دستگاه بدون عکس یا رمزگذاری",
+    "Reading roadmaps": "مسیرهای مطالعه",
+    "Article": "مقاله",
+    "Research paper": "مقاله پژوهشی",
+    "Chapter": "فصل",
+    "Create a copy": "ایجاد نسخه",
+    "Name": "نام",
+    "Move up": "انتقال به بالا",
+    "Move down": "انتقال به پایین",
+    "Add": "افزودن",
+    "Save": "ذخیره"
   }
 }

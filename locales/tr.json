@@ -1590,6 +1590,16 @@
     "No unique match": "Tek bir eşleşme bulunamadı",
     "Continuous inventory": "Sürekli sayım",
     "Next shelf": "Sonraki raf",
-    "Local autosave of text without photos or encryption": "Metin fotoğrafsız ve şifrelenmeden cihaza otomatik kaydedilir"
+    "Local autosave of text without photos or encryption": "Metin fotoğrafsız ve şifrelenmeden cihaza otomatik kaydedilir",
+    "Reading roadmaps": "Okuma planları",
+    "Article": "Makale",
+    "Research paper": "Araştırma makalesi",
+    "Chapter": "Bölüm",
+    "Create a copy": "Kopya oluştur",
+    "Name": "Ad",
+    "Move up": "Yukarı taşı",
+    "Move down": "Aşağı taşı",
+    "Add": "Ekle",
+    "Save": "Kaydet"
   }
 }

@@ -1590,6 +1590,16 @@
     "No unique match": "Nessuna corrispondenza univoca",
     "Continuous inventory": "Inventario continuo",
     "Next shelf": "Ripiano successivo",
-    "Local autosave of text without photos or encryption": "Salvataggio automatico locale del testo senza foto né cifratura"
+    "Local autosave of text without photos or encryption": "Salvataggio automatico locale del testo senza foto né cifratura",
+    "Reading roadmaps": "Percorsi di lettura",
+    "Article": "Articolo",
+    "Research paper": "Ricerca",
+    "Chapter": "Capitolo",
+    "Create a copy": "Crea una copia",
+    "Name": "Nome",
+    "Move up": "Sposta su",
+    "Move down": "Sposta giù",
+    "Add": "Aggiungi",
+    "Save": "Salva"
   }
 }

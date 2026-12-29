@@ -1590,6 +1590,16 @@
     "No unique match": "ഒറ്റ പൊരുത്തം കണ്ടെത്തിയില്ല",
     "Continuous inventory": "തുടർച്ചയായ കണക്കെടുപ്പ്",
     "Next shelf": "അടുത്ത തട്ട്",
-    "Local autosave of text without photos or encryption": "ചിത്രമോ എൻക്രിപ്ഷനോ ഇല്ലാതെ എഴുത്ത് ഉപകരണത്തിൽ സ്വയം സൂക്ഷിക്കുന്നു"
+    "Local autosave of text without photos or encryption": "ചിത്രമോ എൻക്രിപ്ഷനോ ഇല്ലാതെ എഴുത്ത് ഉപകരണത്തിൽ സ്വയം സൂക്ഷിക്കുന്നു",
+    "Reading roadmaps": "വായനാ പദ്ധതികൾ",
+    "Article": "ലേഖനം",
+    "Research paper": "ഗവേഷണ പ്രബന്ധം",
+    "Chapter": "അധ്യായം",
+    "Create a copy": "പകർപ്പ് സൃഷ്ടിക്കുക",
+    "Name": "പേര്",
+    "Move up": "മുകളിലേക്ക്",
+    "Move down": "താഴേക്ക്",
+    "Add": "ചേർക്കുക",
+    "Save": "സംരക്ഷിക്കുക"
   }
 }
