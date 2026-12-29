@@ -1,0 +1,1 @@
+export{n as citation,r as indexDiscovered,a as manageResearch,s as ris,c as startBatch}from"./research-BbvjnAGE.js";
