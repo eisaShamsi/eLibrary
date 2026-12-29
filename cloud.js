@@ -58,6 +58,9 @@ export function cloudStorage(db, merge, t) {
         "تعذّرت المزامنة. تحقق من الأذونات والملف والمساحة ثم أعد المحاولة.|Sync failed. Check permissions, file and space, then retry.",
       );
   }
+  window.addEventListener("projects-edited", () => {
+    if (enabled("projects")) changed();
+  });
   window.addEventListener("roadmaps-edited", () => {
     if (enabled("roadmaps")) changed();
   });
@@ -72,6 +75,9 @@ export function cloudStorage(db, merge, t) {
       ? await (
           await import("./identity-store.js")
         ).snapshotLinks(await db.copies.toArray())
+      : undefined;
+    const projects = enabled("projects")
+      ? await (await import("./project-vault.js")).snapshot()
       : undefined;
     const roadmaps = enabled("roadmaps")
       ? await (await import("./roadmap-store.js")).planSnapshot()
@@ -102,6 +108,7 @@ export function cloudStorage(db, merge, t) {
                 ? (await db.cards.toArray()).filter((c) => c.id !== 1)
                 : undefined,
               identities: enabled("identities") ? identities : undefined,
+              projects: enabled("projects") ? projects : undefined,
               roadmaps: enabled("roadmaps") ? roadmaps : undefined,
               quotes: enabled("quotes") ? quotes : undefined,
               preferences: snapshotSettings(),
@@ -121,6 +128,9 @@ export function cloudStorage(db, merge, t) {
     const data = JSON.parse(await file.text());
     if (data?.format !== "eLibrary-1" || !Array.isArray(data.rows))
       throw Error("Invalid snapshot");
+    const projects = enabled("projects") && data.projects
+      ? (await import("./project-vault.js")).packets(data.projects)
+      : null;
     const plans = enabled("roadmaps") && data.roadmaps
       ? (await import("./roadmap-store.js")).validatePlans(data.roadmaps)
       : null;
@@ -137,6 +147,10 @@ export function cloudStorage(db, merge, t) {
       data.desk,
       data.device,
     );
+    if (projects && enabled("projects") && check()) {
+      const count = await (await import("./project-vault.js")).receive(projects, () => enabled("projects") && check());
+      if (count) {applied.length += count;changed();}
+    }
     if (plans && enabled("roadmaps") && check()) {
       const { mergePlans } = await import("./roadmap-store.js");
       const count = await mergePlans(plans, () => enabled("roadmaps") && check());

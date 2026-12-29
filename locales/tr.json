@@ -1621,6 +1621,15 @@
     "Single source": "Tek kaynak",
     "Multiple sources": "Birden çok kaynak",
     "Discard changes?": "Değişiklikler silinsin mi?",
-    "Catalog data": "Katalog bilgileri"
+    "Catalog data": "Katalog bilgileri",
+    "Critical review": "Eleştirel inceleme",
+    "Literature review": "Literatür taraması",
+    "Possible disagreement": "Olası görüş ayrılığı",
+    "Encrypted projects": "Şifreli projeler",
+    "Candidate ideas and arguments": "Önerilen fikir ve savlar",
+    "Year": "Yıl",
+    "Concept map": "Kavram haritası",
+    "Source diversity": "Kaynak çeşitliliği",
+    "Possible agreement": "Olası görüş birliği"
   }
 }

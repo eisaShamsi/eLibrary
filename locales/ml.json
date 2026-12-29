@@ -1621,6 +1621,15 @@
     "Single source": "ഒരു ഉറവിടം",
     "Multiple sources": "പല ഉറവിടങ്ങൾ",
     "Discard changes?": "മാറ്റങ്ങൾ ഉപേക്ഷിക്കണോ?",
-    "Catalog data": "കാറ്റലോഗ് വിവരം"
+    "Catalog data": "കാറ്റലോഗ് വിവരം",
+    "Critical review": "വിമർശനാത്മക അവലോകനം",
+    "Literature review": "സാഹിത്യ അവലോകനം",
+    "Possible disagreement": "സാധ്യമായ വിയോജിപ്പ്",
+    "Encrypted projects": "എൻക്രിപ്റ്റ് ചെയ്ത പദ്ധതികൾ",
+    "Candidate ideas and arguments": "നിർദ്ദേശിച്ച ആശയങ്ങളും വാദങ്ങളും",
+    "Year": "വർഷം",
+    "Concept map": "ആശയ ഭൂപടം",
+    "Source diversity": "ഉറവിട വൈവിധ്യം",
+    "Possible agreement": "സാധ്യമായ യോജിപ്പ്"
   }
 }

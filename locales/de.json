@@ -1621,6 +1621,15 @@
     "Single source": "Eine Quelle",
     "Multiple sources": "Mehrere Quellen",
     "Discard changes?": "Änderungen verwerfen?",
-    "Catalog data": "Katalogdaten"
+    "Catalog data": "Katalogdaten",
+    "Critical review": "Kritische Analyse",
+    "Literature review": "Literaturübersicht",
+    "Possible disagreement": "Möglicher Widerspruch",
+    "Encrypted projects": "Verschlüsselte Projekte",
+    "Candidate ideas and arguments": "Mögliche Thesen und Argumente",
+    "Year": "Jahr",
+    "Concept map": "Begriffsnetz",
+    "Source diversity": "Quellenvielfalt",
+    "Possible agreement": "Mögliche Übereinstimmung"
   }
 }

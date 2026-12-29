@@ -1621,6 +1621,15 @@
     "Single source": "ஒரு ஆதாரம்",
     "Multiple sources": "பல ஆதாரங்கள்",
     "Discard changes?": "மாற்றங்களைக் கைவிடவா?",
-    "Catalog data": "பட்டியல் தரவு"
+    "Catalog data": "பட்டியல் தரவு",
+    "Critical review": "விமர்சன ஆய்வு",
+    "Literature review": "இலக்கிய மதிப்பாய்வு",
+    "Possible disagreement": "சாத்தியமான முரண்பாடு",
+    "Encrypted projects": "மறையாக்கப்பட்ட திட்டங்கள்",
+    "Candidate ideas and arguments": "பரிந்துரைக்கப்பட்ட கருத்துகளும் வாதங்களும்",
+    "Year": "ஆண்டு",
+    "Concept map": "கருத்து வரைபடம்",
+    "Source diversity": "ஆதாரப் பன்மை",
+    "Possible agreement": "சாத்தியமான ஒற்றுமை"
   }
 }

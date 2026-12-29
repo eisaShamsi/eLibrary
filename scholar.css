@@ -32,3 +32,33 @@
   max-height: 18rem;
   overflow: auto;
 }
+#critical,
+.crGroup,
+#crIdeas > div {
+  display: grid;
+  gap: 0.7rem;
+  min-width: 0;
+}
+#critical .crGroup {
+  border-inline-start: 3px solid #bc9247;
+  padding-inline-start: 1rem;
+  margin-block: 0.4rem;
+}
+#crMap details[open] {
+  border-inline-start: 3px solid #4e8b7e;
+  padding-inline-start: 1rem;
+}
+#crMap summary {
+  font-weight: 700;
+  background: #719d841c;
+  border-radius: 0.5rem;
+}
+#rm #crWriting textarea {
+  min-height: 17rem;
+  line-height: 1.65;
+}
+#cv {
+  border: 1px solid #84988f75;
+  padding: 0.5rem;
+  border-radius: 0.7rem;
+}

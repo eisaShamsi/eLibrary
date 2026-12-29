@@ -1621,6 +1621,15 @@
     "Single source": "Chanzo kimoja",
     "Multiple sources": "Vyanzo vingi",
     "Discard changes?": "Ondoa mabadiliko?",
-    "Catalog data": "Data ya katalogi"
+    "Catalog data": "Data ya katalogi",
+    "Critical review": "Uhakiki wa kina",
+    "Literature review": "Mapitio ya maandiko",
+    "Possible disagreement": "Tofauti inayowezekana",
+    "Encrypted projects": "Miradi iliyosimbwa",
+    "Candidate ideas and arguments": "Mawazo na hoja zinazopendekezwa",
+    "Year": "Mwaka",
+    "Concept map": "Ramani ya dhana",
+    "Source diversity": "Utofauti wa vyanzo",
+    "Possible agreement": "Makubaliano yanayowezekana"
   }
 }

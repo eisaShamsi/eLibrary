@@ -68,6 +68,8 @@ Gold outlines mark the controls used in each step. Screenshots show the English 
 
 - [Personal research assistant · Beta 38](#ch29)
 
+- [Critical review · Beta 39](#ch30)
+
 <a id="ch1"></a>
 
 ## Getting started
@@ -1157,3 +1159,47 @@ The matrix compares your position labels. Coverage uses distinct author names, f
 Choose APA 7, Chicago 18 author–date or MLA 9. Select Word to download text, notes, cards, citations and references. Verify names, editions and formatting. Protect the unencrypted file.
 
 > Use Draft in Reading roadmaps to reopen or delete a saved project. It stays local even after plan deletion. Roadmap sync and encrypted plan backups exclude drafts. Clearing site data removes them. Word files cannot restore projects.
+
+<a id="ch30"></a>
+
+## Critical review · Beta 39
+
+### 1. Read coverage and gaps
+
+From More, open Reading roadmaps and a project in Personal research assistant. Save your work and select Critical review. Check how many available linked holdings have reviewed evidence, then inspect publication year, publication country, language and author.
+
+![Read coverage and gaps](https://riwaqelibrary.ae/guide/en/images/roadmap39-1.png)
+
+Open a section needing evidence or choose a reference to revisit its card. Agreement and disagreement flags compare positions you classified and checked within the same section. Both can appear if a third author differs.
+
+> Publication country does not establish nationality. Positions reflect recorded arguments only. A missing counterargument in this project does not mean none exists in the literature.
+
+### 2. Trace a concept to its source
+
+Expand a term in Concept map. Its count shows distinct sources containing it in reviewed quotations. Choose a reference to open the card. In the fictional example, two sources discuss trade from different perspectives.
+
+![Trace a concept to its source](https://riwaqelibrary.ae/guide/en/images/roadmap39-2.png)
+
+Under Candidate ideas and arguments enter keywords, choose a section and search. RIWAQ selects sentences from indexed passages in the current library. Add a passage as a source, verify it in the original and assign its position.
+
+> If no results appear, check indexing and try synonyms in the book’s language. Suggestions can be truncated or come from OCR. They start as unchecked context.
+
+### 3. Edit the review and transfer references
+
+The draft groups checked quotations and citations by section and position. Write your analysis and select Save at the top. Regenerate after changing evidence or citation style if needed. Check your edits before confirming replacement.
+
+![Edit the review and transfer references](https://riwaqelibrary.ae/guide/en/images/roadmap39-3.png)
+
+Word downloads the review and bibliography. Zotero exports RIS metadata for each available linked holding once, including unchecked cards. In Zotero choose File, Import and select the RIS file. Check fields and duplicates after import.
+
+> Word and RIS files are unencrypted. RIS excludes research notes and quotations. This transfer requires no account connection and does not create live citation fields in Word.
+
+### 4. Protect and transfer your project
+
+Expand Encrypted projects in the editor. Choose a password of at least 12 characters and store it separately. Download the encrypted backup. To restore, open Draft in the same library, expand Encrypted projects, enter the password, choose the file, preview and confirm.
+
+![Protect and transfer your project](https://riwaqelibrary.ae/guide/en/images/roadmap39-4.png)
+
+For two devices, enable Encrypted projects in sync options on both. Choose Sync · Create a copy for your project and run sync. On the other device, find the snapshot code under Draft, preview and restore.
+
+> Each transfer is a separate snapshot. Edits do not merge or replace local work. Links require matching library and book IDs. Files and indexes are separate. Local deletion does not erase cloud copies.

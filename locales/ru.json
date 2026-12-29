@@ -1621,6 +1621,15 @@
     "Single source": "Один источник",
     "Multiple sources": "Несколько источников",
     "Discard changes?": "Отменить изменения?",
-    "Catalog data": "Данные каталога"
+    "Catalog data": "Данные каталога",
+    "Critical review": "Критический анализ",
+    "Literature review": "Обзор литературы",
+    "Possible disagreement": "Возможное расхождение",
+    "Encrypted projects": "Зашифрованные проекты",
+    "Candidate ideas and arguments": "Предлагаемые идеи и аргументы",
+    "Year": "Год",
+    "Concept map": "Карта понятий",
+    "Source diversity": "Разнообразие источников",
+    "Possible agreement": "Возможное согласие"
   }
 }

@@ -1621,6 +1621,15 @@
     "Single source": "単一の出典",
     "Multiple sources": "複数の出典",
     "Discard changes?": "変更を破棄しますか？",
-    "Catalog data": "目録データ"
+    "Catalog data": "目録データ",
+    "Critical review": "批判的検討",
+    "Literature review": "文献レビュー",
+    "Possible disagreement": "見解の相違の可能性",
+    "Encrypted projects": "暗号化プロジェクト",
+    "Candidate ideas and arguments": "論点と論拠の候補",
+    "Year": "年",
+    "Concept map": "概念マップ",
+    "Source diversity": "出典の多様性",
+    "Possible agreement": "見解の一致の可能性"
   }
 }

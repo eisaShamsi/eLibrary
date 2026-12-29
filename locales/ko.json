@@ -1621,6 +1621,15 @@
     "Single source": "단일 출처",
     "Multiple sources": "여러 출처",
     "Discard changes?": "변경 사항을 취소할까요?",
-    "Catalog data": "목록 정보"
+    "Catalog data": "목록 정보",
+    "Critical review": "비판적 검토",
+    "Literature review": "문헌 검토",
+    "Possible disagreement": "의견 차이 가능성",
+    "Encrypted projects": "암호화된 프로젝트",
+    "Candidate ideas and arguments": "주요 아이디어와 논거 후보",
+    "Year": "연도",
+    "Concept map": "개념도",
+    "Source diversity": "출처 다양성",
+    "Possible agreement": "의견 일치 가능성"
   }
 }

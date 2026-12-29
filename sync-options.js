@@ -12,6 +12,7 @@ const labels = {
   ...deskScopes,
   identities:
     "الهويات المعتمدة · إضافة الناقص فقط، فك الربط محلي|Confirmed identities · additions only, unlink locally",
+  projects: "مشروعات مشفّرة|Encrypted projects",
   roadmaps:
     "مسارات القراءة والملاحظات · إضافة نسخ فقط|Reading roadmaps and notes · add copies only",
   quotes:
@@ -56,6 +57,7 @@ const keys = Object.keys(labels);
 const fields = keys.filter(
   (k) =>
     k !== "identities" &&
+    k !== "projects" &&
     k !== "roadmaps" &&
     k !== "quotes" &&
     k !== "books" &&
@@ -213,6 +215,7 @@ export const syncKeys = () =>
   [...selected].filter(
     (k) =>
       k !== "identities" &&
+      k !== "projects" &&
       k !== "roadmaps" &&
       k !== "quotes" &&
       !Object.hasOwn(deskScopes, k),

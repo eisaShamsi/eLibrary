@@ -1,3 +1,4 @@
+import { vault } from "./project-vault.js";
 import Dexie from "dexie";
 import { cached } from "./research.js";
 import { propose } from "./planning-engine.js";
@@ -205,6 +206,57 @@ export async function scholar({
     "scSave",
   );
   button(bar, t(matrix), () => renderReport(false), "scMatrix");
+  button(
+    bar,
+    t("المراجعة النقدية|Critical review"),
+    async () => {
+      const { critical } = await import("./critical.js");
+      const jump = (i, j, k) => {
+        ci = i;
+        si = j;
+        render();
+        const node = area.querySelectorAll(".scCard")[k] || area;
+        node.scrollIntoView({ block: "center" });
+        node.querySelector("textarea")?.focus({ preventScroll: true });
+      };
+      await critical({
+        root,
+        report,
+        data,
+        books,
+        t,
+        el,
+        input,
+        button,
+        stance,
+        analyse,
+        edited: () => {
+          dirty = true;
+          status.textContent = "● " + t(draft);
+        },
+        download,
+        jump,
+        add: (i, j, card) => {
+          const cards = data.chapters[i].sections[j].cards;
+          cards.push(card);
+          changed();
+          jump(i, j, cards.length - 1);
+        },
+      });
+    },
+    "scCritical",
+  );
+  vault({
+    root: title,
+    t,
+    el,
+    button,
+    input,
+    db,
+    library: plan.library,
+    data,
+    download,
+  });
   button(bar, "Word ↓", () => renderReport(true), "scWord");
   const area = el(root, "div", null, { id: "scArea" }),
     report = el(root, "div", null, { id: "scReport" });
@@ -588,6 +640,7 @@ export async function scholar({
 export async function drafts(opts) {
   const { root, start, t, button, el, library, home } = opts;
   button(root, "↩ " + t("مسارات القراءة|Reading roadmaps"), home);
+  vault({ ...opts, db });
   const rows = await db.drafts
     .where("[library+id]")
     .between([library, Dexie.minKey], [library, Dexie.maxKey])

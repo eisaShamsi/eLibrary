@@ -8,7 +8,7 @@ Keep separate libraries for home and work. Search both at once, link translation
 
 ## RIWAQ 2.0 beta · Version and build
 
-Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.38` identifies the thirty-eighth beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
+Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.39` identifies the thirty-ninth beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
 
 - Young reader shows up to four covers per page. Pick **My books**, **Read** or **Listen**, then tap a cover. The gear lets you return to the full interface. This layout does not enforce parental controls.
 
@@ -359,3 +359,11 @@ Encrypted roadmap backup covers plans and notes across all libraries. Keep the p
 From More → Reading roadmaps, open a plan and select Personal research assistant. Start from the plan’s chapter labels and holdings or an editable three-chapter template. Write claims and drafts, search the current library and link passages. Catalog matches never create quotations. Check the original before classifying each source. The evidence matrix summarizes your labels. Counts use distinct author names or work titles and cannot assess credibility.
 
 Save explicitly. Reopen or delete local drafts from Reading roadmaps even after deleting a plan. Roadmap sync and encrypted plan backups exclude drafts. Clearing site data removes them. Word exports include private notes in an unencrypted document and cannot restore projects. Local citations use citeproc-js and the styles in [csl](csl/README.md). Separate authors with semicolons and use Family, Given for structured names. Verify metadata and publication formatting.
+
+### Critical review in Beta 39
+
+Open Critical review in Personal research assistant. Follow concept links to reviewed quotations and compare recorded positions within each claim. Gaps describe project coverage. Publication country does not establish author nationality. Check suggested indexed passages against originals. Save edits and regenerate the review after changes to evidence or citation style, keeping a copy of your edits first.
+
+Word exports the review with references. RIS transfers linked holdings metadata to [Zotero](https://www.zotero.org/support/getting_stuff_into_your_library#importing_from_other_tools) without project notes or attachments. No Zotero account connection is made.
+
+Download an encrypted backup from a project. Restore via Draft in the same library. For optional sync enable Encrypted projects on both devices, create a sealed snapshot, sync, then preview its code on the other device. Each snapshot uses your chosen password and excludes book files and indexes. File limit 64 MiB. Sync limit 64 packets and 12 MiB encoded in total. Local deletion does not remove remote copies and packets may return from peers. Local working drafts and Word and RIS exports have no additional encryption.

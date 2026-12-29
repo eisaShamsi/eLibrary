@@ -1621,6 +1621,15 @@
     "Single source": "Isang sanggunian",
     "Multiple sources": "Maraming sanggunian",
     "Discard changes?": "Itapon ang mga pagbabago?",
-    "Catalog data": "Datos ng katalogo"
+    "Catalog data": "Datos ng katalogo",
+    "Critical review": "Kritikal na pagsusuri",
+    "Literature review": "Pagsusuri ng literatura",
+    "Possible disagreement": "Posibleng pagtutol",
+    "Encrypted projects": "Mga naka-encrypt na proyekto",
+    "Candidate ideas and arguments": "Mga mungkahing ideya at argumento",
+    "Year": "Taon",
+    "Concept map": "Mapa ng konsepto",
+    "Source diversity": "Pagkakaiba-iba ng sanggunian",
+    "Possible agreement": "Posibleng pagsang-ayon"
   }
 }

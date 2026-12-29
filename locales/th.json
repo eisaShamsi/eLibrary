@@ -1621,6 +1621,15 @@
     "Single source": "แหล่งเดียว",
     "Multiple sources": "หลายแหล่ง",
     "Discard changes?": "ละทิ้งการเปลี่ยนแปลงหรือไม่",
-    "Catalog data": "ข้อมูลรายการ"
+    "Catalog data": "ข้อมูลรายการ",
+    "Critical review": "การวิเคราะห์เชิงวิพากษ์",
+    "Literature review": "ทบทวนวรรณกรรม",
+    "Possible disagreement": "ความเห็นต่างที่อาจมี",
+    "Encrypted projects": "โครงการเข้ารหัส",
+    "Candidate ideas and arguments": "แนวคิดและข้อโต้แย้งที่เสนอ",
+    "Year": "ปี",
+    "Concept map": "แผนผังแนวคิด",
+    "Source diversity": "ความหลากหลายของแหล่งข้อมูล",
+    "Possible agreement": "ความสอดคล้องที่อาจมี"
   }
 }

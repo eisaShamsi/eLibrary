@@ -1621,6 +1621,15 @@
     "Single source": "单一来源",
     "Multiple sources": "多个来源",
     "Discard changes?": "放弃更改？",
-    "Catalog data": "目录数据"
+    "Catalog data": "目录数据",
+    "Critical review": "批判性分析",
+    "Literature review": "文献综述",
+    "Possible disagreement": "可能存在分歧",
+    "Encrypted projects": "加密项目",
+    "Candidate ideas and arguments": "候选观点和论据",
+    "Year": "年份",
+    "Concept map": "概念图",
+    "Source diversity": "来源多样性",
+    "Possible agreement": "可能一致"
   }
 }
