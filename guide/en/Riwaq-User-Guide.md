@@ -64,6 +64,8 @@ Gold outlines mark the controls used in each step. Screenshots show the English 
 
 - [Reading roadmaps and references · Beta 36](#ch27)
 
+- [Smart planning · Beta 37](#ch28)
+
 <a id="ch1"></a>
 
 ## Getting started
@@ -1034,7 +1036,7 @@ Select the library that holds your sources. Open More, choose Reading roadmaps a
 
 Choose Reading for a reading plan, or Article, Research paper or Book for a writing project. Enter a topic keyword such as “history” and save. Leave the topic blank to browse all available holdings.
 
-> Plans stay in this browser on this site. Library backups and sync do not include them. Clearing site data removes them.
+> Plans are local by default. See Smart planning for backup and optional sync.
 
 ### 2. Select sources from your collection
 
@@ -1065,3 +1067,47 @@ Choose Create a copy, change its name and type, then save. The new project keeps
 Export TXT for the outline and notes. RIS sends available references to a citation manager with page details in a note, excluding your private commentary. Check the reference count, editions and dates before citing.
 
 > Both files are unencrypted. Keep them safe. Neither file can restore a plan in RIWAQ.
+
+<a id="ch28"></a>
+
+## Smart planning · Beta 37
+
+### 1. Turn a topic into an outline
+
+Open More, choose Reading roadmaps and open or create a project. Select Smart planning. Enter a topic and press Smart planning to analyse it. Try “urban history” and compare the results with a narrower topic.
+
+![Turn a topic into an outline](https://riwaqelibrary.ae/guide/en/images/roadmap37-1.png)
+
+Check the indexed count. RIWAQ searches cards and indexed text in the current library. Edit the suggested headings for Introduction, Applications and Specialist studies. Running the analysis again starts a fresh selection.
+
+> A possible gap means a term or stage had no match. Check language and indexing first. Only pressing Search online sends the editable search terms to Open Library.
+
+### 2. Check the evidence and assign chapters
+
+Scroll down to the results. A field label points to a title, author, series or contents match. A page or section number indicates an indexed passage. Verify it against the original, especially when labelled OCR.
+
+![Check the evidence and assign chapters](https://riwaqelibrary.ae/guide/en/images/roadmap37-2.png)
+
+Select the relevant books and assign a chapter to each. Title cues suggest a level. Unclear titles default to Applications. Within each stage, books covering more of the query concepts come first.
+
+> If you searched online, check editions before acquiring a book. RIWAQ filters obvious title or ISBN duplicates. External results never enter your collection automatically.
+
+### 3. Review references and save a copy
+
+Return to Review above the results. Check the selection count. Pick APA, Chicago or MLA and review the first reference. Download selected references saves a separate text file.
+
+![Review references and save a copy](https://riwaqelibrary.ae/guide/en/images/roadmap37-3.png)
+
+Choose Create a copy to save selected sources in chapter order. Your original plan stays intact. Previously linked sources retain their notes and progress. A matched page or section fills an empty locator when available.
+
+> These are plain-text book citation drafts. Verify author names, editions, punctuation and formatting against your publisher’s rules. For a citation manager, export RIS from the roadmap.
+
+### 4. Protect plans and transfer copies
+
+Open Encrypted roadmap backup from the list. Choose a password of at least 12 characters and keep it safe. Download the archive for all libraries. To restore, enter the password, choose the file, preview it and confirm.
+
+![Protect plans and transfer copies](https://riwaqelibrary.ae/guide/en/images/roadmap37-4.png)
+
+For optional transfer, enable Reading roadmaps and notes in sync settings on both devices. Distinct snapshots become separate copies. Edits and deletions never replace the other device’s plan. Links need matching library and holding IDs.
+
+> Sync is separate from encrypted backup. It can include names, topics and notes without extra encryption. Book files and indexes are excluded. Clearing site data removes local plans.
