@@ -1630,6 +1630,27 @@
     "Year": "ஆண்டு",
     "Concept map": "கருத்து வரைபடம்",
     "Source diversity": "ஆதாரப் பன்மை",
-    "Possible agreement": "சாத்தியமான ஒற்றுமை"
+    "Possible agreement": "சாத்தியமான ஒற்றுமை",
+    "Start here": "இங்கே தொடங்கவும்",
+    "Branch": "கிளை",
+    "Advanced": "மேம்பட்டது",
+    "Arrange branches": "கிளைகளை ஒழுங்கமைக்கவும்",
+    "Stage": "கட்டம்",
+    "Volume": "தொகுதி",
+    "Editor": "பதிப்பாசிரியர்",
+    "Number": "எண்",
+    "Conference": "மாநாடு",
+    "Journal article": "ஆய்விதழ் கட்டுரை",
+    "Newspaper article": "செய்தித்தாள் கட்டுரை",
+    "Conference paper": "மாநாட்டுக் கட்டுரை",
+    "Thesis": "ஆய்வேடு",
+    "Report": "அறிக்கை",
+    "Web page": "வலைப்பக்கம்",
+    "Manuscript": "கையெழுத்துப் பிரதி",
+    "Dataset": "தரவுத்தொகுப்பு",
+    "Patent": "காப்புரிமை",
+    "Standard": "தரநிலை",
+    "Reference type": "மேற்கோள் வகை",
+    "Reading map": "வாசிப்பு வரைபடம்"
   }
 }

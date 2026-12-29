@@ -1630,6 +1630,27 @@
     "Year": "Jaar",
     "Concept map": "Begrippenkaart",
     "Source diversity": "Diversiteit van bronnen",
-    "Possible agreement": "Mogelijke overeenstemming"
+    "Possible agreement": "Mogelijke overeenstemming",
+    "Start here": "Begin hier",
+    "Branch": "Tak",
+    "Advanced": "Verdieping",
+    "Arrange branches": "Takken indelen",
+    "Stage": "Fase",
+    "Volume": "Deel",
+    "Editor": "Redacteur",
+    "Number": "Nummer",
+    "Conference": "Congres",
+    "Journal article": "Tijdschriftartikel",
+    "Newspaper article": "Krantenartikel",
+    "Conference paper": "Congresbijdrage",
+    "Thesis": "Scriptie",
+    "Report": "Rapport",
+    "Web page": "Webpagina",
+    "Manuscript": "Manuscript",
+    "Dataset": "Gegevensset",
+    "Patent": "Octrooi",
+    "Standard": "Norm",
+    "Reference type": "Brontype",
+    "Reading map": "Leeskaart"
   }
 }

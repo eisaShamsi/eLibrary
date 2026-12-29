@@ -1630,6 +1630,27 @@
     "Year": "年",
     "Concept map": "概念マップ",
     "Source diversity": "出典の多様性",
-    "Possible agreement": "見解の一致の可能性"
+    "Possible agreement": "見解の一致の可能性",
+    "Start here": "ここから開始",
+    "Branch": "分岐",
+    "Advanced": "上級",
+    "Arrange branches": "分岐を整理",
+    "Stage": "段階",
+    "Volume": "巻",
+    "Editor": "編者",
+    "Number": "番号",
+    "Conference": "会議",
+    "Journal article": "学術誌論文",
+    "Newspaper article": "新聞記事",
+    "Conference paper": "会議論文",
+    "Thesis": "学位論文",
+    "Report": "報告書",
+    "Web page": "ウェブページ",
+    "Manuscript": "原稿",
+    "Dataset": "データセット",
+    "Patent": "特許",
+    "Standard": "規格",
+    "Reference type": "文献の種類",
+    "Reading map": "読書マップ"
   }
 }

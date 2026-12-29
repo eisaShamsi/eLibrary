@@ -41,12 +41,17 @@ export function validatePlans(data) {
       name,
       topic: string(topic),
       kind,
-      items: items.map(({ ref, done, section, locator, note }) => {
+      items: items.map(({ ref, done, section, locator, note, route }) => {
         check(
           string(ref, 512).trim() &&
             !refs.has(ref) &&
             typeof done === "boolean",
         );
+        if (route !== undefined)
+          check(
+            route === "+" ||
+              (string(route, 121).startsWith("/") && route.slice(1).trim()),
+          );
         refs.add(ref);
         return {
           ref,
@@ -54,6 +59,7 @@ export function validatePlans(data) {
           section: string(section),
           locator: string(locator),
           note: string(note, 1000000),
+          ...(route === undefined ? {} : { route: string(route, 121) }),
         };
       }),
     };

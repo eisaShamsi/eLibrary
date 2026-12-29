@@ -1630,6 +1630,27 @@
     "Year": "年份",
     "Concept map": "概念圖",
     "Source diversity": "來源多樣性",
-    "Possible agreement": "可能一致"
+    "Possible agreement": "可能一致",
+    "Start here": "從這裡開始",
+    "Branch": "分支",
+    "Advanced": "進階",
+    "Arrange branches": "整理分支",
+    "Stage": "階段",
+    "Volume": "卷",
+    "Editor": "編者",
+    "Number": "編號",
+    "Conference": "會議",
+    "Journal article": "期刊論文",
+    "Newspaper article": "報紙文章",
+    "Conference paper": "會議論文",
+    "Thesis": "學位論文",
+    "Report": "報告",
+    "Web page": "網頁",
+    "Manuscript": "手稿",
+    "Dataset": "資料集",
+    "Patent": "專利",
+    "Standard": "標準",
+    "Reference type": "文獻類型",
+    "Reading map": "閱讀地圖"
   }
 }

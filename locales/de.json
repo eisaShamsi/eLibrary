@@ -1630,6 +1630,27 @@
     "Year": "Jahr",
     "Concept map": "Begriffsnetz",
     "Source diversity": "Quellenvielfalt",
-    "Possible agreement": "Mögliche Übereinstimmung"
+    "Possible agreement": "Mögliche Übereinstimmung",
+    "Start here": "Hier beginnen",
+    "Branch": "Zweig",
+    "Advanced": "Vertiefung",
+    "Arrange branches": "Zweige ordnen",
+    "Stage": "Stufe",
+    "Volume": "Band",
+    "Editor": "Herausgeber",
+    "Number": "Nummer",
+    "Conference": "Konferenz",
+    "Journal article": "Zeitschriftenartikel",
+    "Newspaper article": "Zeitungsartikel",
+    "Conference paper": "Konferenzbeitrag",
+    "Thesis": "Abschlussarbeit",
+    "Report": "Bericht",
+    "Web page": "Webseite",
+    "Manuscript": "Manuskript",
+    "Dataset": "Datensatz",
+    "Patent": "Patent",
+    "Standard": "Norm",
+    "Reference type": "Quellentyp",
+    "Reading map": "Lesekarte"
   }
 }

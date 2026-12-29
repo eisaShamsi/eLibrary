@@ -1630,6 +1630,27 @@
     "Year": "سال",
     "Concept map": "نقشه مفهومی",
     "Source diversity": "تنوع منابع",
-    "Possible agreement": "توافق احتمالی"
+    "Possible agreement": "توافق احتمالی",
+    "Start here": "از اینجا شروع کنید",
+    "Branch": "شاخه",
+    "Advanced": "پیشرفته",
+    "Arrange branches": "تنظیم شاخه‌ها",
+    "Stage": "مرحله",
+    "Volume": "جلد",
+    "Editor": "ویراستار",
+    "Number": "شماره",
+    "Conference": "همایش",
+    "Journal article": "مقالهٔ مجله",
+    "Newspaper article": "مقالهٔ روزنامه",
+    "Conference paper": "مقالهٔ همایش",
+    "Thesis": "پایان‌نامه",
+    "Report": "گزارش",
+    "Web page": "صفحهٔ وب",
+    "Manuscript": "دست‌نوشته",
+    "Dataset": "مجموعه‌داده",
+    "Patent": "ثبت اختراع",
+    "Standard": "استاندارد",
+    "Reference type": "نوع منبع",
+    "Reading map": "نقشهٔ مطالعه"
   }
 }

@@ -1630,6 +1630,27 @@
     "Year": "연도",
     "Concept map": "개념도",
     "Source diversity": "출처 다양성",
-    "Possible agreement": "의견 일치 가능성"
+    "Possible agreement": "의견 일치 가능성",
+    "Start here": "여기서 시작",
+    "Branch": "분기",
+    "Advanced": "심화",
+    "Arrange branches": "분기 정리",
+    "Stage": "단계",
+    "Volume": "권",
+    "Editor": "편집자",
+    "Number": "번호",
+    "Conference": "학술대회",
+    "Journal article": "학술지 논문",
+    "Newspaper article": "신문 기사",
+    "Conference paper": "학술대회 논문",
+    "Thesis": "학위 논문",
+    "Report": "보고서",
+    "Web page": "웹페이지",
+    "Manuscript": "원고",
+    "Dataset": "데이터 세트",
+    "Patent": "특허",
+    "Standard": "표준",
+    "Reference type": "참고문헌 유형",
+    "Reading map": "독서 지도"
   }
 }

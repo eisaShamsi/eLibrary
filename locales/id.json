@@ -1630,6 +1630,27 @@
     "Year": "Tahun",
     "Concept map": "Peta konsep",
     "Source diversity": "Keragaman sumber",
-    "Possible agreement": "Potensi kesepakatan"
+    "Possible agreement": "Potensi kesepakatan",
+    "Start here": "Mulai di sini",
+    "Branch": "Cabang",
+    "Advanced": "Lanjutan",
+    "Arrange branches": "Atur cabang",
+    "Stage": "Tahap",
+    "Volume": "Jilid",
+    "Editor": "Penyunting",
+    "Number": "Nomor",
+    "Conference": "Konferensi",
+    "Journal article": "Artikel jurnal",
+    "Newspaper article": "Artikel koran",
+    "Conference paper": "Makalah konferensi",
+    "Thesis": "Tesis",
+    "Report": "Laporan",
+    "Web page": "Halaman web",
+    "Manuscript": "Naskah",
+    "Dataset": "Kumpulan data",
+    "Patent": "Paten",
+    "Standard": "Standar",
+    "Reference type": "Jenis referensi",
+    "Reading map": "Peta bacaan"
   }
 }

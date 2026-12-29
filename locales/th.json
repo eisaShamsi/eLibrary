@@ -1630,6 +1630,27 @@
     "Year": "ปี",
     "Concept map": "แผนผังแนวคิด",
     "Source diversity": "ความหลากหลายของแหล่งข้อมูล",
-    "Possible agreement": "ความสอดคล้องที่อาจมี"
+    "Possible agreement": "ความสอดคล้องที่อาจมี",
+    "Start here": "เริ่มที่นี่",
+    "Branch": "แขนง",
+    "Advanced": "ขั้นสูง",
+    "Arrange branches": "จัดแขนง",
+    "Stage": "ขั้น",
+    "Volume": "เล่ม",
+    "Editor": "บรรณาธิการ",
+    "Number": "หมายเลข",
+    "Conference": "การประชุม",
+    "Journal article": "บทความวารสาร",
+    "Newspaper article": "บทความหนังสือพิมพ์",
+    "Conference paper": "บทความการประชุม",
+    "Thesis": "วิทยานิพนธ์",
+    "Report": "รายงาน",
+    "Web page": "หน้าเว็บ",
+    "Manuscript": "ต้นฉบับ",
+    "Dataset": "ชุดข้อมูล",
+    "Patent": "สิทธิบัตร",
+    "Standard": "มาตรฐาน",
+    "Reference type": "ประเภทเอกสารอ้างอิง",
+    "Reading map": "แผนที่การอ่าน"
   }
 }

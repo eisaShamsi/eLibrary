@@ -1630,6 +1630,27 @@
     "Year": "Taon",
     "Concept map": "Mapa ng konsepto",
     "Source diversity": "Pagkakaiba-iba ng sanggunian",
-    "Possible agreement": "Posibleng pagsang-ayon"
+    "Possible agreement": "Posibleng pagsang-ayon",
+    "Start here": "Magsimula rito",
+    "Branch": "Sangay",
+    "Advanced": "Mas mataas",
+    "Arrange branches": "Ayusin ang mga sangay",
+    "Stage": "Yugto",
+    "Volume": "Tomo",
+    "Editor": "Patnugot",
+    "Number": "Bilang",
+    "Conference": "Kumperensiya",
+    "Journal article": "Artikulo sa journal",
+    "Newspaper article": "Artikulo sa pahayagan",
+    "Conference paper": "Papel sa kumperensiya",
+    "Thesis": "Tesis",
+    "Report": "Ulat",
+    "Web page": "Pahina sa web",
+    "Manuscript": "Manuskrito",
+    "Dataset": "Kalipunan ng datos",
+    "Patent": "Patente",
+    "Standard": "Pamantayan",
+    "Reference type": "Uri ng sanggunian",
+    "Reading map": "Mapa ng pagbabasa"
   }
 }

@@ -1630,6 +1630,27 @@
     "Year": "वर्ष",
     "Concept map": "अवधारणा मानचित्र",
     "Source diversity": "स्रोत विविधता",
-    "Possible agreement": "संभावित सहमति"
+    "Possible agreement": "संभावित सहमति",
+    "Start here": "यहाँ शुरू करें",
+    "Branch": "शाखा",
+    "Advanced": "उन्नत",
+    "Arrange branches": "शाखाएँ व्यवस्थित करें",
+    "Stage": "चरण",
+    "Volume": "खंड",
+    "Editor": "संपादक",
+    "Number": "संख्या",
+    "Conference": "सम्मेलन",
+    "Journal article": "पत्रिका लेख",
+    "Newspaper article": "समाचार पत्र का लेख",
+    "Conference paper": "सम्मेलन पत्र",
+    "Thesis": "शोध प्रबंध",
+    "Report": "रिपोर्ट",
+    "Web page": "वेब पृष्ठ",
+    "Manuscript": "पांडुलिपि",
+    "Dataset": "डेटासेट",
+    "Patent": "पेटेंट",
+    "Standard": "मानक",
+    "Reference type": "संदर्भ प्रकार",
+    "Reading map": "पठन मानचित्र"
   }
 }

@@ -1132,3 +1132,6 @@ html[dir="rtl"] :is(input:not([type]), input[type="text"], input[type="search"],
   .searchActions label {font-size:.9rem;color:inherit}
   main .searchActions #add {width:auto;max-width:49%;padding:.4rem .65rem}
 }
+
+#referenceBox label[hidden] { display: none; }
+#referenceBox summary { cursor: pointer; padding-block: .65rem; font-weight: bold; }

@@ -1630,6 +1630,27 @@
     "Year": "বছর",
     "Concept map": "ধারণা মানচিত্র",
     "Source diversity": "উৎসের বৈচিত্র্য",
-    "Possible agreement": "সম্ভাব্য ঐকমত্য"
+    "Possible agreement": "সম্ভাব্য ঐকমত্য",
+    "Start here": "এখানে শুরু করুন",
+    "Branch": "শাখা",
+    "Advanced": "উন্নত",
+    "Arrange branches": "শাখা সাজান",
+    "Stage": "পর্যায়",
+    "Volume": "খণ্ড",
+    "Editor": "সম্পাদক",
+    "Number": "নম্বর",
+    "Conference": "সম্মেলন",
+    "Journal article": "জার্নাল নিবন্ধ",
+    "Newspaper article": "সংবাদপত্রের নিবন্ধ",
+    "Conference paper": "সম্মেলন প্রবন্ধ",
+    "Thesis": "গবেষণাপত্র",
+    "Report": "প্রতিবেদন",
+    "Web page": "ওয়েব পৃষ্ঠা",
+    "Manuscript": "পাণ্ডুলিপি",
+    "Dataset": "ডেটাসেট",
+    "Patent": "পেটেন্ট",
+    "Standard": "মানদণ্ড",
+    "Reference type": "তথ্যসূত্রের ধরন",
+    "Reading map": "পাঠ মানচিত্র"
   }
 }

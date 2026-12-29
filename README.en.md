@@ -8,7 +8,7 @@ Keep separate libraries for home and work. Search both at once, link translation
 
 ## RIWAQ 2.0 beta · Version and build
 
-Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.39` identifies the thirty-ninth beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
+Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.40` identifies the fortieth beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
 
 - Young reader shows up to four covers per page. Pick **My books**, **Read** or **Listen**, then tap a cover. The gear lets you return to the full interface. This layout does not enforce parental controls.
 
@@ -367,3 +367,9 @@ Open Critical review in Personal research assistant. Follow concept links to rev
 Word exports the review with references. RIS transfers linked holdings metadata to [Zotero](https://www.zotero.org/support/getting_stuff_into_your_library#importing_from_other_tools) without project notes or attachments. No Zotero account connection is made.
 
 Download an encrypted backup from a project. Restore via Draft in the same library. For optional sync enable Encrypted projects on both devices, create a sealed snapshot, sync, then preview its code on the other device. Each snapshot uses your chosen password and excludes book files and indexes. File limit 64 MiB. Sync limit 64 packets and 12 MiB encoded in total. Local deletion does not remove remote copies and packets may return from peers. Local working drafts and Word and RIS exports have no additional encryption.
+
+### Reading map and references in Beta 40
+
+Open a populated reading roadmap and choose Reading map. Arrange branches groups titles into a common start, named paths and an advanced stage. Each path follows list order. Both views share roadmap progress and leave catalog reading status intact. The map does not fetch remote covers.
+
+The item editor offers 12 optional reference types. Type-specific fields feed citations and RIS or CSL JSON exports of available roadmap items. Review source URLs before sharing. RIS includes reading locators. Use a version supporting branches on both devices when transferring maps.

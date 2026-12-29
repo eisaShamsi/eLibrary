@@ -1630,6 +1630,27 @@
     "Year": "Año",
     "Concept map": "Mapa conceptual",
     "Source diversity": "Diversidad de fuentes",
-    "Possible agreement": "Posible acuerdo"
+    "Possible agreement": "Posible acuerdo",
+    "Start here": "Empieza aquí",
+    "Branch": "Rama",
+    "Advanced": "Avanzado",
+    "Arrange branches": "Organizar ramas",
+    "Stage": "Etapa",
+    "Volume": "Volumen",
+    "Editor": "Editor",
+    "Number": "Número",
+    "Conference": "Congreso",
+    "Journal article": "Artículo de revista",
+    "Newspaper article": "Artículo de periódico",
+    "Conference paper": "Ponencia",
+    "Thesis": "Tesis",
+    "Report": "Informe",
+    "Web page": "Página web",
+    "Manuscript": "Manuscrito",
+    "Dataset": "Conjunto de datos",
+    "Patent": "Patente",
+    "Standard": "Norma",
+    "Reference type": "Tipo de referencia",
+    "Reading map": "Mapa de lectura"
   }
 }

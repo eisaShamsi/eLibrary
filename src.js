@@ -1,3 +1,4 @@
+import { bindReferences, referenceKeys } from "./references.js";
 import {catalogKey} from "./script-search.js";
 import {followUp} from "./dialogue.js";
 import {inferSearch} from "./search-intent.js";
@@ -1823,8 +1824,8 @@ function edit(b = {}) {
  <div id="price" class="pair"><label>${t(fields.cost)}<input name="cost" dir="ltr" inputmode="decimal" placeholder="0.00" value="${esc(b.cost)}"></label>${currencyField(t, fields.currency)}</div>
  <div class="pair"><label><span id="sourceLabel"></span><input name="source" dir="auto" value="${esc(b.source)}"></label>${input("condition")}</div></fieldset>
  ${
-   extraFields().length
-     ? `<fieldset class="ownership extra"><legend>${t("حقول من ملفات الاستيراد|Imported fields")}</legend><div class="pair">${extraFields()
+   extraFields().some(k=>!referenceKeys.has(k))
+     ? `<fieldset class="ownership extra"><legend>${t("حقول من ملفات الاستيراد|Imported fields")}</legend><div class="pair">${extraFields().filter(k=>!referenceKeys.has(k))
          .map(
            (k) =>
              `<label>${esc(k.slice(6))}<input name="${esc(k)}" dir="auto" value="${esc(b[k])}"></label>`,
@@ -1858,6 +1859,7 @@ function edit(b = {}) {
     t,
   );
   bindCatalog(form, items, t);
+  const referenceData = bindReferences(form, b, t);
   if (loan || $("#moveBox")) {
     const label = document.createElement("label");
     label.innerHTML =
@@ -2077,7 +2079,7 @@ function edit(b = {}) {
     await pending;
     delete form.dataset.busy;
     if (!form.isConnected || !dialog.open) return;
-    const data = Object.fromEntries(new FormData(form));
+    const data = {...Object.fromEntries(new FormData(form)), ...referenceData()};
     if (data.cost?.trim()) {
       const amount = norm(data.cost).replace(/[٫,]/g, ".");
       if (!/^\d+(?:\.\d+)?$/.test(amount)) {

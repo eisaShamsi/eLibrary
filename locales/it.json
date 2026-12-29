@@ -1630,6 +1630,27 @@
     "Year": "Anno",
     "Concept map": "Mappa concettuale",
     "Source diversity": "Diversità delle fonti",
-    "Possible agreement": "Possibile accordo"
+    "Possible agreement": "Possibile accordo",
+    "Start here": "Inizia qui",
+    "Branch": "Ramo",
+    "Advanced": "Approfondimento",
+    "Arrange branches": "Organizza rami",
+    "Stage": "Fase",
+    "Volume": "Volume",
+    "Editor": "Curatore",
+    "Number": "Numero",
+    "Conference": "Conferenza",
+    "Journal article": "Articolo di rivista",
+    "Newspaper article": "Articolo di giornale",
+    "Conference paper": "Contributo a convegno",
+    "Thesis": "Tesi",
+    "Report": "Rapporto",
+    "Web page": "Pagina web",
+    "Manuscript": "Manoscritto",
+    "Dataset": "Insieme di dati",
+    "Patent": "Brevetto",
+    "Standard": "Norma",
+    "Reference type": "Tipo di fonte",
+    "Reading map": "Mappa di lettura"
   }
 }

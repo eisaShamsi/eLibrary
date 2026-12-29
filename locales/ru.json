@@ -1630,6 +1630,27 @@
     "Year": "Год",
     "Concept map": "Карта понятий",
     "Source diversity": "Разнообразие источников",
-    "Possible agreement": "Возможное согласие"
+    "Possible agreement": "Возможное согласие",
+    "Start here": "Начать здесь",
+    "Branch": "Ветвь",
+    "Advanced": "Углубление",
+    "Arrange branches": "Настроить ветви",
+    "Stage": "Этап",
+    "Volume": "Том",
+    "Editor": "Редактор",
+    "Number": "Номер",
+    "Conference": "Конференция",
+    "Journal article": "Статья в журнале",
+    "Newspaper article": "Газетная статья",
+    "Conference paper": "Доклад на конференции",
+    "Thesis": "Диссертация",
+    "Report": "Отчёт",
+    "Web page": "Веб-страница",
+    "Manuscript": "Рукопись",
+    "Dataset": "Набор данных",
+    "Patent": "Патент",
+    "Standard": "Стандарт",
+    "Reference type": "Тип источника",
+    "Reading map": "Карта чтения"
   }
 }

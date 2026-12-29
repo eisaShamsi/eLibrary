@@ -1630,6 +1630,27 @@
     "Year": "Yıl",
     "Concept map": "Kavram haritası",
     "Source diversity": "Kaynak çeşitliliği",
-    "Possible agreement": "Olası görüş birliği"
+    "Possible agreement": "Olası görüş birliği",
+    "Start here": "Buradan başla",
+    "Branch": "Dal",
+    "Advanced": "İleri",
+    "Arrange branches": "Dalları düzenle",
+    "Stage": "Aşama",
+    "Volume": "Cilt",
+    "Editor": "Editör",
+    "Number": "Numara",
+    "Conference": "Konferans",
+    "Journal article": "Dergi makalesi",
+    "Newspaper article": "Gazete makalesi",
+    "Conference paper": "Konferans bildirisi",
+    "Thesis": "Tez",
+    "Report": "Rapor",
+    "Web page": "Web sayfası",
+    "Manuscript": "El yazması",
+    "Dataset": "Veri kümesi",
+    "Patent": "Patent",
+    "Standard": "Standart",
+    "Reference type": "Kaynak türü",
+    "Reading map": "Okuma haritası"
   }
 }

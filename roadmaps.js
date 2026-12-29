@@ -359,6 +359,27 @@ export function roadmaps({
       max: items.length || 1,
       value: items.filter((i) => i.done).length,
     }).setAttribute("aria-label", t("التقدم|Progress"));
+    if (items.length)
+      button(
+        header,
+        t("خريطة القراءة|Reading map"),
+        async () => {
+          const { readingMap } = await import("./reading-map.js");
+          readingMap({
+            root: start(),
+            t,
+            el,
+            button,
+            input,
+            plan,
+            books,
+            update,
+            show,
+            openCopy,
+          });
+        },
+        "rmMap",
+      );
     const next = items.find((i) => !i.done && books.has(i.ref));
     if (next)
       button(
@@ -400,30 +421,37 @@ export function roadmaps({
       if (available.length)
         button(
           exports,
+          "CSL JSON",
+          async () => {
+            const { record } = await import("./scholar-citations.js");
+            download(
+              JSON.stringify(
+                available.map(({ ref }, i) => ({
+                  ...record(books.get(ref)),
+                  id: String(i + 1),
+                })),
+                null,
+                2,
+              ),
+              "json",
+            );
+          },
+          "rmCsl",
+        );
+      if (available.length)
+        button(
+          exports,
           t("تصدير المراجع RIS|Export references RIS") +
             " (" +
             available.length +
             ")",
           async () => {
-            const { ris } = await import("./research.js");
+            const { risExport } = await import("./critical-engine.js");
             download(
-              available
-                .map((i) => {
-                  const b = books.get(i.ref);
-                  return ris({
-                    fields: {
-                      TY: b.type === "1" ? "JOUR" : "BOOK",
-                      TI: b.title,
-                      AU: b.author,
-                      PY: b.year,
-                      PB: b.publisher,
-                      ET: b.edition,
-                      SN: b.isbn,
-                    },
-                    reference: i.locator,
-                  });
-                })
-                .join("\r\n\r\n") + "\r\n",
+              risExport(
+                available.map((i) => books.get(i.ref)),
+                available.map((i) => i.locator),
+              ),
               "ris",
             );
           },

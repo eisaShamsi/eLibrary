@@ -1630,6 +1630,27 @@
     "Year": "年份",
     "Concept map": "概念图",
     "Source diversity": "来源多样性",
-    "Possible agreement": "可能一致"
+    "Possible agreement": "可能一致",
+    "Start here": "从这里开始",
+    "Branch": "分支",
+    "Advanced": "进阶",
+    "Arrange branches": "整理分支",
+    "Stage": "阶段",
+    "Volume": "卷",
+    "Editor": "编者",
+    "Number": "编号",
+    "Conference": "会议",
+    "Journal article": "期刊论文",
+    "Newspaper article": "报纸文章",
+    "Conference paper": "会议论文",
+    "Thesis": "学位论文",
+    "Report": "报告",
+    "Web page": "网页",
+    "Manuscript": "手稿",
+    "Dataset": "数据集",
+    "Patent": "专利",
+    "Standard": "标准",
+    "Reference type": "文献类型",
+    "Reading map": "阅读地图"
   }
 }

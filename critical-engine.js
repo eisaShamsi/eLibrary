@@ -1,3 +1,4 @@
+import { reference } from "./references.js";
 import { question, evidence } from "./semantic.js";
 import { catalogKey } from "./script-search.js";
 
@@ -89,15 +90,18 @@ export function assess(data, books, analyse) {
   }
   return { groups, works, links, counts };
 }
-export function risExport(books) {
+export function risExport(books, locators = []) {
   const safe = (x) =>
     String(x)
       .replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, " ")
       .trim();
   return (
     books
-      .map((b) => {
-        const lines = ["TY  - " + (b.type === "1" ? "JOUR" : "BOOK")];
+      .map((b, index) => {
+        const {
+          ris: { TY, ...tags },
+        } = reference(b);
+        const lines = ["TY  - " + TY];
         const field = (tag, v) => {
           if (v && safe(v)) lines.push(tag + "  - " + safe(v));
         };
@@ -111,11 +115,14 @@ export function risExport(books) {
           PB: "publisher",
           SN: "isbn",
           ET: "edition",
-          T2: "series",
+          ...(tags.T2 ? {} : { T2: "series" }),
           LA: "language",
-          DO: "doi",
         }))
           field(tag, b[key]);
+        for (const [tag, value] of Object.entries(tags))
+          for (const v of tag === "A2" ? value.split(/[;؛]/) : [value])
+            field(tag, v);
+        field("N1", locators[index]);
         return [...lines, "ER  -"].join("\r\n");
       })
       .join("\r\n\r\n") + "\r\n"

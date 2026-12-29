@@ -1,3 +1,4 @@
+import { reference } from "./references.js";
 import CSL from "citeproc";
 import apa from "./csl/apa.csl?raw";
 import chicago from "./csl/chicago-author-date.csl?raw";
@@ -17,17 +18,21 @@ function people(value) {
       return given ? { family, given } : { literal: s };
     });
 }
-function record(b) {
+export function record(b) {
+  const { csl } = reference(b);
   const year = String(b.year || "").match(/\b\d{4}\b/);
   return {
     id: b.syncId,
-    type: b.type === "1" ? "periodical" : "book",
+    ...csl,
+    editor: csl.editor ? people(csl.editor) : undefined,
     title: b.title,
     author: people(b.author),
     translator: people(b.translator),
     edition: b.edition ? String(b.edition) : undefined,
     publisher: b.publisher,
-    ISBN: b.isbn,
+    ...(/^(periodical|article-journal)$/.test(csl.type)
+      ? { ISSN: b.isbn }
+      : { ISBN: b.isbn }),
     "collection-title": b.series,
     language: b.language,
     issued: year ? { "date-parts": [[Number(year[0])]] } : undefined,
