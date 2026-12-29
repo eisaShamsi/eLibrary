@@ -214,3 +214,13 @@
   align-items: center;
   gap: 4px;
 }
+#taskBar,#taskPreview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;margin-block:.7rem}
+#taskBar button,#taskPreview span{white-space:normal;overflow-wrap:anywhere;min-width:0;text-align:center;padding:.6rem;line-height:1.5;justify-content:center}
+#taskPreview span{border-radius:.7rem;background:#73ae981f}
+#taskBar button{flex-wrap:wrap;border-block-end:3px solid #60a99a}
+[data-experience="curator"] #taskBar button{border-block-end-color:#bf8936}
+[data-experience="student"] #taskBar button{border-block-end-color:#8672cd}
+#taskBar button[aria-pressed=true]{background:#12514d;color:white}
+:root[data-experience="senior"] #taskBar{grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr))}
+[data-experience="junior"] main .readingChoices button[aria-pressed=true]{outline:3px solid currentColor;outline-offset:-5px}
+@media(max-width:460px){#taskPreview{grid-template-columns:1fr}#taskBar button{padding:.35rem}}

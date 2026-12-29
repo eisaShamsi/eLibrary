@@ -282,6 +282,47 @@ export async function scholar({
   button(bar, "Word ↓", () => renderReport(true), "scWord");
   if (workspace)
     navigator = navigatorPanel({
+      read: cached,
+      add(card) {
+        const section = data.chapters[ci].sections[si];
+        const index = section.cards.findIndex(
+          (c) =>
+            c.ref === card.ref &&
+            c.page === card.page &&
+            c.quote === card.quote,
+        );
+        navigator.close();
+        if (index < 0) {
+          section.cards.push(card);
+          markDirty();
+        }
+        active = index < 0 ? card : section.cards[index];
+        render();
+        updatePaper();
+        area.querySelector(".scCard:not([hidden]) textarea")?.focus();
+      },
+      stage(rows) {
+        const field = area.querySelector("#scText");
+        if (
+          !confirm(
+            t("خلاصة البحث|Research brief") +
+              " → " +
+              t(draft) +
+              " · " +
+              rows.length +
+              "?",
+          )
+        )
+          return;
+        navigator.close();
+        field.setSelectionRange(field.value.length, field.value.length);
+        for (const row of rows) {
+          const at = field.value.length;
+          field.setRangeText((at ? "\n" : "") + row.text + " ", at, at, "end");
+          insertSource(field, row.card);
+        }
+        updatePaper(true);
+      },
       markDirty,
       analyse,
       current: () => data.chapters[ci].sections[si],

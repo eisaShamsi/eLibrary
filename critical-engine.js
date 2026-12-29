@@ -5,9 +5,8 @@ import { catalogKey } from "./script-search.js";
 // Extract source sentences verbatim. A rhetorical cue affects ranking, never stance.
 const cue =
   /لأن|لان |لذلك|نتيجة|بسبب|لكن |يشير|تشير|يدل|نستنتج|بناء على|because|therefore|however|suggests|indicates|evidence|conclude|car |donc |cependant|porque|por tanto|sin embargo|deshalb|daher|somit|infatti|portanto|поэтому|однако|因此|所以|結果|ゆえに|따라서|نتیجه|क्योंकि|সুতরাং|dolayısıyla|karena|لذا|כי |เพราะ|vì vậy|kwa hiyo|dahil|omdat|dlatego|எனவே|അതിനാൽ/iu;
-export function extract(text, topic, limit = 3) {
-  const q = question(topic),
-    ranked = [];
+export function extract(text, topic, limit = 3, q = question(topic)) {
+  const ranked = [];
   const segments = globalThis.Intl?.Segmenter
     ? new Intl.Segmenter(undefined, { granularity: "sentence" }).segment(text)
     : text.matchAll(/[^.!?؟。！？\n]+[.!?؟。！？]?/gu);

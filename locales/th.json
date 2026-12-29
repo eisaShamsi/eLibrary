@@ -1670,6 +1670,11 @@
     "Research workspace": "พื้นที่วิจัย",
     "Parallel reading": "อ่านคู่กัน",
     "Timeline": "เส้นเวลา",
-    "Comparative synthesis": "สรุปเปรียบเทียบ"
+    "Comparative synthesis": "สรุปเปรียบเทียบ",
+    "Student": "นักเรียน",
+    "Library manager": "บรรณารักษ์",
+    "Research analysis": "การวิเคราะห์งานวิจัย",
+    "Why do sources differ on": "เหตุใดแหล่งข้อมูลจึงเห็นต่างกันในเรื่อง",
+    "What independent evidence supports": "หลักฐานอิสระใดสนับสนุน"
   }
 }

@@ -8,7 +8,7 @@ Keep separate libraries for home and work. Search both at once, link translation
 
 ## RIWAQ 2.0 beta · Version and build
 
-Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.44` identifies the forty-fourth beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
+Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.45` identifies the forty-fifth beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
 
 - Young reader shows up to four covers per page. Pick **My books**, **Read** or **Listen**, then tap a cover. The gear lets you return to the full interface. This layout does not enforce parental controls.
 
@@ -395,3 +395,7 @@ The [optional browser extension](https://riwaqelibrary.ae/riwaq-clipper.zip) pre
 ### Comparative reading in Beta 44
 
 In Research workspace, use Parallel reading to view two PDFs in one section. Compare evidence brings quotations and notes into a matrix, timeline and interactive claim map. Possible agreement and disagreement reflect researcher-assigned positions on verified passages. Gaps only cover project evidence. Select two cards and insert a synthesis with citations. Saving the project keeps uninserted synthesis text in its section. [Illustrated guide](public/guide/en/Riwaq-User-Guide.md#ch35)
+
+### Research analysis and interface modes in Beta 45
+
+Choose Research analysis in a workspace to search project quotations and locally indexed sources. Cross-language matches depend on the available concept dictionary. Check passages and positions before citing. Each brief uses one checked excerpt per work, up to 12 works. Student and Library manager join the existing five interface modes. Choose a task layout in Settings on this device. Modes do not confer permissions. [Illustrated guide](public/guide/en/Riwaq-User-Guide.md#ch36).

@@ -1,0 +1,135 @@
+#rm .raForm,
+#rm .raNodes,
+#rm .raList,
+#rm .raMetrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+#rm .raForm input {
+  flex: 2 1 14rem;
+  min-width: 0;
+}
+#rm #raStart {
+  background: #10504b;
+  color: white;
+}
+#rm #raResults,
+#rm #raDetail,
+#rm .raItem,
+#rm .raGraph {
+  display: grid;
+  gap: 0.8rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  grid-template-columns: minmax(0, 1fr);
+}
+#rm #raResults button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+#rm .raGraph {
+  justify-items: center;
+  gap: 0;
+  padding: 0.7rem;
+  background: #78bda41a;
+  border-radius: 1rem;
+}
+#rm .raNodes {
+  justify-content: center;
+  gap: 0;
+}
+#rm .raNodes button {
+  margin: 1.1rem 0.25rem 0;
+  position: relative;
+  border-radius: 2rem;
+}
+#rm .raNodes button:before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  height: 1.1rem;
+  width: 2px;
+  left: 50%;
+  background: #61988f;
+}
+#rm .raNodes {
+  border-top: 2px solid #61988f;
+}
+#rm #raHub {
+  margin-bottom: 1rem;
+  position: relative;
+}
+#rm #raHub:after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  height: 1.2rem;
+  width: 2px;
+  background: #61988f;
+}
+#rm .raMetrics div {
+  flex: 1 1 6rem;
+  padding: 0.5rem;
+  background: #70a5951e;
+  border-radius: 0.8rem;
+  display: grid;
+  text-align: center;
+}
+#rm .raMetrics b {
+  font-size: 1.4rem;
+}
+#rm .raItem {
+  flex: 1 1 18rem;
+  align-content: start;
+  padding: 0.9rem;
+  border: 1px solid #62948466;
+  border-block-start: 4px solid #52887a;
+  border-radius: 0.8rem;
+}
+#rm .raQuestions {
+  padding: 0.65rem;
+  border-inline-start: 4px solid #b98335;
+  background: #ca903912;
+}
+#rm .raQuestions p,
+#rm .raItem blockquote {
+  margin: 0.25rem;
+}
+#rm #raBrief button {
+  display: block;
+  width: 100%;
+  margin-block: 0.4rem;
+}
+#rm .raItem details p {
+  max-height: 14rem;
+  overflow: auto;
+  white-space: pre-wrap;
+}
+#rm #raResults .raNodes {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-evenly;
+}
+#rm #raResults .raNodes button {
+  width: auto;
+  max-width: 100%;
+  flex: 0 1 auto;
+}
+#rm #raResults #raHub {
+  width: fit-content;
+  max-width: 100%;
+  padding-inline: 1.8rem;
+}
+#rm #raResults .raMetrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+@media (max-width: 530px) {
+  #rm #raResults .raMetrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

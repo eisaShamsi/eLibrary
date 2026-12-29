@@ -1,3 +1,5 @@
+import "./inference.css";
+import { reasoning, analysisPanel } from "./inference.js";
 import { comparison } from "./comparison.js";
 import { review } from "./research-review.js";
 import "./research-workspace.css";
@@ -119,6 +121,9 @@ export function desk({ area, el, button, input, t, s, books, active, choose }) {
   );
 }
 export function navigatorPanel({
+  read,
+  add,
+  stage,
   markDirty,
   analyse,
   current,
@@ -140,6 +145,7 @@ export function navigatorPanel({
     "خريطة المفاهيم|Concept map",
     "مراجعة الاستشهادات|Citation review",
     "مقارنة الأدلة|Compare evidence",
+    reasoning,
   ];
   const buttons = tabs.map((label, i) =>
     button(
@@ -161,6 +167,21 @@ export function navigatorPanel({
     view.hidden = mode < 0;
     if (mode < 0) return;
     const { entries, problems } = review(data, books, t);
+    if (mode === 4)
+      return analysisPanel({
+        view,
+        entries,
+        books,
+        current,
+        analyse,
+        t,
+        button,
+        el,
+        go,
+        read,
+        add,
+        stage,
+      });
     if (mode === 3)
       return comparison({
         view,

@@ -348,7 +348,7 @@ const desk = studio({
   visible: () => visibleRows,
   stop: () => activeSearch?.abort(),
 });
-import { experience, modeControls, bindMode, scopes } from "./experience.js";
+import { taskBar, experience, modeControls, bindMode, scopes } from "./experience.js";
 import { directory } from "./public-libraries.js";
 let scope = "";
 function changeMode() {
@@ -453,7 +453,7 @@ function render() {
     `<div class="libraryBar"><label>${icon("library-big")}<select id="libraryPicker" aria-label="${t("المكتبة الحالية|Current library")}"></select></label><button id="editLibrary">${t("تعديل|Edit")}</button><button id="newLibrary">${icon("plus")}${t("مكتبة جديدة|New library")}</button></div><section class="hero"><h1 class="libraryName"></h1>
  <div class="stats">${["إجمالي المقتنيات|Total items", "مقروء|Read", "قيد القراءة|Reading", "غير مقروء|Unread"].map((s, i) => `<button data-tab="${i}" aria-pressed="${i === tab}">${icon(["library-big", "book-check", "book-open", "book-marked"][i])}<b></b><small>${t(s)}</small></button>`).join("")}</div></section>
  <div class="deskNav"><button id="everywhere" aria-pressed="${across}">${icon("library-big")}${t("كل مكتباتي|All libraries")}</button><button id="discover">${icon("book-open")}${t("اكتشف|Discover")}</button><button id="publicDirectory">${icon("library-big")}${t("مكتبات الإمارات|UAE libraries")}</button><button id="fair">${icon("book-marked")}${t("معرض الكتاب|Book fair")}</button><button id="moreDesk">${icon("list")}${t("المزيد|More")}</button></div>
- ${junior ? juniorHeader(t) : ""}
+ ${junior ? juniorHeader(t) : taskBar(mode,t)}
  <div class="researchBar"><label>${t("البحث في|Search in")}<select id="scope">${Object.entries(
    scopes,
  )
@@ -519,6 +519,16 @@ function render() {
       searchLibrary(openPanel, t, visibleRows.slice(), (b) => libraryLabel(bookLibrary(b)));
   };
   $("#moreDesk").onclick = desk.menu;
+  for(const item of document.querySelectorAll("#taskBar [data-task]")){
+    const id=item.dataset.task;
+    item.onclick=()=>{
+      if(id==="q"||id==="scope")return $("#"+id).focus();
+      if(id==="smartDesk")return desk.librarian();
+      if(id==="researchStorage")$("#settings").click();
+      else desk.menu();
+      $("#"+id)?.click();
+    };
+  }
   $("#fair").onclick = desk.fair;
   $("#libraryPicker").onchange = (e) =>
     switchLibrary(e.target.value === "1" ? 1 : e.target.value);
