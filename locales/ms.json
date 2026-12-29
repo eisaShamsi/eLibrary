@@ -1651,6 +1651,12 @@
     "Patent": "Paten",
     "Standard": "Piawaian",
     "Reference type": "Jenis rujukan",
-    "Reading map": "Peta bacaan"
+    "Reading map": "Peta bacaan",
+    "Reference manager": "Pengurus rujukan",
+    "Citation style": "Gaya sitasi",
+    "Bibliography": "Bibliografi",
+    "Citations": "Sitasi",
+    "Smart reading map": "Peta bacaan pintar",
+    "Intermediate": "Pertengahan"
   }
 }

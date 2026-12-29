@@ -205,12 +205,20 @@ export async function read(file) {
         ),
       ),
     }));
-  } else if (ext === "json") {
-    const data = JSON.parse(await file.text());
+  } else if (["json","ris","bib","bibtex"].includes(ext)) {
+    let data = ext==="json"?JSON.parse(await file.text()):await file.text();
+    const references = ext !== "json" || (Array.isArray(data) && data.length > 0 &&
+      data.every(r => !r?.syncId && /^[a-z][a-z_-]*$/.test(r?.type || "")) &&
+      data.some(r => Array.isArray(r.author) || r.issued || r.DOI || r.id !== undefined || !("medium" in r || "status" in r)));
+    if(references){
+      const {parseReferences}=await import("./exchange.js");
+      data=parseReferences(data,ext);
+    }
     const columns = [...keys, ...extraKeys(data)];
     return [
       {
-        sheet: "JSON",
+        sheet: references ? (ext==="json"?"CSL JSON":ext.toUpperCase()):"JSON",
+        references,
         data: [columns, ...data.map((b) => columns.map((k) => b[k]))],
         fixed: true,
       },

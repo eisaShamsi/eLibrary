@@ -1651,6 +1651,12 @@
     "Patent": "पेटेंट",
     "Standard": "मानक",
     "Reference type": "संदर्भ प्रकार",
-    "Reading map": "पठन मानचित्र"
+    "Reading map": "पठन मानचित्र",
+    "Reference manager": "संदर्भ प्रबंधन",
+    "Citation style": "उद्धरण शैली",
+    "Bibliography": "ग्रंथसूची",
+    "Citations": "उद्धरण",
+    "Smart reading map": "स्मार्ट पठन मानचित्र",
+    "Intermediate": "मध्यवर्ती"
   }
 }

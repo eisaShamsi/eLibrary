@@ -1651,6 +1651,12 @@
     "Patent": "Brevetto",
     "Standard": "Norma",
     "Reference type": "Tipo di fonte",
-    "Reading map": "Mappa di lettura"
+    "Reading map": "Mappa di lettura",
+    "Reference manager": "Gestione riferimenti",
+    "Citation style": "Stile di citazione",
+    "Bibliography": "Bibliografia",
+    "Citations": "Citazioni",
+    "Smart reading map": "Mappa di lettura intelligente",
+    "Intermediate": "Intermedio"
   }
 }

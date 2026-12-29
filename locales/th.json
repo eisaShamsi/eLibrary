@@ -1651,6 +1651,12 @@
     "Patent": "สิทธิบัตร",
     "Standard": "มาตรฐาน",
     "Reference type": "ประเภทเอกสารอ้างอิง",
-    "Reading map": "แผนที่การอ่าน"
+    "Reading map": "แผนที่การอ่าน",
+    "Reference manager": "จัดการเอกสารอ้างอิง",
+    "Citation style": "รูปแบบการอ้างอิง",
+    "Bibliography": "บรรณานุกรม",
+    "Citations": "การอ้างอิง",
+    "Smart reading map": "แผนที่การอ่านอัจฉริยะ",
+    "Intermediate": "ระดับกลาง"
   }
 }

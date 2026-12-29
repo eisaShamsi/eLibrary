@@ -1651,6 +1651,12 @@
     "Patent": "காப்புரிமை",
     "Standard": "தரநிலை",
     "Reference type": "மேற்கோள் வகை",
-    "Reading map": "வாசிப்பு வரைபடம்"
+    "Reading map": "வாசிப்பு வரைபடம்",
+    "Reference manager": "மேற்கோள் மேலாளர்",
+    "Citation style": "மேற்கோள் நடை",
+    "Bibliography": "நூற்பட்டியல்",
+    "Citations": "மேற்கோள்கள்",
+    "Smart reading map": "திறன்மிகு வாசிப்பு வரைபடம்",
+    "Intermediate": "இடைநிலை"
   }
 }

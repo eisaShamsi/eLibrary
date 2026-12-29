@@ -1651,6 +1651,12 @@
     "Patent": "Paten",
     "Standard": "Standar",
     "Reference type": "Jenis referensi",
-    "Reading map": "Peta bacaan"
+    "Reading map": "Peta bacaan",
+    "Reference manager": "Pengelola referensi",
+    "Citation style": "Gaya sitasi",
+    "Bibliography": "Daftar pustaka",
+    "Citations": "Sitasi",
+    "Smart reading map": "Peta bacaan cerdas",
+    "Intermediate": "Menengah"
   }
 }

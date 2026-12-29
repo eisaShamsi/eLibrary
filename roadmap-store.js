@@ -20,7 +20,7 @@ function string(value, limit = 100000) {
 }
 export function validatePlans(data) {
   check(Array.isArray(data) && data.length <= 10000);
-  return data.map(({ library, name, topic, kind, items }) => {
+  return data.map(({ library, name, topic, kind, items, suggestions }) => {
     check(
       library === 1 ||
         /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(
@@ -35,10 +35,15 @@ export function validatePlans(data) {
         Array.isArray(items) &&
         items.length <= 50000,
     );
+    if (suggestions !== undefined)
+      check(Array.isArray(suggestions) && suggestions.length <= 5);
     const refs = new Set();
     return {
       library,
       name,
+      ...(suggestions
+        ? { suggestions: suggestions.map((v) => string(v, 500)) }
+        : {}),
       topic: string(topic),
       kind,
       items: items.map(({ ref, done, section, locator, note, route }) => {

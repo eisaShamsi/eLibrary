@@ -1651,6 +1651,12 @@
     "Patent": "특허",
     "Standard": "표준",
     "Reference type": "참고문헌 유형",
-    "Reading map": "독서 지도"
+    "Reading map": "독서 지도",
+    "Reference manager": "참고문헌 관리",
+    "Citation style": "인용 양식",
+    "Bibliography": "참고문헌 목록",
+    "Citations": "인용",
+    "Smart reading map": "스마트 독서 지도",
+    "Intermediate": "중급"
   }
 }

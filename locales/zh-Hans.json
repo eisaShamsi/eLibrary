@@ -1651,6 +1651,12 @@
     "Patent": "专利",
     "Standard": "标准",
     "Reference type": "文献类型",
-    "Reading map": "阅读地图"
+    "Reading map": "阅读地图",
+    "Reference manager": "文献管理",
+    "Citation style": "引用格式",
+    "Bibliography": "参考文献",
+    "Citations": "引文",
+    "Smart reading map": "智能阅读地图",
+    "Intermediate": "中级"
   }
 }

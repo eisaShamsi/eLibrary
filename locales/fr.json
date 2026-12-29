@@ -1651,6 +1651,12 @@
     "Patent": "Brevet",
     "Standard": "Norme",
     "Reference type": "Type de référence",
-    "Reading map": "Carte de lecture"
+    "Reading map": "Carte de lecture",
+    "Reference manager": "Gestion des références",
+    "Citation style": "Style de citation",
+    "Bibliography": "Bibliographie",
+    "Citations": "Citations",
+    "Smart reading map": "Carte de lecture intelligente",
+    "Intermediate": "Intermédiaire"
   }
 }

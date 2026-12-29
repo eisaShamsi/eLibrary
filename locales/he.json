@@ -1651,6 +1651,12 @@
     "Patent": "פטנט",
     "Standard": "תקן",
     "Reference type": "סוג מקור",
-    "Reading map": "מפת קריאה"
+    "Reading map": "מפת קריאה",
+    "Reference manager": "ניהול מקורות",
+    "Citation style": "סגנון ציטוט",
+    "Bibliography": "ביבליוגרפיה",
+    "Citations": "ציטוטים",
+    "Smart reading map": "מפת קריאה חכמה",
+    "Intermediate": "ביניים"
   }
 }

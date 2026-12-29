@@ -121,7 +121,9 @@ export function linkRoadmap({ book, library, t, fail }) {
 function download(text, ext) {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(
-    new Blob([text], { type: "text/plain;charset=utf-8" }),
+    text instanceof Blob
+      ? text
+      : new Blob([text], { type: "text/plain;charset=utf-8" }),
   );
   a.download = "Riwaq." + ext;
   a.click();
@@ -204,6 +206,48 @@ export function roadmaps({
     "\u2069";
   async function home() {
     const root = start();
+    button(
+      root,
+      t("خريطة قراءة ذكية|Smart reading map"),
+      async () => {
+        const { smartMap } = await import("./smart-map.js");
+        smartMap({
+          root: start(),
+          el,
+          t,
+          button,
+          input,
+          home,
+          books,
+          create,
+          entry,
+          library,
+          show,
+          openCopy,
+          update,
+        });
+      },
+      "smartMap",
+    );
+    button(
+      root,
+      t("إدارة المراجع|Reference manager"),
+      async () => {
+        const { manager } = await import("./reference-manager.js");
+        manager({
+          root: start(),
+          el,
+          t,
+          button,
+          input,
+          home,
+          books,
+          download,
+          openCopy,
+        });
+      },
+      "refManager",
+    );
     button(root, "＋ " + t("جديد|New"), () => setup(), "newRoadmap");
     button(
       root,
@@ -418,6 +462,20 @@ export function roadmaps({
         "rmText",
       );
       const available = items.filter((i) => books.has(i.ref));
+      if (available.length)
+        button(
+          exports,
+          "BibTeX",
+          async () => {
+            const { bibtex } = await import("./exchange.js");
+            const { record } = await import("./scholar-citations.js");
+            download(
+              bibtex(available.map(({ ref }) => record(books.get(ref)))),
+              "bib",
+            );
+          },
+          "rmBib",
+        );
       if (available.length)
         button(
           exports,

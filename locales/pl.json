@@ -1651,6 +1651,12 @@
     "Patent": "Patent",
     "Standard": "Norma",
     "Reference type": "Rodzaj źródła",
-    "Reading map": "Mapa lektury"
+    "Reading map": "Mapa lektury",
+    "Reference manager": "Zarządzanie źródłami",
+    "Citation style": "Styl cytowania",
+    "Bibliography": "Bibliografia",
+    "Citations": "Cytowania",
+    "Smart reading map": "Inteligentna mapa lektury",
+    "Intermediate": "Średniozaawansowany"
   }
 }

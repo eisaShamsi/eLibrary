@@ -1651,6 +1651,12 @@
     "Patent": "Patente",
     "Standard": "Norma",
     "Reference type": "Tipo de referência",
-    "Reading map": "Mapa de leitura"
+    "Reading map": "Mapa de leitura",
+    "Reference manager": "Gerenciador de referências",
+    "Citation style": "Estilo de citação",
+    "Bibliography": "Bibliografia",
+    "Citations": "Citações",
+    "Smart reading map": "Mapa de leitura inteligente",
+    "Intermediate": "Intermediário"
   }
 }

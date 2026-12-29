@@ -1651,6 +1651,12 @@
     "Patent": "പേറ്റന്റ്",
     "Standard": "മാനദണ്ഡം",
     "Reference type": "അവലംബ തരം",
-    "Reading map": "വായനാ ഭൂപടം"
+    "Reading map": "വായനാ ഭൂപടം",
+    "Reference manager": "അവലംബ മാനേജർ",
+    "Citation style": "ഉദ്ധരണി ശൈലി",
+    "Bibliography": "ഗ്രന്ഥസൂചി",
+    "Citations": "ഉദ്ധരണികൾ",
+    "Smart reading map": "സ്മാർട്ട് വായനാ ഭൂപടം",
+    "Intermediate": "ഇടത്തരം"
   }
 }

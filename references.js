@@ -11,7 +11,7 @@ const fields = {
   DOI: ["DOI", "DOI", "DO"],
   URL: ["URL", "URL", "UR"],
 };
-const types = {
+export const types = {
   book: ["كتاب|Book", "BOOK", "editor volume"],
   chapter: ["فصل|Chapter", "CHAP", "container editor volume page"],
   "article-journal": [

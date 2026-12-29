@@ -90,3 +90,13 @@
 #rm [hidden] {
   display: none !important;
 }
+#smartResults,#smartReview,#refResults {display:grid;gap:.7rem;min-width:0}
+#rm .gapChoice,#rm .smartTitle{display:flex;align-items:center;justify-content:space-between;gap:.65rem;cursor:pointer;padding:.6rem}
+#rm .gapChoice,#rm .mapGaps{background:#ffefc8;color:#654316;border-radius:.55rem;padding:.8rem}
+#rm .smartTitle{font-weight:700}
+#rm #smartSave,#rm #smartFind{background:#10504b;color:white}
+#rm #smartReview summary {font-size:.88em}
+#rm #refResults pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}
+#rm #refList .rmRow{border-bottom:1px solid #80998b55;padding-block:.45rem}
+#rm #refList .smartTitle{flex:1 1 65%}
+#rm #refResults[hidden],#rm #smartResults button[hidden]{display:none}

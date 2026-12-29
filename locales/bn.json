@@ -1651,6 +1651,12 @@
     "Patent": "পেটেন্ট",
     "Standard": "মানদণ্ড",
     "Reference type": "তথ্যসূত্রের ধরন",
-    "Reading map": "পাঠ মানচিত্র"
+    "Reading map": "পাঠ মানচিত্র",
+    "Reference manager": "তথ্যসূত্র ব্যবস্থাপনা",
+    "Citation style": "উদ্ধৃতি রীতি",
+    "Bibliography": "গ্রন্থপঞ্জি",
+    "Citations": "উদ্ধৃতি",
+    "Smart reading map": "স্মার্ট পাঠ মানচিত্র",
+    "Intermediate": "মধ্যবর্তী"
   }
 }

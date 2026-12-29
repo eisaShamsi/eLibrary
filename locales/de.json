@@ -1651,6 +1651,12 @@
     "Patent": "Patent",
     "Standard": "Norm",
     "Reference type": "Quellentyp",
-    "Reading map": "Lesekarte"
+    "Reading map": "Lesekarte",
+    "Reference manager": "Literaturverwaltung",
+    "Citation style": "Zitierstil",
+    "Bibliography": "Literaturverzeichnis",
+    "Citations": "Zitate",
+    "Smart reading map": "Intelligente Lesekarte",
+    "Intermediate": "Mittelstufe"
   }
 }

@@ -1651,6 +1651,12 @@
     "Patent": "ثبت اختراع",
     "Standard": "استاندارد",
     "Reference type": "نوع منبع",
-    "Reading map": "نقشهٔ مطالعه"
+    "Reading map": "نقشهٔ مطالعه",
+    "Reference manager": "مدیریت منابع",
+    "Citation style": "شیوهٔ استناد",
+    "Bibliography": "کتاب‌نامه",
+    "Citations": "استنادها",
+    "Smart reading map": "نقشهٔ هوشمند مطالعه",
+    "Intermediate": "متوسط"
   }
 }

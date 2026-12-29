@@ -12,6 +12,16 @@ export function readingMap(ctx) {
   const bar = el(root, "div", null, { className: "rmRow" });
   button(bar, t("القائمة|List"), () => show(plan), "mapList");
   button(bar, t("تنظيم الفروع|Arrange branches"), edit, "mapEdit");
+  for (const ext of ["PDF", "PNG"])
+    button(
+      bar,
+      ext,
+      async () => {
+        const { posterFile } = await import("./poster.js");
+        await posterFile(plan, books, t, ext);
+      },
+      "map" + ext,
+    );
   function redraw(saved) {
     if (!root.isConnected) return;
     bar.remove();
@@ -171,6 +181,11 @@ export function readingMap(ctx) {
   if (groups.get("+").length) {
     label(poster, t(end));
     groups.get("+").forEach((i) => step(poster, i));
+  }
+  if (plan.suggestions?.length) {
+    const gap = el(poster, "div", null, { className: "mapGaps" });
+    el(gap, "b", t("فجوات محتملة|Possible gaps"));
+    for (const text of plan.suggestions) el(gap, "p", text, { dir: "auto" });
   }
   el(poster, "div", "◆", { className: "mapFinish" });
 }

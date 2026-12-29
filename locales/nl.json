@@ -1651,6 +1651,12 @@
     "Patent": "Octrooi",
     "Standard": "Norm",
     "Reference type": "Brontype",
-    "Reading map": "Leeskaart"
+    "Reading map": "Leeskaart",
+    "Reference manager": "Bronnenbeheer",
+    "Citation style": "Citatiestijl",
+    "Bibliography": "Literatuurlijst",
+    "Citations": "Citaten",
+    "Smart reading map": "Slimme leeskaart",
+    "Intermediate": "Gemiddeld"
   }
 }

@@ -1651,6 +1651,12 @@
     "Patent": "Patent",
     "Standard": "Standart",
     "Reference type": "Kaynak türü",
-    "Reading map": "Okuma haritası"
+    "Reading map": "Okuma haritası",
+    "Reference manager": "Kaynak yöneticisi",
+    "Citation style": "Atıf biçimi",
+    "Bibliography": "Kaynakça",
+    "Citations": "Atıflar",
+    "Smart reading map": "Akıllı okuma haritası",
+    "Intermediate": "Orta"
   }
 }

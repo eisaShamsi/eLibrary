@@ -1257,7 +1257,7 @@ function transfer() {
     t("استيراد متعدد الأوراق|Multi-sheet import"),
     `<p>${t("اختر ملفًا لاكتشاف الحقول في كل جدول، ثم راجع الربط قبل الإضافة.|Choose a file to detect fields in each table, then review the mapping.")}</p>
  <button id="importShelf">${icon("camera")}${t("استيراد من صورة رف|Import from shelf photo")}</button>
- <input type="file" id="import" accept=".csv,.xlsx,.docx,.json"><div id="preview"></div><hr>
+ <label>RIS · BibTeX · CSL JSON · Excel · Word · CSV<input type="file" id="import" accept=".csv,.xlsx,.docx,.json,.ris,.bib,.bibtex"></label><div id="preview"></div><hr>
  <p>${t("تصدير مكتبتي|Export my library")} (${countText(items.length)})</p>
  <div class="formats">${["xlsx", "docx", "csv", "json"].map((f, i) => `<button data-format="${f}">${icon("download")}${["Excel", "Word", "CSV", "JSON"][i]}</button>`).join("")}</div><p>${t("يتضمن JSON صورك المرفوعة. صدّر ملف Excel فارغًا للحصول على نموذج الأعمدة.|JSON includes uploaded images. Export an empty Excel file for a template.")}</p>`,
   );
@@ -1296,6 +1296,7 @@ function transfer() {
           (count, table) => count + table.result.missing,
           0,
         );
+        const references = selected.some(table=>table.references);
         const key = (b) =>
           norm(b.isbn || b.title + " " + (b.author || "")).replace(
             /[- ]/g,
@@ -1305,12 +1306,16 @@ function transfer() {
           norm(b.issue);
         const existing = new Set(items.map(key));
         const seen = new Set(existing);
+        const doi = (b) => String(b["extra:RIWAQ DOI"] || b["extra:DOI"] || b.doi || "").trim().toLowerCase().replace(/^https?:\/\/(dx\.)?doi\.org\//,"");
+        const ids = new Set(items.map(doi).filter(Boolean));
         const duplicates = [];
         const unique = valid.filter((b) => {
-          if (seen.has(key(b))) {
+          const id = references && doi(b);
+          if (id ? ids.has(id) : seen.has(key(b))) {
             duplicates.push(b);
             return false;
           }
+          if (id) ids.add(id);
           seen.add(key(b));
           return true;
         });
@@ -1322,7 +1327,7 @@ function transfer() {
           .map((b) => esc(b.title))
           .join(
             " · ",
-          )}${review}<label><input id="skip" type="checkbox" ${duplicates.some((b) => existing.has(key(b))) ? "checked" : ""}> ${t("تخطي التكرار المحتمل|Skip possible duplicates")}</label><label><input id="covers" type="checkbox" ${auto() ? "checked" : ""}> ${t("تفعيل البحث في المصادر المحددة بالتضبيطات لجميع المقتنيات برقم ISBN أو العنوان والمؤلف إن توفر|Enable lookup for all items using selected sources by ISBN or title and available author")}</label><button class="primary" id="confirm">${t("إضافة إلى مكتبتي|Add to library")}</button>`;
+          )}${review}<label><input id="skip" type="checkbox" ${references || duplicates.some((b) => existing.has(key(b))) ? "checked" : ""}> ${t("تخطي التكرار المحتمل|Skip possible duplicates")}</label><label><input id="covers" type="checkbox" ${!references && auto() ? "checked" : ""}> ${t("تفعيل البحث في المصادر المحددة بالتضبيطات لجميع المقتنيات برقم ISBN أو العنوان والمؤلف إن توفر|Enable lookup for all items using selected sources by ISBN or title and available author")}</label><button class="primary" id="confirm">${t("إضافة إلى مكتبتي|Add to library")}</button>`;
         const updateCount = () => {
           $("#confirm").textContent =
             t("إضافة إلى مكتبتي|Add to library") +

@@ -1651,6 +1651,12 @@
     "Patent": "Патент",
     "Standard": "Стандарт",
     "Reference type": "Тип источника",
-    "Reading map": "Карта чтения"
+    "Reading map": "Карта чтения",
+    "Reference manager": "Управление источниками",
+    "Citation style": "Стиль цитирования",
+    "Bibliography": "Список литературы",
+    "Citations": "Цитаты",
+    "Smart reading map": "Умная карта чтения",
+    "Intermediate": "Средний"
   }
 }

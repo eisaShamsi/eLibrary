@@ -1651,6 +1651,12 @@
     "Patent": "特許",
     "Standard": "規格",
     "Reference type": "文献の種類",
-    "Reading map": "読書マップ"
+    "Reading map": "読書マップ",
+    "Reference manager": "文献管理",
+    "Citation style": "引用スタイル",
+    "Bibliography": "参考文献一覧",
+    "Citations": "引用",
+    "Smart reading map": "スマート読書マップ",
+    "Intermediate": "中級"
   }
 }

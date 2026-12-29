@@ -38,7 +38,7 @@ export function record(b) {
     issued: year ? { "date-parts": [[Number(year[0])]] } : undefined,
   };
 }
-export function citations(cards, books, style) {
+export function citations(cards, books, style, inline = true) {
   const sources = new Map();
   for (const c of cards)
     if (books.has(c.ref)) sources.set(c.ref, record(books.get(c.ref)));
@@ -57,7 +57,7 @@ export function citations(cards, books, style) {
   engine.setOutputFormat("text");
   engine.updateItems([...sources.keys()]);
   const order = [];
-  for (const c of cards) {
+  for (const c of inline ? cards : []) {
     if (!sources.has(c.ref)) continue;
     order.push(c);
     const item = { id: c.ref };

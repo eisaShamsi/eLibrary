@@ -8,7 +8,7 @@ Keep separate libraries for home and work. Search both at once, link translation
 
 ## RIWAQ 2.0 beta · Version and build
 
-Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.40` identifies the fortieth beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
+Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.41` identifies the forty-first beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
 
 - Young reader shows up to four covers per page. Pick **My books**, **Read** or **Listen**, then tap a cover. The gear lets you return to the full interface. This layout does not enforce parental controls.
 
@@ -373,3 +373,9 @@ Download an encrypted backup from a project. Restore via Draft in the same libra
 Open a populated reading roadmap and choose Reading map. Arrange branches groups titles into a common start, named paths and an advanced stage. Each path follows list order. Both views share roadmap progress and leave catalog reading status intact. The map does not fetch remote covers.
 
 The item editor offers 12 optional reference types. Type-specific fields feed citations and RIS or CSL JSON exports of available roadmap items. Review source URLs before sharing. RIS includes reading locators. Use a version supporting branches on both devices when transferring maps.
+
+### Smart maps and reference management in Beta 41
+
+Under More → Reading roadmaps, Smart reading map searches the current catalog and local text indexes. Suggested levels use title clues and reference types. Repeated series and terms suggest branches. Review choices before saving a new plan. Optional Open Library searches send the displayed query. Suggested additions stay separate from holdings. PDF and PNG posters omit notes and reading locators.
+
+Reference manager runs locally without an external account. Select across searches, preview APA, Chicago or MLA citations and bibliographies, and download a static Word bibliography. The preview covers the first 40 selections. Downloads include the full selection. Import and export RIS, BibTeX and CSL JSON. Review metadata and duplicates before adding. Exchange covers supported bibliographic fields only. Keep a separate backup for complete records and attachments.

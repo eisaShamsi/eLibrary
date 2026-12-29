@@ -1651,6 +1651,12 @@
     "Patent": "Patente",
     "Standard": "Pamantayan",
     "Reference type": "Uri ng sanggunian",
-    "Reading map": "Mapa ng pagbabasa"
+    "Reading map": "Mapa ng pagbabasa",
+    "Reference manager": "Pamamahala ng sanggunian",
+    "Citation style": "Estilo ng pagsipi",
+    "Bibliography": "Bibliograpiya",
+    "Citations": "Mga pagsipi",
+    "Smart reading map": "Matalinong mapa ng pagbabasa",
+    "Intermediate": "Gitnang antas"
   }
 }
