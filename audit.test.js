@@ -127,6 +127,7 @@ try {
     await p.waitForSelector("#auditHistory .stockRow");
 
     await p.click("#auditHistory .stockRow button");
+    await p.waitForSelector("#auditHistory:not([open])", { state: "attached" });
     assert.equal(await p.inputValue("#auditDays"), "30");
     assert.match(await p.innerText("#auditProgress"), /1 \/ 3/);
     await p.click("#auditReview");
