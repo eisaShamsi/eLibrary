@@ -1687,6 +1687,15 @@
     "Pages read today": "오늘 읽은 쪽수",
     "Daily page goal": "하루 목표 쪽수",
     "Annual page goal": "연간 목표 쪽수",
-    "Open": "열기"
+    "Open": "열기",
+    "Upload goals": "목표 업로드",
+    "Restore goals": "목표 복원",
+    "Zoom": "확대",
+    "Bookmark": "책갈피",
+    "Select text": "텍스트 선택",
+    "Highlights and bookmarks": "강조 표시 및 책갈피",
+    "Reading calendar": "독서 달력",
+    "Use reading history for suggestions": "독서 기록을 추천에 사용",
+    "Sessions": "세션"
   }
 }

@@ -1687,6 +1687,15 @@
     "Pages read today": "Kurasa nilizosoma leo",
     "Daily page goal": "Lengo la kurasa kwa siku",
     "Annual page goal": "Lengo la kurasa kwa mwaka",
-    "Open": "Fungua"
+    "Open": "Fungua",
+    "Upload goals": "Pakia malengo",
+    "Restore goals": "Rejesha malengo",
+    "Zoom": "Kuza",
+    "Bookmark": "Alamisho",
+    "Select text": "Chagua maandishi",
+    "Highlights and bookmarks": "Maandishi yaliyoangaziwa na alamisho",
+    "Reading calendar": "Kalenda ya kusoma",
+    "Use reading history for suggestions": "Tumia historia ya kusoma kwa mapendekezo",
+    "Sessions": "Vipindi"
   }
 }

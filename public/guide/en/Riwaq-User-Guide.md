@@ -86,6 +86,8 @@ Gold outlines mark the controls used in each step. Screenshots show the English 
 
 - [Daily reading and shelves · Beta 47](#ch38)
 
+- [Reader and reading calendar · Beta 48](#ch39)
+
 <a id="ch1"></a>
 
 ## Getting started
@@ -1641,3 +1643,77 @@ In Young reader, open a book. After reading, select I read today to reveal a sta
 Open another book in this library on the same day to see the same star. You can earn another star tomorrow.
 
 > RIWAQ stores the latest star date in this browser without a book title. The star does not log pages or change reading status.
+
+<a id="ch39"></a>
+
+## Reader and reading calendar · Beta 48
+
+### 1. Read a PDF and track a session
+
+Open a digital book with an available file. Use + and − to zoom between 75% and 250%. Select the percentage to return to 100%.
+
+![Read a PDF and track a session](https://riwaqelibrary.ae/guide/en/images/reader48-1.png)
+
+Use the page buttons or enter a page number. Moving to another page saves your position. Select Pause for a break and Resume when you return.
+
+> Time is approximate. Counting stops when the tab is hidden or after two minutes without interaction. Search previews, Young reader and external apps are excluded.
+
+### 2. Highlight text or bookmark a page
+
+Open Highlights and bookmarks. Select words in the extracted page text, enter an optional note and choose Highlight and annotate.
+
+![Highlight text or bookmark a page](https://riwaqelibrary.ae/guide/en/images/reader48-2.png)
+
+Choose Bookmark to save the page and an optional note without selecting text. Select a saved entry to return to its page. Choose Delete and confirm to remove it.
+
+> Highlights appear in the text panel. Use a bookmark for image-only pages without text. Verify word order against the original page before quoting.
+
+### 3. Adjust text size in EPUB
+
+Open an EPUB from its book card. RIWAQ presents the extracted text in reading sections. Choose + for larger text or − for smaller text. Select the percentage to reset.
+
+![Adjust text size in EPUB](https://riwaqelibrary.ae/guide/en/images/reader48-3.png)
+
+Use Find in book to locate a phrase. Navigate with the buttons or enter a section number. Reopening the book returns to the saved location.
+
+> Formatting may differ from the original edition. Section numbers in RIWAQ do not necessarily correspond to printed page numbers.
+
+### 4. Keep notes with your book
+
+In the annotation panel, select a passage in any language. Add a note and save the highlight. Reopen the book to check that the mark appears.
+
+![Keep notes with your book](https://riwaqelibrary.ae/guide/en/images/reader48-4.png)
+
+Marks are linked to the library and file content. An edited copy may count as a different file. Save your note before closing the reader.
+
+> Marks stay in this browser and leave the original file unchanged. Position sync excludes them. Clearing site data may remove them.
+
+### 5. Review your reading calendar
+
+Expand What should I read today? and open Reading calendar. Choose any of the past 28 days to see the date, time and number of sessions. A dot indicates activity.
+
+![Review your reading calendar](https://riwaqelibrary.ae/guide/en/images/reader48-5.png)
+
+Enable Use reading history for suggestions to rank picks using reading time and words shared across titles, authors, topics and available contents metadata.
+
+> Personalization starts off. Uncheck it to stop using history for ranking. Select Clear history and confirm to erase this library’s local session log. Page counts remain manual.
+
+### 6. Move goals between devices
+
+Connect both devices to the same folder or account and enable reading file sync on both. Open the same library. Save your daily and annual targets in the daily panel, then choose Upload goals.
+
+![Move goals between devices](https://riwaqelibrary.ae/guide/en/images/reader48-6.png)
+
+Review and confirm. On the second device choose Restore goals. Compare values before replacing them. Repeat after editing your goals.
+
+> Only the two targets transfer. Interests, logged pages, session history and marks stay local. Position sync works separately for the same file when reading sync is active.
+
+### 7. Bring a quotation into a project
+
+Open a project from Reading roadmaps and enter Research workspace. Select a section, then choose Highlights and bookmarks in the source search area.
+
+![Bring a quotation into a project](https://riwaqelibrary.ae/guide/en/images/reader48-7.png)
+
+Choose + Source below a passage. Review the book title, locator and note. Check the original before confirming verification, inserting the citation and saving the project.
+
+> This list includes text highlights for available project books. Bookmarks without quoted text are excluded. Imported copies become part of the project and follow its storage and sharing settings.

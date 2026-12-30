@@ -1687,6 +1687,15 @@
     "Pages read today": "இன்று படித்த பக்கங்கள்",
     "Daily page goal": "தினசரிப் பக்க இலக்கு",
     "Annual page goal": "ஆண்டுப் பக்க இலக்கு",
-    "Open": "திற"
+    "Open": "திற",
+    "Upload goals": "இலக்குகளைப் பதிவேற்று",
+    "Restore goals": "இலக்குகளை மீட்டமை",
+    "Zoom": "பெரிதாக்கு",
+    "Bookmark": "பக்கக்குறி",
+    "Select text": "உரையைத் தேர்ந்தெடு",
+    "Highlights and bookmarks": "சிறப்பித்த உரையும் பக்கக்குறிகளும்",
+    "Reading calendar": "வாசிப்பு நாட்காட்டி",
+    "Use reading history for suggestions": "பரிந்துரைகளுக்கு வாசிப்பு வரலாற்றைப் பயன்படுத்து",
+    "Sessions": "அமர்வுகள்"
   }
 }

@@ -1687,6 +1687,15 @@
     "Pages read today": "আজ পড়া পৃষ্ঠা",
     "Daily page goal": "দৈনিক পৃষ্ঠার লক্ষ্য",
     "Annual page goal": "বার্ষিক পৃষ্ঠার লক্ষ্য",
-    "Open": "খুলুন"
+    "Open": "খুলুন",
+    "Upload goals": "লক্ষ্য আপলোড করুন",
+    "Restore goals": "লক্ষ্য ফিরিয়ে আনুন",
+    "Zoom": "জুম",
+    "Bookmark": "বুকমার্ক",
+    "Select text": "লেখা বাছুন",
+    "Highlights and bookmarks": "হাইলাইট ও বুকমার্ক",
+    "Reading calendar": "পড়ার ক্যালেন্ডার",
+    "Use reading history for suggestions": "পরামর্শের জন্য পড়ার ইতিহাস ব্যবহার করুন",
+    "Sessions": "সেশন"
   }
 }

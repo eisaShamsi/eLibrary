@@ -1687,6 +1687,15 @@
     "Pages read today": "今日已讀頁數",
     "Daily page goal": "每日目標頁數",
     "Annual page goal": "年度目標頁數",
-    "Open": "開啟"
+    "Open": "開啟",
+    "Upload goals": "上傳目標",
+    "Restore goals": "還原目標",
+    "Zoom": "縮放",
+    "Bookmark": "書籤",
+    "Select text": "選取文字",
+    "Highlights and bookmarks": "螢光標示與書籤",
+    "Reading calendar": "閱讀日曆",
+    "Use reading history for suggestions": "使用閱讀記錄提供推薦",
+    "Sessions": "閱讀次數"
   }
 }

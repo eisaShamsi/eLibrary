@@ -1687,6 +1687,15 @@
     "Pages read today": "Прочитано страниц сегодня",
     "Daily page goal": "Цель в страницах на день",
     "Annual page goal": "Цель в страницах на год",
-    "Open": "Открыть"
+    "Open": "Открыть",
+    "Upload goals": "Загрузить цели",
+    "Restore goals": "Восстановить цели",
+    "Zoom": "Масштаб",
+    "Bookmark": "Закладка",
+    "Select text": "Выделите текст",
+    "Highlights and bookmarks": "Выделения и закладки",
+    "Reading calendar": "Календарь чтения",
+    "Use reading history for suggestions": "Использовать историю чтения для рекомендаций",
+    "Sessions": "Сеансы"
   }
 }

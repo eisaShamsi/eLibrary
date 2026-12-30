@@ -1,3 +1,4 @@
+import { tools } from "./reader-tools.js";
 import { countText } from "./regional.js";
 import { findInBook } from "./reader-search.js";
 import { readText, pdfTask } from "./digital-read.js";
@@ -17,7 +18,8 @@ export function pages(text) {
   }
   return result;
 }
-export async function readBook(file, b, t, area, client, preview) {
+export async function readBook(file, b, t, area, client, preview, limited=false) {
+  let pageChanged;
   const d = b.digital,
     isPDF = d.format === "PDF";
   const dialog = document.createElement("dialog");
@@ -99,6 +101,7 @@ export async function readBook(file, b, t, area, client, preview) {
     stage.replaceChildren(content);
     stage.scrollTop = 0;
     current = page;
+    pageChanged?.();
     number.value = page;
     q("#prevPage").disabled = page === 1;
     q("#nextPage").disabled = page === count;
@@ -186,6 +189,7 @@ export async function readBook(file, b, t, area, client, preview) {
         mark.scrollIntoView({ block: "center" });
       }
     }
+    if(!preview)pageChanged=tools(dialog,b,t,doc,sections,()=>current,navigate,limited);
     findInBook(dialog, t, count, doc, sections, () => current, navigate);
   } catch (e) {
     cleanup();

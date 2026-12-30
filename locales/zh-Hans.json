@@ -1687,6 +1687,15 @@
     "Pages read today": "今日已读页数",
     "Daily page goal": "每日目标页数",
     "Annual page goal": "年度目标页数",
-    "Open": "打开"
+    "Open": "打开",
+    "Upload goals": "上传目标",
+    "Restore goals": "恢复目标",
+    "Zoom": "缩放",
+    "Bookmark": "书签",
+    "Select text": "选择文本",
+    "Highlights and bookmarks": "高亮和书签",
+    "Reading calendar": "阅读日历",
+    "Use reading history for suggestions": "使用阅读记录提供推荐",
+    "Sessions": "阅读次数"
   }
 }

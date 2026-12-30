@@ -1687,6 +1687,15 @@
     "Pages read today": "Bugün okunan sayfa",
     "Daily page goal": "Günlük sayfa hedefi",
     "Annual page goal": "Yıllık sayfa hedefi",
-    "Open": "Aç"
+    "Open": "Aç",
+    "Upload goals": "Hedefleri yükle",
+    "Restore goals": "Hedefleri geri yükle",
+    "Zoom": "Yakınlaştır",
+    "Bookmark": "Yer imi",
+    "Select text": "Metin seç",
+    "Highlights and bookmarks": "Vurgular ve yer imleri",
+    "Reading calendar": "Okuma takvimi",
+    "Use reading history for suggestions": "Öneriler için okuma geçmişini kullan",
+    "Sessions": "Oturumlar"
   }
 }

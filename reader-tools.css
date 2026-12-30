@@ -1,0 +1,88 @@
+.digitalReader .readingPage canvas {
+  width: var(--zoom, 100%);
+  max-width: none;
+}
+.digitalReader .readingPage article {
+  font-size: var(--zoom, 100%);
+}
+.readTools,
+.goalTransfer {
+  display: flex;
+  gap: 0.35rem;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.readTools button,
+.goalTransfer button,
+#markList button {
+  white-space: normal;
+  min-height: 40px;
+  justify-content: center;
+  padding: 0.45rem 0.65rem;
+}
+#readClock {
+  direction: ltr;
+  font-variant-numeric: tabular-nums;
+}
+#readDrawer {
+  overflow: auto;
+  min-height: 0;
+  max-height: 60dvh;
+  padding: 0.8rem;
+  background: var(--soft);
+  border-radius: 1rem;
+}
+#readDrawer textarea {
+  width: 100%;
+}
+#markText {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.9;
+  max-height: 24dvh;
+  overflow: auto;
+  user-select: text;
+  background: var(--surface);
+  border-radius: 0.7rem;
+  padding: 0.6rem;
+  margin: 0.5rem 0;
+}
+#markText mark {
+  background: #ffdd85;
+  color: #172827;
+}
+#markList > div {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.55rem;
+}
+#markList button:first-child {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+#markList button:last-child {
+  flex: none;
+}
+.digitalReader:has(#readDrawer:not([hidden])) .readingPage {
+  flex: 0 1 9rem;
+}
+.digitalReader:has(#readDrawer:not([hidden])) #readDrawer {
+  flex: 1 0 11rem;
+}
+@media (max-width: 540px), (max-height: 650px) {
+  .dialog.digitalReader,
+  dialog.digitalReader[open] {
+    padding: 0.6rem;
+    gap: 0.4rem;
+  }
+  .digitalReader:has(#readDrawer:not([hidden])) .readingPage {
+    display: none;
+  }
+  .digitalReader .readTools button {
+    padding: 0.35rem 0.5rem;
+  }
+}

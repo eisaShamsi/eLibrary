@@ -1,10 +1,8 @@
 import { countText } from "./regional.js";
 
-export function localDay(d = new Date()) {
-  return [d.getFullYear(), d.getMonth() + 1, d.getDate()]
-    .map((n) => String(n).padStart(2, "0"))
-    .join("-");
-}
+import { localDay, habitPanel, historyRank } from "./reading-life.js";
+import { goalButtons } from "./goal-sync.js";
+export { localDay };
 const limit = 9999999;
 const amount = (n) => (Number.isSafeInteger(n) && n >= 0 && n <= limit ? n : 0);
 export function progress(state, day) {
@@ -22,7 +20,7 @@ export function progress(state, day) {
     topic: typeof state?.topic === "string" ? state.topic.slice(0, 80) : "",
   };
 }
-export function shortlist(pool, topic, normalize, day) {
+export function shortlist(pool, topic, normalize, day, score) {
   const term = normalize(topic.trim());
   if (!pool.length) return [];
   const start = Number(day.replaceAll("-", "")) % pool.length;
@@ -40,6 +38,11 @@ export function shortlist(pool, topic, normalize, day) {
       continue;
     groups[status === 1 ? 0 : status === 2 ? 2 : 1].push(b);
   }
+  if (score)
+    for (const group of groups) {
+      const weights = new Map(group.map((b) => [b, score(b)]));
+      group.sort((a, b) => weights.get(b) - weights.get(a));
+    }
   return groups.flat().slice(0, 12);
 }
 function read(key) {
@@ -71,7 +74,16 @@ export function reward(box, id, t) {
   draw();
   box.before(star);
 }
-export function mountDaily({ id, t, books, normalize, open, esc, status }) {
+export function mountDaily({
+  id,
+  t,
+  books,
+  normalize,
+  open,
+  esc,
+  status,
+  connection,
+}) {
   const key = "riwaq.daily.v1." + id;
   const host = document.querySelector("#daily");
   const label = t("ماذا أقرأ اليوم؟|What should I read today?");
@@ -108,7 +120,15 @@ export function mountDaily({ id, t, books, normalize, open, esc, status }) {
       : "";
   }
   function draw() {
-    const list = shortlist(books(), state.topic, normalize, day);
+    const pool = books(),
+      rows = history();
+    const list = shortlist(
+      pool,
+      state.topic,
+      normalize,
+      day,
+      rows.length ? historyRank(pool, rows, normalize) : null,
+    );
     const pick = host.querySelector(".dailyPick");
     const page = host.querySelector(".dailyNav bdi");
     function display() {
@@ -156,6 +176,37 @@ export function mountDaily({ id, t, books, normalize, open, esc, status }) {
   host.querySelector("summary").addEventListener("click", () => {
     if (!host.open) refresh();
   });
+  const history = habitPanel(host, id, t, () => {
+    index = 0;
+    draw();
+  });
+  if (id !== "demo")
+    goalButtons(
+      host,
+      id,
+      t,
+      connection,
+      () => {
+        if (
+          !form.checkValidity() ||
+          fields.some(
+            ([k]) =>
+              form.elements.namedItem(k).value !== String(state[k] || ""),
+          )
+        )
+          return null;
+        return state;
+      },
+      (targets) => {
+        if (
+          day !== localDay() ||
+          JSON.stringify(progress(read(key), day)) !== JSON.stringify(state)
+        )
+          throw Error("changed");
+        localStorage.setItem(key, JSON.stringify({ ...state, ...targets }));
+        refresh();
+      },
+    );
   host.ontoggle = () => {
     if (host.open) draw();
   };

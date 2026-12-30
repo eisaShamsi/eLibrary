@@ -1687,6 +1687,15 @@
     "Pages read today": "หน้าที่อ่านวันนี้",
     "Daily page goal": "เป้าหมายหน้าต่อวัน",
     "Annual page goal": "เป้าหมายหน้าต่อปี",
-    "Open": "เปิด"
+    "Open": "เปิด",
+    "Upload goals": "อัปโหลดเป้าหมาย",
+    "Restore goals": "กู้คืนเป้าหมาย",
+    "Zoom": "ซูม",
+    "Bookmark": "ที่คั่นหน้า",
+    "Select text": "เลือกข้อความ",
+    "Highlights and bookmarks": "ไฮไลต์และที่คั่นหน้า",
+    "Reading calendar": "ปฏิทินการอ่าน",
+    "Use reading history for suggestions": "ใช้ประวัติการอ่านเพื่อแนะนำหนังสือ",
+    "Sessions": "ครั้ง"
   }
 }

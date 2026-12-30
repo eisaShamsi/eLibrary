@@ -590,7 +590,7 @@ export function digitalAccess(b, t, area, references, readingOnly = false) {
       if (!area.closest("dialog")?.open) return;
       status.textContent = "";
       if (medium(b) === "2") listen(file, b, t, client);
-      else await readBook(file, b, t, area, client);
+      else await readBook(file, b, t, area, client, null, readingOnly);
     } catch (e) {
       status.textContent = remote
         ? transferError(e, t)

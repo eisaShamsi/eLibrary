@@ -1687,6 +1687,15 @@
     "Pages read today": "今日読んだページ数",
     "Daily page goal": "毎日の目標ページ数",
     "Annual page goal": "年間の目標ページ数",
-    "Open": "開く"
+    "Open": "開く",
+    "Upload goals": "目標をアップロード",
+    "Restore goals": "目標を復元",
+    "Zoom": "ズーム",
+    "Bookmark": "しおり",
+    "Select text": "テキストを選択",
+    "Highlights and bookmarks": "ハイライトとしおり",
+    "Reading calendar": "読書カレンダー",
+    "Use reading history for suggestions": "読書履歴をおすすめに使用",
+    "Sessions": "セッション"
   }
 }

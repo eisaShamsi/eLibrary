@@ -488,6 +488,23 @@ export async function scholar({
     }
     button(actions, "＋ " + t(source), () => add(manual()), "scAdd");
     const results = el(search, "div");
+    button(actions,t("التظليل والإشارات|Highlights and bookmarks"),async()=>{
+      const {projectMarks}=await import("./reading-marks.js");
+      const rows=await projectMarks(books);
+      if(!search.isConnected)return;
+      results.replaceChildren();
+      if(!rows.length)el(results,"p",t("لا نتائج|No results"));
+      for(const {b,r} of rows){
+        const item=el(results,"div");
+        el(item,"strong",b.title+" · "+r.page);
+        el(item,"blockquote",r.quote,{dir:"auto"});
+        if(r.note)el(item,"p",r.note,{dir:"auto"});
+        button(item,"＋ "+t(source),()=>add({
+          ...manual(),ref:b.syncId,locator:String(r.page),page:r.page,
+          quote:r.quote,note:r.note,hash:b.digital.hash,pdf:b.digital.format==="PDF"
+        }));
+      }
+    },"importHighlights");
     button(
       actions,
       t("بحث|Search"),

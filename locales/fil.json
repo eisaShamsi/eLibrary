@@ -1687,6 +1687,15 @@
     "Pages read today": "Pahinang nabasa ngayon",
     "Daily page goal": "Target na pahina bawat araw",
     "Annual page goal": "Target na pahina bawat taon",
-    "Open": "Buksan"
+    "Open": "Buksan",
+    "Upload goals": "I-upload ang mga layunin",
+    "Restore goals": "Ibalik ang mga layunin",
+    "Zoom": "Zoom",
+    "Bookmark": "Pananda",
+    "Select text": "Pumili ng teksto",
+    "Highlights and bookmarks": "Mga highlight at pananda",
+    "Reading calendar": "Kalendaryo ng pagbabasa",
+    "Use reading history for suggestions": "Gamitin ang kasaysayan ng pagbabasa para sa mga mungkahi",
+    "Sessions": "Mga sesyon"
   }
 }

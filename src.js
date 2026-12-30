@@ -1,3 +1,4 @@
+import { activeReading as goalConnection } from "./reading-cloud.js";
 import "./daily.css";
 import { mountDaily, reward } from "./daily.js";
 import { bindReferences, referenceKeys } from "./references.js";
@@ -489,7 +490,7 @@ function render() {
   setupHome(mode,t,demo,icon);
   if (!junior) mountDaily({
     id: demo ? "demo" : currentLibrary(),
-    t, books, normalize: catalogKey, open: openCopy, esc, status: choices.status,
+    t, books, normalize: catalogKey, connection: goalConnection, open: openCopy, esc, status: choices.status,
   });
   installNavigation(t);
   showTitle(t);

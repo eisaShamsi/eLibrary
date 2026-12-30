@@ -220,3 +220,63 @@
     padding-inline: 0.45rem;
   }
 }
+#habitPanel {
+  border-top: 1px solid var(--border);
+}
+#daily .habitBody {
+  display: grid;
+  gap: 0.65rem;
+  padding: 0.75rem;
+}
+#daily .habitBody label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+#daily .habitBody input {
+  width: 1.25rem;
+  flex: none;
+}
+.habitGrid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.25rem;
+}
+#daily .habitGrid button {
+  position: relative;
+  min-width: 0;
+  padding: 0;
+  font-variant-numeric: tabular-nums;
+}
+#daily .habitGrid [data-heat="1"] {
+  background: #bfeddf;
+  color: #113d34;
+}
+#daily .habitGrid [data-heat="2"] {
+  background: #2b7667;
+  color: #fff;
+}
+#daily .habitGrid [data-heat="3"] {
+  background: #103c3a;
+  color: #fff;
+}
+.habitGrid button:not([data-heat="0"])::after {
+  content: "";
+  position: absolute;
+  bottom: 3px;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+.habitGrid [aria-pressed="true"] {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
+#daily .goalTransfer {
+  padding: 0.75rem;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}

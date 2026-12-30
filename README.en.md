@@ -8,7 +8,7 @@ Keep separate libraries for home and work. Search both at once, link translation
 
 ## RIWAQ 2.0 beta · Version and build
 
-Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.47` identifies the forty-sixth beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
+Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.48` identifies the forty-sixth beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
 
 - Young reader shows up to four covers per page. Pick **My books**, **Read** or **Listen**, then tap a cover. The gear lets you return to the full interface. This layout does not enforce parental controls.
 
@@ -411,3 +411,11 @@ Open the mode badge on your library banner or go to Settings and choose Interfac
 Open What should I read today? below search. Enter an interest to see up to 12 suggestions from the current library. Record today's cumulative page count to track daily and annual goals. The interest, counters and young reader star date stay in this browser per library, outside collection sync. Clear the interest and save to remove it. Clearing site data removes these preferences and local data.
 
 Use buttons, hover or arrow keys to preview titles in Shelves. [Illustrated walkthrough](https://riwaqelibrary.ae/guide/en/Riwaq-User-Guide.pdf?v=47#page=117)
+
+### Reader and reading calendar in Beta 48
+
+Open PDF, EPUB or TXT from a book card. Zoom, select extracted text under Highlights and bookmarks to annotate it, or bookmark a page. In Research workspace, add a highlight to the active section and verify its source. Marks stay in the browser by library and file fingerprint. Imported copies follow project settings.
+
+The daily panel includes a 28-day calendar. The reader stores dates, duration, session IDs and file fingerprints locally. The timer stops when hidden or after two idle minutes. Pause it or clear history as needed. History-based ranking is opt-in. Search previews and Young reader are excluded. With reading file sync enabled, use Upload goals and then Restore goals on the other device. This transfer includes only the two targets and excludes session logs, interests and local annotations.
+
+[Illustrated walkthrough](https://riwaqelibrary.ae/guide/en/Riwaq-User-Guide.pdf?v=48#page=122)

@@ -1687,6 +1687,15 @@
     "Pages read today": "Pages lues aujourd’hui",
     "Daily page goal": "Objectif quotidien en pages",
     "Annual page goal": "Objectif annuel en pages",
-    "Open": "Ouvrir"
+    "Open": "Ouvrir",
+    "Upload goals": "Envoyer les objectifs",
+    "Restore goals": "Restaurer les objectifs",
+    "Zoom": "Zoom",
+    "Bookmark": "Signet",
+    "Select text": "Sélectionner du texte",
+    "Highlights and bookmarks": "Surlignages et signets",
+    "Reading calendar": "Calendrier de lecture",
+    "Use reading history for suggestions": "Utiliser l’historique de lecture pour les suggestions",
+    "Sessions": "Séances"
   }
 }
