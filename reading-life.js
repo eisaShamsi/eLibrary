@@ -210,3 +210,14 @@ export function habitPanel(host, id, t, redraw) {
   host.append(panel);
   return () => (box.checked ? sessions(id) : []);
 }
+
+export function mergeSessions(id,incoming){
+ const map=new Map();
+ for(const row of [...sessions(id),...incoming]){
+ const k=row.day+":"+row.uid;
+ if(!map.has(k)||map.get(k).ms<row.ms)map.set(k,row);
+ }
+ const next=[...map.values()];
+ if(next.length>3000)throw Error("Session limit");
+ localStorage.setItem(key(id),JSON.stringify(next.sort((a,b)=>a.day.localeCompare(b.day))));
+}

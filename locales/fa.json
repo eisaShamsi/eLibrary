@@ -1696,6 +1696,16 @@
     "Highlights and bookmarks": "برجسته‌سازی‌ها و نشانک‌ها",
     "Reading calendar": "تقویم مطالعه",
     "Use reading history for suggestions": "استفاده از سابقهٔ مطالعه برای پیشنهادها",
-    "Sessions": "جلسه‌ها"
+    "Sessions": "جلسه‌ها",
+    "Knowledge notebook": "دفتر دانش",
+    "Idea map": "نقشه ایده‌ها",
+    "Cited digest": "خلاصه با منابع",
+    "Spaced review": "مرور فاصله‌دار",
+    "Encrypted sync": "همگام‌سازی رمزگذاری‌شده",
+    "Review question": "پرسش مرور",
+    "Show answer": "نمایش پاسخ",
+    "Recalled": "به یاد آوردم",
+    "Try again": "تلاش دوباره",
+    "Additive merge. Deleted items may return.": "فقط موارد تازه افزوده می‌شوند. موارد حذف‌شده ممکن است بازگردند."
   }
 }

@@ -88,6 +88,8 @@ Gold outlines mark the controls used in each step. Screenshots show the English 
 
 - [Reader and reading calendar · Beta 48](#ch39)
 
+- [Knowledge notebook · Beta 49](#ch40)
+
 <a id="ch1"></a>
 
 ## Getting started
@@ -1717,3 +1719,57 @@ Open a project from Reading roadmaps and enter Research workspace. Select a sect
 Choose + Source below a passage. Review the book title, locator and note. Check the original before confirming verification, inserting the citation and saving the project.
 
 > This list includes text highlights for available project books. Bookmarks without quoted text are excluded. Imported copies become part of the project and follow its storage and sharing settings.
+
+<a id="ch40"></a>
+
+## Knowledge notebook · Beta 49
+
+### 1. Gather ideas from your books
+
+Open What should I read today? and select Knowledge notebook. The current library brings together catalog notes, quotations, highlights and bookmarks.
+
+![Gather ideas from your books](https://riwaqelibrary.ae/guide/en/images/memory49-1.png)
+
+Expand + Notes. Search by title, author or ISBN, select the item, write your idea and save. Select a linked title to open its library record.
+
+> Select All libraries to broaden your search. Clear it to add notes or create review cards. New notebook entries stay on this device until you sync them.
+
+### 2. Follow an idea across books
+
+Try the Arabic term مياه in English notes about water. Semantic search uses a local dictionary of related concepts. Clear the checkbox for text matching.
+
+![Follow an idea across books](https://riwaqelibrary.ae/guide/en/images/memory49-2.png)
+
+Open Idea map. Choose a concept or author and select a title to see its entries. Select All to return to the full group.
+
+> Names can overlap and words can have several meanings. Check each link against the text. Up to 12 titles appear as branches. The full list includes the remaining matches.
+
+### 3. Check the source of a sentence
+
+Open Cited digest after a search. Each numbered extract selects a sentence from a matching quotation or note and shows its title and page when available.
+
+![Check the source of a sentence](https://riwaqelibrary.ae/guide/en/images/memory49-3.png)
+
+Expand Source to compare the extract with the saved text. An ellipsis can indicate a shortened sentence. Read the full passage before quoting it.
+
+> Text labeled Notes may be your own interpretation. Verify the original wording and edition before attributing a statement to the author.
+
+### 4. Recall before revealing the answer
+
+Under Notes, select + Spaced review on an entry. Write a question, revise the suggested answer and save your card.
+
+![Recall before revealing the answer](https://riwaqelibrary.ae/guide/en/images/memory49-4.png)
+
+Open Spaced review. Answer from memory, then select Show answer. Choose Recalled to advance or Try again to restart tomorrow.
+
+> Successful reviews use intervals of 1, 3, 7, 14, 30 and 60 days. Cards stay on this device and survive deletion of their original notes.
+
+### 5. Sync one notebook securely
+
+Connect a trusted destination and review what Reading files uploads before enabling it. Open Encrypted sync, enter at least 12 characters and select Preview backup.
+
+![Sync one notebook securely](https://riwaqelibrary.ae/guide/en/images/memory49-5.png)
+
+Check the library, destination and local, remote and merged counts. Select Sync now and confirm. Repeat manually on your other device with the same library, destination and passphrase.
+
+> The encrypted file covers notebook notes and references, highlights, bookmarks and 28 days of sessions. Cards and book files are excluded. Keep the passphrase safe. Deleted entries can return.

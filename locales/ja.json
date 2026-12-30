@@ -1696,6 +1696,16 @@
     "Highlights and bookmarks": "ハイライトとしおり",
     "Reading calendar": "読書カレンダー",
     "Use reading history for suggestions": "読書履歴をおすすめに使用",
-    "Sessions": "セッション"
+    "Sessions": "セッション",
+    "Knowledge notebook": "知識ノート",
+    "Idea map": "アイデアマップ",
+    "Cited digest": "出典付き要約",
+    "Spaced review": "間隔反復学習",
+    "Encrypted sync": "暗号化同期",
+    "Review question": "復習問題",
+    "Show answer": "答えを表示",
+    "Recalled": "思い出せた",
+    "Try again": "再挑戦",
+    "Additive merge. Deleted items may return.": "追加のみの統合です。削除した項目が復活する場合があります。"
   }
 }

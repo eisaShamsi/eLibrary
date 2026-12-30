@@ -1696,6 +1696,16 @@
     "Highlights and bookmarks": "Выделения и закладки",
     "Reading calendar": "Календарь чтения",
     "Use reading history for suggestions": "Использовать историю чтения для рекомендаций",
-    "Sessions": "Сеансы"
+    "Sessions": "Сеансы",
+    "Knowledge notebook": "Блокнот знаний",
+    "Idea map": "Карта идей",
+    "Cited digest": "Обзор с источниками",
+    "Spaced review": "Интервальное повторение",
+    "Encrypted sync": "Зашифрованная синхронизация",
+    "Review question": "Вопрос для повторения",
+    "Show answer": "Показать ответ",
+    "Recalled": "Помню",
+    "Try again": "Повторить",
+    "Additive merge. Deleted items may return.": "Только добавление. Удалённые записи могут вернуться."
   }
 }

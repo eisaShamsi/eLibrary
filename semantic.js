@@ -305,3 +305,18 @@ export function contextTerms(q) {
     },
   };
 }
+
+// Stable local concept keys for connecting annotations across languages.
+export function memoryTerms(text) {
+  const result = new Map();
+  for (const raw of tokens(text.slice(0,4000))) {
+    for (const term of splitCompound(raw)) {
+      if (!term || stop.has(term) || /^\d+$/.test(term)) continue;
+      const family = concepts.get(term);
+      if (!family && term.length < 3 && !/[\p{Script=Han}\p{Script=Thai}]/u.test(term)) continue;
+      result.set(family?.[0] || term, term);
+      if (result.size>=100) return result;
+    }
+  }
+  return result;
+}

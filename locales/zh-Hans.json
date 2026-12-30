@@ -1696,6 +1696,16 @@
     "Highlights and bookmarks": "高亮和书签",
     "Reading calendar": "阅读日历",
     "Use reading history for suggestions": "使用阅读记录提供推荐",
-    "Sessions": "阅读次数"
+    "Sessions": "阅读次数",
+    "Knowledge notebook": "知识笔记本",
+    "Idea map": "思维导图",
+    "Cited digest": "附来源摘要",
+    "Spaced review": "间隔复习",
+    "Encrypted sync": "加密同步",
+    "Review question": "复习问题",
+    "Show answer": "显示答案",
+    "Recalled": "记住了",
+    "Try again": "重试",
+    "Additive merge. Deleted items may return.": "仅添加内容。已删除的项目可能重新出现。"
   }
 }

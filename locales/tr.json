@@ -1696,6 +1696,16 @@
     "Highlights and bookmarks": "Vurgular ve yer imleri",
     "Reading calendar": "Okuma takvimi",
     "Use reading history for suggestions": "Öneriler için okuma geçmişini kullan",
-    "Sessions": "Oturumlar"
+    "Sessions": "Oturumlar",
+    "Knowledge notebook": "Bilgi defteri",
+    "Idea map": "Fikir haritası",
+    "Cited digest": "Kaynaklı özet",
+    "Spaced review": "Aralıklı tekrar",
+    "Encrypted sync": "Şifreli eşitleme",
+    "Review question": "Tekrar sorusu",
+    "Show answer": "Yanıtı göster",
+    "Recalled": "Hatırladım",
+    "Try again": "Tekrar dene",
+    "Additive merge. Deleted items may return.": "Yalnızca ekleme yapılır. Silinen öğeler geri dönebilir."
   }
 }

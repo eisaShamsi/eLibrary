@@ -1696,6 +1696,16 @@
     "Highlights and bookmarks": "강조 표시 및 책갈피",
     "Reading calendar": "독서 달력",
     "Use reading history for suggestions": "독서 기록을 추천에 사용",
-    "Sessions": "세션"
+    "Sessions": "세션",
+    "Knowledge notebook": "지식 노트",
+    "Idea map": "생각 지도",
+    "Cited digest": "출처가 있는 요약",
+    "Spaced review": "간격 반복 학습",
+    "Encrypted sync": "암호화 동기화",
+    "Review question": "복습 질문",
+    "Show answer": "정답 보기",
+    "Recalled": "기억했어요",
+    "Try again": "다시 시도",
+    "Additive merge. Deleted items may return.": "추가만 합니다. 삭제한 항목이 다시 나타날 수 있습니다."
   }
 }

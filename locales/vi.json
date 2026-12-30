@@ -1696,6 +1696,16 @@
     "Highlights and bookmarks": "Đoạn tô sáng và dấu trang",
     "Reading calendar": "Lịch đọc",
     "Use reading history for suggestions": "Dùng lịch sử đọc để gợi ý",
-    "Sessions": "Phiên"
+    "Sessions": "Phiên",
+    "Knowledge notebook": "Sổ tay kiến thức",
+    "Idea map": "Bản đồ ý tưởng",
+    "Cited digest": "Tóm tắt có nguồn",
+    "Spaced review": "Ôn tập ngắt quãng",
+    "Encrypted sync": "Đồng bộ mã hóa",
+    "Review question": "Câu hỏi ôn tập",
+    "Show answer": "Hiện đáp án",
+    "Recalled": "Đã nhớ",
+    "Try again": "Thử lại",
+    "Additive merge. Deleted items may return.": "Chỉ thêm dữ liệu. Mục đã xóa có thể xuất hiện lại."
   }
 }

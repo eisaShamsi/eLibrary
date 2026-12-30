@@ -8,7 +8,7 @@ Keep separate libraries for home and work. Search both at once, link translation
 
 ## RIWAQ 2.0 beta · Version and build
 
-Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.48` identifies the forty-sixth beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
+Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.49` identifies the forty-ninth beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
 
 - Young reader shows up to four covers per page. Pick **My books**, **Read** or **Listen**, then tap a cover. The gear lets you return to the full interface. This layout does not enforce parental controls.
 
@@ -419,3 +419,11 @@ Open PDF, EPUB or TXT from a book card. Zoom, select extracted text under Highli
 The daily panel includes a 28-day calendar. The reader stores dates, duration, session IDs and file fingerprints locally. The timer stops when hidden or after two idle minutes. Pause it or clear history as needed. History-based ranking is opt-in. Search previews and Young reader are excluded. With reading file sync enabled, use Upload goals and then Restore goals on the other device. This transfer includes only the two targets and excludes session logs, interests and local annotations.
 
 [Illustrated walkthrough](https://riwaqelibrary.ae/guide/en/Riwaq-User-Guide.pdf?v=48#page=122)
+
+### Knowledge notebook and personal memory in Beta 49
+
+Open What should I read today? → Knowledge notebook. Attach an idea to a book, search across libraries and follow shared concepts and authors on the map. A limited local dictionary expands searches. The digest extracts a sentence per result and links to the item when available. Create local review cards with intervals up to 60 days.
+
+Manual sync uses the enabled Reading files destination. Choose the same library and destination on both devices. Check the preview and sync one device at a time. A separate passphrase encrypts the transfer file. Local data remains readable in the browser. Transfers include notebook notes with titles and authors, reader annotations, bookmarks and 28 days of sessions. Cards, catalog notes, research quotations and book files are excluded. Merging may restore deleted items. The app cannot recover a lost passphrase.
+
+[Illustrated walkthrough from page 129](https://riwaqelibrary.ae/guide/en/Riwaq-User-Guide.pdf?v=49#page=129)

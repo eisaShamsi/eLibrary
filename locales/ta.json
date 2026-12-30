@@ -1696,6 +1696,16 @@
     "Highlights and bookmarks": "சிறப்பித்த உரையும் பக்கக்குறிகளும்",
     "Reading calendar": "வாசிப்பு நாட்காட்டி",
     "Use reading history for suggestions": "பரிந்துரைகளுக்கு வாசிப்பு வரலாற்றைப் பயன்படுத்து",
-    "Sessions": "அமர்வுகள்"
+    "Sessions": "அமர்வுகள்",
+    "Knowledge notebook": "அறிவுக் குறிப்பேடு",
+    "Idea map": "கருத்து வரைபடம்",
+    "Cited digest": "ஆதாரங்களுடன் சுருக்கம்",
+    "Spaced review": "இடைவெளி மீள்பயிற்சி",
+    "Encrypted sync": "மறையாக்கப்பட்ட ஒத்திசைவு",
+    "Review question": "பயிற்சிக் கேள்வி",
+    "Show answer": "பதிலைக் காட்டு",
+    "Recalled": "நினைவில் உள்ளது",
+    "Try again": "மீண்டும் முயல்க",
+    "Additive merge. Deleted items may return.": "சேர்த்தல் மட்டும். நீக்கியவை மீண்டும் வரலாம்."
   }
 }

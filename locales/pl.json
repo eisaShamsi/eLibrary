@@ -1696,6 +1696,16 @@
     "Highlights and bookmarks": "Wyróżnienia i zakładki",
     "Reading calendar": "Kalendarz czytania",
     "Use reading history for suggestions": "Używaj historii czytania do rekomendacji",
-    "Sessions": "Sesje"
+    "Sessions": "Sesje",
+    "Knowledge notebook": "Notatnik wiedzy",
+    "Idea map": "Mapa myśli",
+    "Cited digest": "Streszczenie ze źródłami",
+    "Spaced review": "Powtórki okresowe",
+    "Encrypted sync": "Szyfrowana synchronizacja",
+    "Review question": "Pytanie kontrolne",
+    "Show answer": "Pokaż odpowiedź",
+    "Recalled": "Pamiętam",
+    "Try again": "Spróbuj ponownie",
+    "Additive merge. Deleted items may return.": "Tylko dodawanie. Usunięte elementy mogą powrócić."
   }
 }

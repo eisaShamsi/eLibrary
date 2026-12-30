@@ -24,3 +24,22 @@ export async function projectMarks(books) {
     .filter((r) => r.quote)
     .flatMap((r) => bySource.get(r.source).map((b) => ({ b, r })));
 }
+
+export function libraryMarks(library) {
+  return db.entries.where("source").startsWith(library+":").toArray();
+}
+// Preserve the existing auto-increment IDs. Never import a remote row ID.
+export const markKey = r => JSON.stringify([r.source,r.page,r.start,r.quote,r.note]);
+export async function addMissingMarks(library, incoming, active) {
+  return db.transaction("rw",db.entries,async()=>{
+    const known=new Set((await libraryMarks(library)).map(markKey));
+    const additions=[];
+    for(const r of incoming){
+      const key=markKey(r);
+      if(!known.has(key)){additions.push(r);known.add(key)}
+    }
+    if(!active())throw Error("Disconnected");
+    if(additions.length)await db.entries.bulkAdd(additions);
+    if(!active())throw Error("Disconnected");
+  });
+}

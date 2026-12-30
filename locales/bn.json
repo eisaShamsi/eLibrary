@@ -1696,6 +1696,16 @@
     "Highlights and bookmarks": "হাইলাইট ও বুকমার্ক",
     "Reading calendar": "পড়ার ক্যালেন্ডার",
     "Use reading history for suggestions": "পরামর্শের জন্য পড়ার ইতিহাস ব্যবহার করুন",
-    "Sessions": "সেশন"
+    "Sessions": "সেশন",
+    "Knowledge notebook": "জ্ঞান খাতা",
+    "Idea map": "ভাবনার মানচিত্র",
+    "Cited digest": "সূত্রসহ সারাংশ",
+    "Spaced review": "বিরতি দিয়ে পুনরাবৃত্তি",
+    "Encrypted sync": "এনক্রিপ্ট করা সিঙ্ক",
+    "Review question": "অনুশীলনের প্রশ্ন",
+    "Show answer": "উত্তর দেখান",
+    "Recalled": "মনে পড়েছে",
+    "Try again": "আবার চেষ্টা করুন",
+    "Additive merge. Deleted items may return.": "শুধু যোগ করা হয়। মুছে ফেলা তথ্য ফিরে আসতে পারে।"
   }
 }

@@ -1696,6 +1696,16 @@
     "Highlights and bookmarks": "ไฮไลต์และที่คั่นหน้า",
     "Reading calendar": "ปฏิทินการอ่าน",
     "Use reading history for suggestions": "ใช้ประวัติการอ่านเพื่อแนะนำหนังสือ",
-    "Sessions": "ครั้ง"
+    "Sessions": "ครั้ง",
+    "Knowledge notebook": "สมุดความรู้",
+    "Idea map": "แผนผังความคิด",
+    "Cited digest": "สรุปพร้อมแหล่งที่มา",
+    "Spaced review": "ทบทวนแบบเว้นระยะ",
+    "Encrypted sync": "ซิงค์แบบเข้ารหัส",
+    "Review question": "คำถามทบทวน",
+    "Show answer": "แสดงคำตอบ",
+    "Recalled": "จำได้",
+    "Try again": "ลองอีกครั้ง",
+    "Additive merge. Deleted items may return.": "เพิ่มเท่านั้น รายการที่ลบอาจกลับมา"
   }
 }

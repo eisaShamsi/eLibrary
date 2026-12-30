@@ -492,6 +492,20 @@ function render() {
     id: demo ? "demo" : currentLibrary(),
     t, books, normalize: catalogKey, connection: goalConnection, open: openCopy, esc, status: choices.status,
   });
+  if (!junior) {
+    const memory = document.createElement("button");
+    memory.id = "knowledgeNotebook";
+    memory.type = "button";
+    memory.textContent = t("دفتر المعرفة|Knowledge notebook");
+    $("#daily .readingDesk").before(memory);
+    memory.onclick = async () => {
+      const { notebook } = await import("./memory.js");
+      if (memory.isConnected) await notebook({
+        t, id: demo ? "demo" : currentLibrary(), library: k => libraryLabel(k === "demo" ? currentLibrary() : k),
+        collection: demo ? books() : collection, openPanel, openCopy, connection: goalConnection,
+      });
+    };
+  }
   installNavigation(t);
   showTitle(t);
   $("#everywhere").onclick = () => {

@@ -1696,6 +1696,16 @@
     "Highlights and bookmarks": "ഹൈലൈറ്റുകളും അടയാളങ്ങളും",
     "Reading calendar": "വായന കലണ്ടർ",
     "Use reading history for suggestions": "നിർദേശങ്ങൾക്ക് വായനാ ചരിത്രം ഉപയോഗിക്കുക",
-    "Sessions": "സെഷനുകൾ"
+    "Sessions": "സെഷനുകൾ",
+    "Knowledge notebook": "അറിവിന്റെ കുറിപ്പുപുസ്തകം",
+    "Idea map": "ആശയ ഭൂപടം",
+    "Cited digest": "ഉറവിടങ്ങളോടെയുള്ള സംഗ്രഹം",
+    "Spaced review": "ഇടവിട്ടുള്ള ആവർത്തനം",
+    "Encrypted sync": "എൻക്രിപ്റ്റ് ചെയ്ത സമന്വയം",
+    "Review question": "പരിശീലന ചോദ്യം",
+    "Show answer": "ഉത്തരം കാണുക",
+    "Recalled": "ഓർത്തെടുത്തു",
+    "Try again": "വീണ്ടും ശ്രമിക്കുക",
+    "Additive merge. Deleted items may return.": "ചേർക്കൽ മാത്രം. നീക്കിയവ തിരികെ വരാം."
   }
 }

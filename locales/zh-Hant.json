@@ -1696,6 +1696,16 @@
     "Highlights and bookmarks": "螢光標示與書籤",
     "Reading calendar": "閱讀日曆",
     "Use reading history for suggestions": "使用閱讀記錄提供推薦",
-    "Sessions": "閱讀次數"
+    "Sessions": "閱讀次數",
+    "Knowledge notebook": "知識筆記本",
+    "Idea map": "心智圖",
+    "Cited digest": "附來源摘要",
+    "Spaced review": "間隔複習",
+    "Encrypted sync": "加密同步",
+    "Review question": "複習問題",
+    "Show answer": "顯示答案",
+    "Recalled": "記住了",
+    "Try again": "再試一次",
+    "Additive merge. Deleted items may return.": "只新增內容。已刪除的項目可能重新出現。"
   }
 }

@@ -1696,6 +1696,16 @@
     "Highlights and bookmarks": "हाइलाइट और बुकमार्क",
     "Reading calendar": "पठन कैलेंडर",
     "Use reading history for suggestions": "सुझावों के लिए पढ़ने का इतिहास इस्तेमाल करें",
-    "Sessions": "सत्र"
+    "Sessions": "सत्र",
+    "Knowledge notebook": "ज्ञान पुस्तिका",
+    "Idea map": "विचार मानचित्र",
+    "Cited digest": "स्रोत सहित सारांश",
+    "Spaced review": "अंतराल पर अभ्यास",
+    "Encrypted sync": "एन्क्रिप्टेड सिंक",
+    "Review question": "अभ्यास प्रश्न",
+    "Show answer": "उत्तर दिखाएँ",
+    "Recalled": "याद था",
+    "Try again": "फिर प्रयास करें",
+    "Additive merge. Deleted items may return.": "केवल नए आइटम जुड़ेंगे। हटाए गए आइटम वापस आ सकते हैं।"
   }
 }
