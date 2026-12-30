@@ -1,3 +1,4 @@
+import {bindHoldings,template as copyTemplate} from "./holdings.js";
 import { activeReading as goalConnection } from "./reading-cloud.js";
 import "./daily.css";
 import { mountDaily, reward } from "./daily.js";
@@ -1844,8 +1845,14 @@ function edit(b = {}) {
  <div class="pair">${["isbn", "type", "title", "author"].map(input).join("")}</div>
  <label>${t(fields.medium)}<select name="medium">${choices.medium.map((label, i) => ((b.digital?.hash && String(i) !== medium(b)) || (b.digital?.url && i === 0) ? "" : `<option value="${i}" ${String(i) === medium(b) ? "selected" : ""}>${t(label)}</option>`)).join("")}</select></label>
  ${b.enrichedFields?.length ? `<small>${t("آخر حقول استُكملت تلقائيًا|Last fields filled automatically")} · ${b.enrichedFields.map((k) => t(fields[k])).join(" · ")}</small>` : ""}
+ <div class="pair">${["location","status"].map(input).join("")}</div>
+ <div id="itemQuality" aria-live="polite"></div>
  <div id="scanner"></div>
  <button id="lookup" type="button">${icon("search")}${t("استكمال البيانات والغلاف|Find details and cover")}</button><div id="matches"></div>${b.title ? `<p class="coverLinks">${catalogLinks(b, t)}</p>` : ""}
+ <fieldset class="ownership holding"><legend>${t("الطبعة|Edition")} · ${t("النسخ|Copies")}</legend>
+ <div class="pair">${["publisher","year","edition","copies","part","totalParts","volumes","ownedVolumes"].map(input).join("")}</div>
+ <div id="volumeState" role="status"></div></fieldset>
+ <div class="pair">${["pages","issue","language","publicationCountry","readingFinished"].map(input).join("")}</div>
  <div class="upload"><img id="photo" hidden alt=""><label>${icon("camera")} ${t("رفع غلاف أو التقاط صورة|Upload or take a photo")}<input id="file" type="file" accept="image/*"></label><button type="button" id="remove">${icon("x")}</button></div>
  ${ratingControl(b.rating)}
  ${moreFields(b, input, t, esc)}
@@ -1859,7 +1866,6 @@ function edit(b = {}) {
  <label>${t("حالة الكتاب عند النقل|Condition at transfer")}<select id="moveCondition">${choices.condition.map((name, i) => `<option value="${i}">${t(name)}</option>`).join("")}</select></label></fieldset>`
      : ""
  }
- <div class="pair">${["status", "location", "publisher", "year", "edition", "pages", "volumes", "copies", "issue", "language", "publicationCountry", "readingFinished"].map(input).join("")}</div>
  <fieldset class="ownership"><legend>${t("بيانات الاقتناء|Acquisition details")}</legend>
  <div class="pair">${input("acquisition")}<label><span id="dateLabel"></span><input name="purchase" type="${b.purchase && !/^\d{4}-\d{2}-\d{2}$/.test(b.purchase) ? "text" : "date"}" value="${esc(b.purchase)}"></label></div>
  <div id="price" class="pair"><label>${t(fields.cost)}<input name="cost" dir="ltr" inputmode="decimal" placeholder="0.00" value="${esc(b.cost)}"></label>${currencyField(t, fields.currency)}</div>
@@ -1877,7 +1883,7 @@ function edit(b = {}) {
  <details class="more"><summary>${t("بيانات الفهرسة والنسخ|Catalog and copy details")}</summary>
  <div class="pair">${["translator", "contributors", "original", "photocopy"].map(input).join("")}</div></details>
  ${input("notes")}
- <div class="actions"><button class="primary">${icon("check")}${t("حفظ في مكتبتي|Save to library")}</button>${b.id ? `<button type="button" id="delete">${icon("trash-2")}${t("حذف|Delete")}</button>` : ""}</div>${loan ? `<div class="actions"><button type="submit" id="returnLoan">${t("إرجاع إلى الرف الأصلي|Return to original shelf")}</button><button type="submit" id="keepLoan">${t("تثبيت في هذه المكتبة|Keep in this library")}</button></div>` : ""}</form>`,
+ <div class="actions"><button class="primary">${icon("check")}${t("حفظ في مكتبتي|Save to library")}</button>${b.id ? `<button type="button" id="delete">${icon("trash-2")}${t("حذف|Delete")}</button>` : ""}</div>${!loan&&!b.digital?`<div class="nextCopy"><button id="nextCopy" type="submit">${t("حفظ وإضافة نسخة|Save and add copy")}</button><button id="nextEdition" type="submit">${t("حفظ وإضافة طبعة|Save and add edition")}</button></div>`:""}${loan ? `<div class="actions"><button type="submit" id="returnLoan">${t("إرجاع إلى الرف الأصلي|Return to original shelf")}</button><button type="submit" id="keepLoan">${t("تثبيت في هذه المكتبة|Keep in this library")}</button></div>` : ""}</form>`,
   );
   const access = $("#digitalAccess");
   if (access)
@@ -1900,6 +1906,7 @@ function edit(b = {}) {
     t,
   );
   bindCatalog(form, items, t);
+  const inspectHolding = bindHoldings(form,b,items,t,esc);
   const referenceData = bindReferences(form, b, t);
   if (loan || $("#moveBox")) {
     const label = document.createElement("label");
@@ -2038,6 +2045,7 @@ function edit(b = {}) {
         additions(Object.fromEntries(new FormData(form)), data),
       ))
         if (v && f[k] && !f[k].value.trim()) f[k].value = v;
+      inspectHolding();
       if (!cover && data.cover) setCover(data.cover);
       matches.textContent =
         (data.provider ? data.provider + " · " : "") +
@@ -2266,6 +2274,10 @@ function edit(b = {}) {
             : next === "digital"
           : false,
       );
+      if (["nextCopy","nextEdition"].includes(e.submitter?.id)) {
+        edit(copyTemplate(record,e.submitter.id==="nextEdition"));
+        $(e.submitter.id==="nextEdition"?"[name=edition]":"[name=location]").focus();
+      }
       notify(
         record.transfer?.mode === "loan" && moving
           ? t("تمت الإعارة|Loan saved")

@@ -1706,6 +1706,10 @@
     "Show answer": "جواب دکھائیں",
     "Recalled": "یاد تھا",
     "Try again": "دوبارہ کوشش کریں",
-    "Additive merge. Deleted items may return.": "صرف اضافے ہوں گے۔ حذف شدہ مواد واپس آ سکتا ہے۔"
+    "Additive merge. Deleted items may return.": "صرف اضافے ہوں گے۔ حذف شدہ مواد واپس آ سکتا ہے۔",
+    "Volumes held": "موجودہ جلدیں",
+    "Save and add copy": "محفوظ کریں اور نقل شامل کریں",
+    "Save and add edition": "محفوظ کریں اور ایڈیشن شامل کریں",
+    "Fill empty fields only": "صرف خالی خانے پُر کریں"
   }
 }

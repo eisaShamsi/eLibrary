@@ -8,7 +8,7 @@ Keep separate libraries for home and work. Search both at once, link translation
 
 ## RIWAQ 2.0 beta · Version and build
 
-Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.49` identifies the forty-ninth beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
+Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.50` identifies the fiftieth beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
 
 - Young reader shows up to four covers per page. Pick **My books**, **Read** or **Listen**, then tap a cover. The gear lets you return to the full interface. This layout does not enforce parental controls.
 
@@ -427,3 +427,11 @@ Open What should I read today? → Knowledge notebook. Attach an idea to a book,
 Manual sync uses the enabled Reading files destination. Choose the same library and destination on both devices. Check the preview and sync one device at a time. A separate passphrase encrypts the transfer file. Local data remains readable in the browser. Transfers include notebook notes with titles and authors, reader annotations, bookmarks and 28 days of sessions. Cards, catalog notes, research quotations and book files are excluded. Merging may restore deleted items. The app cannot recover a lost passphrase.
 
 [Illustrated walkthrough from page 129](https://riwaqelibrary.ae/guide/en/Riwaq-User-Guide.pdf?v=49#page=129)
+
+### Home library holdings in Beta 50
+
+Open a record to track copies, parts and individual volumes. With a total of 12, entering `1-3, 5-7, 7, 9-12` flags missing volumes 4 and 8 and an extra volume 7. Completeness counts distinct numbers. Leave Volumes held blank for an unchecked set. Import and export this column independently of older descriptive volume counts.
+
+Check local matches before saving and starting a separate draft for another copy or edition. In bulk editing, select Fill empty fields only to protect existing values.
+
+[Illustrated guide from page 134](https://riwaqelibrary.ae/guide/en/Riwaq-User-Guide.pdf?v=50#page=134)

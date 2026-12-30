@@ -32,7 +32,7 @@ export function contentLine(b, q, esc) {
 export function moreFields(b, input, t, esc) {
   return `<details class="more"><summary>${t("النسخة والمجموعة وفهرس المحتويات|Copy, series and contents")}</summary>
  ${b.id ? `<p dir="ltr">${esc(copyCode(b))}</p>` : ""}
- <div class="pair">${["work", "authority", "series", "part", "totalParts", "temporary", "visual", "bequest"].map(input).join("")}</div>
+ <div class="pair">${["work", "authority", "series", "temporary", "visual", "bequest"].map(input).join("")}</div>
  <label>${t(fields.contents)}<textarea rows="5" name="contents" placeholder="${t("عنوان الفصل ورقم الصفحة في كل سطر|One chapter and page number per line")}">${esc(b.contents)}</textarea></label>
  <label>${t("قراءة صورة فهرس على الجهاز ثم مراجعتها|Read a contents photo locally, then review")}<input id="tocPhoto" type="file" accept="image/*"></label><small id="tocState" role="status"></small></details>`;
 }
@@ -614,16 +614,18 @@ export function studio({
     const pool = visible().slice();
     panel(
       "تعديل نتائج العرض|Edit displayed results",
-      `<p>${t("تشمل كل النتائج المطابقة حتى خارج الصفحة الحالية. حدّد النسخ بعناية.|Includes matches on every page. Select copies carefully.")}</p><select id="bulkKey">${["location", "temporary", "status", "series", "work", "ddc", "lcc", "visual", "bequest"].map((k) => `<option value="${k}">${t(fields[k])}</option>`).join("")}</select><div id="valueBox"></div><label><input type="checkbox" id="selectAll">${t("تحديد الكل|Select all")} (${pool.length})</label><div class="pickList">${pool.map((b, i) => `<label><input type="checkbox" value="${i}"><span>${esc(b.title)} · ${esc(location(b))} · ${copyCode(b)}</span></label>`).join("")}</div><button class="primary" id="applyBatch"></button>`,
+      `<p>${t("تشمل كل النتائج المطابقة حتى خارج الصفحة الحالية. حدّد النسخ بعناية.|Includes matches on every page. Select copies carefully.")}</p><select id="bulkKey">${["location", "temporary", "status", "series", "work", "ddc", "lcc", "visual", "bequest", "publisher", "year", "edition","language"].map((k) => `<option value="${k}">${t(fields[k])}</option>`).join("")}</select><div id="valueBox"></div><label><input type="checkbox" id="emptyOnly">${t("تعبئة الحقول الفارغة فقط|Fill empty fields only")}</label><div id="bulkPreview" aria-live="polite"></div><label><input type="checkbox" id="selectAll">${t("تحديد الكل|Select all")} (${pool.length})</label><div class="pickList">${pool.map((b, i) => `<label><input type="checkbox" value="${i}"><span>${esc(b.title)} · ${esc(location(b))} · ${copyCode(b)}</span></label>`).join("")}</div><button class="primary" id="applyBatch"></button>`,
     );
     const field = $("#bulkKey"),
       apply = $("#applyBatch");
     const selected = () =>
       [...document.querySelectorAll(".pickList input:checked")].map(
         (e) => pool[e.value],
-      );
+      ).filter(b=>!$("#emptyOnly").checked||!String(b[field.value]??"").trim());
     const count = () => {
-      const n = selected().length;
+      const rows = selected(), n = rows.length, k=field.value;
+      const show=v=>esc(choices[k]?.[v]?t(choices[k][v]):v||"—");
+      $("#bulkPreview").innerHTML=rows.slice(0,5).map(b=>"<div>"+esc(b.title)+" · <del>"+show(b[k])+"</del> → <strong>"+show($("#bulkValue").value.trim())+"</strong></div>").join("")+(n>5?"… "+n:"");
       apply.disabled = !n;
       apply.textContent = t("تطبيق على|Apply to") + " " + n;
     };
@@ -632,9 +634,11 @@ export function studio({
         field.value === "status"
           ? `<select id="bulkValue">${choices.status.map((s, i) => `<option value="${i}">${t(s)}</option>`).join("")}</select>`
           : `<input id="bulkValue" aria-label="${t(fields[field.value])}" placeholder="${t("القيمة الجديدة|New value")}">`;
+      $("#bulkValue").oninput=count;
+      count();
     };
+    $("#emptyOnly").onchange=count;
     field.onchange();
-    count();
     $("#selectAll").onchange = (e) => {
       document
         .querySelectorAll(".pickList input")
@@ -646,6 +650,7 @@ export function studio({
       const k = field.value,
         v = $("#bulkValue").value.trim(),
         books = selected();
+      if(!books.length)return;
       if (!v && k !== "temporary") {
         $("#bulkValue").focus();
         return;

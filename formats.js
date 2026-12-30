@@ -53,6 +53,7 @@ export const fields = {
   temporary: "الموقع المؤقت|Temporary location",
   bequest: "وصية المقتنى|Bequest",
   cover: "رابط الغلاف|Cover URL",
+  ownedVolumes: "المجلدات الموجودة|Volumes held|Owned volumes|المجلدات المتوفرة",
 };
 export const choices = {
   acquisition: [

@@ -1706,6 +1706,10 @@
     "Show answer": "Mostrar respuesta",
     "Recalled": "Lo recordé",
     "Try again": "Reintentar",
-    "Additive merge. Deleted items may return.": "Solo se añaden datos. Los elementos eliminados pueden reaparecer."
+    "Additive merge. Deleted items may return.": "Solo se añaden datos. Los elementos eliminados pueden reaparecer.",
+    "Volumes held": "Volúmenes disponibles",
+    "Save and add copy": "Guardar y añadir ejemplar",
+    "Save and add edition": "Guardar y añadir edición",
+    "Fill empty fields only": "Rellenar solo campos vacíos"
   }
 }

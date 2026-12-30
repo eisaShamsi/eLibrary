@@ -1706,6 +1706,10 @@
     "Show answer": "Tampilkan jawaban",
     "Recalled": "Saya ingat",
     "Try again": "Coba lagi",
-    "Additive merge. Deleted items may return.": "Hanya menambahkan data. Item terhapus dapat muncul kembali."
+    "Additive merge. Deleted items may return.": "Hanya menambahkan data. Item terhapus dapat muncul kembali.",
+    "Volumes held": "Jilid yang dimiliki",
+    "Save and add copy": "Simpan dan tambah salinan",
+    "Save and add edition": "Simpan dan tambah edisi",
+    "Fill empty fields only": "Hanya isi kolom kosong"
   }
 }

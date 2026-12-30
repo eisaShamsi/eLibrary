@@ -1706,6 +1706,10 @@
     "Show answer": "答えを表示",
     "Recalled": "思い出せた",
     "Try again": "再挑戦",
-    "Additive merge. Deleted items may return.": "追加のみの統合です。削除した項目が復活する場合があります。"
+    "Additive merge. Deleted items may return.": "追加のみの統合です。削除した項目が復活する場合があります。",
+    "Volumes held": "所蔵巻",
+    "Save and add copy": "保存して複本を追加",
+    "Save and add edition": "保存して別の版を追加",
+    "Fill empty fields only": "空欄のみ入力"
   }
 }

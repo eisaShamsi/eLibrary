@@ -1706,6 +1706,10 @@
     "Show answer": "نمایش پاسخ",
     "Recalled": "به یاد آوردم",
     "Try again": "تلاش دوباره",
-    "Additive merge. Deleted items may return.": "فقط موارد تازه افزوده می‌شوند. موارد حذف‌شده ممکن است بازگردند."
+    "Additive merge. Deleted items may return.": "فقط موارد تازه افزوده می‌شوند. موارد حذف‌شده ممکن است بازگردند.",
+    "Volumes held": "جلدهای موجود",
+    "Save and add copy": "ذخیره و افزودن نسخه",
+    "Save and add edition": "ذخیره و افزودن ویرایش",
+    "Fill empty fields only": "فقط فیلدهای خالی را پر کنید"
   }
 }

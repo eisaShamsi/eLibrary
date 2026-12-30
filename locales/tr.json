@@ -1706,6 +1706,10 @@
     "Show answer": "Yanıtı göster",
     "Recalled": "Hatırladım",
     "Try again": "Tekrar dene",
-    "Additive merge. Deleted items may return.": "Yalnızca ekleme yapılır. Silinen öğeler geri dönebilir."
+    "Additive merge. Deleted items may return.": "Yalnızca ekleme yapılır. Silinen öğeler geri dönebilir.",
+    "Volumes held": "Mevcut ciltler",
+    "Save and add copy": "Kaydet ve kopya ekle",
+    "Save and add edition": "Kaydet ve baskı ekle",
+    "Fill empty fields only": "Yalnızca boş alanları doldur"
   }
 }

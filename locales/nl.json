@@ -1706,6 +1706,10 @@
     "Show answer": "Antwoord tonen",
     "Recalled": "Onthouden",
     "Try again": "Opnieuw proberen",
-    "Additive merge. Deleted items may return.": "Alleen toevoegingen. Verwijderde items kunnen terugkomen."
+    "Additive merge. Deleted items may return.": "Alleen toevoegingen. Verwijderde items kunnen terugkomen.",
+    "Volumes held": "Delen in bezit",
+    "Save and add copy": "Opslaan en exemplaar toevoegen",
+    "Save and add edition": "Opslaan en editie toevoegen",
+    "Fill empty fields only": "Alleen lege velden invullen"
   }
 }

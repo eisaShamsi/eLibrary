@@ -1706,6 +1706,10 @@
     "Show answer": "הצגת תשובה",
     "Recalled": "זכרתי",
     "Try again": "ניסיון נוסף",
-    "Additive merge. Deleted items may return.": "מיזוג בהוספה בלבד. פריטים שנמחקו עלולים לחזור."
+    "Additive merge. Deleted items may return.": "מיזוג בהוספה בלבד. פריטים שנמחקו עלולים לחזור.",
+    "Volumes held": "כרכים ברשותי",
+    "Save and add copy": "שמירה והוספת עותק",
+    "Save and add edition": "שמירה והוספת מהדורה",
+    "Fill empty fields only": "מילוי שדות ריקים בלבד"
   }
 }

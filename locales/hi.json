@@ -1706,6 +1706,10 @@
     "Show answer": "उत्तर दिखाएँ",
     "Recalled": "याद था",
     "Try again": "फिर प्रयास करें",
-    "Additive merge. Deleted items may return.": "केवल नए आइटम जुड़ेंगे। हटाए गए आइटम वापस आ सकते हैं।"
+    "Additive merge. Deleted items may return.": "केवल नए आइटम जुड़ेंगे। हटाए गए आइटम वापस आ सकते हैं।",
+    "Volumes held": "उपलब्ध खंड",
+    "Save and add copy": "सहेजें और प्रति जोड़ें",
+    "Save and add edition": "सहेजें और संस्करण जोड़ें",
+    "Fill empty fields only": "केवल खाली फ़ील्ड भरें"
   }
 }

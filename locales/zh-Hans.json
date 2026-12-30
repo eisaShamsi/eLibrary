@@ -1706,6 +1706,10 @@
     "Show answer": "显示答案",
     "Recalled": "记住了",
     "Try again": "重试",
-    "Additive merge. Deleted items may return.": "仅添加内容。已删除的项目可能重新出现。"
+    "Additive merge. Deleted items may return.": "仅添加内容。已删除的项目可能重新出现。",
+    "Volumes held": "已有卷册",
+    "Save and add copy": "保存并添加复本",
+    "Save and add edition": "保存并添加版本",
+    "Fill empty fields only": "仅填写空白字段"
   }
 }

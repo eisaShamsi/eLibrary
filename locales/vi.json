@@ -1706,6 +1706,10 @@
     "Show answer": "Hiện đáp án",
     "Recalled": "Đã nhớ",
     "Try again": "Thử lại",
-    "Additive merge. Deleted items may return.": "Chỉ thêm dữ liệu. Mục đã xóa có thể xuất hiện lại."
+    "Additive merge. Deleted items may return.": "Chỉ thêm dữ liệu. Mục đã xóa có thể xuất hiện lại.",
+    "Volumes held": "Các tập hiện có",
+    "Save and add copy": "Lưu và thêm bản sao",
+    "Save and add edition": "Lưu và thêm ấn bản",
+    "Fill empty fields only": "Chỉ điền trường trống"
   }
 }

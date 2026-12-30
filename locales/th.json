@@ -1706,6 +1706,10 @@
     "Show answer": "แสดงคำตอบ",
     "Recalled": "จำได้",
     "Try again": "ลองอีกครั้ง",
-    "Additive merge. Deleted items may return.": "เพิ่มเท่านั้น รายการที่ลบอาจกลับมา"
+    "Additive merge. Deleted items may return.": "เพิ่มเท่านั้น รายการที่ลบอาจกลับมา",
+    "Volumes held": "เล่มที่มีอยู่",
+    "Save and add copy": "บันทึกและเพิ่มสำเนา",
+    "Save and add edition": "บันทึกและเพิ่มฉบับ",
+    "Fill empty fields only": "กรอกเฉพาะช่องว่าง"
   }
 }

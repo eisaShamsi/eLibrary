@@ -1706,6 +1706,10 @@
     "Show answer": "ഉത്തരം കാണുക",
     "Recalled": "ഓർത്തെടുത്തു",
     "Try again": "വീണ്ടും ശ്രമിക്കുക",
-    "Additive merge. Deleted items may return.": "ചേർക്കൽ മാത്രം. നീക്കിയവ തിരികെ വരാം."
+    "Additive merge. Deleted items may return.": "ചേർക്കൽ മാത്രം. നീക്കിയവ തിരികെ വരാം.",
+    "Volumes held": "കൈവശമുള്ള വാല്യങ്ങൾ",
+    "Save and add copy": "സംരക്ഷിച്ച് പകർപ്പ് ചേർക്കുക",
+    "Save and add edition": "സംരക്ഷിച്ച് പതിപ്പ് ചേർക്കുക",
+    "Fill empty fields only": "ഒഴിഞ്ഞ കളങ്ങൾ മാത്രം പൂരിപ്പിക്കുക"
   }
 }

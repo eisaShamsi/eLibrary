@@ -1706,6 +1706,10 @@
     "Show answer": "উত্তর দেখান",
     "Recalled": "মনে পড়েছে",
     "Try again": "আবার চেষ্টা করুন",
-    "Additive merge. Deleted items may return.": "শুধু যোগ করা হয়। মুছে ফেলা তথ্য ফিরে আসতে পারে।"
+    "Additive merge. Deleted items may return.": "শুধু যোগ করা হয়। মুছে ফেলা তথ্য ফিরে আসতে পারে।",
+    "Volumes held": "সংগৃহীত খণ্ড",
+    "Save and add copy": "সংরক্ষণ করে কপি যোগ করুন",
+    "Save and add edition": "সংরক্ষণ করে সংস্করণ যোগ করুন",
+    "Fill empty fields only": "শুধু ফাঁকা ঘর পূরণ করুন"
   }
 }

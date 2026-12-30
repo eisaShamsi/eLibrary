@@ -1706,6 +1706,10 @@
     "Show answer": "பதிலைக் காட்டு",
     "Recalled": "நினைவில் உள்ளது",
     "Try again": "மீண்டும் முயல்க",
-    "Additive merge. Deleted items may return.": "சேர்த்தல் மட்டும். நீக்கியவை மீண்டும் வரலாம்."
+    "Additive merge. Deleted items may return.": "சேர்த்தல் மட்டும். நீக்கியவை மீண்டும் வரலாம்.",
+    "Volumes held": "கைவசமுள்ள தொகுதிகள்",
+    "Save and add copy": "சேமித்து நகலைச் சேர்",
+    "Save and add edition": "சேமித்து பதிப்பைச் சேர்",
+    "Fill empty fields only": "காலியான புலங்களை மட்டும் நிரப்பு"
   }
 }

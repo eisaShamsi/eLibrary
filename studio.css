@@ -335,3 +335,18 @@ html[dir="rtl"] #allValue bdi { text-align: right; }
 #valueTools div { display: flex; gap: .5rem; }
 #valueTools button { flex: 1; justify-content: center; padding: .55rem .25rem; }
 #valueTools:disabled { opacity: .6; }
+
+/* Home collection editor */
+.holding {background:var(--soft);min-inline-size:0}
+#itemQuality:not(:empty),#volumeState:not(:empty),#bulkPreview:not(:empty){
+  margin-block:.7rem;padding:.8rem;border-inline-start:4px solid #bd9140;
+  border-radius:.6rem;background:var(--surface);overflow-wrap:anywhere;line-height:1.7
+}
+#itemQuality summary{cursor:pointer;font-weight:bold}
+#volumeState progress{width:100%;accent-color:#137367}
+.volGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(3.8rem,1fr));gap:.35rem;margin-top:.7rem}
+.volGrid span{text-align:center;background:#d8eee6;color:#11483b;border-radius:.45rem;padding:.25rem}
+.volGrid .absent{background:#fde5df;color:#862c1c}
+.volGrid .repeat{background:#f9edc4;color:#694410}
+.nextCopy,.sumLine{display:flex;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
+.nextCopy button{flex:1;min-height:44px;white-space:normal}

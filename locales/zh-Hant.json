@@ -1706,6 +1706,10 @@
     "Show answer": "顯示答案",
     "Recalled": "記住了",
     "Try again": "再試一次",
-    "Additive merge. Deleted items may return.": "只新增內容。已刪除的項目可能重新出現。"
+    "Additive merge. Deleted items may return.": "只新增內容。已刪除的項目可能重新出現。",
+    "Volumes held": "已有卷冊",
+    "Save and add copy": "儲存並新增複本",
+    "Save and add edition": "儲存並新增版本",
+    "Fill empty fields only": "僅填寫空白欄位"
   }
 }

@@ -1706,6 +1706,10 @@
     "Show answer": "Показать ответ",
     "Recalled": "Помню",
     "Try again": "Повторить",
-    "Additive merge. Deleted items may return.": "Только добавление. Удалённые записи могут вернуться."
+    "Additive merge. Deleted items may return.": "Только добавление. Удалённые записи могут вернуться.",
+    "Volumes held": "Тома в наличии",
+    "Save and add copy": "Сохранить и добавить экземпляр",
+    "Save and add edition": "Сохранить и добавить издание",
+    "Fill empty fields only": "Заполнять только пустые поля"
   }
 }

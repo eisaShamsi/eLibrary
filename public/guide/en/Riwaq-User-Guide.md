@@ -90,6 +90,8 @@ Gold outlines mark the controls used in each step. Screenshots show the English 
 
 - [Knowledge notebook · Beta 49](#ch40)
 
+- [Copies and volumes · Beta 50](#ch41)
+
 <a id="ch1"></a>
 
 ## Getting started
@@ -1773,3 +1775,47 @@ Connect a trusted destination and review what Reading files uploads before enabl
 Check the library, destination and local, remote and merged counts. Select Sync now and confirm. Repeat manually on your other device with the same library, destination and passphrase.
 
 > The encrypted file covers notebook notes and references, highlights, bookmarks and 28 days of sessions. Cards and book files are excluded. Keep the passphrase safe. Deleted entries can return.
+
+<a id="ch41"></a>
+
+## Copies and volumes · Beta 50
+
+### 1. Check a multi-volume set
+
+Choose Add item or open a record. Enter the total number of volumes, then list the numbers you own. Separate numbers with commas and use a dash for a range. Repeat a number to record an extra copy.
+
+![Check a multi-volume set](https://riwaqelibrary.ae/guide/en/images/holdings50-1.png)
+
+Here 10 of 12 distinct volumes are present. Volumes 4 and 8 are missing and 7 is duplicated. A check means present, a minus means missing and a plus marks an extra copy.
+
+> Leave Volumes held blank until you check the set. Calculations require a numeric total from 1 to 10000. The grid appears up to 100 volumes. Older spreadsheet descriptions are preserved.
+
+### 2. Record a copy or another edition
+
+Use Copies for a simple count. For different locations, conditions or prices, keep a separate record per copy with a count of 1. Avoid counting the same item in both places.
+
+![Record a copy or another edition](https://riwaqelibrary.ae/guide/en/images/holdings50-2.png)
+
+At the bottom of the form, choose Save and add copy to reuse edition details, or Save and add edition for fresh publication details. This saves the original and opens a draft. Check the title, enter the new location and condition and save.
+
+> Private notes, purchase price and volumes held stay with the original. Closing the draft leaves the original saved. These shortcuts are hidden for linked digital items and temporary loans.
+
+### 3. Check warnings before saving
+
+Look below the location field. Missing flags gaps in author, publisher, publication date and location. You can fill them later.
+
+![Check warnings before saving](https://riwaqelibrary.ae/guide/en/images/holdings50-3.png)
+
+RIWAQ compares the current library by ISBN or title and available author information. Check the shelf, publisher, year and part number. Possible edition differences appear in a separate group.
+
+> These suggestions never merge or delete records. Up to 8 examples appear per group. Close the draft if this copy is already recorded.
+
+### 4. Fill empty locations in a batch
+
+Filter the collection first. Open More, then Bulk edit results. Choose Location, enter a shelf code and select the copies.
+
+![Fill empty locations in a batch](https://riwaqelibrary.ae/guide/en/images/holdings50-4.png)
+
+Check Fill empty fields only. Here 3 copies are selected and only 2 qualify because the third already has a location. Check the count, select Apply to and confirm.
+
+> The preview shows the first 5 changes. Select all includes results beyond the current page. You can also update publisher, publication date, edition and language.
