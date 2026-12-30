@@ -1715,6 +1715,15 @@
     "Capacity in records": "ظرفیت بر حسب رکورد",
     "No location": "بدون مکان",
     "Over capacity": "بیش از ظرفیت",
-    "New shelf": "قفسه جدید"
+    "New shelf": "قفسه جدید",
+    "Approve report": "تأیید گزارش",
+    "Confirmed missing": "مفقود تأییدشده",
+    "Misplaced": "در جای نادرست",
+    "Sync shelf layout": "همگام‌سازی چیدمان قفسه‌ها",
+    "Repeat every (days)": "فاصله تکرار (روز)",
+    "Inventory progress": "پیشرفت موجودی‌گیری",
+    "Reports do not move books": "گزارش‌ها کتاب‌ها را جابه‌جا نمی‌کنند",
+    "New inventory": "موجودی‌گیری جدید",
+    "Changing a code invalidates the previous label": "با تغییر کد، برچسب قبلی بی‌اعتبار می‌شود"
   }
 }

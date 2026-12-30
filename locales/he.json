@@ -1715,6 +1715,15 @@
     "Capacity in records": "קיבולת ברשומות",
     "No location": "ללא מיקום",
     "Over capacity": "חריגה מהקיבולת",
-    "New shelf": "מדף חדש"
+    "New shelf": "מדף חדש",
+    "Approve report": "אישור דוח",
+    "Confirmed missing": "חסר מאומת",
+    "Misplaced": "במקום שגוי",
+    "Sync shelf layout": "סנכרון מבנה המדפים",
+    "Repeat every (days)": "מרווח בימים",
+    "Inventory progress": "התקדמות הספירה",
+    "Reports do not move books": "דוחות אינם מעבירים ספרים",
+    "New inventory": "ספירה חדשה",
+    "Changing a code invalidates the previous label": "שינוי הקוד מבטל את התווית הקודמת"
   }
 }

@@ -1715,6 +1715,15 @@
     "Capacity in records": "Capacità in schede",
     "No location": "Senza posizione",
     "Over capacity": "Capacità superata",
-    "New shelf": "Nuovo ripiano"
+    "New shelf": "Nuovo ripiano",
+    "Approve report": "Approva rapporto",
+    "Confirmed missing": "Mancanza confermata",
+    "Misplaced": "Fuori posto",
+    "Sync shelf layout": "Sincronizza scaffali",
+    "Repeat every (days)": "Intervallo in giorni",
+    "Inventory progress": "Avanzamento inventario",
+    "Reports do not move books": "I rapporti non spostano libri",
+    "New inventory": "Nuovo inventario",
+    "Changing a code invalidates the previous label": "Se cambi codice, la vecchia etichetta non sarà più valida"
   }
 }

@@ -1,4 +1,7 @@
-import {homeShelves,suggestShelves,lookupShelf} from "./home-shelves.js";
+import {audit} from "./audit.js";
+import {startOCR} from "./ocr-languages.js";
+import {activeReading} from "./reading-cloud.js";
+import {homeShelves,suggestShelves} from "./home-shelves.js";
 import { roadmaps, linkRoadmap } from "./roadmaps.js";
 import {collectionIndex,isbnKey,wishItem} from "./growth-match.js";
 import {dateLocale,countText} from "./regional.js";
@@ -169,18 +172,11 @@ export function studio({
     more();
     if (!i) el.textContent = t("لا توجد نتائج|No results");
   };
-  async function readPhoto(file) {
+  async function readPhoto(file, languages = ["ara", "eng"]) {
     const bitmap = await createImageBitmap(file);
     let worker;
     try {
-      const { createWorker } = await import("tesseract.js");
-      const base = new URL("./scan/", document.baseURI).href;
-      worker = await createWorker(["ara", "eng"], 1, {
-        workerPath: base + "worker.min.js",
-        corePath: base + "tesseract-core-lstm.wasm.js",
-        langPath: base,
-        workerBlobURL: false,
-      });
+      worker = await startOCR(languages);
       const { data } = await worker.recognize(snapshot(bitmap, 2200));
       if (!data.text.trim()) throw Error();
       return data;
@@ -791,134 +787,13 @@ export function studio({
     );
   }
   function inventory(initial) {
-    const pool = current().slice();
-    panel(
-      "جرد الرفوف|Shelf inventory",
-      `<label>${t("نطاق الجرد في المكتبة الحالية|Current library scope")}<select id="auditShelf"><option value="">${t("كل الرفوف|All shelves")}</option>${[...new Set(pool.map((b) => b.location).filter(Boolean))].map((v) => `<option value="${esc(v)}">${esc(v)}</option>`).join("")}</select></label>
- <form id="auditForm"><input id="auditCode" placeholder="${t("امسح الرمز أو أدخل العنوان|Scan code or enter title")}"><button>${t("تحقق|Check")}</button></form>
- <label>${t("صورة الباركود|Barcode photo")}<input type="file" id="scanAudit" accept="image/*"></label>
- <label>${t("اقتراح عناوين من صورة رف واضحة · راجع قبل التأكيد|Suggest titles from a clear shelf photo · verify before marking")}<input type="file" id="spines" accept="image/*"></label><p id="auditMsg" role="status"></p><div id="auditMatch"></div><div id="auditProgress"></div>
- <small>${t("اضغط على النسخة لتأكيد وجودها. يبقى الجرد حتى إغلاق النافذة ولا يغيّر موقع أي كتاب.|Tap a copy to confirm. This session ends on close and never moves books.")}</small><div id="unchecked"></div>`,
-    );
-    const shelf = $("#auditShelf"),
-      msg = $("#auditMsg"),
-      match = $("#auditMatch"),
-      seen = new Set();
-    const choosePath=path=>{
-      if(![...shelf.options].some(o=>o.value===path))shelf.append(new Option(path,path));
-      shelf.value=path;
-    };
-    if(initial)choosePath(initial);
-    const scope = () =>
-      pool.filter((b) => !shelf.value || b.location === shelf.value);
-    function redraw() {
-      const expected = scope(),
-        left = expected.filter((b) => !seen.has(b.syncId));
-      $("#auditProgress").textContent =
-        t("تأكّد وجودها|Verified") +
-        " " +
-        (expected.length - left.length) +
-        " / " +
-        expected.length +
-        " · " +
-        t("لم تُفحص|Unchecked") +
-        " " +
-        left.length;
-      list($("#unchecked"), left, mark);
-    }
-    function mark(b) {
-      if (!scope().includes(b)) {
-        msg.textContent = t("متوقع في|Expected at") + " " + location(b);
-        return;
-      }
-      msg.textContent =
-        (seen.has(b.syncId)
-          ? t("فُحص مسبقًا|Already verified")
-          : t("تم الجرد|Verified")) +
-        " · " +
-        b.title;
-      seen.add(b.syncId);
-      match.replaceChildren();
-      redraw();
-    }
-    function check(value) {
-      match.replaceChildren();
-      if(/^RQS-[a-f0-9-]{36}$/.test(value.trim())){
-        const path=lookupShelf(currentLibrary(),value.trim());
-        if(!path){msg.textContent=t("غير مسجل|Not found");return;}
-        if(shelf.value!==path){
-          if(seen.size&&!confirm(t("جرد الرفوف|Shelf inventory")+" · "+path+"?"))return;
-          choosePath(path);
-          shelf.onchange();
-        }
-        msg.textContent=path;
-        return;
-      }
-      const term = norm(value).replace(/[ -]/g, "");
-      if (!term) return;
-      const exact = rows().filter((b) =>
-        [copyCode(b), b.isbn, b.barcode, b.serial].some(
-          (v) => norm(v).replace(/[ -]/g, "") === term,
-        ),
-      );
-      const found = exact.length
-        ? exact
-        : rows().filter((b) => norm(b.title).includes(norm(value)));
-      if (exact.length === 1) return mark(found[0]);
-      msg.textContent = found.length
-        ? t("حدّد النسخة|Choose copy")
-        : t("غير مسجل|Not found");
-      if (found.length) list(match, found, mark);
-    }
-    $("#auditForm").onsubmit = (e) => {
-      e.preventDefault();
-      check($("#auditCode").value);
-      $("#auditCode").value = "";
-      $("#auditCode").focus();
-    };
-    scanInput($("#scanAudit"), check, msg,true);
-    $("#spines").onchange = async (e) => {
-      const input = e.target;
-      if (!input.files[0]) return;
-      input.disabled = true;
-      match.replaceChildren();
-      msg.textContent = t("قراءة محلية…|Reading locally…");
-      try {
-        const text = " " + key((await readPhoto(input.files[0])).text) + " ";
-        const matches = rows().filter((b) => {
-          const title = key(b.title);
-          return title.length >= 4 && text.includes(" " + title + " ");
-        });
-        msg.textContent =
-          t("اقتراحات · اضغط للتأكيد|Suggestions · tap to confirm") +
-          " " +
-          matches.length;
-        function renderMatches() {
-          list(
-            match,
-            matches.filter((b) => !seen.has(b.syncId)),
-            (b) => {
-              mark(b);
-              renderMatches();
-            },
-          );
-        }
-        renderMatches();
-      } catch {
-        msg.textContent = t("لم تُقرأ عناوين واضحة|No readable titles");
-      } finally {
-        input.disabled = false;
-        input.value = "";
-      }
-    };
-
-    shelf.onchange = () => {
-      seen.clear();
-      msg.textContent = "";
-      match.replaceChildren();
-      redraw();
-    };
-    redraw();
+    const library = currentLibrary();
+    audit({
+      library, initial, pool: current().slice(), panel, t, list, copyCode, scanInput,
+      readPhoto, batch, active: () => currentLibrary() === library,
+      connection: activeReading,
+      fresh: () => db.copies.filter(b => bookLibrary(b) === library).toArray(),
+    });
   }
   async function labels() {
     const pool = visible().slice();

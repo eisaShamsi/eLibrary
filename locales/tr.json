@@ -1715,6 +1715,15 @@
     "Capacity in records": "Kayıt kapasitesi",
     "No location": "Konum yok",
     "Over capacity": "Kapasite aşıldı",
-    "New shelf": "Yeni raf"
+    "New shelf": "Yeni raf",
+    "Approve report": "Raporu onayla",
+    "Confirmed missing": "Kayıp doğrulandı",
+    "Misplaced": "Yanlış yerde",
+    "Sync shelf layout": "Raf düzenini eşitle",
+    "Repeat every (days)": "Tekrar aralığı (gün)",
+    "Inventory progress": "Sayım ilerlemesi",
+    "Reports do not move books": "Raporlar kitapları taşımaz",
+    "New inventory": "Yeni sayım",
+    "Changing a code invalidates the previous label": "Kod değişirse eski etiket geçersiz olur"
   }
 }

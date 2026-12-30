@@ -1715,6 +1715,15 @@
     "Capacity in records": "ধারণক্ষমতা (রেকর্ড)",
     "No location": "স্থান নেই",
     "Over capacity": "ধারণক্ষমতা অতিক্রান্ত",
-    "New shelf": "নতুন তাক"
+    "New shelf": "নতুন তাক",
+    "Approve report": "প্রতিবেদন অনুমোদন",
+    "Confirmed missing": "নিখোঁজ নিশ্চিত",
+    "Misplaced": "ভুল স্থানে",
+    "Sync shelf layout": "তাকের বিন্যাস সিঙ্ক করুন",
+    "Repeat every (days)": "পুনরাবৃত্তির ব্যবধান (দিন)",
+    "Inventory progress": "গণনার অগ্রগতি",
+    "Reports do not move books": "প্রতিবেদন বই সরায় না",
+    "New inventory": "নতুন গণনা",
+    "Changing a code invalidates the previous label": "কোড বদলালে পুরোনো লেবেল কাজ করবে না"
   }
 }

@@ -1715,6 +1715,15 @@
     "Capacity in records": "최대 등록 건수",
     "No location": "위치 없음",
     "Over capacity": "용량 초과",
-    "New shelf": "새 선반"
+    "New shelf": "새 선반",
+    "Approve report": "보고서 승인",
+    "Confirmed missing": "분실 확인",
+    "Misplaced": "잘못된 위치",
+    "Sync shelf layout": "서가 배치 동기화",
+    "Repeat every (days)": "반복 간격(일)",
+    "Inventory progress": "장서 점검 진행률",
+    "Reports do not move books": "보고서로 책이 이동하지 않습니다",
+    "New inventory": "새 장서 점검",
+    "Changing a code invalidates the previous label": "코드를 바꾸면 이전 라벨이 무효화됩니다"
   }
 }

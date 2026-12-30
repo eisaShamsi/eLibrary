@@ -1715,6 +1715,15 @@
     "Capacity in records": "கொள்ளளவு (பதிவுகள்)",
     "No location": "இடம் இல்லை",
     "Over capacity": "கொள்ளளவு மீறியது",
-    "New shelf": "புதிய தட்டு"
+    "New shelf": "புதிய தட்டு",
+    "Approve report": "அறிக்கையை ஏற்கவும்",
+    "Confirmed missing": "காணவில்லை என உறுதிசெய்யப்பட்டது",
+    "Misplaced": "தவறான இடம்",
+    "Sync shelf layout": "அலமாரி அமைப்பை ஒத்திசை",
+    "Repeat every (days)": "இடைவெளி (நாட்கள்)",
+    "Inventory progress": "சரிபார்ப்பு முன்னேற்றம்",
+    "Reports do not move books": "அறிக்கைகள் நூல்களை நகர்த்தாது",
+    "New inventory": "புதிய சரிபார்ப்பு",
+    "Changing a code invalidates the previous label": "குறியீட்டை மாற்றினால் முந்தைய லேபிள் செல்லாது"
   }
 }

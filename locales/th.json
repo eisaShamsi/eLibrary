@@ -1715,6 +1715,15 @@
     "Capacity in records": "ความจุเป็นจำนวนระเบียน",
     "No location": "ไม่มีตำแหน่ง",
     "Over capacity": "เกินความจุ",
-    "New shelf": "ชั้นใหม่"
+    "New shelf": "ชั้นใหม่",
+    "Approve report": "อนุมัติรายงาน",
+    "Confirmed missing": "ยืนยันว่าสูญหาย",
+    "Misplaced": "ผิดตำแหน่ง",
+    "Sync shelf layout": "ซิงค์ผังชั้นหนังสือ",
+    "Repeat every (days)": "ทำซ้ำทุก (วัน)",
+    "Inventory progress": "ความคืบหน้าการตรวจนับ",
+    "Reports do not move books": "รายงานไม่ย้ายหนังสือ",
+    "New inventory": "ตรวจนับใหม่",
+    "Changing a code invalidates the previous label": "การเปลี่ยนรหัสจะทำให้ป้ายเดิมใช้ไม่ได้"
   }
 }

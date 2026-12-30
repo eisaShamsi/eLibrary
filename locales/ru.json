@@ -1715,6 +1715,15 @@
     "Capacity in records": "Вместимость в записях",
     "No location": "Без места",
     "Over capacity": "Вместимость превышена",
-    "New shelf": "Новая полка"
+    "New shelf": "Новая полка",
+    "Approve report": "Утвердить отчёт",
+    "Confirmed missing": "Пропажа подтверждена",
+    "Misplaced": "Не на месте",
+    "Sync shelf layout": "Синхронизировать схему полок",
+    "Repeat every (days)": "Интервал в днях",
+    "Inventory progress": "Ход инвентаризации",
+    "Reports do not move books": "Отчёты не перемещают книги",
+    "New inventory": "Новая инвентаризация",
+    "Changing a code invalidates the previous label": "После смены кода старая этикетка станет недействительной"
   }
 }

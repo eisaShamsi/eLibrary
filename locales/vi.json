@@ -1715,6 +1715,15 @@
     "Capacity in records": "Sức chứa theo số bản ghi",
     "No location": "Chưa có vị trí",
     "Over capacity": "Vượt sức chứa",
-    "New shelf": "Kệ mới"
+    "New shelf": "Kệ mới",
+    "Approve report": "Duyệt báo cáo",
+    "Confirmed missing": "Xác nhận thiếu",
+    "Misplaced": "Sai vị trí",
+    "Sync shelf layout": "Đồng bộ sơ đồ kệ",
+    "Repeat every (days)": "Chu kỳ (ngày)",
+    "Inventory progress": "Tiến độ kiểm kê",
+    "Reports do not move books": "Báo cáo không di chuyển sách",
+    "New inventory": "Kiểm kê mới",
+    "Changing a code invalidates the previous label": "Đổi mã sẽ làm nhãn cũ mất hiệu lực"
   }
 }

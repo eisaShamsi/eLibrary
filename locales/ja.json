@@ -1715,6 +1715,15 @@
     "Capacity in records": "収容件数",
     "No location": "場所未設定",
     "Over capacity": "容量超過",
-    "New shelf": "棚を追加"
+    "New shelf": "棚を追加",
+    "Approve report": "報告を承認",
+    "Confirmed missing": "紛失確認済み",
+    "Misplaced": "配架違い",
+    "Sync shelf layout": "棚の配置を同期",
+    "Repeat every (days)": "繰り返し間隔（日）",
+    "Inventory progress": "蔵書点検の進捗",
+    "Reports do not move books": "報告で本は移動しません",
+    "New inventory": "新規蔵書点検",
+    "Changing a code invalidates the previous label": "コードを変更すると以前のラベルは無効になります"
   }
 }

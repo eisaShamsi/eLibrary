@@ -1715,6 +1715,15 @@
     "Capacity in records": "ശേഷി (രേഖകൾ)",
     "No location": "സ്ഥലമില്ല",
     "Over capacity": "ശേഷി കവിഞ്ഞു",
-    "New shelf": "പുതിയ തട്ട്"
+    "New shelf": "പുതിയ തട്ട്",
+    "Approve report": "റിപ്പോർട്ട് അംഗീകരിക്കുക",
+    "Confirmed missing": "കാണാനില്ലെന്ന് സ്ഥിരീകരിച്ചു",
+    "Misplaced": "തെറ്റായ സ്ഥാനം",
+    "Sync shelf layout": "തട്ടുകളുടെ ക്രമം സമന്വയിപ്പിക്കുക",
+    "Repeat every (days)": "ഇടവേള (ദിവസം)",
+    "Inventory progress": "പരിശോധനാ പുരോഗതി",
+    "Reports do not move books": "റിപ്പോർട്ടുകൾ പുസ്തകങ്ങൾ മാറ്റില്ല",
+    "New inventory": "പുതിയ പരിശോധന",
+    "Changing a code invalidates the previous label": "കോഡ് മാറ്റിയാൽ മുൻ ലേബൽ അസാധുവാകും"
   }
 }

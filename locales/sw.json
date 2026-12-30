@@ -1715,6 +1715,15 @@
     "Capacity in records": "Uwezo kwa rekodi",
     "No location": "Hakuna eneo",
     "Over capacity": "Uwezo umezidiwa",
-    "New shelf": "Rafu mpya"
+    "New shelf": "Rafu mpya",
+    "Approve report": "Idhinisha ripoti",
+    "Confirmed missing": "Imethibitishwa kukosekana",
+    "Misplaced": "Mahali pasipofaa",
+    "Sync shelf layout": "Sawazisha mpangilio wa rafu",
+    "Repeat every (days)": "Muda wa kurudia (siku)",
+    "Inventory progress": "Maendeleo ya ukaguzi",
+    "Reports do not move books": "Ripoti hazihamishi vitabu",
+    "New inventory": "Ukaguzi mpya",
+    "Changing a code invalidates the previous label": "Kubadilisha msimbo hubatilisha lebo iliyotangulia"
   }
 }

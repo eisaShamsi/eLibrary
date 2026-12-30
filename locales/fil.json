@@ -1715,6 +1715,15 @@
     "Capacity in records": "Kapasidad sa mga tala",
     "No location": "Walang lokasyon",
     "Over capacity": "Lampas sa kapasidad",
-    "New shelf": "Bagong istante"
+    "New shelf": "Bagong istante",
+    "Approve report": "Aprubahan ang ulat",
+    "Confirmed missing": "Kumpirmadong nawawala",
+    "Misplaced": "Maling lokasyon",
+    "Sync shelf layout": "I-sync ang ayos ng istante",
+    "Repeat every (days)": "Ulitin kada (araw)",
+    "Inventory progress": "Usad ng imbentaryo",
+    "Reports do not move books": "Hindi naglilipat ng aklat ang mga ulat",
+    "New inventory": "Bagong imbentaryo",
+    "Changing a code invalidates the previous label": "Hindi na gagana ang lumang etiketa kapag pinalitan ang code"
   }
 }

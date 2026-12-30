@@ -1,0 +1,81 @@
+#stocktake {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.65rem;
+  overflow-wrap: anywhere;
+}
+#stocktake :is(summary, button) {
+  cursor: pointer;
+  min-height: 44px;
+  line-height: 1.6;
+  white-space: normal;
+}
+#stocktake summary {
+  padding: 0.55rem;
+  font-weight: 700;
+}
+#stocktake > details,
+#auditSummary,
+#auditProgress {
+  background: var(--soft);
+  padding: 0.75rem;
+  border-radius: 1rem;
+  border: 1px solid var(--border);
+}
+#stocktake details > label,
+#auditSummary small {
+  display: block;
+}
+#stocktake progress {
+  accent-color: #157568;
+  width: 100%;
+}
+#auditProgress {
+  font-weight: bold;
+}
+#auditProgress span {
+  display: inline-block;
+  font-size: 0.94rem;
+  font-weight: 500;
+  margin: 0.3rem;
+  padding: 0.35rem 0.6rem;
+  background: var(--surface);
+  border-radius: 0.6rem;
+}
+.auditBar,
+#auditForm,
+.stockRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.auditBar button,
+#auditForm button {
+  flex: 1 1 auto;
+}
+#auditForm input {
+  flex: 4 1 11rem;
+}
+.stockRow {
+  border-bottom: 1px solid var(--border);
+  padding: 0.6rem 0;
+}
+.stockRow :is(b, small) {
+  width: 100%;
+  white-space: normal;
+}
+#stocktake :is(#auditReview, #auditApprove, #applyLayout) {
+  background: #0e4945;
+  color: white;
+}
+#stocktake :is(#auditMsg, #auditStatus):empty {
+  display: none;
+}
+#stocktake #auditStatus {
+  padding: 0.4rem;
+  border-inline-start: 0.3rem solid #b78535;
+}
+#stocktake #auditSummary[hidden] {
+  display: none;
+}

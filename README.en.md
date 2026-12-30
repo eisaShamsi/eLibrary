@@ -8,7 +8,7 @@ Keep separate libraries for home and work. Search both at once, link translation
 
 ## RIWAQ 2.0 beta · Version and build
 
-Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.51` identifies the fifty-first beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
+Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.52` identifies the fifty-second beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
 
 - Young reader shows up to four covers per page. Pick **My books**, **Read** or **Listen**, then tap a cover. The gear lets you return to the full interface. This layout does not enforce parental controls.
 
@@ -443,3 +443,11 @@ Open More → Home shelves. Current locations appear without rewriting records. 
 Record locations follow existing library sync settings. Capacity, empty shelves and QR mappings stay in this browser per library. A label displays the shelf location and encodes a random identifier. Use Barcode photo in Shelf inventory in the same browser to select the shelf.
 
 [Illustrated walkthrough from page 138](https://riwaqelibrary.ae/guide/en/Riwaq-User-Guide.pdf?v=51#page=138)
+
+### Inventory and review in Beta 52
+
+Open More → Shelf inventory. Check the current library or one shelf by title, barcode or shelf photo. Local OCR supports up to two languages selected from 18. Save a draft before closing. Sessions shows drafts, approved reports and in-app due dates. Progress counts checked records in scope, independently of the number of physical volumes.
+
+Unchecked items remain distinct from confirmed losses. Approving a report never moves records. Review the observed locations, select copies and confirm moves separately. CSV files are unencrypted. Sessions stay local. Manual shelf layout sync encrypts paths, capacities and QR identifiers for the enabled Reading files destination. Use the same passphrase and sync one device at a time. Merging can restore deleted shelves. Check conflicts before replacing a printed code.
+
+[Illustrated walkthrough from page 142](https://riwaqelibrary.ae/guide/en/Riwaq-User-Guide.pdf?v=52#page=142)

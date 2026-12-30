@@ -1715,6 +1715,15 @@
     "Capacity in records": "Capaciteit in records",
     "No location": "Geen locatie",
     "Over capacity": "Capaciteit overschreden",
-    "New shelf": "Nieuwe plank"
+    "New shelf": "Nieuwe plank",
+    "Approve report": "Rapport goedkeuren",
+    "Confirmed missing": "Vermissing bevestigd",
+    "Misplaced": "Verkeerd geplaatst",
+    "Sync shelf layout": "Plankindeling synchroniseren",
+    "Repeat every (days)": "Interval in dagen",
+    "Inventory progress": "Voortgang inventarisatie",
+    "Reports do not move books": "Rapporten verplaatsen geen boeken",
+    "New inventory": "Nieuwe inventarisatie",
+    "Changing a code invalidates the previous label": "Een nieuwe code maakt het vorige etiket ongeldig"
   }
 }

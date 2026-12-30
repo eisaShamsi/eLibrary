@@ -1,7 +1,7 @@
 import { catalogKey } from "./script-search.js";
 import { countText } from "./regional.js";
 
-const storage = (id) => "riwaq.homeShelves.v1." + id;
+export const storage = (id) => "riwaq.homeShelves.v1." + id;
 const sep = " › ";
 export function parts(path) {
   const values = path.split(sep);
@@ -9,14 +9,21 @@ export function parts(path) {
     ? values
     : ["", "", path];
 }
-function read(id) {
-  const rows = JSON.parse(localStorage.getItem(storage(id)) || "[]");
+export function read(id) {
+  return shelfRows(JSON.parse(localStorage.getItem(storage(id)) || "[]"));
+}
+export function shelfRows(rows) {
   if (
     !Array.isArray(rows) ||
+    rows.length > 50000 ||
+    new Set(rows.map((r) => r?.path)).size !== rows.length ||
+    new Set(rows.map((r) => r?.code)).size !== rows.length ||
     rows.some(
       (r) =>
         !r?.path ||
         typeof r.path !== "string" ||
+        r.path.length > 30000 ||
+        r.limit > 100000 ||
         !Number.isSafeInteger(r.limit) ||
         r.limit < 0 ||
         !/^RQS-[a-f0-9-]{36}$/.test(r.code),

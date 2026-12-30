@@ -1715,6 +1715,15 @@
     "Capacity in records": "ریکارڈ کی گنجائش",
     "No location": "مقام درج نہیں",
     "Over capacity": "گنجائش سے زیادہ",
-    "New shelf": "نیا شیلف"
+    "New shelf": "نیا شیلف",
+    "Approve report": "رپورٹ منظور کریں",
+    "Confirmed missing": "گمشدگی کی تصدیق",
+    "Misplaced": "غلط مقام پر",
+    "Sync shelf layout": "شیلف کی ترتیب ہم وقت کریں",
+    "Repeat every (days)": "وقفہ (دن)",
+    "Inventory progress": "گنتی کی پیش رفت",
+    "Reports do not move books": "رپورٹیں کتابیں منتقل نہیں کرتیں",
+    "New inventory": "نئی گنتی",
+    "Changing a code invalidates the previous label": "کوڈ بدلنے سے پچھلا لیبل کام نہیں کرے گا"
   }
 }

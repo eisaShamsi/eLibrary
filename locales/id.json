@@ -1715,6 +1715,15 @@
     "Capacity in records": "Kapasitas dalam entri",
     "No location": "Tanpa lokasi",
     "Over capacity": "Melebihi kapasitas",
-    "New shelf": "Rak baru"
+    "New shelf": "Rak baru",
+    "Approve report": "Setujui laporan",
+    "Confirmed missing": "Dipastikan hilang",
+    "Misplaced": "Salah tempat",
+    "Sync shelf layout": "Sinkronkan tata letak rak",
+    "Repeat every (days)": "Interval (hari)",
+    "Inventory progress": "Progres inventaris",
+    "Reports do not move books": "Laporan tidak memindahkan buku",
+    "New inventory": "Inventaris baru",
+    "Changing a code invalidates the previous label": "Mengubah kode membatalkan label sebelumnya"
   }
 }

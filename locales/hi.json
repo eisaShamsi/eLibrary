@@ -1715,6 +1715,15 @@
     "Capacity in records": "क्षमता (रिकॉर्ड)",
     "No location": "स्थान नहीं",
     "Over capacity": "क्षमता से अधिक",
-    "New shelf": "नई शेल्फ़"
+    "New shelf": "नई शेल्फ़",
+    "Approve report": "रिपोर्ट स्वीकृत करें",
+    "Confirmed missing": "गुम होने की पुष्टि",
+    "Misplaced": "गलत स्थान पर",
+    "Sync shelf layout": "शेल्फ़ व्यवस्था सिंक करें",
+    "Repeat every (days)": "अंतराल (दिन)",
+    "Inventory progress": "गणना की प्रगति",
+    "Reports do not move books": "रिपोर्ट से किताबें नहीं हटतीं",
+    "New inventory": "नई गणना",
+    "Changing a code invalidates the previous label": "कोड बदलने पर पुराना लेबल काम नहीं करेगा"
   }
 }

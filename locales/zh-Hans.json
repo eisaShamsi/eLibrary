@@ -1715,6 +1715,15 @@
     "Capacity in records": "容量（条目数）",
     "No location": "未设位置",
     "Over capacity": "超出容量",
-    "New shelf": "新建书架"
+    "New shelf": "新建书架",
+    "Approve report": "批准报告",
+    "Confirmed missing": "确认缺失",
+    "Misplaced": "位置错误",
+    "Sync shelf layout": "同步书架布局",
+    "Repeat every (days)": "重复间隔（天）",
+    "Inventory progress": "盘点进度",
+    "Reports do not move books": "报告不会移动图书",
+    "New inventory": "新建盘点",
+    "Changing a code invalidates the previous label": "更改代码会使原标签失效"
   }
 }
