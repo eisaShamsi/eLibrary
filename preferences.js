@@ -1,5 +1,7 @@
+import "./about.css";
+import publisherLogo from "./edevelopment.svg";
 import { bindCurrency, currencyField } from "./currency.js";
-import { brand, brandName, officialSite } from "./brand.js";
+import { brandName, officialSite } from "./brand.js";
 import uaeFlag from "./uae.png";
 import { webSettings, forgetWeb } from "./web-covers.js";
 import { shelfOptions, shelfLabels } from "./shelves.js";
@@ -123,26 +125,40 @@ export function settings(open, t, changed, syncPanel, changeMode) {
   };
 }
 
-import { buildLabel } from "./locale.js";
+import { dateText } from "./regional.js";
+import { release } from "./locale.js";
 export function about(open, t) {
+  const arabic = t("ar|en") === "ar";
   open(
     t("حول التطبيق|About"),
-    `<section class="about">
- ${brand}<span class="riwaqLatin" dir="ltr">RIWAQ</span>${buildLabel(t)}
- <img class="uae" src="${uaeFlag}" width="108" height="54" alt="${t("علم دولة الإمارات العربية المتحدة|Flag of the United Arab Emirates")}">
- <p>${t("طُوِّر في دولة الإمارات العربية المتحدة بواسطة|Developed in the United Arab Emirates by")} <b>${t("عيسى بن راشد الحصان الشامسي|Eisa Rashid ALSHAMSI")}</b>
- <a dir="ltr" href="mailto:eisa.alshamsi@gmail.com">eisa.alshamsi@gmail.com</a></p>
- <a href="${officialSite}" dir="ltr" target="_blank" rel="noopener">riwaqelibrary.ae</a>
- <button type="button" id="shareSite">${t("مشاركة رابط رِواق|Share RIWAQ link")}</button>
+    `<section class="about" id="aboutPanel">
+ <div class="identity" translate="no"><img src="./riwaq-192.png" alt=""><strong lang="ar">رِواق<small lang="en">RIWAQ</small></strong></div>
+ <a class="publisher" translate="no" href="https://edevelopment.ae/" target="_blank" rel="noopener">
+   <img src="${publisherLogo}" alt="">
+   <span>${arabic ? "أحد تطبيقات عيسى للتطوير · eDevelopment" : "An app by eDevelopment · عيسى للتطوير"}</span>
+   <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></svg>
+ </a>
+ <details class="buildLabel">
+   <summary>${t("الإصدار|Version")} <bdi dir="ltr">${release.version}</bdi> · ${t("التفاصيل|Details")}</summary>
+   <bdi>eLibrary</bdi> · ${t("البناء|Build")} <bdi dir="ltr">${release.build}</bdi> · <bdi>${dateText(release.builtAt.slice(0, 10))}</bdi>
+ </details>
+ <div class="actions">
+   <button type="button" id="shareSite"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="M9 10.5l6-4M9 13.5l6 4"/></svg>${t("مشاركة رابط رِواق|Share RIWAQ link")}</button>
+   <a href="${officialSite}" dir="ltr" target="_blank" rel="noopener">riwaqelibrary.ae</a>
+ </div>
+ <h3 class="guide-title"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"/></svg>${t("دليل المستخدم|User guide")}</h3>
  ${(t("ar|en") === "ar" ? ["ar", "en"] : ["en", "ar"])
    .map(
      (lang) => `
- <div class="guideLinks" lang="${lang}" dir="${lang === "ar" ? "rtl" : "ltr"}">
- <strong>${lang === "ar" ? "دليل المستخدم بالعربية" : "English user guide"}</strong>
- ${["PDF", "Word", "Markdown"].map((label, index) => `<a href="./guide/${lang === "ar" ? "" : "en/"}Riwaq-User-Guide.${["pdf", "docx", "md"][index]}" hreflang="${lang}" ${index ? "download" : 'target="_blank" rel="noopener"'}>${label}</a>`).join(" ")}
+ <div class="guideLinks guide-row" lang="${lang}">
+ <span>${lang === "ar" ? "العربية" : "English"}</span><div class="formats" dir="ltr">
+ ${["PDF", "Word", "Markdown"].map((label, index) => `<a href="./guide/${lang === "ar" ? "" : "en/"}Riwaq-User-Guide.${["pdf", "docx", "md"][index]}" hreflang="${lang}" ${index ? "download" : 'target="_blank" rel="noopener"'}>${label}</a>`).join(" ")}</div>
  </div>`,
    )
    .join("")}
+ <div class="credits"><div class="origin"> <img class="uae" src="${uaeFlag}" width="108" height="54" alt="${t("علم دولة الإمارات العربية المتحدة|Flag of the United Arab Emirates")}">
+ ${t("طُوِّر في دولة الإمارات العربية المتحدة بواسطة|Developed in the United Arab Emirates by")}</div><strong>${t("عيسى بن راشد الحصان الشامسي|Eisa Rashid ALSHAMSI")}</strong>
+<small><bdi dir="ltr">© 2026 Eisa ALSHAMSI</bdi> · ${arabic ? "جميع الحقوق محفوظة" : "All rights reserved"}</small></div>
  </section>`,
   );
   const share = document.querySelector("#shareSite");

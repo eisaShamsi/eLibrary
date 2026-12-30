@@ -405,9 +405,10 @@ try {
 // Check rendered pixels so that theme filters and RTL mirroring are caught too.
 async function checkFlag(page) {
   const flag = page.locator(".about img.uae");
-  const email = page.locator(".about b + a");
-  assert.equal(await email.innerText(), "eisa.alshamsi@gmail.com");
-  assert.equal(await email.getAttribute("href"), "mailto:eisa.alshamsi@gmail.com");
+  assert.equal(await page.locator(".about .publisher").getAttribute("href"), "https://edevelopment.ae/");
+  assert.equal(await page.locator(".about a[href^='mailto:']").count(), 0);
+  await page.click(".about summary");
+  assert.match(await page.innerText(".about details"), /eLibrary/);
   await flag.evaluate((img) => img.decode());
   const png = await flag.screenshot({ animations: "disabled" });
   const colors = await page.evaluate(async (data) => {
