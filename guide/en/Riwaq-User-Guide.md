@@ -92,6 +92,8 @@ Gold outlines mark the controls used in each step. Screenshots show the English 
 
 - [Copies and volumes · Beta 50](#ch41)
 
+- [Home shelves · Beta 51](#ch42)
+
 <a id="ch1"></a>
 
 ## Getting started
@@ -1819,3 +1821,47 @@ Filter the collection first. Open More, then Bulk edit results. Choose Location,
 Check Fill empty fields only. Here 3 copies are selected and only 2 qualify because the third already has a location. Check the count, select Apply to and confirm.
 
 > The preview shows the first 5 changes. Select all includes results beyond the current page. You can also update publisher, publication date, edition and language.
+
+<a id="ch42"></a>
+
+## Home shelves · Beta 51
+
+### 1. Create a shelf at home
+
+Open More, choose Home shelves, then New shelf. Enter a room, cabinet and shelf. Reuse the same room and cabinet names to group shelves. Existing locations appear automatically.
+
+![Create a shelf at home](https://riwaqelibrary.ae/guide/en/images/shelves51-1.png)
+
+Set an optional capacity and save. Here the shelf can hold 5 records. Open any shelf and choose Capacity in records to adjust it. Clear the value to leave capacity unspecified.
+
+> Capacity and empty shelves are local to this browser. Capacity counts records. A multi-volume set cataloged as a single record counts once.
+
+### 2. Move several books together
+
+Open an existing shelf or No location. Search within the shelf and select records. Select all includes every match, even those beyond the visible page. Changing the search clears the selection.
+
+![Move several books together](https://riwaqelibrary.ae/guide/en/images/shelves51-2.png)
+
+Choose a destination. Here 2 records move from A-12 to Shelf 2. Review the count and projected occupancy, choose Move item and confirm. Cancel before confirming to keep the current locations.
+
+> An over-capacity warning still allows a move. The selected location fields follow your existing library sync settings. You can review changes in History and trash.
+
+### 3. Find a book and check available space
+
+Search by title, author, ISBN or shelf name. Results show matching locations and sample titles. Open a shelf to see its records and select a title to edit it.
+
+![Find a book and check available space](https://riwaqelibrary.ae/guide/en/images/shelves51-3.png)
+
+Shelf 2 in the reading room holds 2 of 5 records with room for 3 more. Colored spines represent up to 24 records. Use the numeric count for the full occupancy.
+
+> Choose Shelf inventory to verify holdings or Import from shelf photo to start RIWAQ Eye with the location filled in. Review titles and location before confirming an import.
+
+### 4. Print a label and start an inventory
+
+Open a shelf, choose Print QR, then Print. Attach the label to the correct shelf. Its text shows the location. The code contains only a random identifier.
+
+![Print a label and start an inventory](https://riwaqelibrary.ae/guide/en/images/shelves51-4.png)
+
+Open More, Shelf inventory, then Barcode photo. Take or choose a photo of the code. Verify the shelf name before checking individual books. Scanning the shelf only selects the inventory scope.
+
+> Use the same browser and library that created the label. Clearing site data breaks this local link. Print a fresh label if you recreate the shelf.
