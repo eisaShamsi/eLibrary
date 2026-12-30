@@ -1710,6 +1710,11 @@
     "Volumes held": "Các tập hiện có",
     "Save and add copy": "Lưu và thêm bản sao",
     "Save and add edition": "Lưu và thêm ấn bản",
-    "Fill empty fields only": "Chỉ điền trường trống"
+    "Fill empty fields only": "Chỉ điền trường trống",
+    "Home shelves": "Kệ sách tại nhà",
+    "Capacity in records": "Sức chứa theo số bản ghi",
+    "No location": "Chưa có vị trí",
+    "Over capacity": "Vượt sức chứa",
+    "New shelf": "Kệ mới"
   }
 }

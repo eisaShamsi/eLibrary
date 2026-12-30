@@ -1710,6 +1710,11 @@
     "Volumes held": "Mga tomong mayroon",
     "Save and add copy": "I-save at magdagdag ng kopya",
     "Save and add edition": "I-save at magdagdag ng edisyon",
-    "Fill empty fields only": "Punan lang ang mga patlang na walang laman"
+    "Fill empty fields only": "Punan lang ang mga patlang na walang laman",
+    "Home shelves": "Mga istante sa bahay",
+    "Capacity in records": "Kapasidad sa mga tala",
+    "No location": "Walang lokasyon",
+    "Over capacity": "Lampas sa kapasidad",
+    "New shelf": "Bagong istante"
   }
 }

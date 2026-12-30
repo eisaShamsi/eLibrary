@@ -8,7 +8,7 @@ Keep separate libraries for home and work. Search both at once, link translation
 
 ## RIWAQ 2.0 beta · Version and build
 
-Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.50` identifies the fiftieth beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
+Settings and About show the app version, build ID and UTC build date. The suffix in `2.0.0-beta.51` identifies the fifty-first beta. Each build gets an independent ID, including deployments of the same version to different hosts. Report the URL and both identifiers when troubleshooting. Compare them with [the published build](https://riwaqelibrary.ae/release.json) to spot a cached copy.
 
 - Young reader shows up to four covers per page. Pick **My books**, **Read** or **Listen**, then tap a cover. The gear lets you return to the full interface. This layout does not enforce parental controls.
 
@@ -435,3 +435,11 @@ Open a record to track copies, parts and individual volumes. With a total of 12,
 Check local matches before saving and starting a separate draft for another copy or edition. In bulk editing, select Fill empty fields only to protect existing values.
 
 [Illustrated guide from page 134](https://riwaqelibrary.ae/guide/en/Riwaq-User-Guide.pdf?v=50#page=134)
+
+### Home shelves in Beta 51
+
+Open More → Home shelves. Current locations appear without rewriting records. Add a shelf by room and cabinet, find a book or select a group and check projected occupancy before confirming a move. Capacity counts records. Open inventory or RIWAQ Eye directly for the selected shelf.
+
+Record locations follow existing library sync settings. Capacity, empty shelves and QR mappings stay in this browser per library. A label displays the shelf location and encodes a random identifier. Use Barcode photo in Shelf inventory in the same browser to select the shelf.
+
+[Illustrated walkthrough from page 138](https://riwaqelibrary.ae/guide/en/Riwaq-User-Guide.pdf?v=51#page=138)

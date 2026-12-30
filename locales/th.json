@@ -1710,6 +1710,11 @@
     "Volumes held": "เล่มที่มีอยู่",
     "Save and add copy": "บันทึกและเพิ่มสำเนา",
     "Save and add edition": "บันทึกและเพิ่มฉบับ",
-    "Fill empty fields only": "กรอกเฉพาะช่องว่าง"
+    "Fill empty fields only": "กรอกเฉพาะช่องว่าง",
+    "Home shelves": "ชั้นหนังสือในบ้าน",
+    "Capacity in records": "ความจุเป็นจำนวนระเบียน",
+    "No location": "ไม่มีตำแหน่ง",
+    "Over capacity": "เกินความจุ",
+    "New shelf": "ชั้นใหม่"
   }
 }

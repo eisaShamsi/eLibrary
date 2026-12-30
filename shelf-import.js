@@ -357,6 +357,11 @@ export function shelfImport(panel, t, library, existing, save, options = {}) {
         );
     },
   );
+  if(options.initialShelf){
+    ["#sRoom","#sCase","#spinePlace"].forEach((sel,i)=>{find(sel).value=options.initialShelf[i]});
+    find("#spatialToggle").click();
+  }
+
   function selected() {
     return [
       ...entries

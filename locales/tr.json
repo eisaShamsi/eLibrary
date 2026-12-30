@@ -1710,6 +1710,11 @@
     "Volumes held": "Mevcut ciltler",
     "Save and add copy": "Kaydet ve kopya ekle",
     "Save and add edition": "Kaydet ve baskı ekle",
-    "Fill empty fields only": "Yalnızca boş alanları doldur"
+    "Fill empty fields only": "Yalnızca boş alanları doldur",
+    "Home shelves": "Ev rafları",
+    "Capacity in records": "Kayıt kapasitesi",
+    "No location": "Konum yok",
+    "Over capacity": "Kapasite aşıldı",
+    "New shelf": "Yeni raf"
   }
 }

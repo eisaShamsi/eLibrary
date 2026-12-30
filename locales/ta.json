@@ -1710,6 +1710,11 @@
     "Volumes held": "கைவசமுள்ள தொகுதிகள்",
     "Save and add copy": "சேமித்து நகலைச் சேர்",
     "Save and add edition": "சேமித்து பதிப்பைச் சேர்",
-    "Fill empty fields only": "காலியான புலங்களை மட்டும் நிரப்பு"
+    "Fill empty fields only": "காலியான புலங்களை மட்டும் நிரப்பு",
+    "Home shelves": "வீட்டு அலமாரிகள்",
+    "Capacity in records": "கொள்ளளவு (பதிவுகள்)",
+    "No location": "இடம் இல்லை",
+    "Over capacity": "கொள்ளளவு மீறியது",
+    "New shelf": "புதிய தட்டு"
   }
 }

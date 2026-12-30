@@ -338,6 +338,7 @@ async function openCopy(row) {
   } else edit(row);
 }
 const desk = studio({
+  eye: importShelf,
   db,
   t,
   esc,
@@ -1269,8 +1270,8 @@ function mappingPanel(tables, preview, update) {
   update();
 }
 
-async function importShelf(){
- const destination=currentLibrary(), trigger=$("#importShelf");
+async function importShelf(initial){
+ const destination=currentLibrary(), trigger=Array.isArray(initial)?$("#rackEye"):$("#importShelf");
  const {shelfImport,reviewBooks}=await import("./shelf-import.js");
  if(destination!==currentLibrary()||!dialog.open||!trigger.isConnected)return;
  shelfImport(openPanel,t,libraryLabel(destination),items,async(drafts,skip,location,signal)=>{
@@ -1287,7 +1288,7 @@ async function importShelf(){
   records.forEach(sync.publish);
   await refresh();
   notify(t("تم الاستيراد|Imported")+" · "+records.length);
- },{inventoryClient:sync.inventoryClient,libraryId:destination,google:prefs.google,shamela:prefs.shamela});
+ },{initialShelf:Array.isArray(initial)?initial:null,inventoryClient:sync.inventoryClient,libraryId:destination,google:prefs.google,shamela:prefs.shamela});
 }
 function transfer() {
   openPanel(

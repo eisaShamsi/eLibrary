@@ -1710,6 +1710,11 @@
     "Volumes held": "Posiadane tomy",
     "Save and add copy": "Zapisz i dodaj egzemplarz",
     "Save and add edition": "Zapisz i dodaj wydanie",
-    "Fill empty fields only": "Wypełnij tylko puste pola"
+    "Fill empty fields only": "Wypełnij tylko puste pola",
+    "Home shelves": "Domowe półki",
+    "Capacity in records": "Pojemność w rekordach",
+    "No location": "Brak lokalizacji",
+    "Over capacity": "Przekroczono pojemność",
+    "New shelf": "Nowa półka"
   }
 }

@@ -1710,6 +1710,11 @@
     "Volumes held": "موجودہ جلدیں",
     "Save and add copy": "محفوظ کریں اور نقل شامل کریں",
     "Save and add edition": "محفوظ کریں اور ایڈیشن شامل کریں",
-    "Fill empty fields only": "صرف خالی خانے پُر کریں"
+    "Fill empty fields only": "صرف خالی خانے پُر کریں",
+    "Home shelves": "گھر کے شیلف",
+    "Capacity in records": "ریکارڈ کی گنجائش",
+    "No location": "مقام درج نہیں",
+    "Over capacity": "گنجائش سے زیادہ",
+    "New shelf": "نیا شیلف"
   }
 }

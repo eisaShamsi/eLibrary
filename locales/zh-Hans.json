@@ -1710,6 +1710,11 @@
     "Volumes held": "已有卷册",
     "Save and add copy": "保存并添加复本",
     "Save and add edition": "保存并添加版本",
-    "Fill empty fields only": "仅填写空白字段"
+    "Fill empty fields only": "仅填写空白字段",
+    "Home shelves": "家庭书架",
+    "Capacity in records": "容量（条目数）",
+    "No location": "未设位置",
+    "Over capacity": "超出容量",
+    "New shelf": "新建书架"
   }
 }

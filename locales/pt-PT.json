@@ -1710,6 +1710,11 @@
     "Volumes held": "Volumes disponíveis",
     "Save and add copy": "Guardar e adicionar exemplar",
     "Save and add edition": "Guardar e adicionar edição",
-    "Fill empty fields only": "Preencher apenas campos vazios"
+    "Fill empty fields only": "Preencher apenas campos vazios",
+    "Home shelves": "Prateleiras de casa",
+    "Capacity in records": "Capacidade em registos",
+    "No location": "Sem localização",
+    "Over capacity": "Capacidade excedida",
+    "New shelf": "Nova prateleira"
   }
 }

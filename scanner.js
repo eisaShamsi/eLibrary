@@ -10,7 +10,7 @@ export function snapshot(img, max = 1600) {
   canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
   return canvas;
 }
-export async function decode(canvas) {
+export async function decode(canvas, qr = false) {
   const { prepareZXingModule, readBarcodes } =
     await import("zxing-wasm/reader");
   prepareZXingModule({
@@ -19,7 +19,7 @@ export async function decode(canvas) {
   const results = await readBarcodes(
     canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height),
     {
-      formats: ["EAN13", "EAN8", "UPCA", "Code128", "Code39"],
+      formats: ["EAN13", "EAN8", "UPCA", "Code128", "Code39", ...(qr ? ["QRCode"] : [])],
       tryHarder: true,
     },
   );

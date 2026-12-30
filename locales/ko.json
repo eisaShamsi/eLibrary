@@ -1710,6 +1710,11 @@
     "Volumes held": "소장 권수 목록",
     "Save and add copy": "저장 후 복본 추가",
     "Save and add edition": "저장 후 다른 판 추가",
-    "Fill empty fields only": "빈 필드만 채우기"
+    "Fill empty fields only": "빈 필드만 채우기",
+    "Home shelves": "우리 집 책장",
+    "Capacity in records": "최대 등록 건수",
+    "No location": "위치 없음",
+    "Over capacity": "용량 초과",
+    "New shelf": "새 선반"
   }
 }

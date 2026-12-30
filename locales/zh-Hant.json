@@ -1710,6 +1710,11 @@
     "Volumes held": "已有卷冊",
     "Save and add copy": "儲存並新增複本",
     "Save and add edition": "儲存並新增版本",
-    "Fill empty fields only": "僅填寫空白欄位"
+    "Fill empty fields only": "僅填寫空白欄位",
+    "Home shelves": "家庭書架",
+    "Capacity in records": "容量（記錄數）",
+    "No location": "未設位置",
+    "Over capacity": "超出容量",
+    "New shelf": "新增書架"
   }
 }

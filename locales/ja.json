@@ -1710,6 +1710,11 @@
     "Volumes held": "所蔵巻",
     "Save and add copy": "保存して複本を追加",
     "Save and add edition": "保存して別の版を追加",
-    "Fill empty fields only": "空欄のみ入力"
+    "Fill empty fields only": "空欄のみ入力",
+    "Home shelves": "自宅の本棚",
+    "Capacity in records": "収容件数",
+    "No location": "場所未設定",
+    "Over capacity": "容量超過",
+    "New shelf": "棚を追加"
   }
 }

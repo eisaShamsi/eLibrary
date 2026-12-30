@@ -1,3 +1,4 @@
+import {homeShelves,suggestShelves,lookupShelf} from "./home-shelves.js";
 import { roadmaps, linkRoadmap } from "./roadmaps.js";
 import {collectionIndex,isbnKey,wishItem} from "./growth-match.js";
 import {dateLocale,countText} from "./regional.js";
@@ -76,6 +77,7 @@ const editionKey = (b) =>
   ]);
 
 export function studio({
+  eye,
   db,
   t,
   esc,
@@ -189,6 +191,7 @@ export function studio({
   }
   const format = (b) => copyLabel(b, t);
   function bind(book) {
+    suggestShelves($("dialog form"),current(),currentLibrary());
     if (book.id) {
       if (book.syncId) linkRoadmap({ book, library: bookLibrary(book), t, fail });
       const box = document.createElement("details");
@@ -557,13 +560,14 @@ export function studio({
     await draw();
     if (initial && q.isConnected) chooseWish(initial);
   }
-  function scanInput(input, accept, state) {
+  function scanInput(input, accept, state, qr=false) {
     input.onchange = async () => {
       if (!input.files[0]) return;
       let bitmap;
       try {
         bitmap = await createImageBitmap(input.files[0]);
-        const v = await decode(snapshot(bitmap, 2000));
+        const v = await decode(snapshot(bitmap, 2000),qr);
+        if(!input.isConnected)return;
         if (!v) throw Error();
         accept(v);
       } catch {
@@ -786,11 +790,11 @@ export function studio({
       },
     );
   }
-  function inventory() {
+  function inventory(initial) {
     const pool = current().slice();
     panel(
       "جرد الرفوف|Shelf inventory",
-      `<label>${t("نطاق الجرد في المكتبة الحالية|Current library scope")}<select id="auditShelf"><option value="">${t("كل الرفوف|All shelves")}</option>${[...new Set(pool.map((b) => b.location).filter(Boolean))].map((v) => `<option>${esc(v)}</option>`).join("")}</select></label>
+      `<label>${t("نطاق الجرد في المكتبة الحالية|Current library scope")}<select id="auditShelf"><option value="">${t("كل الرفوف|All shelves")}</option>${[...new Set(pool.map((b) => b.location).filter(Boolean))].map((v) => `<option value="${esc(v)}">${esc(v)}</option>`).join("")}</select></label>
  <form id="auditForm"><input id="auditCode" placeholder="${t("امسح الرمز أو أدخل العنوان|Scan code or enter title")}"><button>${t("تحقق|Check")}</button></form>
  <label>${t("صورة الباركود|Barcode photo")}<input type="file" id="scanAudit" accept="image/*"></label>
  <label>${t("اقتراح عناوين من صورة رف واضحة · راجع قبل التأكيد|Suggest titles from a clear shelf photo · verify before marking")}<input type="file" id="spines" accept="image/*"></label><p id="auditMsg" role="status"></p><div id="auditMatch"></div><div id="auditProgress"></div>
@@ -800,6 +804,11 @@ export function studio({
       msg = $("#auditMsg"),
       match = $("#auditMatch"),
       seen = new Set();
+    const choosePath=path=>{
+      if(![...shelf.options].some(o=>o.value===path))shelf.append(new Option(path,path));
+      shelf.value=path;
+    };
+    if(initial)choosePath(initial);
     const scope = () =>
       pool.filter((b) => !shelf.value || b.location === shelf.value);
     function redraw() {
@@ -834,6 +843,17 @@ export function studio({
     }
     function check(value) {
       match.replaceChildren();
+      if(/^RQS-[a-f0-9-]{36}$/.test(value.trim())){
+        const path=lookupShelf(currentLibrary(),value.trim());
+        if(!path){msg.textContent=t("غير مسجل|Not found");return;}
+        if(shelf.value!==path){
+          if(seen.size&&!confirm(t("جرد الرفوف|Shelf inventory")+" · "+path+"?"))return;
+          choosePath(path);
+          shelf.onchange();
+        }
+        msg.textContent=path;
+        return;
+      }
       const term = norm(value).replace(/[ -]/g, "");
       if (!term) return;
       const exact = rows().filter((b) =>
@@ -856,7 +876,7 @@ export function studio({
       $("#auditCode").value = "";
       $("#auditCode").focus();
     };
-    scanInput($("#scanAudit"), check, msg);
+    scanInput($("#scanAudit"), check, msg,true);
     $("#spines").onchange = async (e) => {
       const input = e.target;
       if (!input.files[0]) return;
@@ -1544,6 +1564,10 @@ export function studio({
       valuePanel({ panel, t, esc, rows, openCopy, menu, fail }),
     );
     action("loanPanel", "الإعارات بين المكتبات|Interlibrary loans", loanPanel);
+    action("homeRacks","رفوف المنزل|Home shelves",()=>{
+      const id=currentLibrary();
+      homeShelves({id,library:libraryLabel(id),rows:current().slice(),panel,t,openCopy,batch,inventory,eye,fail,menu,active:()=>currentLibrary()===id&&$("dialog").open});
+    });
     action("inventory", "جرد الرفوف|Shelf inventory", inventory);
     action("mapShelf", "ذاكرة الرف بالصور|Shelf memory", mapShelf);
     action("bulk", "تعديل جماعي لنتائج العرض|Bulk edit results", bulk);

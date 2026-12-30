@@ -1710,6 +1710,11 @@
     "Volumes held": "Vorhandene Bände",
     "Save and add copy": "Speichern und Exemplar hinzufügen",
     "Save and add edition": "Speichern und Ausgabe hinzufügen",
-    "Fill empty fields only": "Nur leere Felder ausfüllen"
+    "Fill empty fields only": "Nur leere Felder ausfüllen",
+    "Home shelves": "Heimregale",
+    "Capacity in records": "Kapazität in Einträgen",
+    "No location": "Ohne Standort",
+    "Over capacity": "Kapazität überschritten",
+    "New shelf": "Neues Regal"
   }
 }

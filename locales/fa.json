@@ -1710,6 +1710,11 @@
     "Volumes held": "جلدهای موجود",
     "Save and add copy": "ذخیره و افزودن نسخه",
     "Save and add edition": "ذخیره و افزودن ویرایش",
-    "Fill empty fields only": "فقط فیلدهای خالی را پر کنید"
+    "Fill empty fields only": "فقط فیلدهای خالی را پر کنید",
+    "Home shelves": "قفسه‌های خانه",
+    "Capacity in records": "ظرفیت بر حسب رکورد",
+    "No location": "بدون مکان",
+    "Over capacity": "بیش از ظرفیت",
+    "New shelf": "قفسه جدید"
   }
 }

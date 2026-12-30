@@ -1710,6 +1710,11 @@
     "Volumes held": "সংগৃহীত খণ্ড",
     "Save and add copy": "সংরক্ষণ করে কপি যোগ করুন",
     "Save and add edition": "সংরক্ষণ করে সংস্করণ যোগ করুন",
-    "Fill empty fields only": "শুধু ফাঁকা ঘর পূরণ করুন"
+    "Fill empty fields only": "শুধু ফাঁকা ঘর পূরণ করুন",
+    "Home shelves": "বাড়ির তাক",
+    "Capacity in records": "ধারণক্ষমতা (রেকর্ড)",
+    "No location": "স্থান নেই",
+    "Over capacity": "ধারণক্ষমতা অতিক্রান্ত",
+    "New shelf": "নতুন তাক"
   }
 }

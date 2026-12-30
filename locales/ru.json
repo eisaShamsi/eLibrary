@@ -1710,6 +1710,11 @@
     "Volumes held": "Тома в наличии",
     "Save and add copy": "Сохранить и добавить экземпляр",
     "Save and add edition": "Сохранить и добавить издание",
-    "Fill empty fields only": "Заполнять только пустые поля"
+    "Fill empty fields only": "Заполнять только пустые поля",
+    "Home shelves": "Домашние полки",
+    "Capacity in records": "Вместимость в записях",
+    "No location": "Без места",
+    "Over capacity": "Вместимость превышена",
+    "New shelf": "Новая полка"
   }
 }

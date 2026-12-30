@@ -1710,6 +1710,11 @@
     "Volumes held": "Juzuu zilizopo",
     "Save and add copy": "Hifadhi na ongeza nakala",
     "Save and add edition": "Hifadhi na ongeza toleo",
-    "Fill empty fields only": "Jaza sehemu tupu pekee"
+    "Fill empty fields only": "Jaza sehemu tupu pekee",
+    "Home shelves": "Rafu za nyumbani",
+    "Capacity in records": "Uwezo kwa rekodi",
+    "No location": "Hakuna eneo",
+    "Over capacity": "Uwezo umezidiwa",
+    "New shelf": "Rafu mpya"
   }
 }

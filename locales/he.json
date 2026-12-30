@@ -1710,6 +1710,11 @@
     "Volumes held": "כרכים ברשותי",
     "Save and add copy": "שמירה והוספת עותק",
     "Save and add edition": "שמירה והוספת מהדורה",
-    "Fill empty fields only": "מילוי שדות ריקים בלבד"
+    "Fill empty fields only": "מילוי שדות ריקים בלבד",
+    "Home shelves": "מדפים בבית",
+    "Capacity in records": "קיבולת ברשומות",
+    "No location": "ללא מיקום",
+    "Over capacity": "חריגה מהקיבולת",
+    "New shelf": "מדף חדש"
   }
 }

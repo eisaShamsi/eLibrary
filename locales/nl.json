@@ -1710,6 +1710,11 @@
     "Volumes held": "Delen in bezit",
     "Save and add copy": "Opslaan en exemplaar toevoegen",
     "Save and add edition": "Opslaan en editie toevoegen",
-    "Fill empty fields only": "Alleen lege velden invullen"
+    "Fill empty fields only": "Alleen lege velden invullen",
+    "Home shelves": "Boekenplanken thuis",
+    "Capacity in records": "Capaciteit in records",
+    "No location": "Geen locatie",
+    "Over capacity": "Capaciteit overschreden",
+    "New shelf": "Nieuwe plank"
   }
 }

@@ -1710,6 +1710,11 @@
     "Volumes held": "Jilid yang dimiliki",
     "Save and add copy": "Simpan dan tambah salinan",
     "Save and add edition": "Simpan dan tambah edisi",
-    "Fill empty fields only": "Hanya isi kolom kosong"
+    "Fill empty fields only": "Hanya isi kolom kosong",
+    "Home shelves": "Rak rumah",
+    "Capacity in records": "Kapasitas dalam entri",
+    "No location": "Tanpa lokasi",
+    "Over capacity": "Melebihi kapasitas",
+    "New shelf": "Rak baru"
   }
 }
