@@ -1,0 +1,70 @@
+#aboutPanel {
+  --publisher-bg:#fcf7ee;
+  --publisher-fg:#77441f;
+  display:block;
+  padding:16px 0 0;
+  text-align:center;
+  font-size:16px;
+  line-height:1.6;
+  overflow-wrap:anywhere;
+}
+dialog:has(#aboutPanel) {
+  max-width:96vw;
+  width:min(94vw,506px);
+  max-height:92dvh;
+  padding:14px clamp(12px,4vw,28px);
+  box-sizing:border-box;
+  border-radius:24px;
+  overscroll-behavior:contain;
+}
+dialog:has(#aboutPanel) :is(#close,.circle) {min-width:44px;height:44px;border:1px solid #809a965e;border-radius:11px}
+#aboutPanel :where(a,button,.actions,.guide-row,.origin) {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+}
+#aboutPanel :is(a,button) {min-height:44px;border-radius:11px}
+#aboutPanel :is(button,summary):hover {background:#558a7d17}
+#aboutPanel :is(.publisher,.guide-title,.actions) svg {flex:none;width:19px;height:19px;stroke:currentColor;stroke-width:1.8;fill:none}
+#aboutPanel .publisher {background:var(--publisher-bg);color:var(--publisher-fg);padding:8px;font-size:15px}
+#aboutPanel details {margin:10px 0 14px;color:inherit;font-size:15px}
+#aboutPanel summary {cursor:pointer;list-style:none;padding:10px;border-radius:10px}
+#aboutPanel summary::-webkit-details-marker {display:none}
+#aboutPanel summary::after {content:'';display:inline-block;width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);margin-inline-start:6px}
+#aboutPanel details[open] summary::after {transform:rotate(225deg)}
+#aboutPanel .actions>* {flex:1;min-height:48px;border:1px solid #809a965e}
+#aboutPanel .actions button {background:#07534b;color:white;font-weight:bold}
+#aboutPanel .actions button:hover {background:#113e38}
+#aboutPanel .guide-title {justify-content:start;font-size:18px;margin-bottom:10px}
+#aboutPanel .guide-row {justify-content:space-between;flex-wrap:wrap;margin-top:6px;font-size:15px}
+#aboutPanel .formats {display:flex;gap:5px;flex-wrap:wrap}
+#aboutPanel .formats a {background:#558a7d17;font:bold 13px Arial;min-width:44px;padding:0 clamp(6px,2vw,15px)}
+#aboutPanel .credits {background:#558a7d17;margin-top:18px;border-radius:12px;padding:18px 12px;font-size:14px}
+@media(max-width:460px) {
+  #aboutPanel .actions {flex-direction:column}
+  #aboutPanel .actions>* {width:100%;flex:auto}
+  #aboutPanel .publisher {gap:5px;font-size:14px}
+}
+
+#aboutPanel :where(a,button) {margin:0;width:auto;box-sizing:border-box;text-decoration:none;line-height:1.5}
+#aboutPanel a:hover {text-decoration:underline}
+#aboutPanel .publisher {margin:18px 0 8px;font-weight:bold}
+#aboutPanel .publisher img {width:26px;height:43px;margin:0}
+#aboutPanel .actions button {padding:6px 10px;font-size:15px}
+#aboutPanel .guide-title {display:flex;align-items:center;gap:8px;color:inherit;font-family:inherit;border-top:1px solid #809a9650;padding-top:14px;margin:20px 0 10px}
+#aboutPanel .guide-row {flex-wrap:wrap;margin:6px 0}
+#aboutPanel .formats {margin:0}
+#aboutPanel .credits .uae {width:36px;height:18px;margin:0;box-shadow:none;flex:none}
+#aboutPanel .credits strong {display:block;font-size:16px;margin:4px 0}
+#aboutPanel .credits small {font-size:13px;color:inherit}
+#aboutPanel .credits .origin {flex-wrap:wrap}
+#aboutPanel :focus-visible {outline:3px solid #ca8939;outline-offset:2px}
+[data-theme=night] #aboutPanel {--publisher-bg:#483921;--publisher-fg:#ffe3ae}
+[data-theme=night] #aboutPanel .publisher img {filter:brightness(0) invert(1)}
+#aboutPanel .identity {display:flex;align-items:center;justify-content:center;gap:14px;font-size:32px}
+#aboutPanel .identity img {width:clamp(58px,18vw,78px)}
+#aboutPanel .identity small {display:block;font:bold 18px Georgia,serif;letter-spacing:1px}
+#aboutPanel #shareSite {display:flex;background:#07534b;color:white;margin:0}
+#aboutPanel .guide-row > span {font:bold 15px Dubai,sans-serif}
+#aboutPanel .identity strong {display:flex;flex-direction:column;align-items:center;font:inherit;font-weight:bold}
