@@ -94,6 +94,8 @@ Gold outlines mark the controls used in each step. Screenshots show the English 
 
 - [Home shelves · Beta 51](#ch42)
 
+- [Inventory and review · Beta 52](#ch43)
+
 <a id="ch1"></a>
 
 ## Getting started
@@ -1865,3 +1867,47 @@ Open a shelf, choose Print QR, then Print. Attach the label to the correct shelf
 Open More, Shelf inventory, then Barcode photo. Take or choose a photo of the code. Verify the shelf name before checking individual books. Scanning the shelf only selects the inventory scope.
 
 > Use the same browser and library that created the label. Clearing site data breaks this local link. Print a fresh label if you recreate the shelf.
+
+<a id="ch43"></a>
+
+## Inventory and review · Beta 52
+
+### 1. Choose the scope and start counting
+
+Open More → Shelf inventory. Choose all shelves to check the collection or one shelf to check placement. Set a repeat interval of 7, 30, 90 or 365 days, or leave it unset.
+
+![Choose the scope and start counting](https://riwaqelibrary.ae/guide/en/images/audit52-1.png)
+
+Scan a copy code or enter a title and select a record. For a shelf photo, choose one or two languages and upload the image. Select a suggested match to verify it.
+
+> Progress counts checked records expected here, including confirmed missing items. Finding a book assigned to another shelf does not advance this percentage.
+
+### 2. Save a draft and resume
+
+Before closing or switching shelves, select Save draft and wait for confirmation. Each save creates a separate local snapshot. Open Sessions in the same library and browser, find the scope and time, then choose Resume.
+
+![Save a draft and resume](https://riwaqelibrary.ae/guide/en/images/audit52-2.png)
+
+Recheck any record changed since the draft. After approval, Sessions shows the next due date for each scheduled scope. Choose New inventory to start a fresh cycle.
+
+> Due dates appear in the app. No external reminders are sent. Clearing site data removes local drafts and reports. Export a CSV to retain your findings.
+
+### 3. Review discrepancies before approval
+
+Choose Review. Expand Unchecked and use Confirmed missing only after checking the shelf. Undo mistakes before approval. Expand Misplaced to compare the catalog location with the observed shelf.
+
+![Review discrepancies before approval](https://riwaqelibrary.ae/guide/en/images/audit52-3.png)
+
+Export CSV if needed, then choose Approve report. To correct locations, open the approved report under Sessions, select specific copies, choose Move item and confirm.
+
+> Approval never relocates or deletes books. Moving records is separate and follows your library sync settings. A CSV contains readable library data. Store it securely.
+
+### 4. Transfer shelf layouts securely
+
+Connect a trusted destination and review Reading files before enabling it. Open Sync shelf layout, enter a passphrase of at least 12 characters and choose Preview backup.
+
+![Transfer shelf layouts securely](https://riwaqelibrary.ae/guide/en/images/audit52-4.png)
+
+Check the counts. For each conflict choose the capacity and code to keep. Select Sync now and confirm. Repeat manually in the same library on your other device with the same destination and passphrase.
+
+> The encrypted file includes shelf paths, capacities and QR identifiers. Sessions, images and book records are excluded. Merging can restore deleted shelves. Changing a code requires a new label.
