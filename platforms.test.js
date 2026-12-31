@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { preview } from "vite";
 import {
+  listFile,
   platformKey,
   normalizeEntry,
   parseList,
@@ -35,6 +36,62 @@ assert.equal(
   ])[0].author,
   "كاتب",
 );
+const saved = (html) => listFile(new File([html], "book.HTM"));
+const [book, product, ebook] = await saved(`
+  <link rel="canonical" href="https://books.example/catalog/1">
+  <meta property="og:image" content="/art/default.jpg">
+  <script type="application/ld+json">invalid</script>
+  <script type="application/ld+json">{"@graph":[
+    {"@type":"Book","name":"كتاب & Book","author":[{"name":"سالم"},"Lee"],
+     "gtin13":"9780306406157","publisher":{"name":"دار"},"datePublished":"2023-01-01",
+     "bookEdition":"2","numberOfPages":321,"image":[{"url":"cover.jpg"}]},
+    {"@type":"Product","name":"Produit","url":"/p"},
+    {"@type":"EBook","name":"電子書籍","image":"https://cdn.example/a.png"}
+  ]}</script>`);
+assert.deepEqual(book, {
+  title: "كتاب & Book",
+  author: "سالم, Lee",
+  isbn: "9780306406157",
+  publisher: "دار",
+  year: "2023",
+  edition: "2",
+  pages: 321,
+  cover: "https://books.example/catalog/cover.jpg",
+  url: "https://books.example/catalog/1",
+});
+assert.equal(product.url, "https://books.example/p");
+assert.equal(product.cover, "https://books.example/art/default.jpg");
+assert.equal(ebook.cover, "https://cdn.example/a.png");
+const [fallback] =
+  await saved(`<!-- saved from url=(0025)https://books.example/b -->
+  <meta property="og:title" content="A &amp; B"><h1>Other</h1>
+  <span itemprop="author">أحمد <b>علي</b></span>
+  <span itemprop="publisher">Press</span><span itemprop="isbn">123</span>
+  <meta property="og:image" content="cover.png">`);
+assert.deepEqual(fallback, {
+  title: "A & B",
+  author: "أحمد علي",
+  publisher: "Press",
+  isbn: "123",
+  cover: "https://books.example/cover.png",
+  url: "https://books.example/b",
+});
+const [partial] =
+  await saved(`<meta property="og:url" content="http://books.example">
+  <meta property="og:image" content="https://user:pass@books.example/a">
+  <h1>عنوان <b>ناقص`);
+assert.equal(partial.title, "عنوان ناقص");
+assert.equal(partial.url, "");
+assert.equal(partial.cover, "");
+await assert.rejects(saved("<div>".repeat(520)), /nesting limit/);
+await assert.rejects(
+  listFile({
+    name: "large.html",
+    size: 30000001,
+    text: async () => "<title>Too large</title>",
+  }),
+);
+
 const server = await preview({
   base: "/eLibrary/",
   preview: { host: "127.0.0.1", port: 0 },
@@ -50,6 +107,11 @@ try {
   p.setDefaultTimeout(20000);
   const errors = [],
     markets = [];
+  const pageResources = [];
+  p.on("request", (request) => {
+    if (new URL(request.url()).hostname === "embedded.example")
+      pageResources.push(request.url());
+  });
   p.on("pageerror", (e) => errors.push(e.message));
   await p.addInitScript(() => (localStorage.multiSourceBooks = "off"));
   await p.route("https://**/*", (r) => {
@@ -148,9 +210,12 @@ try {
     name: "page.html",
     mimeType: "text/html",
     buffer: Buffer.from(
-      '<link rel="canonical" href="https://www.neelwafurat.com/itempage.aspx?id=lbb125"><script type="application/ld+json">{"@type":"Book","name":"دليل الباحث","author":{"name":"سالم"}}</script><script>throw Error()</script>',
+      '<link rel="canonical" href="https://www.neelwafurat.com/itempage.aspx?id=lbb125"><script type="application/ld+json">{"@type":"Book","name":"دليل الباحث","author":{"name":"سالم"}}</script><script>window.savedPageRan = true</script><img src="https://embedded.example/a"><iframe src="https://embedded.example/b"></iframe><script src="https://embedded.example/c"></script>',
     ),
   });
+  await p.waitForSelector("#platformCandidates a");
+  assert.equal(await p.evaluate(() => window.savedPageRan), undefined);
+  assert.deepEqual(pageResources, []);
   await save("دليل الباحث");
   await open("apple");
   p.once("dialog", (dlg) => dlg.accept("US profile"));
@@ -213,6 +278,37 @@ try {
   assert.equal(await p.inputValue("#digitalSystem"), "lcc");
   assert.equal(await p.locator(".card").count(), 7);
   assert.deepEqual(errors, []);
+  // First use of the lazy HTML importer after a cold, offline reload.
+  const offline = await browser.newPage();
+  await offline.goto(server.resolvedUrls.local[0]);
+  await offline.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await offline.context().setOffline(true);
+  await offline.reload();
+  await offline.click("[data-kind=digital]");
+  await offline.click("#digitalAdd");
+  await offline.click("#pickPlatform");
+  await offline.selectOption("#platform", "nwf");
+  await offline.setInputFiles("#platformList", {
+    name: "offline.html",
+    mimeType: "text/html",
+    buffer: Buffer.from(
+      '<meta property="og:title" content="دليل &amp; Guide"><link rel="canonical" href="https://www.neelwafurat.com/itempage.aspx?id=lbb126">',
+    ),
+  });
+  const title = offline
+    .locator('#platformCandidates input[dir="auto"]')
+    .first();
+  assert.equal(await title.inputValue(), "دليل & Guide");
+  await offline.click("#savePlatform");
+  await offline.click("#digitalDone");
+  await offline
+    .locator(".card")
+    .filter({ hasText: "دليل & Guide" })
+    .first()
+    .waitFor();
+  await offline.close();
   console.log(
     "Platform catalogs, Arabic reports, duplicates, scoped completion, covers and subject filters passed",
   );

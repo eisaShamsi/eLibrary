@@ -231,75 +231,12 @@ export function parseList(data) {
     return b;
   });
 }
-// Read only inert structured metadata. No page scripts or embedded resources run.
-function savedPage(html) {
-  const template = document.createElement("template");
-  template.innerHTML = html;
-  const doc = template.content;
-  const meta = (k) =>
-    doc.querySelector(`meta[property="og:${k}"],meta[name="${k}"]`)?.content;
-  const url = bookURL(
-    doc.querySelector("link[rel=canonical]")?.getAttribute("href") ||
-      meta("url") ||
-      html.match(/<!-- saved from url=\(\d+\)(https:\/\/[^\s>]+)/i)?.[1],
-  );
-  const absolute = (v) => {
-    try {
-      return v ? bookURL(new URL(v, url || undefined).href) : "";
-    } catch {
-      return "";
-    }
-  };
-  const name = (v) =>
-    Array.isArray(v)
-      ? v.map(name).join(", ")
-      : typeof v === "string"
-        ? v
-        : v?.name || "";
-  const books = [];
-  for (const block of doc.querySelectorAll(
-    'script[type="application/ld+json"]',
-  )) {
-    try {
-      const obj = JSON.parse(block.textContent);
-      for (const b of [obj["@graph"] || obj].flat()) {
-        if (!["Book", "Product", "EBook"].includes(b["@type"])) continue;
-        const img = [b.image].flat()[0];
-        books.push({
-          title: name(b.name),
-          author: name(b.author) || meta("author"),
-          isbn: b.isbn || b.gtin13,
-          publisher: name(b.publisher),
-          year: String(b.datePublished || "").slice(0, 4),
-          edition: b.bookEdition,
-          pages: b.numberOfPages,
-          cover: absolute(img?.url || img || meta("image")),
-          url: absolute(b.url) || url,
-        });
-      }
-    } catch {}
-  }
-  return books.length
-    ? books
-    : [
-        {
-          title:
-            meta("title") ||
-            doc.querySelector("h1")?.textContent ||
-            doc.querySelector("title")?.textContent,
-          author:
-            meta("author") ||
-            doc.querySelector('[itemprop="author"]')?.textContent,
-          publisher: doc.querySelector('[itemprop="publisher"]')?.textContent,
-          isbn: doc.querySelector('[itemprop="isbn"]')?.textContent,
-          cover: absolute(meta("image")),
-          url,
-        },
-      ];
-}
 export async function listFile(file) {
   if (file.size > 30000000) throw Error();
-  if (/\.html?$/i.test(file.name)) return savedPage(await file.text());
+  if (/\.html?$/i.test(file.name)) {
+    const { savedPage } = await import("./saved-page.js");
+    return savedPage(await file.text());
+  }
   if (/\.json$/i.test(file.name)) {
     const obj = JSON.parse(await file.text());
     const rows = Array.isArray(obj)
