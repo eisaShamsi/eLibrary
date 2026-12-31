@@ -14,18 +14,34 @@ const reasons = {
     "تعذّر الحصول على سعر الصرف لهذا التاريخ|Rate unavailable for this date",
 };
 
-export function valuePanel({ panel, t, esc, rows, openCopy, menu, fail }) {
+function element(tag, ...children) {
+  const node = document.createElement(tag);
+  node.append(...children);
+  return node;
+}
+
+function numeric(...children) {
+  const node = element("bdi", ...children);
+  node.dir = "ltr";
+  return node;
+}
+
+export function valuePanel({ panel, t, rows, openCopy, menu, fail }) {
   const target = prefs.defaultCurrency;
   const units = new Map(
     currencies(document.documentElement.lang).map((unit) => [unit.code, unit]),
   );
   function sign(code, fallback = code) {
     const unit = units.get(code);
-    if (!unit) return esc(fallback);
-    const label = esc(unit.name);
-    return `<span dir="auto" data-sign="${code}" role="img" aria-label="${label}" title="${label}">${esc(unit.symbol)}</span>`;
+    if (!unit) return String(fallback ?? "");
+    const symbol = element("span", unit.symbol);
+    symbol.dir = "auto";
+    symbol.dataset.sign = unit.code;
+    symbol.setAttribute("role", "img");
+    symbol.setAttribute("aria-label", unit.name);
+    symbol.title = unit.name;
+    return symbol;
   }
-  const targetSign = sign(target);
   const now = new Date();
   const today = new Date(now.getTime() - now.getTimezoneOffset() * 60000)
     .toISOString()
@@ -45,7 +61,7 @@ export function valuePanel({ panel, t, esc, rows, openCopy, menu, fail }) {
     groups.get(owner)?.lines.push(line);
   }
   const amount = (value) =>
-    amountText(value, report.digits) + "&nbsp;" + targetSign;
+    numeric(amountText(value, report.digits), "\u00a0", sign(target));
   const controller = new AbortController();
   panel(
     "قيمة المقتنيات|Collection value",
@@ -119,8 +135,20 @@ export function valuePanel({ panel, t, esc, rows, openCopy, menu, fail }) {
   }
   function summary(lines) {
     const { sum, count } = totals(lines);
-    return `<bdi dir="ltr">${count || !lines.length ? amount(sum) : "—"}</bdi>
-   <small>${t("احتُسب|Valued")} ${countText(count)} ${t("من|of")} ${countText(lines.length)}${count < lines.length ? " · " + t("إجمالي جزئي|Partial total") : ""}</small>`;
+    const partial =
+      count < lines.length ? " · " + t("إجمالي جزئي|Partial total") : "";
+    return [
+      count || !lines.length ? amount(sum) : numeric("—"),
+      element(
+        "small",
+        [
+          t("احتُسب|Valued"),
+          countText(count),
+          t("من|of"),
+          countText(lines.length),
+        ].join(" ") + partial,
+      ),
+    ];
   }
   function entries(box, lines) {
     const missing = lines.filter((l) => l.reason);
@@ -140,13 +168,42 @@ export function valuePanel({ panel, t, esc, rows, openCopy, menu, fail }) {
           const { book: b, reason, rate, value, day, base } = data[i];
           const btn = document.createElement("button");
           btn.className = "deskRow";
-          const original = [esc(b.cost), sign(base, b.currency)]
-            .filter((v) => v != null && v !== "")
-            .join("&nbsp;");
-          btn.innerHTML = `<b dir="auto">${esc(b.title)}</b>
-         <small><bdi dir="ltr">${original}</bdi>${original && (day || b.purchase) ? " · " : ""}<bdi>${esc(dateText(day || b.purchase))}</bdi></small>
-         ${rate ? `<small><bdi dir="ltr">1&nbsp;${sign(base)} = ${rate}&nbsp;${targetSign}</bdi></small>` : ""}
-         <strong>${reason ? t(reasons[reason]) : `<bdi dir="ltr">${amount(value)}</bdi>`}</strong>`;
+          const title = element("b", b.title ?? "");
+          title.dir = "auto";
+          const original = numeric();
+          const currency = sign(base, b.currency);
+          if (b.cost != null && b.cost !== "") original.append(String(b.cost));
+          if (currency) {
+            if (original.hasChildNodes()) original.append("\u00a0");
+            original.append(currency);
+          }
+          const date = day || b.purchase;
+          btn.append(
+            title,
+            element(
+              "small",
+              original,
+              original.hasChildNodes() && date ? " · " : "",
+              element("bdi", dateText(date) ?? ""),
+            ),
+          );
+          if (rate)
+            btn.append(
+              element(
+                "small",
+                numeric(
+                  "1\u00a0",
+                  sign(base),
+                  " = ",
+                  rate,
+                  "\u00a0",
+                  sign(target),
+                ),
+              ),
+            );
+          btn.append(
+            element("strong", reason ? t(reasons[reason]) : amount(value)),
+          );
           btn.onclick = () => {
             stop();
             openCopy(b);
@@ -174,7 +231,12 @@ export function valuePanel({ panel, t, esc, rows, openCopy, menu, fail }) {
   }
   for (const [id, group] of groups) {
     const el = document.createElement("details");
-    el.innerHTML = `<summary>${esc(group.name)} ${id === String(currentLibrary()) ? "· " + t("الحالية|Current") : ""}<span></span></summary><div></div>`;
+    const current =
+      id === String(currentLibrary()) ? "· " + t("الحالية|Current") : "";
+    el.append(
+      element("summary", group.name, " ", current, element("span")),
+      element("div"),
+    );
     get("#libraryValues").append(el);
     group.el = el;
     el.ontoggle = () => {
@@ -182,10 +244,12 @@ export function valuePanel({ panel, t, esc, rows, openCopy, menu, fail }) {
     };
   }
   function refresh() {
-    get("#allValue").innerHTML =
-      t("جميع المكتبات|All libraries") + summary(report.lines);
+    get("#allValue").replaceChildren(
+      t("جميع المكتبات|All libraries"),
+      ...summary(report.lines),
+    );
     for (const { el, lines } of groups.values()) {
-      el.querySelector("summary span").innerHTML = summary(lines);
+      el.querySelector("summary span").replaceChildren(...summary(lines));
       if (el.open) entries(el.lastChild, lines);
     }
   }

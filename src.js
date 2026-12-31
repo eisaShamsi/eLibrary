@@ -473,7 +473,7 @@ function render() {
    )}</select></label><button id="smartDesk">${t("رفوف ذكية|Smart shelves")}</button><button id="qualityDesk">${t("جودة الفهرس|Catalog quality")}</button></div>
  <aside id="enrichment"></aside>
  <div class="searchActions"><label for="q">${t("ابحث عن مقتنى أو اطرح سؤالًا|Find an item or ask a question")}</label><button class="primary" id="add">${icon("plus")}${t("إضافة مقتنى|Add item")}</button></div>
- <div class="bar"><div class="search">${icon("search")}<input id="q" autocomplete="off" aria-controls="recent" aria-expanded="false" value="${esc(query)}" type="search" placeholder="${t("ابحث بالعنوان، المؤلف، الرقم الدولي أو المكان…|Search title, author, ISBN or location…")}"><div id="recent" hidden></div></div>
+ <div class="bar"><div class="search">${icon("search")}<input id="q" autocomplete="off" aria-controls="recent" aria-expanded="false" type="search" placeholder="${t("ابحث بالعنوان، المؤلف، الرقم الدولي أو المكان…|Search title, author, ISBN or location…")}"><div id="recent" hidden></div></div>
  <button id="imageSearch" aria-label="${t("بحث بالصورة|Search by image")}" title="${t("بحث بالصورة|Search by image")}">${icon("camera")}</button><button class="primary" id="runSearch">${t("أبحث|Search")}</button></div>
  <div id="researchHost"></div>
  ${junior?"":'<details id="daily"></details>'}
@@ -489,6 +489,7 @@ function render() {
  <button id="indexLibrary" hidden>${t("فهرسة المكتبة الحالية|Index current library")}</button>
  <button id="digitalAdd" class="primary">${icon("plus")}${t("إضافة رقمية|Add digital")}</button></section>
  <div id="info"></div><div id="results"></div><footer>${t("تُحفظ مكتبتك في هذا المتصفح. احتفظ بنسخة احتياطية دورية.|Stored in this browser. Back up regularly.")} · <a href="https://openlibrary.org/">Open Library</a> · <a href="https://www.safahat.org/books/">صفحات</a> · <a href="./guide/${t("|en/")}Riwaq-User-Guide.pdf" target="_blank" rel="noopener">${t("دليل المستخدم|User guide")}</a><button id="about">${t("حول التطبيق|About")}</button></footer>`;
+  $("#q").value = query;
   setupHome(mode,t,demo,icon);
   if (!junior) mountDaily({
     id: demo ? "demo" : currentLibrary(),
@@ -1046,13 +1047,28 @@ function show(keepPage = false, typing = false) {
     (b) => b.contents || b.notes || textFormats.includes(b.digital?.format),
   );
   $("#digitalEnrich").disabled = !visibleRows.length;
-  $("#info").innerHTML =
-    (demo
-      ? `<span>${t("مقتنيات تجريبية|Sample collection")}</span><button id="start">${t("بدء مكتبتي الفارغة|Start empty")}</button>`
-      : "") +
-    (place || tab || detailsFilter || subject
-      ? `<button id="clear">${subject === "none" ? t("غير مصنّف|Unclassified") : esc(subject.toUpperCase())} ${detailsFilter ? t(detailOptions[detailsFilter]) : ""} ${esc(place)} ${tab ? t(choices.status[3 - tab]) : ""} ${icon("x")}</button>`
-      : "");
+  const info = $("#info");
+  info.replaceChildren();
+  if (demo) {
+    const label = document.createElement("span");
+    label.textContent = t("مقتنيات تجريبية|Sample collection");
+    const start = document.createElement("button");
+    start.id = "start";
+    start.textContent = t("بدء مكتبتي الفارغة|Start empty");
+    info.append(label, start);
+  }
+  if (place || tab || detailsFilter || subject) {
+    const clear = document.createElement("button");
+    clear.id = "clear";
+    clear.textContent = [
+      subject === "none" ? t("غير مصنّف|Unclassified") : subject.toUpperCase(),
+      detailsFilter ? t(detailOptions[detailsFilter]) : "",
+      place,
+      tab ? t(choices.status[3 - tab]) : "",
+    ].filter(Boolean).join(" ") + " ";
+    clear.insertAdjacentHTML("beforeend", icon("x"));
+    info.append(clear);
+  }
   if (across)
     $("#info").insertAdjacentHTML(
       "afterbegin",

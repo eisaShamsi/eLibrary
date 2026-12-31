@@ -72,7 +72,7 @@ try {
     await p.click("#confirm");
     await p.waitForSelector(".card");
   }
-  await add("الأول,10,AED,\nالثاني,20,USD,2024-12-18\nالثالث,15,EUR,");
+  await add("الأول <em>Test</em> & نص,10,AED,\nالثاني,20,USD,2024-12-18\nالثالث,15,EUR,");
   await p.click("#newLibrary");
   await p.fill("#libraryName", "مكتبة دبي");
   await p.click("#saveTitle");
@@ -141,6 +141,10 @@ try {
     2,
   );
   await summaries.nth(0).click();
+  const first = p.locator('#libraryValues .deskRow:has-text("الأول")');
+  assert.equal(await first.locator("b").textContent(), "الأول <em>Test</em> & نص");
+  assert.equal(await first.locator("em").count(), 0);
+  assert.doesNotMatch(await first.innerText(), /undefined|null/);
   const row = p.locator('#libraryValues .deskRow:has-text("الثاني")');
   await row.waitFor();
   assert.equal(await row.locator('[data-sign="USD"]').count(), 2);
