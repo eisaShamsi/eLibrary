@@ -110,10 +110,36 @@ async function scenario(provider, bad = false) {
     return route.abort();
   });
   try {
+    if (provider === "google")
+      await page.addInitScript(() =>
+        localStorage.setItem("accountProvider", "unknown"),
+      );
     await page.goto(url);
     await page.click("#settings");
+    if (provider === "google") {
+      const select = page.locator("#accountProvider");
+      assert.equal(await select.inputValue(), "local");
+      assert.equal(
+        await page.evaluate(() => localStorage.getItem("accountProvider")),
+        null,
+      );
+      await select.evaluate((element) => {
+        element.add(new Option("Invalid", "constructor"));
+        element.value = "constructor";
+        element.dispatchEvent(new Event("change"));
+      });
+      assert.equal(await select.inputValue(), "local");
+      assert.equal(
+        await page.evaluate(() => localStorage.getItem("accountProvider")),
+        null,
+      );
+    }
     await page.check('[data-sync-option="wishes"]');
     await page.selectOption("#accountProvider", provider);
+    assert.equal(
+      await page.evaluate(() => localStorage.getItem("accountProvider")),
+      provider,
+    );
     await page.selectOption("#accountMode", "manual");
     for (const input of await page.locator("[data-public]").all())
       await input.fill("test-id");
@@ -144,6 +170,10 @@ async function scenario(provider, bad = false) {
       return;
     }
     await page.waitForSelector("#syncAccountNow");
+    assert.equal(
+      await page.evaluate(() => localStorage.getItem("accountProvider")),
+      provider,
+    );
     if (provider === "google")
       assert.deepEqual(await page.evaluate(() => window.googleRequest), [
         registrations.google,
@@ -200,15 +230,9 @@ async function scenario(provider, bad = false) {
       await page.click("#settings");
     }
     if (provider === "microsoft") {
-      await page.evaluate(() => {
-        const session = JSON.parse(
-          sessionStorage.getItem("eLibrary.oauth.session"),
-        );
-        sessionStorage.setItem(
-          "eLibrary.oauth.session",
-          JSON.stringify({ ...session, expires: 1 }),
-        );
-      });
+      // Advance beyond the mock token's one-hour lifetime without rewriting it.
+      const now = await page.evaluate(() => Date.now());
+      await page.clock.setFixedTime(new Date(now + 3_601_000));
       await page.click("#syncAccountNow");
       await page.waitForSelector("#accountLogin");
       assert.match(await page.innerText("#accountState"), /انتهت الجلسة/);
