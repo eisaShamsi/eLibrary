@@ -1,3 +1,4 @@
+import { audioURL } from "./file-urls.js";
 import { position, mark, lastPage } from "./reading-cloud.js";
 
 // Audio uses the same scoped checkpoint as reading, in seconds plus one.
@@ -11,19 +12,7 @@ export function listen(file, b, t, client) {
     notice = player.querySelector("small");
   player.querySelector("h3").textContent = b.title;
   player.querySelector("button").onclick = () => player.close();
-  const url = URL.createObjectURL(
-    file.slice(
-      0,
-      file.size,
-      {
-        MP3: "audio/mpeg",
-        M4B: "audio/mp4",
-        M4A: "audio/mp4",
-        WAV: "audio/wav",
-        OGG: "audio/ogg",
-      }[d.format],
-    ),
-  );
+  const url = audioURL(file, d.format);
   let ready = false,
     last = -1,
     flushed = -1;

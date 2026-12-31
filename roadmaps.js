@@ -1,3 +1,4 @@
+import { exportURL } from "./file-urls.js";
 import { list, addPlan, update } from "./roadmap-store.js";
 import { enabled } from "./sync-options.js";
 import { catalogKey } from "./script-search.js";
@@ -120,14 +121,15 @@ export function linkRoadmap({ book, library, t, fail }) {
 }
 function download(text, ext) {
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(
-    text instanceof Blob
-      ? text
-      : new Blob([text], { type: "text/plain;charset=utf-8" }),
-  );
-  a.download = "Riwaq." + ext;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+  const url = exportURL(text, ext);
+  try {
+    a.href = url;
+    a.download = "Riwaq." + ext;
+    a.click();
+  } finally {
+    // Allow the browser to start the download before releasing the handle.
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+  }
 }
 const fields = ["title", "author", "series", "contents", "publisher", "isbn"];
 function indexBooks(books) {

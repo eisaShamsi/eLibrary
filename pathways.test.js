@@ -1,3 +1,4 @@
+import { unzipSync, strFromU8 } from "fflate";
 import { readFile } from "node:fs/promises";
 import assert from "node:assert/strict";
 import { preview } from "vite";
@@ -136,7 +137,10 @@ try {
     await p.click("#refResults summary");
     await p.locator("#refFilter select").last().selectOption("MLA");
     await p.waitForSelector("#refResults strong:has-text('MLA')");
-    assert.equal((await download("#refsDoc")).subarray(0, 2).toString(), "PK");
+    const doc = unzipSync(await download("#refsDoc"));
+    const xml = strFromU8(doc["word/document.xml"]);
+    assert.ok(xml.includes(ar ? title : "Introduction to Urban History"));
+    assert.ok(xml.includes("10.1234/demo1"));
     const ris = await download("#refsRis"),
       bib = await download("#refsBib"),
       csl = await download("#refsCsl");

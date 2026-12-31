@@ -1,3 +1,4 @@
+import { pdfURL } from "./file-urls.js";
 import { tools } from "./reader-tools.js";
 import { countText } from "./regional.js";
 import { findInBook } from "./reader-search.js";
@@ -124,11 +125,12 @@ export async function readBook(file, b, t, area, client, preview, limited=false)
       task = await pdfTask(file);
       doc = await task.promise;
       count = doc.numPages;
-      url = URL.createObjectURL(file.slice(0, file.size, "application/pdf"));
+      if (!Number.isSafeInteger(count) || count < 1) throw Error("Invalid PDF");
+      url = pdfURL(file);
       const a = document.createElement("a");
       a.href = url;
       a.target = "_blank";
-      a.rel = "noopener";
+      a.rel = "noopener noreferrer";
       a.textContent = t(
         "فتح خارجي دون تتبّع ↗|Open externally without tracking ↗",
       );
