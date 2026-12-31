@@ -1,4 +1,4 @@
-import { defineConfig } from "vite";
+import { defaultClientConditions, defineConfig } from "vite";
 import { randomUUID } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 
@@ -33,6 +33,10 @@ const release = {
 };
 export default defineConfig({
   base: "./",
+  // All three inference workers provide the same local CPU runtime.
+  resolve: {
+    conditions: [...defaultClientConditions, "onnxruntime-web-use-extern-wasm"],
+  },
   define: {
     __RIWAQ_LANGUAGES__: JSON.stringify(languages),
     __RIWAQ_RELEASE__: JSON.stringify(release),

@@ -1,8 +1,10 @@
 import { pipeline, env } from "@huggingface/transformers";
-import wasm from "./node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.jsep.wasm?url";
+import wasm from "./node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm?url";
+import mjs from "./node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.mjs?url";
 env.allowLocalModels = false;
 env.backends.onnx.wasm.numThreads = 1;
 env.backends.onnx.wasm.wasmPaths = {
+  mjs: new URL(mjs, self.location.href).href,
   wasm: new URL(wasm, self.location.href).href,
 };
 const cache = new Map();
