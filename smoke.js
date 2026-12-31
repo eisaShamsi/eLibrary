@@ -61,7 +61,8 @@ try {
   assert.equal(await page.inputValue("[name=currency]"), "EUR");
   await page.fill(".extra input", "ورقي");
   await page.fill("[name=title]", "أطلس العالم");
-  await page.fill("[name=location]", "رف ٢");
+  const shelfLabel = 'رف ٢ <em>East</em> & "A"';
+  await page.fill("[name=location]", shelfLabel);
   await page.selectOption("[name=status]", "2");
   await page.check('[name=rating][value="5"]');
   await page.selectOption("[name=acquisition]", "1");
@@ -105,7 +106,7 @@ try {
     assert.equal(await page.locator(".card").count(), 2);
     await page.click(".card");
     assert.equal(await page.inputValue(".extra input"), "ورقي");
-    assert.equal(await page.inputValue("[name=location]"), "رف ٢");
+    assert.equal(await page.inputValue("[name=location]"), shelfLabel);
     assert.equal(await page.inputValue("[name=status]"), "2");
     assert.equal(await page.inputValue("[name=rating]:checked"), "5");
     for (const [key, value] of Object.entries({
@@ -165,7 +166,21 @@ try {
   assert.equal(await page.inputValue("#q"), "اطلس");
   await page.click("#q");
   await page.click("[data-clear]");
+  const mixedQuery = 'أطلس <em>Atlas</em> & "A"';
+  await page.fill("#q", mixedQuery);
+  await page.click("#lang");
+  assert.equal(await page.inputValue("#q"), mixedQuery);
+  await page.click("#lang");
+  assert.equal(await page.inputValue("#q"), mixedQuery);
   await page.fill("#q", "");
+  await page.click("#filters");
+  await page.selectOption("#location", shelfLabel);
+  await page.click("#apply");
+  assert((await page.textContent("#clear")).includes(shelfLabel));
+  assert.equal(await page.locator("#clear em").count(), 0);
+  assert.equal(await page.locator(".card").count(), 1);
+  await page.click("#clear");
+  assert.equal(await page.locator(".card").count(), 3);
   await page.click("#transfer");
   await page.setInputFiles("#import", {
     name: "new.csv",
