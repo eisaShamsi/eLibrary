@@ -7,6 +7,10 @@ import { randomUUID } from "node:crypto";
 copyFileSync("dist/index.html", "dist/import.html");
 copyFileSync("dist/index.html", "dist/covers.html");
 copyFileSync("dist/index.html", "dist/library.html");
+// Cache the local ONNX runtime on first use, without adding it to every install.
+const runtimes = readdirSync("dist/assets")
+  .filter((file) => file.startsWith("ort-wasm-") && file.endsWith(".wasm"))
+  .map((file) => "assets/" + file);
 const files = [
   "logo.svg",
   "riwaq-180.png",
@@ -45,6 +49,7 @@ const version='elibrary-${randomUUID()}'
 const pathFor = file => new URL(file,self.registration.scope).pathname
 const documents = ["","index.html","import.html","covers.html","library.html"].map(pathFor)
 const assets = ${JSON.stringify(files)}.map(pathFor)
+const runtimes = ${JSON.stringify(runtimes)}.map(pathFor)
 self.addEventListener("install",event=>event.waitUntil((async()=>{
   const cache=await caches.open(version)
   await cache.addAll([...documents,...assets].map(path=>new Request(path,{cache:"reload"})))
@@ -63,12 +68,18 @@ async function load(request,path){
     }catch{}
   }
   const cache=await caches.open(version)
-  return await cache.match(path) || fetch(request)
+  const cached=await cache.match(path)
+  if(cached) return cached
+  const response=await fetch(request)
+  if(runtimes.includes(path) && response.status===200){
+    await cache.put(path,response.clone()).catch(()=>{})
+  }
+  return response
 }
 self.addEventListener("fetch",event=>{
   const url=new URL(event.request.url)
   if(url.origin===self.location.origin && event.request.method==="GET" &&
-    (documents.includes(url.pathname)||assets.includes(url.pathname))){
+    (documents.includes(url.pathname)||assets.includes(url.pathname)||runtimes.includes(url.pathname))){
     event.respondWith(load(event.request,url.pathname))
   }
 })
