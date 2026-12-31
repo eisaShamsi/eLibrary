@@ -3,6 +3,7 @@ import { retryMarks } from "./reading-cloud.js";
 import { registrations } from "./provider-config.js";
 import {
   saveSession,
+  restoreSession,
   currentSession,
   configured,
   publicId,
@@ -209,7 +210,14 @@ export function accountSync({ snapshot, read, t, folderLinked, redraw }) {
         forget();
         return;
       }
-      if (provider !== "apple") saveSession(session);
+      if (provider !== "apple" && !restoring) {
+        await saveSession(session);
+        if (token !== generation || folderLinked()) {
+          account.disconnect?.();
+          forget();
+          return;
+        }
+      }
       account.scope = provider + ":" + account.identity;
       store = account;
       retryMarks();
@@ -236,7 +244,7 @@ export function accountSync({ snapshot, read, t, folderLinked, redraw }) {
   async function start() {
     try {
       const returned = await finishLogin(),
-        session = returned || currentSession();
+        session = returned || (await restoreSession());
       if (returned)
         setTimeout(() => {
           document.querySelector("#settings")?.click();
