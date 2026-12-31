@@ -1,3 +1,4 @@
+import { clearSlot, pruneKeys, seal, unseal } from "./oauth-storage.js";
 import { registrations } from "./provider-config.js";
 export const callbackURL = new URL("./", location.href).href;
 const pendingKey = "eLibrary.oauth.pending",
@@ -49,13 +50,20 @@ export function remember(provider, result) {
 
   return session;
 }
-export const saveSession = (session) =>
-  sessionStorage.setItem(sessionKey, JSON.stringify(session));
-export const currentSession = () =>
-  JSON.parse(sessionStorage.getItem(sessionKey) || "null");
+let activeSession = null;
+export async function saveSession(session) {
+  await seal(sessionKey, session, session.expires);
+  activeSession = session;
+}
+export const currentSession = () => activeSession;
+export async function restoreSession() {
+  activeSession = await unseal(sessionKey);
+  return activeSession;
+}
 export function forget() {
-  sessionStorage.removeItem(sessionKey);
-  sessionStorage.removeItem(pendingKey);
+  activeSession = null;
+  clearSlot(sessionKey);
+  clearSlot(pendingKey);
 }
 export async function login(provider) {
   const client_id = publicId(provider);
@@ -94,21 +102,27 @@ export async function login(provider) {
     scope: cfg.scope,
   });
   if (provider === "microsoft") query.set("prompt", "select_account");
-  sessionStorage.setItem(
+  const time = Date.now();
+  await seal(
     pendingKey,
-    JSON.stringify({ state, verifier, client_id, provider, time: Date.now() }),
+    { state, verifier, client_id, provider, time },
+    time + 600000,
   );
   location.assign(cfg.authorize + "?" + query);
 }
 export async function finishLogin() {
-  if (!redirect) return null;
-  const pending = JSON.parse(sessionStorage.getItem(pendingKey) || "null");
-  sessionStorage.removeItem(pendingKey);
+  pruneKeys();
+  if (!redirect) {
+    clearSlot(pendingKey);
+    return null;
+  }
+  const pending = await unseal(pendingKey, true);
   if (
     !pending ||
     pending.provider !== "microsoft" ||
     pending.state !== params.get("state") ||
-    Date.now() - pending.time > 600000 ||
+    pending.time > Date.now() ||
+    Date.now() - pending.time >= 600000 ||
     !params.get("code")
   )
     throw Error("auth");

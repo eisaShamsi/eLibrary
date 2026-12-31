@@ -30,6 +30,24 @@ const remote = {
     },
   ],
 };
+async function oauthKeys() {
+  const db = await new Promise((resolve, reject) => {
+    const request = indexedDB.open("eLibrary-oauth-keys");
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+  try {
+    const keys = await new Promise((resolve, reject) => {
+      const request = db.transaction("keys").objectStore("keys").getAll();
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    return keys.map(({ key }) => [key.algorithm.name, key.extractable]);
+  } finally {
+    db.close();
+  }
+}
+
 async function scenario(provider, bad = false) {
   const page = await browser.newPage({
     viewport: { width: 390, height: 844 },
@@ -114,6 +132,19 @@ async function scenario(provider, bad = false) {
       await page.addInitScript(() =>
         localStorage.setItem("accountProvider", "unknown"),
       );
+    if (provider === "microsoft")
+      await page.addInitScript(() => {
+        if (!location.search.includes("code=")) return;
+        const pending = JSON.parse(
+          sessionStorage.getItem("eLibrary.oauth.pending"),
+        );
+        window.sealedPending = !!(
+          pending?.data &&
+          pending.iv &&
+          !pending.verifier &&
+          !pending.state
+        );
+      });
     await page.goto(url);
     await page.click("#settings");
     if (provider === "google") {
@@ -157,10 +188,19 @@ async function scenario(provider, bad = false) {
       assert(await page.isEnabled("#accountLogin"));
     }
     await page.click("#accountLogin");
+    if (provider === "microsoft") {
+      await page.waitForFunction(
+        () =>
+          window.sealedPending === true &&
+          !sessionStorage.getItem("eLibrary.oauth.pending"),
+      );
+    }
     if (bad) {
       await page.waitForURL(url);
       await page.waitForSelector("#settings");
+      await page.waitForSelector("#accountLogin");
       assert(!exchanged);
+      assert.deepEqual(await page.evaluate(oauthKeys), []);
       assert.equal(
         await page.evaluate(() =>
           sessionStorage.getItem("eLibrary.oauth.session"),
@@ -170,6 +210,20 @@ async function scenario(provider, bad = false) {
       return;
     }
     await page.waitForSelector("#syncAccountNow");
+    const saved = await page.evaluate(() =>
+      sessionStorage.getItem("eLibrary.oauth.session"),
+    );
+    if (provider === "apple") assert.equal(saved, null);
+    else {
+      assert.doesNotMatch(saved, /test-token|"access"/);
+      assert.deepEqual(Object.keys(JSON.parse(saved)).sort(), [
+        "data",
+        "id",
+        "iv",
+        "v",
+      ]);
+      assert.deepEqual(await page.evaluate(oauthKeys), [["AES-GCM", false]]);
+    }
     assert.equal(
       await page.evaluate(() => localStorage.getItem("accountProvider")),
       provider,
@@ -244,6 +298,8 @@ async function scenario(provider, bad = false) {
       null,
     );
     assert.deepEqual(errors, []);
+    if (provider !== "apple")
+      assert.deepEqual(await page.evaluate(oauthKeys), []);
     console.log(provider, "mock account passed");
   } finally {
     await page.close();
