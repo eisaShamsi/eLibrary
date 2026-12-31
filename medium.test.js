@@ -1,3 +1,4 @@
+import { audioURL, pdfURL, exportURL } from "./file-urls.js";
 import assert from "node:assert/strict";
 import { preview } from "vite";
 import { chromium } from "playwright";
@@ -20,6 +21,13 @@ assert.equal(
   portableDigital({ hash: "a".repeat(64), format: "MP3", bytes: 123 }).format,
   "MP3",
 );
+const html = new Blob(["<b>text</b>"], { type: "text/html" });
+assert.throws(() => audioURL(html, "constructor"), /Invalid audio/);
+assert.throws(() => audioURL(new Blob(), "MP3"), /Invalid audio/);
+assert.throws(() => pdfURL("file.pdf"), /Invalid PDF/);
+assert.throws(() => exportURL("text", "html"), /Invalid export/);
+assert.throws(() => exportURL(html, "docx"), /Invalid export/);
+assert.throws(() => exportURL(html, "txt"), /Invalid export/);
 const server = await preview({
   base: "/eLibrary/",
   preview: { host: "127.0.0.1", port: 0 },
@@ -78,9 +86,32 @@ try {
   await p.waitForFunction(
     () => document.querySelector("audio")?.readyState >= 1,
   );
+  await p.context().setOffline(true);
+  const url = await p.locator("audio").evaluate((a) => a.src);
+  assert.match(url, /^blob:/);
+  assert.equal(
+    await p.evaluate(
+      async (url) => (await fetch(url)).headers.get("content-type"),
+      url,
+    ),
+    "audio/wav",
+  );
   await p.locator("audio").evaluate((a) => (a.currentTime = 3));
   await p.waitForSelector(".listening small:has-text('حُفظ')");
   await p.click(".listening button");
+  await p.waitForSelector(".listening", { state: "detached" });
+  await p.context().setOffline(false);
+  assert.equal(
+    await p.evaluate(
+      (url) =>
+        fetch(url).then(
+          () => true,
+          () => false,
+        ),
+      url,
+    ),
+    false,
+  );
   await p.reload();
   await p.waitForSelector(".card:has-text('Listen')");
   assert.deepEqual(await counts(), ["6", "1", "1", "1", "1", "2"]);

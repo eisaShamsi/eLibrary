@@ -264,7 +264,17 @@ try {
       await p.waitForSelector(".digitalReader canvas");
       assert.equal(await p.inputValue(".digitalReader input"), "2");
       assert.equal(await p.inputValue("[name=isbn]"), "9780306406157");
-      assert.match(await p.getAttribute(".digitalReader a", "href"), /^blob:/);
+      const link = p.locator(".digitalReader a");
+      assert.match(await link.getAttribute("href"), /^blob:/);
+      assert.equal(await link.getAttribute("target"), "_blank");
+      assert.equal(await link.getAttribute("rel"), "noopener noreferrer");
+      assert.deepEqual(
+        await link.evaluate(async (a) => {
+          const pdf = await (await fetch(a.href)).blob();
+          return [pdf.type, await pdf.slice(0, 5).text()];
+        }),
+        ["application/pdf", "%PDF-"],
+      );
     }
     await p.click(".digitalReader button");
     await p.click("#close");
