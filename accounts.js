@@ -19,6 +19,13 @@ const providers = {
   microsoft: "Microsoft OneDrive",
   apple: "Apple iCloud · CloudKit",
 };
+// Persist only a known preference key, never the input from a session or the DOM.
+function rememberProvider(value) {
+  const key = Object.keys(providers).find((name) => name === value);
+  if (key) localStorage.setItem("accountProvider", key);
+  else localStorage.removeItem("accountProvider");
+  return key || "local";
+}
 const keys = {
   google: "OAuth Client ID",
   microsoft: "Application (client) ID",
@@ -171,8 +178,7 @@ export function accountSync({ snapshot, read, t, folderLinked, redraw }) {
   async function connect(session, restoring = false) {
     const token = ++generation;
     abort = new AbortController();
-    provider = session.provider;
-    localStorage.accountProvider = provider;
+    provider = rememberProvider(session.provider);
     if (folderLinked()) {
       forget();
       throw Error("folder");
@@ -318,8 +324,7 @@ export function accountSync({ snapshot, read, t, folderLinked, redraw }) {
  <small role="status" id="accountState"></small>`;
     const $ = (s) => el.querySelector(s);
     $("#accountProvider").onchange = (e) => {
-      provider = e.target.value;
-      localStorage.accountProvider = provider;
+      provider = rememberProvider(e.target.value);
       notice = "";
       draw();
     };
